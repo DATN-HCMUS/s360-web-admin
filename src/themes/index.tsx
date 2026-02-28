@@ -76,10 +76,7 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
   // To add a new theme: create src/themes/style-presets/mytheme.ts and register
   // it in src/themes/style-presets/index.ts — that's all.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const preset = useMemo<Record<string, any>>(
-    () => (stylePreset && STYLE_PRESETS[stylePreset]) ?? {},
-    [stylePreset]
-  );
+  const preset = useMemo<Record<string, any>>(() => (stylePreset && STYLE_PRESETS[stylePreset]) ?? {}, [stylePreset]);
   const mergedOptions = useMemo(() => merge({}, themeOptions, preset), [themeOptions, preset]);
 
   const themes = createTheme(mergedOptions as ThemeOptions);

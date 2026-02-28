@@ -5,7 +5,7 @@ const initialState: AuthState = {
   user: null,
   token: localStorage.getItem('token'),
   isAuthenticated: false,
-  isLoading: false,
+  isLoading: false
 };
 
 const authSlice = createSlice({
@@ -29,8 +29,8 @@ const authSlice = createSlice({
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;
-    },
-  },
+    }
+  }
 });
 
 export const { setCredentials, setUser, logout, setLoading } = authSlice.actions;

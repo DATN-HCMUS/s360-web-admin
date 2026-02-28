@@ -8,7 +8,7 @@ export const userKeys = {
   lists: () => [...userKeys.all, 'list'] as const,
   list: (params: PaginationParams) => [...userKeys.lists(), params] as const,
   details: () => [...userKeys.all, 'detail'] as const,
-  detail: (id: string) => [...userKeys.details(), id] as const,
+  detail: (id: string) => [...userKeys.details(), id] as const
 };
 
 // Fetch users list
@@ -18,7 +18,7 @@ export const useUsers = (params: PaginationParams) => {
     queryFn: async () => {
       const { data } = await apiClient.get<PaginatedResponse<User>>('/users', { params });
       return data;
-    },
+    }
   });
 };
 
@@ -30,7 +30,7 @@ export const useUser = (id: string) => {
       const { data } = await apiClient.get<ApiResponse<User>>(`/users/${id}`);
       return data.data;
     },
-    enabled: !!id,
+    enabled: !!id
   });
 };
 
@@ -45,7 +45,7 @@ export const useCreateUser = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });
-    },
+    }
   });
 };
 
@@ -61,7 +61,7 @@ export const useUpdateUser = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: userKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });
-    },
+    }
   });
 };
 
@@ -76,6 +76,6 @@ export const useDeleteUser = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });
-    },
+    }
   });
 };

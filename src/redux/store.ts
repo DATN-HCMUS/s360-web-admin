@@ -5,15 +5,15 @@ import uiReducer from './slices/uiSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    ui: uiReducer,
+    ui: uiReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
         // Ignore these action types
-        ignoredActions: ['persist/PERSIST'],
-      },
-    }),
+        ignoredActions: ['persist/PERSIST']
+      }
+    })
 });
 
 export type RootState = ReturnType<typeof store.getState>;

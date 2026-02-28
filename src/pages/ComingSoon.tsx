@@ -23,7 +23,7 @@ export default function ComingSoon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        p: 4,
+        p: 4
       }}
     >
       <Stack alignItems="center" spacing={3} sx={{ maxWidth: 480, textAlign: 'center' }}>
@@ -39,7 +39,7 @@ export default function ComingSoon() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'warning.main',
+            color: 'warning.main'
           }}
         >
           <Construction sx={{ fontSize: 40 }} />
@@ -63,12 +63,7 @@ export default function ComingSoon() {
         </Typography>
 
         {/* Back button */}
-        <Button
-          variant="outlined"
-          startIcon={<ArrowBack />}
-          onClick={() => navigate(-1)}
-          sx={{ borderRadius: 2, px: 3 }}
-        >
+        <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate(-1)} sx={{ borderRadius: 2, px: 3 }}>
           Quay lại
         </Button>
       </Stack>

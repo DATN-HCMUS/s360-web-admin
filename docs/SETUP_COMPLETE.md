@@ -14,26 +14,26 @@
 
 ```
 src/
---"--"--"-- assets/          # Static assets (images, SCSS)
---"--"--"-- components/      # All reusable UI components
---"--   --"--"--"-- cards/       # MainCard, SubCard, income cards, skeletons
---"--   --"--"--"-- charts/      # Dashboard chart cards (ApexCharts wrappers)
---"--   --"--"--"-- extended/    # AnimateButton, Avatar, Transitions
---"--   --"--"--"-- third-party/ # SimpleBar
---"--   --""--"--"-- ErrorBoundary.tsx, Loadable.tsx, Loader.tsx, Logo.tsx
---"--"--"-- config/          # Constants, role definitions, ConfigContext
---"--"--"-- hoc/             # withRole, withPermission, ProtectedRoute
---"--"--"-- hooks/           # useAuth, useConfig, usePermissions, useTranslation, ...
---"--"--"-- i18n/            # Translation setup (en.json, vi.json)
---"--"--"-- layout/          # Role-specific layouts (Admin, Manager, Mod, Minimal)
---"--"--"-- pages/           # Route-level pages (admin/, auth/, manager/, mod/)
---"--"--"-- redux/           # Redux store, authSlice, uiSlice
---"--"--"-- routes/          # React Router config (RoleBasedRoutes, AuthRoutes)
---"--"--"-- services/        # api.ts, authService, mockAuth, userService, queryClient
---"--"--"-- themes/          # MUI theme (apple preset, palette, typography, overrides)
---"--"--"-- types/           # TypeScript interfaces and enums
---"--"--"-- utils/           # helpers, dateUtils, colorUtils, notification
---""--"--"-- validations/     # Zod schemas (authSchema, userSchema)
+├── assets/          # Static assets (images, SCSS)
+├── components/      # All reusable UI components
+│   ├── cards/       # MainCard, SubCard, income cards, skeletons
+│   ├── charts/      # Dashboard chart cards (ApexCharts wrappers)
+│   ├── extended/    # AnimateButton, Avatar, Transitions
+│   ├── third-party/ # SimpleBar
+│   └── ErrorBoundary.tsx, Loadable.tsx, Loader.tsx, Logo.tsx
+├── config/          # Constants, role definitions, ConfigContext
+├── hoc/             # withRole, withPermission, ProtectedRoute
+├── hooks/           # useAuth, useConfig, usePermissions, useTranslation, ...
+├── i18n/            # Translation setup (en.json, vi.json)
+├── layout/          # Role-specific layouts (Admin, Manager, Mod, Minimal)
+├── pages/           # Route-level pages (admin/, auth/, manager/, mod/)
+├── redux/           # Redux store, authSlice, uiSlice
+├── routes/          # React Router config (RoleBasedRoutes, AuthRoutes)
+├── services/        # api.ts, authService, mockAuth, userService, queryClient
+├── themes/          # MUI theme (apple preset, palette, typography, overrides)
+├── types/           # TypeScript interfaces and enums
+├── utils/           # helpers, dateUtils, colorUtils, notification
+└── validations/     # Zod schemas (authSchema, userSchema)
 ```
 
 ## Features

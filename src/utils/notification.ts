@@ -15,7 +15,7 @@ export const showNotification = (message: string, type: NotificationType = 'info
       id,
       message,
       type,
-      duration,
+      duration
     })
   );
 

@@ -5,7 +5,7 @@ export const formatDate = (date: string | Date, locale = 'en-US'): string => {
   return new Date(date).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
-    day: 'numeric',
+    day: 'numeric'
   });
 };
 
@@ -18,7 +18,7 @@ export const formatDateTime = (date: string | Date, locale = 'en-US'): string =>
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit'
   });
 };
 

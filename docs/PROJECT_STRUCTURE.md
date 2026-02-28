@@ -4,87 +4,87 @@
 
 ```
 src/
-+-- assets/              # Static assets (images, SCSS styles)
-+-- components/          # Reusable UI components
-|   +-- cards/           # MainCard, SubCard, income cards, skeletons
-|   +-- charts/          # Dashboard chart cards (EarningCard, TotalGrowthBarChart, etc.)
-|   +-- extended/        # AnimateButton, Avatar, Transitions, AppBar, Accordion
-|   +-- third-party/     # SimpleBar
-|   +-- ErrorBoundary.tsx
-|   +-- Loadable.tsx
-|   +-- Loader.tsx
-|   +-- Logo.tsx
-|   +-- DarkModeToggle.tsx
-|   +-- Surface.tsx
-+-- config/              # App-wide configuration
-|   +-- constants.ts     # gridSpacing and other shared constants
-|   +-- roles.ts         # Role definitions and default permissions
-|   +-- ConfigContext.tsx # Theme/config React context
-+-- hoc/                 # Higher Order Components
-|   +-- withRole.tsx     # Role-based component guard
-|   +-- withPermission.tsx # Permission-based component guard
-|   +-- ProtectedRoute.tsx
-|   +-- index.ts
-+-- hooks/               # Custom React hooks
-|   +-- useAuth.ts
-|   +-- useConfig.ts
-|   +-- useLocalStorage.ts
-|   +-- useMenuCollapse.ts
-|   +-- usePermissions.ts
-|   +-- useScriptRef.ts
-|   +-- useTranslation.ts
-+-- i18n/                # Internationalization
-|   +-- index.ts
-|   +-- locales/         # en.json, vi.json
-+-- layout/              # Role-specific layout shells
-|   +-- AdminLayout/     # Full admin dashboard layout
-|   +-- ManagerLayout/   # Manager layout
-|   +-- ModLayout/       # Moderator 3-pane layout
-|   +-- MinimalLayout/   # Auth pages layout
-|   +-- Customization/   # Theme customization panel (hidden by default)
-|   +-- NavigationScroll.tsx
-+-- pages/               # Route-level page components
-|   +-- admin/           # Dashboard, PermissionDemo
-|   +-- auth/            # Login
-|   +-- manager/         # Dashboard, Team, Analytics
-|   +-- mod/             # Dashboard, Queue
-+-- redux/               # Redux Toolkit state
-|   +-- store.ts
-|   +-- hooks.ts         # Typed useAppDispatch, useAppSelector
-|   +-- slices/          # authSlice, uiSlice
-+-- routes/              # React Router configuration
-|   +-- index.tsx
-|   +-- AuthenticationRoutes.tsx
-|   +-- RoleBasedRoutes.tsx
-|   +-- ErrorBoundary.tsx
-+-- services/            # API layer
-|   +-- api.ts           # Axios instance with interceptors
-|   +-- authService.ts
-|   +-- mockAuth.ts      # Mock credentials for development
-|   +-- menu.ts          # SWR-based drawer state
-|   +-- queryClient.ts
-|   +-- userService.ts
-+-- themes/              # MUI theme configuration
-|   +-- index.tsx        # ThemeCustomization provider
-|   +-- palette.tsx
-|   +-- typography.tsx
-|   +-- custom-shadows.tsx
-|   +-- overrides/       # MUI component overrides
-|   +-- style-presets/   # apple, default, glass, neo, prose
-|   +-- theme/           # default.ts color tokens
-+-- types/               # TypeScript definitions
-+-- utils/               # Utility functions
-|   +-- helpers.ts
-|   +-- dateUtils.ts
-|   +-- colorUtils.ts
-|   +-- getImageUrl.ts
-|   +-- notification.ts
-|   +-- password-strength.ts
-+-- validations/         # Zod schemas
-|   +-- authSchema.ts
-|   +-- userSchema.ts
-|   +-- index.ts
-+-- App.tsx
+├── assets/              # Static assets (images, SCSS styles)
+├── components/          # Reusable UI components
+│   ├── cards/           # MainCard, SubCard, income cards, skeletons
+│   ├── charts/          # Dashboard chart cards (EarningCard, TotalGrowthBarChart, etc.)
+│   ├── extended/        # AnimateButton, Avatar, Transitions, AppBar, Accordion
+│   ├── third-party/     # SimpleBar
+│   ├── ErrorBoundary.tsx
+│   ├── Loadable.tsx
+│   ├── Loader.tsx
+│   ├── Logo.tsx
+│   ├── DarkModeToggle.tsx
+│   └── Surface.tsx
+├── config/              # App-wide configuration
+│   ├── constants.ts     # gridSpacing and other shared constants
+│   ├── roles.ts         # Role definitions and default permissions
+│   └── ConfigContext.tsx # Theme/config React context
+├── hoc/                 # Higher Order Components
+│   ├── withRole.tsx     # Role-based component guard
+│   ├── withPermission.tsx # Permission-based component guard
+│   ├── ProtectedRoute.tsx
+│   └── index.ts
+├── hooks/               # Custom React hooks
+│   ├── useAuth.ts
+│   ├── useConfig.ts
+│   ├── useLocalStorage.ts
+│   ├── useMenuCollapse.ts
+│   ├── usePermissions.ts
+│   ├── useScriptRef.ts
+│   └── useTranslation.ts
+├── i18n/                # Internationalization
+│   ├── index.ts
+│   └── locales/         # en.json, vi.json
+├── layout/              # Role-specific layout shells
+│   ├── AdminLayout/     # Full admin dashboard layout
+│   ├── ManagerLayout/   # Manager layout
+│   ├── ModLayout/       # Moderator 3-pane layout
+│   ├── MinimalLayout/   # Auth pages layout
+│   ├── Customization/   # Theme customization panel (hidden by default)
+│   └── NavigationScroll.tsx
+├── pages/               # Route-level page components
+│   ├── admin/           # Dashboard, PermissionDemo
+│   ├── auth/            # Login
+│   ├── manager/         # Dashboard, Team, Analytics
+│   └── mod/             # Dashboard, Queue
+├── redux/               # Redux Toolkit state
+│   ├── store.ts
+│   ├── hooks.ts         # Typed useAppDispatch, useAppSelector
+│   └── slices/          # authSlice, uiSlice
+├── routes/              # React Router configuration
+│   ├── index.tsx
+│   ├── AuthenticationRoutes.tsx
+│   ├── RoleBasedRoutes.tsx
+│   └── ErrorBoundary.tsx
+├── services/            # API layer
+│   ├── api.ts           # Axios instance with interceptors
+│   ├── authService.ts
+│   ├── mockAuth.ts      # Mock credentials for development
+│   ├── menu.ts          # SWR-based drawer state
+│   ├── queryClient.ts
+│   └── userService.ts
+├── themes/              # MUI theme configuration
+│   ├── index.tsx        # ThemeCustomization provider
+│   ├── palette.tsx
+│   ├── typography.tsx
+│   ├── custom-shadows.tsx
+│   ├── overrides/       # MUI component overrides
+│   ├── style-presets/   # apple, default, glass, neo, prose
+│   └── theme/           # default.ts color tokens
+├── types/               # TypeScript definitions
+├── utils/               # Utility functions
+│   ├── helpers.ts
+│   ├── dateUtils.ts
+│   ├── colorUtils.ts
+│   ├── getImageUrl.ts
+│   ├── notification.ts
+│   └── password-strength.ts
+├── validations/         # Zod schemas
+│   ├── authSchema.ts
+│   ├── userSchema.ts
+│   └── index.ts
+└── App.tsx
 ```
 
 ## Key Technologies

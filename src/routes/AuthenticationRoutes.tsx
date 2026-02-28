@@ -17,9 +17,9 @@ const AuthenticationRoutes: RouteObject = {
   children: [
     {
       path: '/auth/login',
-      element: <LoginPage />,
-    },
-  ],
+      element: <LoginPage />
+    }
+  ]
 };
 
 export default AuthenticationRoutes;

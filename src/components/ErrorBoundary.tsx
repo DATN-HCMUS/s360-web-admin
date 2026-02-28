@@ -18,7 +18,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     this.state = {
       hasError: false,
       error: null,
-      errorInfo: null,
+      errorInfo: null
     };
   }
 
@@ -30,7 +30,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
     this.setState({
       error,
-      errorInfo,
+      errorInfo
     });
 
     // You can log the error to an error reporting service here
@@ -41,7 +41,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     this.setState({
       hasError: false,
       error: null,
-      errorInfo: null,
+      errorInfo: null
     });
   };
 
@@ -61,7 +61,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             alignItems: 'center',
             minHeight: '100vh',
             bgcolor: 'background.default',
-            p: 3,
+            p: 3
           }}
         >
           <Paper
@@ -69,7 +69,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             sx={{
               p: 4,
               maxWidth: 600,
-              width: '100%',
+              width: '100%'
             }}
           >
             <Typography variant="h4" color="error" gutterBottom>
@@ -86,7 +86,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                   p: 2,
                   bgcolor: 'grey.100',
                   borderRadius: 1,
-                  overflow: 'auto',
+                  overflow: 'auto'
                 }}
               >
                 <Typography variant="subtitle2" color="error" gutterBottom>

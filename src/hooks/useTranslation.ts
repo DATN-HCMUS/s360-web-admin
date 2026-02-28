@@ -12,6 +12,6 @@ export const useTranslation = () => {
     t,
     i18n,
     changeLanguage,
-    currentLanguage: i18n.language,
+    currentLanguage: i18n.language
   };
 };

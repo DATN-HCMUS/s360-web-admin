@@ -79,10 +79,10 @@ export default function PopularCard({ isLoading }) {
               <Box>
                 {[
                   { label: 'Bajaj Finery', price: '$1839.00', change: '10% Profit', up: true },
-                  { label: 'TTML',         price: '$100.00',  change: '10% loss',   up: false },
-                  { label: 'Reliance',     price: '$200.00',  change: '10% Profit', up: true },
-                  { label: 'TTML',         price: '$189.00',  change: '10% loss',   up: false },
-                  { label: 'Stolon',       price: '$189.00',  change: '10% loss',   up: false },
+                  { label: 'TTML', price: '$100.00', change: '10% loss', up: false },
+                  { label: 'Reliance', price: '$200.00', change: '10% Profit', up: true },
+                  { label: 'TTML', price: '$189.00', change: '10% loss', up: false },
+                  { label: 'Stolon', price: '$189.00', change: '10% loss', up: false }
                 ].map((row, i, arr) => (
                   <Box key={i}>
                     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -95,16 +95,16 @@ export default function PopularCard({ isLoading }) {
                             width: 16,
                             height: 16,
                             borderRadius: 1, // theme multiplier ΓÇö respects shape.borderRadius
-                            bgcolor: row.up
-                              ? alpha(theme.palette.success.main, 0.18)
-                              : alpha(theme.palette.warning.main, 0.18),
+                            bgcolor: row.up ? alpha(theme.palette.success.main, 0.18) : alpha(theme.palette.warning.main, 0.18),
                             color: row.up ? 'success.main' : 'warning.main',
                             ml: 2
                           })}
                         >
-                          {row.up
-                            ? <KeyboardArrowUpOutlinedIcon fontSize="small" color="inherit" />
-                            : <KeyboardArrowDownOutlinedIcon fontSize="small" color="inherit" />}
+                          {row.up ? (
+                            <KeyboardArrowUpOutlinedIcon fontSize="small" color="inherit" />
+                          ) : (
+                            <KeyboardArrowDownOutlinedIcon fontSize="small" color="inherit" />
+                          )}
                         </Avatar>
                       </Stack>
                     </Stack>

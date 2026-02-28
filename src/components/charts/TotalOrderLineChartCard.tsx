@@ -124,7 +124,13 @@ export default function TotalOrderLineChartCard({ isLoading }: { isLoading: bool
                       <Typography sx={{ fontSize: '2.125rem', fontWeight: 500, mr: 1, mt: 1.75, mb: 0.75 }}>
                         {timeValue ? '$108' : '$961'}
                       </Typography>
-                      <Avatar sx={{ ...theme.typography.smallAvatar, bgcolor: (t: any) => alpha(t.palette.primary.main, 0.2), color: 'primary.light' }}>
+                      <Avatar
+                        sx={{
+                          ...theme.typography.smallAvatar,
+                          bgcolor: (t: any) => alpha(t.palette.primary.main, 0.2),
+                          color: 'primary.light'
+                        }}
+                      >
                         <ArrowDownwardIcon fontSize="inherit" sx={{ transform: 'rotate3d(1, 1, 1, 45deg)' }} />
                       </Avatar>
                     </Stack>

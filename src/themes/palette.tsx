@@ -108,13 +108,13 @@ export function buildPalette(presetColor) {
       // Without these, --palette-text-dark and --palette-text-heading fall back
       // to their light values (grey900 = #121926) making text invisible on dark bg.
       dark: colors.darkTextTitle,
-      heading: colors.darkTextTitle,
+      heading: colors.darkTextTitle
     },
     background: {
       default: colors.darkBackground,
       paper: colors.darkPaper
     },
-    divider: 'rgba(255,255,255,0.12)',
+    divider: 'rgba(255,255,255,0.12)'
   };
 
   const commonColor = { common: { black: colors.darkPaper, white: '#fff' } };

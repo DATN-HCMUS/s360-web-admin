@@ -89,13 +89,13 @@ export default function TotalGrowthBarChart({ isLoading }) {
                 '& .apexcharts-tooltip.apexcharts-theme-light': {
                   color: theme.vars.palette.text.primary,
                   background: theme.vars.palette.background.paper,
-                  border: `1px solid ${theme.vars.palette.divider}`,
+                  border: `1px solid ${theme.vars.palette.divider}`
                 },
                 '& .apexcharts-tooltip-title': {
                   background: `${theme.vars.palette.background.default} !important`,
                   color: `${theme.vars.palette.text.primary} !important`,
-                  borderColor: `${theme.vars.palette.divider} !important`,
-                },
+                  borderColor: `${theme.vars.palette.divider} !important`
+                }
               }}
             >
               <Chart options={chartOptions} series={series} type="bar" height={480} />

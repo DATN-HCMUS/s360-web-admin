@@ -51,6 +51,6 @@ export const usePermissions = () => {
     isAdmin,
     isManager,
     isMod,
-    isUser,
+    isUser
   };
 };

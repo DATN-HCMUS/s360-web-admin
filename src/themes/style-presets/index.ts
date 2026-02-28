@@ -11,5 +11,5 @@ export const STYLE_PRESETS: Record<StylePreset, object> = {
   glass: glassPreset,
   neo: neoPreset,
   apple: applePreset,
-  prose: prosePreset,
+  prose: prosePreset
 };

@@ -62,7 +62,7 @@ export default function TotalIncomeDarkCard({ isLoading }) {
                     sx={{
                       ...theme.typography.largeAvatar,
                       borderRadius: 2,
-                    bgcolor: (t: any) => alpha(t.palette.primary.main, 0.25),
+                      bgcolor: (t: any) => alpha(t.palette.primary.main, 0.25),
                       color: 'common.white'
                     }}
                   >

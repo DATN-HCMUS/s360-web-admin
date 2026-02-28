@@ -21,13 +21,27 @@ const PRESETS: {
     id: 'default',
     label: 'Default',
     description: 'Material — clean & professional',
-    preview: { bg: '#f8fafc', cardBg: '#ffffff', accent: '#2196f3', radius: '8px', border: '1px solid #e3e8ef', shadow: '0 1px 4px rgba(0,0,0,0.08)' }
+    preview: {
+      bg: '#f8fafc',
+      cardBg: '#ffffff',
+      accent: '#2196f3',
+      radius: '8px',
+      border: '1px solid #e3e8ef',
+      shadow: '0 1px 4px rgba(0,0,0,0.08)'
+    }
   },
   {
     id: 'glass',
     label: 'Glass',
     description: 'Glassmorphism — ethereal & dark',
-    preview: { bg: '#0d0d1a', cardBg: 'rgba(255,255,255,0.07)', accent: '#f472b6', radius: '16px', border: '1px solid rgba(255,255,255,0.12)', shadow: '0 8px 32px rgba(0,0,0,0.5)' }
+    preview: {
+      bg: '#0d0d1a',
+      cardBg: 'rgba(255,255,255,0.07)',
+      accent: '#f472b6',
+      radius: '16px',
+      border: '1px solid rgba(255,255,255,0.12)',
+      shadow: '0 8px 32px rgba(0,0,0,0.5)'
+    }
   },
   {
     id: 'neo',
@@ -39,13 +53,27 @@ const PRESETS: {
     id: 'apple',
     label: 'Apple',
     description: 'Cupertino — restrained & precise',
-    preview: { bg: '#f5f5f7', cardBg: '#ffffff', accent: '#0071e3', radius: '14px', border: '0.5px solid rgba(0,0,0,0.08)', shadow: '0 2px 8px rgba(0,0,0,0.06)' }
+    preview: {
+      bg: '#f5f5f7',
+      cardBg: '#ffffff',
+      accent: '#0071e3',
+      radius: '14px',
+      border: '0.5px solid rgba(0,0,0,0.08)',
+      shadow: '0 2px 8px rgba(0,0,0,0.06)'
+    }
   },
   {
     id: 'prose',
     label: 'Prose',
     description: 'Editorial — warm & serene',
-    preview: { bg: '#f7f4ef', cardBg: '#fefcf8', accent: '#8b6847', radius: '6px', border: '1px solid #e2dbd2', shadow: '0 1px 4px rgba(50,41,42,0.08)' }
+    preview: {
+      bg: '#f7f4ef',
+      cardBg: '#fefcf8',
+      accent: '#8b6847',
+      radius: '6px',
+      border: '1px solid #e2dbd2',
+      shadow: '0 1px 4px rgba(50,41,42,0.08)'
+    }
   }
 ];
 
@@ -116,8 +144,26 @@ export default function StylePresetPicker() {
                       </Box>
                       {/* Button mockup */}
                       <Box sx={{ display: 'flex', gap: 0.5 }}>
-                        <Box sx={{ height: 10, width: 36, borderRadius: p.radius === '0px' ? 0 : '4px', bgcolor: p.accent, border: p.radius === '0px' ? '1.5px solid #000' : 'none', boxShadow: p.radius === '0px' ? '2px 2px 0px #000' : 'none' }} />
-                        <Box sx={{ height: 10, width: 24, borderRadius: p.radius === '0px' ? 0 : '4px', bgcolor: 'transparent', border: p.border, opacity: 0.6 }} />
+                        <Box
+                          sx={{
+                            height: 10,
+                            width: 36,
+                            borderRadius: p.radius === '0px' ? 0 : '4px',
+                            bgcolor: p.accent,
+                            border: p.radius === '0px' ? '1.5px solid #000' : 'none',
+                            boxShadow: p.radius === '0px' ? '2px 2px 0px #000' : 'none'
+                          }}
+                        />
+                        <Box
+                          sx={{
+                            height: 10,
+                            width: 24,
+                            borderRadius: p.radius === '0px' ? 0 : '4px',
+                            bgcolor: 'transparent',
+                            border: p.border,
+                            opacity: 0.6
+                          }}
+                        />
                       </Box>
                     </Box>
                   </Box>
@@ -127,9 +173,7 @@ export default function StylePresetPicker() {
                     <Typography variant="caption" sx={{ fontWeight: active ? 700 : 500, color: active ? 'primary.main' : 'text.primary' }}>
                       {preset.label}
                     </Typography>
-                    {active && (
-                      <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main' }} />
-                    )}
+                    {active && <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main' }} />}
                   </Stack>
                 </Box>
               </Tooltip>

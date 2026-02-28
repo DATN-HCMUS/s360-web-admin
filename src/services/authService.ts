@@ -51,5 +51,5 @@ export const authService = {
       return mockLogout();
     }
     await apiClient.post('/auth/logout');
-  },
+  }
 };

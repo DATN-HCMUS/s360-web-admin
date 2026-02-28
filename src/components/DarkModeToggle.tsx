@@ -31,20 +31,18 @@ export default function DarkModeToggle({ sx, size = 'medium' }: DarkModeTogglePr
         sx={{
           borderRadius: 2,
           color: isDark ? 'warning.main' : 'text.secondary',
-          bgcolor: (theme) =>
-            isDark
-              ? alpha(theme.palette.warning.main, 0.12)
-              : alpha(theme.palette.text.secondary, 0.08),
+          bgcolor: (theme) => (isDark ? alpha(theme.palette.warning.main, 0.12) : alpha(theme.palette.text.secondary, 0.08)),
           '&:hover': {
-            bgcolor: (theme) =>
-              isDark
-                ? alpha(theme.palette.warning.main, 0.22)
-                : alpha(theme.palette.text.secondary, 0.14),
+            bgcolor: (theme) => (isDark ? alpha(theme.palette.warning.main, 0.22) : alpha(theme.palette.text.secondary, 0.14))
           },
-          ...sx,
+          ...sx
         }}
       >
-        {isDark ? <LightModeOutlinedIcon fontSize={size === 'small' ? 'small' : 'medium'} /> : <DarkModeOutlinedIcon fontSize={size === 'small' ? 'small' : 'medium'} />}
+        {isDark ? (
+          <LightModeOutlinedIcon fontSize={size === 'small' ? 'small' : 'medium'} />
+        ) : (
+          <DarkModeOutlinedIcon fontSize={size === 'small' ? 'small' : 'medium'} />
+        )}
       </IconButton>
     </Tooltip>
   );

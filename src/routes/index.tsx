@@ -12,13 +12,13 @@ const router = createBrowserRouter(
     {
       path: '/',
       element: <Navigate to="/auth/login" replace />,
-      errorElement: <ErrorBoundary />,
+      errorElement: <ErrorBoundary />
     },
     AuthenticationRoutes,
-    RoleBasedRoutes,
+    RoleBasedRoutes
   ],
   {
-    basename: import.meta.env.VITE_APP_BASE_NAME,
+    basename: import.meta.env.VITE_APP_BASE_NAME
   }
 );
 

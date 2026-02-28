@@ -16,14 +16,14 @@ export const useAuth = () => {
     onSuccess: (data) => {
       dispatch(setCredentials(data));
       notifySuccess(`Welcome back, ${data.user.name}!`);
-      
+
       // Redirect to role-based dashboard
       const redirectPath = getRoutePrefix(data.user.role);
       navigate(redirectPath);
     },
     onError: (error: any) => {
       notifyError(error.message || 'Login failed');
-    },
+    }
   });
 
   const registerMutation = useMutation({
@@ -35,7 +35,7 @@ export const useAuth = () => {
     },
     onError: (error: any) => {
       notifyError(error.response?.data?.message || 'Registration failed');
-    },
+    }
   });
 
   const logout = async () => {
@@ -44,7 +44,7 @@ export const useAuth = () => {
       dispatch(logoutAction());
       notifySuccess('Logged out successfully');
       navigate('/auth/login');
-    } catch (error) {
+    } catch {
       notifyError('Logout failed');
     }
   };
@@ -54,6 +54,6 @@ export const useAuth = () => {
     register: registerMutation.mutate,
     logout,
     isLoginLoading: loginMutation.isPending,
-    isRegisterLoading: registerMutation.isPending,
+    isRegisterLoading: registerMutation.isPending
   };
 };

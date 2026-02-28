@@ -7,14 +7,7 @@ export type UserRole = 'admin' | 'mod' | 'manager' | 'user' | 'viewer';
 export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'manage' | 'moderate';
 
 // Định nghĩa các resource/module
-export type PermissionResource = 
-  | 'users' 
-  | 'posts' 
-  | 'comments' 
-  | 'reports' 
-  | 'settings' 
-  | 'analytics'
-  | 'dashboard';
+export type PermissionResource = 'users' | 'posts' | 'comments' | 'reports' | 'settings' | 'analytics' | 'dashboard';
 
 // Permission format: "resource.action" (e.g., "users.create", "posts.delete")
 export type Permission = `${PermissionResource}.${PermissionAction}`;

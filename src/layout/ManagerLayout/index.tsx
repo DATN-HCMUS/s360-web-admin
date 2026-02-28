@@ -1,11 +1,30 @@
-﻿import { Box, AppBar, Toolbar, Typography, Avatar, IconButton, Menu, MenuItem, Divider, ListItemIcon, Chip, Drawer, List, ListItem, ListItemButton, ListItemText, Container, Stack, Paper } from '@mui/material';
+﻿import {
+  Box,
+  AppBar,
+  Toolbar,
+  Typography,
+  Avatar,
+  IconButton,
+  Menu,
+  MenuItem,
+  Divider,
+  ListItemIcon,
+  Chip,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Container,
+  Stack,
+  Paper
+} from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
-import { Logout, Menu as MenuIcon, Dashboard, Group, Article, BarChart, Settings, FolderOpen } from '@mui/icons-material';
+import { Logout, Menu as MenuIcon, Dashboard, Group, BarChart, Settings, FolderOpen } from '@mui/icons-material';
 import { useAppSelector, useAppDispatch } from 'redux/hooks';
 import { logout } from 'redux/slices/authSlice';
-import Customization from 'layout/Customization';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -39,7 +58,7 @@ export default function ManagerLayout() {
     { icon: <Dashboard />, label: 'Dashboard', path: '/manager/dashboard', color: '#667eea' },
     { icon: <Group />, label: 'Team Management', path: '/manager/team', color: '#f093fb' },
     { icon: <FolderOpen />, label: 'Projects', path: '/manager/content', color: '#4facfe' },
-    { icon: <BarChart />, label: 'Analytics', path: '/manager/analytics', color: '#43e97b' },
+    { icon: <BarChart />, label: 'Analytics', path: '/manager/analytics', color: '#43e97b' }
   ];
 
   const drawer = (
@@ -59,7 +78,7 @@ export default function ManagerLayout() {
               color: 'common.white',
               fontWeight: 'bold',
               fontSize: '1.25rem',
-              boxShadow: '0 4px 14px 0 rgba(240, 147, 251, 0.39)',
+              boxShadow: '0 4px 14px 0 rgba(240, 147, 251, 0.39)'
             }}
           >
             M
@@ -91,25 +110,23 @@ export default function ManagerLayout() {
                     bgcolor: (theme: any) => alpha(theme.palette.primary.main, 0.12),
                     color: 'primary.main',
                     '& .MuiListItemIcon-root': {
-                      color: 'primary.main',
+                      color: 'primary.main'
                     },
                     '&:hover': {
-                      bgcolor: (theme: any) => alpha(theme.palette.primary.main, 0.2),
-                    },
+                      bgcolor: (theme: any) => alpha(theme.palette.primary.main, 0.2)
+                    }
                   },
                   '&:hover': {
-                    bgcolor: 'action.hover',
-                  },
+                    bgcolor: 'action.hover'
+                  }
                 }}
               >
-                <ListItemIcon sx={{ minWidth: 40, color: isSelected ? item.color : 'text.secondary' }}>
-                  {item.icon}
-                </ListItemIcon>
-                <ListItemText 
-                  primary={item.label} 
+                <ListItemIcon sx={{ minWidth: 40, color: isSelected ? item.color : 'text.secondary' }}>{item.icon}</ListItemIcon>
+                <ListItemText
+                  primary={item.label}
                   primaryTypographyProps={{
                     fontSize: '0.9375rem',
-                    fontWeight: isSelected ? 600 : 400,
+                    fontWeight: isSelected ? 600 : 400
                   }}
                 />
               </ListItemButton>
@@ -120,14 +137,14 @@ export default function ManagerLayout() {
 
       {/* Sidebar Footer */}
       <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-        <Paper 
+        <Paper
           elevation={0}
-          sx={(theme) => ({ 
-            p: 2, 
+          sx={(theme) => ({
+            p: 2,
             borderRadius: 3,
             bgcolor: alpha(theme.palette.primary.main, 0.12),
             border: '1px solid',
-            borderColor: alpha(theme.palette.primary.main, 0.3),
+            borderColor: alpha(theme.palette.primary.main, 0.3)
           })}
         >
           <Typography variant="caption" color="primary.main" fontWeight={600}>
@@ -136,11 +153,7 @@ export default function ManagerLayout() {
           <Typography variant="body2" fontWeight={600} sx={{ mt: 0.5 }}>
             {user?.role.toUpperCase()}
           </Typography>
-          <Chip 
-            label={`${user?.permissions.length} permissions`}
-            size="small"
-            sx={{ mt: 1, height: 20, fontSize: '0.7rem' }}
-          />
+          <Chip label={`${user?.permissions.length} permissions`} size="small" sx={{ mt: 1, height: 20, fontSize: '0.7rem' }} />
         </Paper>
       </Box>
     </Box>
@@ -149,10 +162,7 @@ export default function ManagerLayout() {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       {/* Sidebar */}
-      <Box
-        component="nav"
-        sx={{ width: { sm: DRAWER_WIDTH }, flexShrink: { sm: 0 } }}
-      >
+      <Box component="nav" sx={{ width: { sm: DRAWER_WIDTH }, flexShrink: { sm: 0 } }}>
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -160,7 +170,7 @@ export default function ManagerLayout() {
           ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' },
+            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' }
           }}
         >
           {drawer}
@@ -169,13 +179,13 @@ export default function ManagerLayout() {
           variant="permanent"
           sx={{
             display: { xs: 'none', sm: 'block' },
-            '& .MuiDrawer-paper': { 
-              boxSizing: 'border-box', 
-              width: DRAWER_WIDTH, 
+            '& .MuiDrawer-paper': {
+              boxSizing: 'border-box',
+              width: DRAWER_WIDTH,
               border: 'none',
               borderRight: '1px solid',
-              borderColor: 'divider',
-            },
+              borderColor: 'divider'
+            }
           }}
           open
         >
@@ -186,23 +196,18 @@ export default function ManagerLayout() {
       {/* Main Content */}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
-        <AppBar 
-          position="sticky" 
+        <AppBar
+          position="sticky"
           elevation={0}
-          sx={{ 
-            bgcolor: 'background.paper', 
+          sx={{
+            bgcolor: 'background.paper',
             color: 'text.primary',
             borderBottom: '1px solid',
-            borderColor: 'divider',
+            borderColor: 'divider'
           }}
         >
           <Toolbar sx={{ minHeight: { xs: 64, sm: 70 } }}>
-            <IconButton
-              color="inherit"
-              edge="start"
-              onClick={handleDrawerToggle}
-              sx={{ mr: 2, display: { sm: 'none' } }}
-            >
+            <IconButton color="inherit" edge="start" onClick={handleDrawerToggle} sx={{ mr: 2, display: { sm: 'none' } }}>
               <MenuIcon />
             </IconButton>
 
@@ -225,30 +230,30 @@ export default function ManagerLayout() {
                   Manager
                 </Typography>
               </Box>
-              <Avatar 
-                src={user?.avatar} 
-                alt={user?.name} 
+              <Avatar
+                src={user?.avatar}
+                alt={user?.name}
                 onClick={handleMenu}
-                sx={{ 
-                  width: 40, 
+                sx={{
+                  width: 40,
                   height: 40,
                   cursor: 'pointer',
                   border: '2px solid',
-                  borderColor: 'primary.main',
+                  borderColor: 'primary.main'
                 }}
               />
             </Stack>
 
-            <Menu 
-              anchorEl={anchorEl} 
-              open={Boolean(anchorEl)} 
+            <Menu
+              anchorEl={anchorEl}
+              open={Boolean(anchorEl)}
               onClose={handleClose}
               PaperProps={{
                 sx: {
                   mt: 1.5,
                   minWidth: 200,
                   borderRadius: 3,
-                  boxShadow: 'var(--shadow-md)',
+                  boxShadow: 'var(--shadow-md)'
                 }
               }}
             >
@@ -270,10 +275,10 @@ export default function ManagerLayout() {
         </AppBar>
 
         {/* Content */}
-        <Container 
+        <Container
           maxWidth="xl"
-          sx={{ 
-            flex: 1, 
+          sx={{
+            flex: 1,
             py: { xs: 2, sm: 4 },
             px: { xs: 2, sm: 3 }
           }}
@@ -282,13 +287,13 @@ export default function ManagerLayout() {
         </Container>
 
         {/* Footer */}
-        <Box 
-          sx={{ 
-            py: 2.5, 
-            px: 3, 
+        <Box
+          sx={{
+            py: 2.5,
+            px: 3,
             bgcolor: 'background.paper',
-            borderTop: '1px solid', 
-            borderColor: 'divider',
+            borderTop: '1px solid',
+            borderColor: 'divider'
           }}
         >
           <Container maxWidth="xl">

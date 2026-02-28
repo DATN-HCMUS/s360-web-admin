@@ -36,11 +36,7 @@ export function WithRole({ children, allowedRoles, redirectTo }: WithRoleProps) 
  * HOC function to wrap components with role protection
  * Usage: export default withRole(MyComponent, ['admin']);
  */
-export function withRole<P extends object>(
-  Component: React.ComponentType<P>,
-  allowedRoles: UserRole[],
-  redirectTo = '/unauthorized'
-) {
+export function withRole<P extends object>(Component: React.ComponentType<P>, allowedRoles: UserRole[], redirectTo = '/unauthorized') {
   return function ProtectedComponent(props: P) {
     return (
       <WithRole allowedRoles={allowedRoles} redirectTo={redirectTo}>

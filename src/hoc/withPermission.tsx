@@ -15,25 +15,18 @@ interface WithPermissionProps {
 
 /**
  * HOC to conditionally render based on permissions
- * 
+ *
  * Usage:
  * 1. With specific permission:
  *    <WithPermission permission="users.create">...</WithPermission>
- * 
+ *
  * 2. With action + resource:
  *    <WithPermission action="delete" resource="posts">...</WithPermission>
- * 
+ *
  * 3. Hide instead of showing fallback:
  *    <WithPermission permission="users.delete" hideIfNoPermission>...</WithPermission>
  */
-export function WithPermission({
-  children,
-  permission,
-  action,
-  resource,
-  fallback,
-  hideIfNoPermission = false,
-}: WithPermissionProps) {
+export function WithPermission({ children, permission, action, resource, fallback, hideIfNoPermission = false }: WithPermissionProps) {
   const { hasPermission, can } = usePermissions();
 
   let hasAccess = false;
@@ -72,7 +65,7 @@ export function WithPermission({
             cursor: 'not-allowed',
             userSelect: 'none',
             gap: 0.5,
-            fontSize: '0.8rem',
+            fontSize: '0.8rem'
           }}
         >
           <LockOutlined sx={{ fontSize: '0.95rem' }} />

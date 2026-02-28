@@ -32,7 +32,17 @@ import useConfig from 'hooks/useConfig';
 // assets
 import { IconSettings, IconPlus } from '@tabler/icons-react';
 
-function CustomTabPanel({ children, value, index, ...other }: { children: ReactNode; value: number; index: number; [key: string]: unknown }) {
+function CustomTabPanel({
+  children,
+  value,
+  index,
+  ...other
+}: {
+  children: ReactNode;
+  value: number;
+  index: number;
+  [key: string]: unknown;
+}) {
   return (
     <div role="tabpanel" hidden={value !== index} id={`simple-tabpanel-${index}`} aria-labelledby={`simple-tab-${index}`} {...other}>
       <Activity mode={value === index ? 'visible' : 'hidden'}>
@@ -49,9 +59,9 @@ function ColorModeSection() {
   const current = mode ?? 'system';
 
   const options: { value: 'light' | 'system' | 'dark'; label: string; icon: React.ReactNode }[] = [
-    { value: 'light',  label: 'Light',  icon: <LightModeOutlinedIcon fontSize="small" /> },
+    { value: 'light', label: 'Light', icon: <LightModeOutlinedIcon fontSize="small" /> },
     { value: 'system', label: 'System', icon: <BrightnessAutoOutlinedIcon fontSize="small" /> },
-    { value: 'dark',   label: 'Dark',   icon: <DarkModeOutlinedIcon fontSize="small" /> },
+    { value: 'dark', label: 'Dark', icon: <DarkModeOutlinedIcon fontSize="small" /> }
   ];
 
   return (
@@ -70,7 +80,7 @@ function ColorModeSection() {
                 bgcolor: active ? alpha(theme.palette.primary.main, 0.12) : 'transparent',
                 color: active ? 'primary.main' : 'text.secondary',
                 borderColor: active ? 'primary.main' : 'divider',
-                '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) },
+                '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) }
               }}
             >
               {label}

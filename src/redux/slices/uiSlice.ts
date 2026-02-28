@@ -16,7 +16,7 @@ interface UIState {
 const initialState: UIState = {
   notifications: [],
   isModalOpen: false,
-  modalContent: null,
+  modalContent: null
 };
 
 const uiSlice = createSlice({
@@ -39,8 +39,8 @@ const uiSlice = createSlice({
     closeModal: (state) => {
       state.isModalOpen = false;
       state.modalContent = null;
-    },
-  },
+    }
+  }
 });
 
 export const { addNotification, removeNotification, clearNotifications, openModal, closeModal } = uiSlice.actions;

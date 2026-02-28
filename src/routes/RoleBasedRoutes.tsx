@@ -42,21 +42,21 @@ const RoleBasedRoutes: RouteObject = {
       children: [
         {
           index: true,
-          element: <AdminDashboard />,
+          element: <AdminDashboard />
         },
         {
           path: 'dashboard',
-          element: <AdminDashboard />,
+          element: <AdminDashboard />
         },
         {
           path: 'permission-demo',
-          element: <PermissionDemo />,
+          element: <PermissionDemo />
         },
         {
           path: '*',
-          element: <ComingSoon />,
-        },
-      ],
+          element: <ComingSoon />
+        }
+      ]
     },
 
     // ==================== MANAGER ROUTES (ManagerLayout) ====================
@@ -70,33 +70,33 @@ const RoleBasedRoutes: RouteObject = {
       children: [
         {
           index: true,
-          element: <ManagerDashboard />,
+          element: <ManagerDashboard />
         },
         {
           path: 'dashboard',
-          element: <ManagerDashboard />,
+          element: <ManagerDashboard />
         },
         {
           path: 'team',
-          element: <ManagerTeam />,
+          element: <ManagerTeam />
         },
         {
           path: 'content',
-          element: <ManagerAnalytics />, // Reuse analytics or create separate page
+          element: <ManagerAnalytics /> // Reuse analytics or create separate page
         },
         {
           path: 'analytics',
-          element: <ManagerAnalytics />,
+          element: <ManagerAnalytics />
         },
         {
           path: 'permission-demo',
-          element: <PermissionDemo />,
+          element: <PermissionDemo />
         },
         {
           path: '*',
-          element: <ComingSoon />,
-        },
-      ],
+          element: <ComingSoon />
+        }
+      ]
     },
 
     // ==================== MODERATOR ROUTES (ModLayout) ====================
@@ -110,33 +110,33 @@ const RoleBasedRoutes: RouteObject = {
       children: [
         {
           index: true,
-          element: <ModDashboard />,
+          element: <ModDashboard />
         },
         {
           path: 'dashboard',
-          element: <ModDashboard />,
+          element: <ModDashboard />
         },
         {
           path: 'posts', // The "Queue" of posts
-          element: <ModQueue />,
+          element: <ModQueue />
         },
         {
           path: 'comments',
-          element: <ModDashboard />, // Fallback
+          element: <ModDashboard /> // Fallback
         },
         {
           path: 'reports',
-          element: <ModQueue />, // Reuse Queue for reports
+          element: <ModQueue /> // Reuse Queue for reports
         },
         {
           path: 'permission-demo',
-          element: <PermissionDemo />,
+          element: <PermissionDemo />
         },
         {
           path: '*',
-          element: <ComingSoon />,
-        },
-      ],
+          element: <ComingSoon />
+        }
+      ]
     },
 
     // ==================== SHARED ROUTES (Multiple Roles) ====================
@@ -146,9 +146,9 @@ const RoleBasedRoutes: RouteObject = {
         <WithRole allowedRoles={['admin', 'manager', 'mod']}>
           <PermissionDemo />
         </WithRole>
-      ),
-    },
-  ],
+      )
+    }
+  ]
 };
 
 export default RoleBasedRoutes;

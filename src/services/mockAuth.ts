@@ -1,4 +1,4 @@
-import type { User, Permission } from 'types';
+import type { User } from 'types';
 import { getDefaultPermissions } from 'config/roles';
 
 // ==============================|| MOCK USERS DATABASE ||============================== //
@@ -20,8 +20,8 @@ export const MOCK_USERS: MockUser[] = [
       role: 'admin',
       permissions: getDefaultPermissions('admin'),
       avatar: 'https://i.pravatar.cc/150?img=1',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   {
     email: 'manager@example.com',
@@ -33,11 +33,11 @@ export const MOCK_USERS: MockUser[] = [
       role: 'manager',
       permissions: [
         ...getDefaultPermissions('manager'),
-        'users.create', // Extra permission
+        'users.create' // Extra permission
       ],
       avatar: 'https://i.pravatar.cc/150?img=2',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   {
     email: 'mod@example.com',
@@ -49,8 +49,8 @@ export const MOCK_USERS: MockUser[] = [
       role: 'mod',
       permissions: getDefaultPermissions('mod'),
       avatar: 'https://i.pravatar.cc/150?img=3',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   {
     email: 'user@example.com',
@@ -62,8 +62,8 @@ export const MOCK_USERS: MockUser[] = [
       role: 'user',
       permissions: getDefaultPermissions('user'),
       avatar: 'https://i.pravatar.cc/150?img=4',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   // Demo: Same role (manager), different permissions
   {
@@ -78,12 +78,12 @@ export const MOCK_USERS: MockUser[] = [
         'users.read',
         'posts.read',
         'posts.create',
-        'posts.update',
+        'posts.update'
         // No users.create, users.delete, or settings.manage
       ],
       avatar: 'https://i.pravatar.cc/150?img=5',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   {
     email: 'manager-full@example.com',
@@ -97,12 +97,12 @@ export const MOCK_USERS: MockUser[] = [
         ...getDefaultPermissions('manager'),
         'users.create',
         'users.delete',
-        'settings.manage',
+        'settings.manage'
         // Extra powerful permissions
       ],
       avatar: 'https://i.pravatar.cc/150?img=6',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   // Demo: Same role (mod), different permissions
   {
@@ -116,12 +116,12 @@ export const MOCK_USERS: MockUser[] = [
       permissions: [
         'posts.read',
         'comments.read',
-        'comments.moderate',
+        'comments.moderate'
         // Can only moderate, not delete
       ],
       avatar: 'https://i.pravatar.cc/150?img=7',
-      createdAt: new Date().toISOString(),
-    },
+      createdAt: new Date().toISOString()
+    }
   },
   {
     email: 'mod-senior@example.com',
@@ -135,12 +135,12 @@ export const MOCK_USERS: MockUser[] = [
         ...getDefaultPermissions('mod'),
         'posts.delete',
         'comments.delete',
-        'users.update', // Can edit user profiles
+        'users.update' // Can edit user profiles
       ],
       avatar: 'https://i.pravatar.cc/150?img=8',
-      createdAt: new Date().toISOString(),
-    },
-  },
+      createdAt: new Date().toISOString()
+    }
+  }
 ];
 
 // ==============================|| MOCK AUTH SERVICE ||============================== //
@@ -163,7 +163,7 @@ export const mockLogin = async (email: string, password: string): Promise<{ user
 
   return {
     user: mockUser.user,
-    token,
+    token
   };
 };
 

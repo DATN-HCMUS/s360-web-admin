@@ -69,7 +69,11 @@ export default function TotalIncomeLightCard({ isLoading, total, icon, label }) 
                 <ListItemText
                   sx={{ py: 0, mt: 0.45, mb: 0.45 }}
                   primary={<Typography variant="h4">${total}k</Typography>}
-                  secondary={<Typography variant="subtitle2" sx={{ color: 'text.secondary', mt: 0.5 }}>{label}</Typography>}
+                  secondary={
+                    <Typography variant="subtitle2" sx={{ color: 'text.secondary', mt: 0.5 }}>
+                      {label}
+                    </Typography>
+                  }
                 />
               </ListItem>
             </List>

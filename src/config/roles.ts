@@ -15,8 +15,8 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
       'reports.manage',
       'settings.manage',
       'analytics.manage',
-      'dashboard.manage',
-    ],
+      'dashboard.manage'
+    ]
   },
   manager: {
     role: 'manager',
@@ -29,44 +29,27 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
       'comments.manage',
       'reports.read',
       'analytics.read',
-      'dashboard.read',
-    ],
+      'dashboard.read'
+    ]
   },
   mod: {
     role: 'mod',
     displayName: 'Moderator',
     routePrefix: '/mod',
-    defaultPermissions: [
-      'posts.read',
-      'posts.update',
-      'posts.delete',
-      'comments.manage',
-      'reports.read',
-      'dashboard.read',
-    ],
+    defaultPermissions: ['posts.read', 'posts.update', 'posts.delete', 'comments.manage', 'reports.read', 'dashboard.read']
   },
   user: {
     role: 'user',
     displayName: 'User',
     routePrefix: '/user',
-    defaultPermissions: [
-      'posts.read',
-      'posts.create',
-      'comments.create',
-      'comments.read',
-      'dashboard.read',
-    ],
+    defaultPermissions: ['posts.read', 'posts.create', 'comments.create', 'comments.read', 'dashboard.read']
   },
   viewer: {
     role: 'viewer',
     displayName: 'Viewer',
     routePrefix: '/viewer',
-    defaultPermissions: [
-      'posts.read',
-      'comments.read',
-      'dashboard.read',
-    ],
-  },
+    defaultPermissions: ['posts.read', 'comments.read', 'dashboard.read']
+  }
 };
 
 // Helper function to get route prefix by role

@@ -1,18 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  Card,
-  TextField,
-  Typography,
-  Alert,
-  Stack,
-  Avatar,
-  Chip,
-  Divider,
-  Paper,
-} from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Alert, Stack, Avatar, Chip, Divider, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { LoginRounded, PersonOutlined, LockOutlined } from '@mui/icons-material';
 import { useAuth } from 'hooks/useAuth';
@@ -22,7 +10,7 @@ import { MOCK_USERS } from 'services/mockAuth';
 const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'default'> = {
   admin: 'error',
   manager: 'primary',
-  mod: 'secondary',
+  mod: 'secondary'
 };
 
 export default function LoginPage() {
@@ -32,9 +20,9 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-    setValue,
+    setValue
   } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginSchema)
   });
 
   const onSubmit = (data: LoginInput) => {
@@ -54,12 +42,11 @@ export default function LoginPage() {
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
-        p: { xs: 2, md: 4 },
+        p: { xs: 2, md: 4 }
       }}
     >
       <Box sx={{ maxWidth: 960, width: '100%' }}>
         <Box sx={{ display: 'flex', gap: 3, alignItems: 'stretch', flexDirection: { xs: 'column', md: 'row' } }}>
-
           {/* ── Left: Login Form Card ── */}
           <Card
             elevation={2}
@@ -68,7 +55,7 @@ export default function LoginPage() {
               width: { xs: '100%', md: 380 },
               display: 'flex',
               flexDirection: 'column',
-              overflow: 'hidden',
+              overflow: 'hidden'
             }}
           >
             {/* Gradient hero banner */}
@@ -80,7 +67,7 @@ export default function LoginPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 1.5,
+                gap: 1.5
               })}
             >
               <Box
@@ -91,7 +78,7 @@ export default function LoginPage() {
                   bgcolor: alpha(theme.palette.common.white, 0.15),
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  justifyContent: 'center'
                 })}
               >
                 <LoginRounded sx={{ color: 'common.white', fontSize: 28 }} />
@@ -120,10 +107,8 @@ export default function LoginPage() {
                     autoComplete="email"
                     slotProps={{
                       input: {
-                        startAdornment: (
-                          <PersonOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
-                        ),
-                      },
+                        startAdornment: <PersonOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
+                      }
                     }}
                   />
 
@@ -137,10 +122,8 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     slotProps={{
                       input: {
-                        startAdornment: (
-                          <LockOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
-                        ),
-                      },
+                        startAdornment: <LockOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
+                      }
                     }}
                   />
 
@@ -168,11 +151,13 @@ export default function LoginPage() {
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
-              overflow: 'hidden',
+              overflow: 'hidden'
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h5" fontWeight={600}>Demo Accounts</Typography>
+              <Typography variant="h5" fontWeight={600}>
+                Demo Accounts
+              </Typography>
               <Chip label="Dev Only" color="default" size="small" variant="outlined" />
             </Box>
 
@@ -197,18 +182,16 @@ export default function LoginPage() {
                       borderColor: 'primary.main',
                       bgcolor: alpha(theme.palette.primary.main, 0.04),
                       transform: 'translateY(-1px)',
-                      boxShadow: theme.shadows[2],
-                    },
+                      boxShadow: theme.shadows[2]
+                    }
                   })}
                 >
                   <Stack direction="row" spacing={1.5} alignItems="center">
-                    <Avatar
-                      src={mockUser.user.avatar}
-                      alt={mockUser.user.name}
-                      sx={{ width: 40, height: 40 }}
-                    />
+                    <Avatar src={mockUser.user.avatar} alt={mockUser.user.name} sx={{ width: 40, height: 40 }} />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography variant="subtitle2" noWrap>{mockUser.user.name}</Typography>
+                      <Typography variant="subtitle2" noWrap>
+                        {mockUser.user.name}
+                      </Typography>
                       <Typography variant="caption" color="text.secondary" noWrap display="block">
                         {mockUser.email}
                       </Typography>
@@ -234,12 +217,10 @@ export default function LoginPage() {
 
             <Alert severity="warning" icon={false} sx={{ py: 0.75 }}>
               <Typography variant="caption">
-                <strong>Note:</strong> Mock only. Set <code>USE_MOCK = false</code> in{' '}
-                <code>services/authService.ts</code> for production.
+                <strong>Note:</strong> Mock only. Set <code>USE_MOCK = false</code> in <code>services/authService.ts</code> for production.
               </Typography>
             </Alert>
           </Paper>
-
         </Box>
       </Box>
     </Box>
