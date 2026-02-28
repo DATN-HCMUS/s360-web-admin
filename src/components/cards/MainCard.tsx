@@ -1,4 +1,4 @@
-import React, { Ref } from 'react';
+import React from 'react';
 
 // material-ui
 import Card, { CardProps } from '@mui/material/Card';
@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import { SxProps } from '@mui/material';
+import { SxProps, Theme } from '@mui/material';
 
 // constant
 const headerStyle = {
@@ -51,7 +51,7 @@ const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
       <Card
         ref={ref}
         {...others}
-        sx={(theme: any) => ({
+        sx={(theme: Theme) => ({
           border: border ? '1px solid' : 'none',
           borderColor: 'divider',
           ':hover': {
