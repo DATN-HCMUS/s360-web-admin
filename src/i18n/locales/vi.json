@@ -1,0 +1,59 @@
+{
+  "app": {
+    "title": "Bảng Điều Khiển",
+    "description": "Quản lý ứng dụng của bạn"
+  },
+  "nav": {
+    "dashboard": "Trang Chủ",
+    "users": "Người Dùng",
+    "settings": "Cài Đặt",
+    "logout": "Đăng Xuất"
+  },
+  "auth": {
+    "login": "Đăng Nhập",
+    "register": "Đăng Ký",
+    "email": "Email",
+    "password": "Mật Khẩu",
+    "confirmPassword": "Xác Nhận Mật Khẩu",
+    "forgotPassword": "Quên Mật Khẩu?",
+    "loginButton": "Đăng Nhập",
+    "registerButton": "Đăng Ký",
+    "welcomeBack": "Chào Mừng Trở Lại!",
+    "createAccount": "Tạo Tài Khoản"
+  },
+  "user": {
+    "name": "Tên",
+    "email": "Email",
+    "role": "Vai Trò",
+    "createdAt": "Ngày Tạo",
+    "actions": "Thao Tác",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "save": "Lưu",
+    "cancel": "Hủy"
+  },
+  "common": {
+    "search": "Tìm Kiếm",
+    "filter": "Lọc",
+    "add": "Thêm",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "submit": "Gửi",
+    "loading": "Đang Tải...",
+    "noData": "Không có dữ liệu",
+    "success": "Thành Công",
+    "error": "Lỗi",
+    "confirm": "Xác Nhận",
+    "yes": "Có",
+    "no": "Không"
+  },
+  "validation": {
+    "required": "Trường này là bắt buộc",
+    "email": "Vui lòng nhập email hợp lệ",
+    "minLength": "Tối thiểu {{count}} ký tự",
+    "maxLength": "Tối đa {{count}} ký tự",
+    "passwordMismatch": "Mật khẩu không khớp"
+  }
+}
