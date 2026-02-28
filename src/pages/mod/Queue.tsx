@@ -18,7 +18,7 @@ export default function Queue() {
           <Card key={post.id} variant="outlined">
             <CardContent>
               <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} sm={8}>
+                <Grid size={{ xs: 12, sm: 8 }}>
                   <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
                     <Avatar>{post.user.charAt(0)}</Avatar>
                     <Typography variant="subtitle1">{post.user}</Typography>
@@ -29,7 +29,7 @@ export default function Queue() {
                   </Stack>
                   <Typography variant="body1">{post.content}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <Stack direction="row" spacing={1} justifyContent="flex-end">
                     <Button variant="contained" color="success" startIcon={<ThumbUpIcon />}>
                       Approve

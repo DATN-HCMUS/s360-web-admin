@@ -41,7 +41,7 @@ export default function TotalGrowthBarChart({ isLoading }) {
   } = useConfig();
 
   const [value, setValue] = useState('today');
-  const [chartOptions, setChartOptions] = useState(barChartOptions);
+  const [chartOptions, setChartOptions] = useState<any>(barChartOptions);
 
   const textPrimary = theme.vars.palette.text.primary;
   const divider = theme.vars.palette.divider;
@@ -57,7 +57,7 @@ export default function TotalGrowthBarChart({ isLoading }) {
       chart: { ...barChartOptions.chart, fontFamily: fontFamily },
       colors: [primary200, primaryDark, secondaryMain, grey500],
       xaxis: { ...barChartOptions.xaxis, labels: { style: { colors: textPrimary } } },
-      yaxis: { ...barChartOptions.yaxis, labels: { style: { colors: textPrimary } } },
+      yaxis: { ...(barChartOptions as any).yaxis, labels: { style: { colors: textPrimary } } },
       grid: { borderColor: divider },
       tooltip: { theme: 'light' },
       legend: { ...(barChartOptions.legend ?? {}), labels: { ...(barChartOptions.legend?.labels ?? {}), colors: grey500 } }

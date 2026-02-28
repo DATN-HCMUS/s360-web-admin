@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import MuiInputLabel from '@mui/material/InputLabel';
 
-const BInputLabel = styled((props) => <MuiInputLabel {...props} />, {
+const BInputLabel = styled((props: any) => <MuiInputLabel {...props} />, {
   shouldForwardProp: (prop) => prop !== 'horizontal'
-})(({ theme, horizontal }) => ({
+})(({ theme, horizontal }: any) => ({
   color: theme.vars.palette.text.primary,
   fontWeight: 500,
   marginBottom: horizontal ? 0 : 8

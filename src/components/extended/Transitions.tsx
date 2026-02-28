@@ -8,7 +8,7 @@ import Slide from '@mui/material/Slide';
 import Zoom from '@mui/material/Zoom';
 import Box from '@mui/material/Box';
 
-export default function Transitions({ children, position = 'top-left', sx, type = 'grow', direction = 'up', ...others }) {
+export default function Transitions({ children, position = 'top-left', sx, type = 'grow', direction = 'up' as 'up' | 'down' | 'left' | 'right', ...others }) {
   let positionSX = {
     transformOrigin: '0 0 0'
   };

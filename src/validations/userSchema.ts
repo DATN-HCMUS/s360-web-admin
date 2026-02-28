@@ -4,9 +4,7 @@ import { z } from 'zod';
 export const userSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(50, 'Name is too long'),
   email: z.string().email('Invalid email address'),
-  role: z.enum(['admin', 'mod', 'user'], {
-    errorMap: () => ({ message: 'Invalid role' })
-  })
+  role: z.enum(['admin', 'mod', 'user'], { message: 'Invalid role' })
 });
 
 export type UserInput = z.infer<typeof userSchema>;

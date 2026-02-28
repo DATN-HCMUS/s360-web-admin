@@ -27,7 +27,7 @@ import Logo from 'components/Logo';
 import { IconBook, IconCreditCard, IconDashboard, IconHome2 } from '@tabler/icons-react';
 import MenuIcon from '@mui/icons-material/Menu';
 
-function ElevationScroll({ children, window }) {
+function ElevationScroll({ children, window = undefined }) {
   const theme = useTheme();
   const trigger = useScrollTrigger({
     disableHysteresis: true,
@@ -39,7 +39,7 @@ function ElevationScroll({ children, window }) {
     elevation: trigger ? 1 : 0,
     style: {
       backgroundColor: theme.vars.palette.background.default,
-      color: theme.vars.palette.text.dark
+      color: (theme.vars.palette.text as any).dark
     }
   });
 }

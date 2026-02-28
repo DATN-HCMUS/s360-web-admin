@@ -194,7 +194,7 @@ export default function PermissionDemo() {
                 {[
                   {
                     label: 'Users Resource',
-                    resource: 'users',
+                    resource: 'users' as const,
                     methods: [
                       { fn: canCreate, name: 'canCreate' },
                       { fn: canRead, name: 'canRead' },
@@ -205,7 +205,7 @@ export default function PermissionDemo() {
                   },
                   {
                     label: 'Posts Resource',
-                    resource: 'posts',
+                    resource: 'posts' as const,
                     methods: [
                       { fn: canCreate, name: 'canCreate' },
                       { fn: canRead, name: 'canRead' },

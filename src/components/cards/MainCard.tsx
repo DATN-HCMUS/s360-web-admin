@@ -13,10 +13,9 @@ const headerStyle = {
   '& .MuiCardHeader-action': { mr: 0 }
 };
 
-interface MainCardProps extends Omit<CardProps, 'content'> {
+interface MainCardProps extends Omit<CardProps, 'content' | 'title'> {
   border?: boolean;
   boxShadow?: boolean;
-  children?: React.ReactNode;
   content?: boolean;
   contentClass?: string;
   contentSX?: SxProps;
@@ -24,9 +23,7 @@ interface MainCardProps extends Omit<CardProps, 'content'> {
   darkTitle?: boolean;
   secondary?: React.ReactNode;
   shadow?: string;
-  sx?: SxProps;
   title?: React.ReactNode | string;
-  ref?: Ref<HTMLDivElement>;
 }
 
 const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
