@@ -65,6 +65,19 @@ export const MOCK_USERS: MockUser[] = [
       createdAt: new Date().toISOString()
     }
   },
+  {
+    email: 'hr@example.com',
+    password: 'hr1234',
+    user: {
+      id: '9',
+      name: 'HR User',
+      email: 'hr@example.com',
+      role: 'hr',
+      permissions: getDefaultPermissions('hr'),
+      avatar: 'https://i.pravatar.cc/150?img=9',
+      createdAt: new Date().toISOString()
+    }
+  },
   // Demo: Same role (manager), different permissions
   {
     email: 'manager-limited@example.com',

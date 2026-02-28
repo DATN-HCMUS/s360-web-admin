@@ -6,12 +6,22 @@ import ErrorBoundary from './ErrorBoundary';
 
 // Role-specific Layouts
 import AdminLayout from 'layout/AdminLayout';
+import HRLayout from 'layout/HRLayout';
 import ManagerLayout from 'layout/ManagerLayout';
 import ModLayout from 'layout/ModLayout';
 
 // Admin Pages
 const AdminDashboard = Loadable(lazy(() => import('pages/admin/Dashboard')));
 const PermissionDemo = Loadable(lazy(() => import('pages/admin/PermissionDemo')));
+
+// HR Pages
+const HRDashboard = Loadable(lazy(() => import('pages/hr/Dashboard')));
+const HRJobs = Loadable(lazy(() => import('pages/hr/Jobs')));
+const HRScholarships = Loadable(lazy(() => import('pages/hr/Scholarships')));
+const HRCandidates = Loadable(lazy(() => import('pages/hr/Candidates')));
+const HREvents = Loadable(lazy(() => import('pages/hr/Events')));
+const HRInterviews = Loadable(lazy(() => import('pages/hr/Interviews')));
+const HRReviews = Loadable(lazy(() => import('pages/hr/Reviews')));
 
 // Manager Pages
 const ManagerDashboard = Loadable(lazy(() => import('pages/manager/Dashboard')));
@@ -51,6 +61,54 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'permission-demo',
           element: <PermissionDemo />
+        },
+        {
+          path: '*',
+          element: <ComingSoon />
+        }
+      ]
+    },
+
+    // ==================== HR ROUTES (HRLayout) ====================
+    {
+      path: '/hr',
+      element: (
+        <WithRole allowedRoles={['hr']}>
+          <HRLayout />
+        </WithRole>
+      ),
+      children: [
+        {
+          index: true,
+          element: <HRDashboard />
+        },
+        {
+          path: 'dashboard',
+          element: <HRDashboard />
+        },
+        {
+          path: 'jobs',
+          element: <HRJobs />
+        },
+        {
+          path: 'scholarships',
+          element: <HRScholarships />
+        },
+        {
+          path: 'candidates',
+          element: <HRCandidates />
+        },
+        {
+          path: 'events',
+          element: <HREvents />
+        },
+        {
+          path: 'interviews',
+          element: <HRInterviews />
+        },
+        {
+          path: 'reviews',
+          element: <HRReviews />
         },
         {
           path: '*',

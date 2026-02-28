@@ -32,6 +32,12 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
       'dashboard.read'
     ]
   },
+  hr: {
+    role: 'hr',
+    displayName: 'HR',
+    routePrefix: '/hr',
+    defaultPermissions: ['users.read', 'users.create', 'users.update', 'posts.manage', 'reports.read', 'analytics.read', 'dashboard.read']
+  },
   mod: {
     role: 'mod',
     displayName: 'Moderator',

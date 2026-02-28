@@ -1,7 +1,7 @@
 // ==============================|| COMMON TYPES ||============================== //
 
 // Định nghĩa các role trong hệ thống
-export type UserRole = 'admin' | 'mod' | 'manager' | 'user' | 'viewer';
+export type UserRole = 'admin' | 'hr' | 'mod' | 'manager' | 'user' | 'viewer';
 
 // Định nghĩa các permission actions
 export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'manage' | 'moderate';
