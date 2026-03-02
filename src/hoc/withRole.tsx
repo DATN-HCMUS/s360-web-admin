@@ -15,17 +15,20 @@ interface WithRoleProps {
  * Usage: <WithRole allowedRoles={['admin', 'mod']}>...</WithRole>
  */
 export function WithRole({ children, allowedRoles, redirectTo }: WithRoleProps) {
-  const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+  // Use adminAuth for the admin panel routes
+  const { role, isAuthenticated } = useAppSelector((state) => state.adminAuth);
 
   // Not logged in → redirect to login
-  if (!isAuthenticated || !user) {
+  if (!isAuthenticated || !role) {
     return <Navigate to="/auth/login" replace />;
   }
 
+  const currentRole = role.toLowerCase() as UserRole;
+
   // Check if user's role is allowed
-  if (!allowedRoles.includes(user.role)) {
+  if (!allowedRoles.includes(currentRole)) {
     // Redirect to user's own dashboard based on their role
-    const userDashboard = redirectTo || getRoutePrefix(user.role);
+    const userDashboard = redirectTo || getRoutePrefix(currentRole);
     return <Navigate to={userDashboard} replace />;
   }
 

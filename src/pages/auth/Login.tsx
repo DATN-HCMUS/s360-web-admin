@@ -1,38 +1,74 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Alert, Stack, Avatar, Chip, Divider, Paper } from '@mui/material';
+import {
+  Box,
+  Button,
+  Card,
+  TextField,
+  Typography,
+  Stack,
+  Divider,
+  InputAdornment,
+  IconButton,
+  Avatar,
+  Chip,
+  Paper,
+  Alert,
+  Collapse
+} from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { LoginRounded, PersonOutlined, LockOutlined } from '@mui/icons-material';
-import { useAuth } from 'hooks/useAuth';
-import { loginSchema, type LoginInput } from 'validations';
+import {
+  AdminPanelSettingsRounded,
+  EmailOutlined,
+  LockOutlined,
+  Visibility,
+  VisibilityOff,
+  BugReportOutlined,
+  ExpandMore,
+  ExpandLess
+} from '@mui/icons-material';
+import { useAdminAuth } from 'hooks/useAdminAuth';
+import { adminLoginSchema, type AdminLoginInput } from 'validations';
 import { MOCK_USERS } from 'services/mockAuth';
 
-const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'default'> = {
+const IS_DEV = import.meta.env.DEV;
+
+const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'warning' | 'default'> = {
   admin: 'error',
   manager: 'primary',
+  hr: 'warning',
   mod: 'secondary'
 };
 
 export default function LoginPage() {
-  const { login, isLoginLoading } = useAuth();
+  const { t } = useTranslation();
+  const { adminLogin, isLoginLoading } = useAdminAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDevPanel, setShowDevPanel] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    setValue
-  } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema)
+    setValue,
+    formState: { errors }
+  } = useForm<AdminLoginInput>({
+    resolver: zodResolver(adminLoginSchema)
   });
 
-  const onSubmit = (data: LoginInput) => {
-    login(data);
+  const onSubmit = (data: AdminLoginInput) => {
+    adminLogin(data);
   };
 
-  const quickLogin = (email: string, password: string) => {
+  const quickFill = (email: string, password: string) => {
     setValue('email', email);
     setValue('password', password);
   };
+
+  // Only show unique roles in dev panel (skip duplicates like manager-limited etc.)
+  const devAccounts = IS_DEV ? MOCK_USERS.filter((u) => ['admin', 'hr', 'manager', 'mod', 'user'].includes(u.user.role)).slice(0, 5) : [];
 
   return (
     <Box
@@ -42,185 +78,229 @@ export default function LoginPage() {
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
+        background: (theme) =>
+          `radial-gradient(ellipse at 60% 0%, ${alpha(theme.palette.primary.dark, 0.14)} 0%, transparent 60%),
+           radial-gradient(ellipse at 10% 100%, ${alpha(theme.palette.secondary.dark, 0.1)} 0%, transparent 55%)`,
         p: { xs: 2, md: 4 }
       }}
     >
-      <Box sx={{ maxWidth: 960, width: '100%' }}>
-        <Box sx={{ display: 'flex', gap: 3, alignItems: 'stretch', flexDirection: { xs: 'column', md: 'row' } }}>
-          {/* ── Left: Login Form Card ── */}
-          <Card
-            elevation={2}
-            sx={{
-              flex: '0 0 auto',
-              width: { xs: '100%', md: 380 },
+      <Box sx={{ maxWidth: 440, width: '100%' }}>
+        {/* Badge */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+          <Chip
+            icon={<AdminPanelSettingsRounded sx={{ fontSize: '1rem !important' }} />}
+            label={t('auth.adminPortal')}
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
+          />
+        </Box>
+
+        <Card elevation={3} sx={{ overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          {/* ── Gradient Header ── */}
+          <Box
+            sx={(theme) => ({
+              background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, ${theme.palette.secondary.main} 100%)`,
+              py: 4.5,
+              px: 3,
               display: 'flex',
               flexDirection: 'column',
-              overflow: 'hidden'
-            }}
+              alignItems: 'center',
+              gap: 1.5,
+              position: 'relative',
+              overflow: 'hidden',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: -40,
+                right: -40,
+                width: 160,
+                height: 160,
+                borderRadius: '50%',
+                bgcolor: alpha(theme.palette.common.white, 0.06)
+              }
+            })}
           >
-            {/* Gradient hero banner */}
             <Box
               sx={(theme) => ({
-                background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-                py: 4,
-                px: 3,
+                width: 64,
+                height: 64,
+                borderRadius: '50%',
+                bgcolor: alpha(theme.palette.common.white, 0.18),
                 display: 'flex',
-                flexDirection: 'column',
                 alignItems: 'center',
-                gap: 1.5
+                justifyContent: 'center',
+                border: `1.5px solid ${alpha(theme.palette.common.white, 0.25)}`,
+                zIndex: 1
               })}
             >
-              <Box
-                sx={(theme) => ({
-                  width: 56,
-                  height: 56,
-                  borderRadius: '50%',
-                  bgcolor: alpha(theme.palette.common.white, 0.15),
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                })}
-              >
-                <LoginRounded sx={{ color: 'common.white', fontSize: 28 }} />
-              </Box>
-              <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700 }}>
-                  Welcome Back
-                </Typography>
-                <Typography variant="body2" sx={{ color: alpha('#fff', 0.75), mt: 0.5 }}>
-                  Sign in to continue to your dashboard
-                </Typography>
-              </Box>
+              <AdminPanelSettingsRounded sx={{ color: 'common.white', fontSize: 30 }} />
             </Box>
-
-            {/* Form */}
-            <Box sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-                <Stack spacing={2.5}>
-                  <TextField
-                    {...register('email')}
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    error={!!errors.email}
-                    helperText={errors.email?.message}
-                    autoComplete="email"
-                    slotProps={{
-                      input: {
-                        startAdornment: <PersonOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
-                      }
-                    }}
-                  />
-
-                  <TextField
-                    {...register('password')}
-                    label="Password"
-                    type="password"
-                    fullWidth
-                    error={!!errors.password}
-                    helperText={errors.password?.message}
-                    autoComplete="current-password"
-                    slotProps={{
-                      input: {
-                        startAdornment: <LockOutlined sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} />
-                      }
-                    }}
-                  />
-
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    fullWidth
-                    disabled={isLoginLoading}
-                    sx={{ py: 1.25, fontWeight: 600, letterSpacing: 0.5 }}
-                  >
-                    {isLoginLoading ? 'Signing In…' : 'Sign In'}
-                  </Button>
-                </Stack>
-              </Box>
-            </Box>
-          </Card>
-
-          {/* ── Right: Demo Accounts ── */}
-          <Paper
-            elevation={2}
-            sx={{
-              flex: 1,
-              p: 3,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 2,
-              overflow: 'hidden'
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h5" fontWeight={600}>
-                Demo Accounts
+            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+              <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
+                {t('auth.welcomeBack')}
               </Typography>
-              <Chip label="Dev Only" color="default" size="small" variant="outlined" />
+              <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
+                {t('auth.portalSubtitle')}
+              </Typography>
             </Box>
+          </Box>
 
-            <Alert severity="info" sx={{ py: 0.75 }}>
-              Click any account to auto-fill credentials, then click <strong>Sign In</strong>.
-            </Alert>
-
-            <Stack spacing={1.5} sx={{ flex: 1 }}>
-              {MOCK_USERS.map((mockUser) => (
-                <Paper
-                  key={mockUser.user.id}
-                  elevation={0}
-                  onClick={() => quickLogin(mockUser.email, mockUser.password)}
-                  sx={(theme) => ({
-                    p: 1.5,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                    transition: 'all 0.18s ease',
-                    '&:hover': {
-                      borderColor: 'primary.main',
-                      bgcolor: alpha(theme.palette.primary.main, 0.04),
-                      transform: 'translateY(-1px)',
-                      boxShadow: theme.shadows[2]
+          {/* ── Form ── */}
+          <Box sx={{ p: 4 }}>
+            <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+              <Stack spacing={2.5}>
+                <TextField
+                  {...register('email')}
+                  label={t('auth.email')}
+                  type="email"
+                  fullWidth
+                  autoFocus
+                  autoComplete="email"
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <EmailOutlined sx={{ color: 'text.secondary', fontSize: 20 }} />
+                        </InputAdornment>
+                      )
                     }
-                  })}
+                  }}
+                />
+
+                <TextField
+                  {...register('password')}
+                  label={t('auth.password')}
+                  type={showPassword ? 'text' : 'password'}
+                  fullWidth
+                  autoComplete="current-password"
+                  error={!!errors.password}
+                  helperText={errors.password?.message}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <LockOutlined sx={{ color: 'text.secondary', fontSize: 20 }} />
+                        </InputAdornment>
+                      ),
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            onClick={() => setShowPassword((v) => !v)}
+                            edge="end"
+                            size="small"
+                            aria-label="toggle password visibility"
+                          >
+                            {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                          </IconButton>
+                        </InputAdornment>
+                      )
+                    }
+                  }}
+                />
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  disabled={isLoginLoading}
+                  sx={{ py: 1.4, fontWeight: 700, letterSpacing: 0.5, borderRadius: 2 }}
                 >
-                  <Stack direction="row" spacing={1.5} alignItems="center">
-                    <Avatar src={mockUser.user.avatar} alt={mockUser.user.name} sx={{ width: 40, height: 40 }} />
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography variant="subtitle2" noWrap>
-                        {mockUser.user.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" noWrap display="block">
-                        {mockUser.email}
-                      </Typography>
-                    </Box>
-                    <Stack alignItems="flex-end" spacing={0.5}>
-                      <Chip
-                        label={mockUser.user.role.toUpperCase()}
-                        size="small"
-                        color={ROLE_COLOR[mockUser.user.role] ?? 'default'}
-                        variant="filled"
-                        sx={{ fontWeight: 700, minWidth: 72 }}
-                      />
-                      <Typography variant="caption" color="text.disabled">
-                        pw: {mockUser.password}
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                </Paper>
-              ))}
-            </Stack>
+                  {isLoginLoading ? t('auth.signingIn') : t('auth.loginButton')}
+                </Button>
+              </Stack>
+            </Box>
 
-            <Divider />
+            <Divider sx={{ my: 3 }} />
 
-            <Alert severity="warning" icon={false} sx={{ py: 0.75 }}>
-              <Typography variant="caption">
-                <strong>Note:</strong> Mock only. Set <code>USE_MOCK = false</code> in <code>services/authService.ts</code> for production.
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography variant="body2" color="text.secondary">
+                {t('auth.needAccount')}{' '}
+                <Link to="/auth/register" style={{ textDecoration: 'none' }}>
+                  <Typography
+                    component="span"
+                    variant="body2"
+                    color="primary.main"
+                    sx={{ fontWeight: 700, '&:hover': { textDecoration: 'underline' } }}
+                  >
+                    {t('auth.registerHere')}
+                  </Typography>
+                </Link>
               </Typography>
-            </Alert>
-          </Paper>
+            </Box>
+
+            {/* ── Dev panel (DEV only) ── */}
+            {IS_DEV && (
+              <Box sx={{ mt: 3 }}>
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  size="small"
+                  color="inherit"
+                  startIcon={<BugReportOutlined fontSize="small" />}
+                  endIcon={showDevPanel ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+                  onClick={() => setShowDevPanel((v) => !v)}
+                  sx={{ color: 'text.disabled', borderColor: 'divider', fontWeight: 500, fontSize: 12 }}
+                >
+                  {t('auth.devAccounts')}
+                </Button>
+
+                <Collapse in={showDevPanel}>
+                  <Alert severity="warning" sx={{ mt: 1.5, py: 0.5, fontSize: 11 }}>
+                    {t('auth.devWarning')}
+                  </Alert>
+                  <Stack spacing={1} sx={{ mt: 1.5 }}>
+                    {devAccounts.map((u) => (
+                      <Paper
+                        key={u.user.id}
+                        elevation={0}
+                        onClick={() => quickFill(u.email, u.password)}
+                        sx={(theme) => ({
+                          p: 1.25,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          borderRadius: 2,
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                          '&:hover': {
+                            borderColor: 'primary.main',
+                            bgcolor: alpha(theme.palette.primary.main, 0.04)
+                          }
+                        })}
+                      >
+                        <Stack direction="row" spacing={1.5} alignItems="center">
+                          <Avatar src={u.user.avatar} alt={u.user.name} sx={{ width: 32, height: 32 }} />
+                          <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography variant="caption" fontWeight={600} noWrap display="block">
+                              {u.user.name}
+                            </Typography>
+                            <Typography variant="caption" color="text.disabled" noWrap display="block">
+                              {u.email}
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label={u.user.role.toUpperCase()}
+                            size="small"
+                            color={ROLE_COLOR[u.user.role] ?? 'default'}
+                            sx={{ fontWeight: 700, fontSize: 10 }}
+                          />
+                        </Stack>
+                      </Paper>
+                    ))}
+                  </Stack>
+                </Collapse>
+              </Box>
+            )}
+          </Box>
+        </Card>
+
+        <Box sx={{ textAlign: 'center', mt: 3 }}>
+          <Typography variant="caption" color="text.disabled">
+            {t('auth.restrictedNotice')}
+          </Typography>
         </Box>
       </Box>
     </Box>

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Box,
   AppBar,
   Toolbar,
@@ -23,8 +23,8 @@ import { alpha } from '@mui/material/styles';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { Logout, Menu as MenuIcon, Dashboard, Group, BarChart, Settings, FolderOpen } from '@mui/icons-material';
-import { useAppSelector, useAppDispatch } from 'redux/hooks';
-import { logout } from 'redux/slices/authSlice';
+import { useAppSelector } from 'redux/hooks';
+import { useAdminAuth } from 'hooks/useAdminAuth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -32,8 +32,8 @@ const DRAWER_WIDTH = 280;
 export default function ManagerLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { adminLogout } = useAdminAuth();
+  const { role } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -46,7 +46,7 @@ export default function ManagerLayout() {
   };
 
   const handleLogout = () => {
-    dispatch(logout());
+    adminLogout();
     navigate('/auth/login');
   };
 
@@ -151,9 +151,9 @@ export default function ManagerLayout() {
             Active Role
           </Typography>
           <Typography variant="body2" fontWeight={600} sx={{ mt: 0.5 }}>
-            {user?.role.toUpperCase()}
+            {role?.toUpperCase()}
           </Typography>
-          <Chip label={`${user?.permissions.length} permissions`} size="small" sx={{ mt: 1, height: 20, fontSize: '0.7rem' }} />
+          <Chip label={`Admin permissions`} size="small" sx={{ mt: 1, height: 20, fontSize: '0.7rem' }} />
         </Paper>
       </Box>
     </Box>
@@ -224,15 +224,15 @@ export default function ManagerLayout() {
               <DarkModeToggle />
               <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' } }}>
                 <Typography variant="body2" fontWeight={600}>
-                  {user?.name}
+                  Manager Admin
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   Manager
                 </Typography>
               </Box>
               <Avatar
-                src={user?.avatar}
-                alt={user?.name}
+                src={''}
+                alt={'Manager Admin'}
                 onClick={handleMenu}
                 sx={{
                   width: 40,
@@ -241,7 +241,9 @@ export default function ManagerLayout() {
                   border: '2px solid',
                   borderColor: 'primary.main'
                 }}
-              />
+              >
+                {role?.charAt(0).toUpperCase() || 'M'}
+              </Avatar>
             </Stack>
 
             <Menu
