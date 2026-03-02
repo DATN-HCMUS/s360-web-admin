@@ -86,6 +86,9 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // Toggle true/false khi có API thật
 const USE_MOCK = true;
 
+// In-memory mock store để lưu thay đổi trong session
+let mockCompanyStore: CompanyProfile = { ...MOCK_COMPANY };
+
 // ==============================|| QUERY KEYS ||============================== //
 
 export const companyKeys = {
@@ -103,7 +106,7 @@ export const useMyCompany = () => {
     queryFn: async (): Promise<CompanyProfile> => {
       if (USE_MOCK) {
         await delay(600);
-        return MOCK_COMPANY;
+        return { ...mockCompanyStore };
       }
       const { data } = await apiClient.get('/companies/my-company');
       return data.data;
@@ -119,14 +122,27 @@ export const useUpdateCompanyProfile = () => {
     mutationFn: async (dto: UpdateCompanyProfileDto): Promise<CompanyProfile> => {
       if (USE_MOCK) {
         await delay(800);
-        // Merge mock data with updates
-        return { ...MOCK_COMPANY, ...dto } as CompanyProfile;
+        // Resolve jobIndustry from ID
+        const jobIndustry = dto.jobIndustryId
+          ? MOCK_JOB_INDUSTRIES.find((ind) => ind.id === dto.jobIndustryId) || mockCompanyStore.jobIndustry
+          : mockCompanyStore.jobIndustry;
+
+        // Merge updates into mock store (persist within session)
+        mockCompanyStore = {
+          ...mockCompanyStore,
+          ...dto,
+          jobIndustry,
+          updatedAt: new Date().toISOString()
+        } as CompanyProfile;
+
+        return { ...mockCompanyStore };
       }
       const { data } = await apiClient.patch('/companies/my-company', dto);
       return data.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: companyKeys.myCompany() });
+    onSuccess: (updatedCompany) => {
+      // Update cache ngay lập tức thay vì refetch
+      queryClient.setQueryData(companyKeys.myCompany(), updatedCompany);
     }
   });
 };

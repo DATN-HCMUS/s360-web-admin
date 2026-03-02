@@ -50,6 +50,7 @@ import {
   type CompanyProfile,
   type UpdateCompanyProfileDto
 } from 'services/companyService';
+import RichTextEditor from 'components/RichTextEditor';
 
 // ==============================|| SECTION CARD COMPONENT ||============================== //
 
@@ -216,7 +217,7 @@ const CompanyProfilePage = () => {
     if (company) {
       setFormData({
         name: company.name,
-        description: stripHtml(company.description || ''),
+        description: company.description || '',
         logoUrl: company.logoUrl || '',
         coverUrl: company.coverUrl || '',
         contactEmail: company.contactEmail || '',
@@ -260,7 +261,7 @@ const CompanyProfilePage = () => {
     if (company) {
       setFormData({
         name: company.name,
-        description: stripHtml(company.description || ''),
+        description: company.description || '',
         logoUrl: company.logoUrl || '',
         coverUrl: company.coverUrl || '',
         contactEmail: company.contactEmail || '',
@@ -388,6 +389,7 @@ const CompanyProfilePage = () => {
                   bgcolor: 'grey.100',
                   fontSize: 42,
                   fontWeight: 800,
+                  marginTop: 2,
                   color: 'primary.main',
                   boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.12)}`
                 }}
@@ -530,25 +532,38 @@ const CompanyProfilePage = () => {
             {/* About Section */}
             <SectionCard icon={<DescriptionIcon fontSize="small" />} title="Giới thiệu" subtitle="Mô tả chi tiết về công ty">
               {isEditing ? (
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={5}
-                  maxRows={12}
-                  value={formData.description || ''}
-                  onChange={(e) => handleFieldChange('description', e.target.value)}
+                <RichTextEditor
+                  content={formData.description || ''}
+                  onChange={(html) => handleFieldChange('description', html)}
                   placeholder="Mô tả về công ty của bạn..."
+                  minHeight={200}
+                  maxHeight={500}
+                />
+              ) : company.description ? (
+                <Box
                   sx={{
-                    '& .MuiOutlinedInput-root': { borderRadius: 3 }
+                    lineHeight: 1.8,
+                    color: 'text.secondary',
+                    '& p': { mb: 1.5 },
+                    '& h2': { fontSize: '1.3rem', fontWeight: 700, mt: 2, mb: 1, color: 'text.primary' },
+                    '& h3': { fontSize: '1.1rem', fontWeight: 600, mt: 1.5, mb: 0.75, color: 'text.primary' },
+                    '& ul, & ol': { pl: 3, mb: 1.5 },
+                    '& a': { color: 'primary.main', textDecoration: 'underline' },
+                    '& img': { maxWidth: '100%', borderRadius: 2, my: 1 },
+                    '& blockquote': {
+                      borderLeft: '3px solid',
+                      borderColor: 'primary.main',
+                      pl: 2,
+                      ml: 0,
+                      fontStyle: 'italic',
+                      color: 'text.disabled'
+                    }
                   }}
+                  dangerouslySetInnerHTML={{ __html: company.description }}
                 />
               ) : (
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  sx={{ whiteSpace: 'pre-line', lineHeight: 1.8 }}
-                >
-                  {stripHtml(company.description || '') || 'Chưa có mô tả'}
+                <Typography variant="body1" color="text.disabled">
+                  Chưa có mô tả
                 </Typography>
               )}
             </SectionCard>
