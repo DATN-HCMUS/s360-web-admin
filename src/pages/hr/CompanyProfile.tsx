@@ -45,7 +45,8 @@ import { gridSpacing } from 'config/constants';
 import {
   useMyCompany,
   useUpdateCompanyProfile,
-  MOCK_JOB_INDUSTRIES,
+  useJobIndustries,
+  useUploadCompanyImage,
   EMPLOYEE_COUNT_OPTIONS,
   type CompanyProfile,
   type UpdateCompanyProfileDto
@@ -203,6 +204,8 @@ const CompanyProfilePage = () => {
   const theme = useTheme();
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
+  const { data: industries = [] } = useJobIndustries();
+  const uploadImageMutation = useUploadCompanyImage();
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
@@ -246,6 +249,17 @@ const CompanyProfilePage = () => {
   const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
+
+  const handleUploadImage = async (field: 'logoUrl' | 'coverUrl', file: File) => {
+    try {
+      setSnackbar({ open: true, message: 'Đang tải ảnh lên...', severity: 'success' }); // Optional tracking
+      const url = await uploadImageMutation.mutateAsync(file);
+      handleFieldChange(field, url);
+      setSnackbar({ open: true, message: 'Tải ảnh lên thành công!', severity: 'success' });
+    } catch {
+      setSnackbar({ open: true, message: 'Lỗi khi tải ảnh lên. Vui lòng thử lại.', severity: 'error' });
+    }
+  };
 
   const handleSave = async () => {
     try {
@@ -327,8 +341,8 @@ const CompanyProfilePage = () => {
         <Box
           sx={{
             height: { xs: 160, sm: 200, md: 240 },
-            background: company.coverUrl
-              ? `url(${company.coverUrl}) center/cover no-repeat`
+            background: (isEditing ? formData.coverUrl : company.coverUrl)
+              ? `url(${isEditing ? formData.coverUrl : company.coverUrl}) center/cover no-repeat`
               : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.85)} 0%, ${alpha(theme.palette.secondary.main, 0.65)} 50%, ${alpha(theme.palette.primary.dark, 0.9)} 100%)`,
             position: 'relative',
             '&::after': {
@@ -357,6 +371,7 @@ const CompanyProfilePage = () => {
           {isEditing && (
             <Tooltip title="Thay đổi ảnh bìa">
               <IconButton
+                component="label"
                 sx={{
                   position: 'absolute',
                   top: 16,
@@ -369,6 +384,15 @@ const CompanyProfilePage = () => {
                 }}
               >
                 <CameraIcon />
+                <input
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleUploadImage('coverUrl', file);
+                  }}
+                />
               </IconButton>
             </Tooltip>
           )}
@@ -380,7 +404,7 @@ const CompanyProfilePage = () => {
             {/* Avatar / Logo */}
             <Box sx={{ position: 'relative' }}>
               <Avatar
-                src={company.logoUrl || undefined}
+                src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
                 sx={{
                   width: { xs: 96, sm: 112 },
                   height: { xs: 96, sm: 112 },
@@ -415,6 +439,7 @@ const CompanyProfilePage = () => {
                 <Tooltip title="Thay đổi logo">
                   <IconButton
                     size="small"
+                    component="label"
                     sx={{
                       position: 'absolute',
                       bottom: 0,
@@ -427,6 +452,15 @@ const CompanyProfilePage = () => {
                     }}
                   >
                     <CameraIcon sx={{ fontSize: 16 }} />
+                    <input
+                      type="file"
+                      hidden
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleUploadImage('logoUrl', file);
+                      }}
+                    />
                   </IconButton>
                 </Tooltip>
               )}
@@ -766,7 +800,7 @@ const CompanyProfilePage = () => {
                       label="Ngành nghề"
                       sx={{ borderRadius: 3 }}
                     >
-                      {MOCK_JOB_INDUSTRIES.map((ind) => (
+                      {industries.map((ind) => (
                         <MenuItem key={ind.id} value={ind.id}>
                           {ind.name}
                         </MenuItem>
@@ -802,12 +836,12 @@ const CompanyProfilePage = () => {
                 <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
                   <InfoRow icon={<BusinessIcon sx={{ fontSize: 20 }} />} label="Tên công ty" value={company.name} />
                   <InfoRow icon={<WorkIcon sx={{ fontSize: 20 }} />} label="Ngành nghề" value={company.jobIndustry?.name} />
-                  <InfoRow icon={<PeopleIcon sx={{ fontSize: 20 }} />} label="Quy mô" value={company.employeeCount ? `${company.employeeCount} nhân viên` : null} />
                   <InfoRow
-                    icon={<CalendarIcon sx={{ fontSize: 20 }} />}
-                    label="Ngày làm việc"
-                    value={company.workingDays}
+                    icon={<PeopleIcon sx={{ fontSize: 20 }} />}
+                    label="Quy mô"
+                    value={company.employeeCount ? `${company.employeeCount} nhân viên` : null}
                   />
+                  <InfoRow icon={<CalendarIcon sx={{ fontSize: 20 }} />} label="Ngày làm việc" value={company.workingDays} />
                 </Stack>
               )}
             </SectionCard>
@@ -868,17 +902,10 @@ const StatusItem = ({ label, completed }: { label: string; completed: boolean })
           transition: 'background-color 0.3s ease'
         }}
       />
-      <Typography
-        variant="body2"
-        fontWeight={500}
-        color={completed ? 'text.primary' : 'text.disabled'}
-        sx={{ flex: 1 }}
-      >
+      <Typography variant="body2" fontWeight={500} color={completed ? 'text.primary' : 'text.disabled'} sx={{ flex: 1 }}>
         {label}
       </Typography>
-      {completed && (
-        <VerifiedIcon sx={{ fontSize: 16, color: 'success.main' }} />
-      )}
+      {completed && <VerifiedIcon sx={{ fontSize: 16, color: 'success.main' }} />}
     </Stack>
   );
 };

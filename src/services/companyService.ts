@@ -84,7 +84,7 @@ const MOCK_COMPANY: CompanyProfile = {
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Toggle true/false khi có API thật
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // In-memory mock store để lưu thay đổi trong session
 let mockCompanyStore: CompanyProfile = { ...MOCK_COMPANY };
@@ -108,7 +108,7 @@ export const useMyCompany = () => {
         await delay(600);
         return { ...mockCompanyStore };
       }
-      const { data } = await apiClient.get('/companies/my-company');
+      const { data } = await apiClient.get('/admin/hr/my-company');
       return data.data;
     }
   });
@@ -137,12 +137,39 @@ export const useUpdateCompanyProfile = () => {
 
         return { ...mockCompanyStore };
       }
-      const { data } = await apiClient.patch('/companies/my-company', dto);
+      const { data } = await apiClient.patch('/admin/hr/my-company', dto);
       return data.data;
     },
     onSuccess: (updatedCompany) => {
       // Update cache ngay lập tức thay vì refetch
       queryClient.setQueryData(companyKeys.myCompany(), updatedCompany);
+    }
+  });
+};
+
+export const useJobIndustries = () => {
+  return useQuery({
+    queryKey: companyKeys.industries(),
+    queryFn: async (): Promise<CompanyJobIndustry[]> => {
+      if (USE_MOCK) return MOCK_JOB_INDUSTRIES;
+      const { data } = await apiClient.get('/admin/hr/job-industries');
+      return data.data;
+    }
+  });
+};
+
+/** Upload ảnh logo/cover cho company */
+export const useUploadCompanyImage = () => {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      // Giả sử API upload dùng endpoint này
+      const { data } = await apiClient.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      // Tùy theo response của backend, thường có field "url" or "link"
+      return data.data?.url || data.url;
     }
   });
 };
@@ -162,12 +189,4 @@ export const MOCK_JOB_INDUSTRIES: CompanyJobIndustry[] = [
   { id: 'ind-10', name: 'Tư vấn - Dịch vụ' }
 ];
 
-export const EMPLOYEE_COUNT_OPTIONS = [
-  '1-10',
-  '10-50',
-  '50-200',
-  '200-500',
-  '500-1000',
-  '1000-5000',
-  '5000+'
-];
+export const EMPLOYEE_COUNT_OPTIONS = ['1-10', '10-50', '50-200', '200-500', '500-1000', '1000-5000', '5000+'];

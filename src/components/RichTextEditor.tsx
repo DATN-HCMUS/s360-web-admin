@@ -9,16 +9,7 @@ import ImageExtension from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
-import {
-  Box,
-  IconButton,
-  Divider,
-  Stack,
-  Tooltip,
-  ToggleButtonGroup,
-  ToggleButton,
-  Paper
-} from '@mui/material';
+import { Box, IconButton, Divider, Stack, Tooltip, ToggleButtonGroup, ToggleButton, Paper } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   FormatBold,
@@ -68,9 +59,7 @@ const ToolbarButton = ({ onClick, isActive, disabled, tooltip, children }: Toolb
           color: isActive ? 'primary.main' : 'text.secondary',
           bgcolor: isActive ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
           '&:hover': {
-            bgcolor: isActive
-              ? alpha(theme.palette.primary.main, 0.16)
-              : 'action.hover'
+            bgcolor: isActive ? alpha(theme.palette.primary.main, 0.16) : 'action.hover'
           },
           '& svg': { fontSize: 18 }
         }}
@@ -102,12 +91,7 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
       return;
     }
 
-    editor
-      .chain()
-      .focus()
-      .extendMarkRange('link')
-      .setLink({ href: url })
-      .run();
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   }, [editor]);
 
   const handleImageSelect = useCallback(
@@ -193,10 +177,7 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
           <HighlightIcon />
         </ToolbarButton>
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <ToolbarButton
-            onClick={() => document.getElementById('tiptap-color-picker')?.click()}
-            tooltip="Màu chữ"
-          >
+          <ToolbarButton onClick={() => document.getElementById('tiptap-color-picker')?.click()} tooltip="Màu chữ">
             <FormatColorText sx={{ color: editor.getAttributes('textStyle').color || 'inherit' }} />
           </ToolbarButton>
           <input
@@ -207,11 +188,7 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
             style={{ position: 'absolute', opacity: 0, width: 0, height: 0, overflow: 'hidden' }}
           />
         </Box>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleCode().run()}
-          isActive={editor.isActive('code')}
-          tooltip="Inline code"
-        >
+        <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} isActive={editor.isActive('code')} tooltip="Inline code">
           <CodeIcon />
         </ToolbarButton>
       </Stack>
@@ -232,7 +209,9 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
           isActive={editor.isActive('heading', { level: 3 })}
           tooltip="Heading 3"
         >
-          <Box component="span" sx={{ fontSize: 13, fontWeight: 700 }}>H3</Box>
+          <Box component="span" sx={{ fontSize: 13, fontWeight: 700 }}>
+            H3
+          </Box>
         </ToolbarButton>
       </Stack>
 
@@ -294,31 +273,18 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Insert */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton
-          onClick={setLink}
-          isActive={editor.isActive('link')}
-          tooltip="Chèn liên kết"
-        >
+        <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} tooltip="Chèn liên kết">
           <LinkIcon />
         </ToolbarButton>
         {editor.isActive('link') && (
-          <ToolbarButton
-            onClick={() => editor.chain().focus().unsetLink().run()}
-            tooltip="Gỡ liên kết"
-          >
+          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} tooltip="Gỡ liên kết">
             <LinkOffIcon />
           </ToolbarButton>
         )}
-        <ToolbarButton
-          onClick={addImage}
-          tooltip="Chèn ảnh"
-        >
+        <ToolbarButton onClick={addImage} tooltip="Chèn ảnh">
           <ImageIcon />
         </ToolbarButton>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          tooltip="Đường kẻ ngang"
-        >
+        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} tooltip="Đường kẻ ngang">
           <HrIcon />
         </ToolbarButton>
       </Stack>
@@ -327,18 +293,10 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Undo/Redo */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().undo().run()}
-          disabled={!editor.can().undo()}
-          tooltip="Hoàn tác (Ctrl+Z)"
-        >
+        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} tooltip="Hoàn tác (Ctrl+Z)">
           <Undo />
         </ToolbarButton>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().redo().run()}
-          disabled={!editor.can().redo()}
-          tooltip="Làm lại (Ctrl+Y)"
-        >
+        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} tooltip="Làm lại (Ctrl+Y)">
           <Redo />
         </ToolbarButton>
       </Stack>
