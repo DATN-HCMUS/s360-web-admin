@@ -23,6 +23,7 @@ const HREvents = Loadable(lazy(() => import('pages/hr/Events')));
 const HRInterviews = Loadable(lazy(() => import('pages/hr/Interviews')));
 const HRReviews = Loadable(lazy(() => import('pages/hr/Reviews')));
 const HRCompanyProfile = Loadable(lazy(() => import('pages/hr/CompanyProfile')));
+const HRTestAccess = Loadable(lazy(() => import('pages/hr/TestAccess')));
 
 // Manager Pages
 const ManagerDashboard = Loadable(lazy(() => import('pages/manager/Dashboard')));
@@ -118,6 +119,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'company',
           element: <HRCompanyProfile />
+        },
+        {
+          path: 'test-access',
+          element: <HRTestAccess />
         },
         {
           path: '*',

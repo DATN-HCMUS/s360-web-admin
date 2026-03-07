@@ -12,7 +12,7 @@ interface MockUser {
 export const MOCK_USERS: MockUser[] = [
   {
     email: 'admin@example.com',
-    password: 'admin123',
+    password: 'Password123!',
     user: {
       id: '1',
       name: 'Admin User',
@@ -25,7 +25,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'manager@example.com',
-    password: 'manager123',
+    password: 'Password123!',
     user: {
       id: '2',
       name: 'Manager User',
@@ -41,7 +41,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'mod@example.com',
-    password: 'mod123',
+    password: 'Password123!',
     user: {
       id: '3',
       name: 'Moderator User',
@@ -54,7 +54,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'user@example.com',
-    password: 'user123',
+    password: 'Password123!',
     user: {
       id: '4',
       name: 'Regular User',
@@ -67,7 +67,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'hr@example.com',
-    password: 'hr1234',
+    password: 'Password123!',
     user: {
       id: '9',
       name: 'HR User',
@@ -81,7 +81,7 @@ export const MOCK_USERS: MockUser[] = [
   // Demo: Same role (manager), different permissions
   {
     email: 'manager-limited@example.com',
-    password: 'manager123',
+    password: 'Password123!',
     user: {
       id: '5',
       name: 'Manager Limited',
@@ -100,7 +100,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'manager-full@example.com',
-    password: 'manager123',
+    password: 'Password123!',
     user: {
       id: '6',
       name: 'Manager Full Access',
@@ -120,7 +120,7 @@ export const MOCK_USERS: MockUser[] = [
   // Demo: Same role (mod), different permissions
   {
     email: 'mod-basic@example.com',
-    password: 'mod123',
+    password: 'Password123!',
     user: {
       id: '7',
       name: 'Mod Basic',
@@ -138,7 +138,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     email: 'mod-senior@example.com',
-    password: 'mod123',
+    password: 'Password123!',
     user: {
       id: '8',
       name: 'Mod Senior',

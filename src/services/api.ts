@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import { store } from 'redux/store';
-import { logout } from 'redux/slices/authSlice';
+// Removed old authSlice import
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
@@ -14,7 +14,9 @@ const apiClient: AxiosInstance = axios.create({
 // Request interceptor
 apiClient.interceptors.request.use(
   (config) => {
-    const token = store.getState().auth.token;
+    const state = store.getState();
+    const token = state.adminAuth?.accessToken;
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -32,8 +34,11 @@ apiClient.interceptors.response.use(
   },
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      store.dispatch(logout());
-      window.location.href = '/login';
+      localStorage.removeItem('admin_access_token');
+      localStorage.removeItem('admin_refresh_token');
+      localStorage.removeItem('admin_role');
+
+      window.location.href = '/auth/login';
     }
     return Promise.reject(error);
   }

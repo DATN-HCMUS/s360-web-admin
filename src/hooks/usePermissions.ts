@@ -2,27 +2,43 @@ import { useAppSelector } from 'redux/hooks';
 import type { UserRole, Permission, PermissionResource, PermissionAction } from 'types';
 
 export const usePermissions = () => {
-  const { user } = useAppSelector((state) => state.auth);
+  const { role } = useAppSelector((state) => state.adminAuth);
 
   // Check if user has specific role(s)
   const hasRole = (roles: UserRole | UserRole[]): boolean => {
-    if (!user) return false;
+    if (!role) return false; // Changed from `!user` to `!role` as per the provided code edit
     const roleArray = Array.isArray(roles) ? roles : [roles];
-    return roleArray.includes(user.role);
+    return roleArray.includes(role as UserRole);
   };
 
   // Check if user has specific permission(s)
   const hasPermission = (permissions: Permission | Permission[]): boolean => {
-    if (!user) return false;
+    if (!role) return false;
+
+    // Simplistic RBAC mapping for demo purposes since we don't have a permission array yet
     const permArray = Array.isArray(permissions) ? permissions : [permissions];
-    return permArray.some((perm) => user.permissions.includes(perm));
+    const roleKey = role.toUpperCase();
+
+    // Simulate resolving permissions by role
+    if (roleKey === 'ADMIN' || roleKey === 'MANAGER') return true; // Has everything
+
+    if (roleKey === 'HR') {
+      return permArray.every((p) => p.startsWith('users') || p.startsWith('scholarships') || p.startsWith('candidates'));
+    }
+
+    if (roleKey === 'MOD') {
+      return permArray.every((p) => p.startsWith('posts') || p.startsWith('comments') || p.startsWith('reports'));
+    }
+
+    return false;
   };
 
   // Check if user can perform action on resource
   const can = (action: PermissionAction, resource: PermissionResource): boolean => {
-    if (!user) return false;
+    if (!role) return false;
     const permission = `${resource}.${action}` as Permission;
-    return user.permissions.includes(permission) || user.permissions.includes(`${resource}.manage` as Permission);
+    const managePerm = `${resource}.manage` as Permission;
+    return hasPermission(permission) || hasPermission(managePerm);
   };
 
   // Shorthand methods
@@ -33,13 +49,14 @@ export const usePermissions = () => {
   const canManage = (resource: PermissionResource) => can('manage', resource);
 
   // Role checks
-  const isAdmin = (): boolean => user?.role === 'admin';
-  const isManager = (): boolean => user?.role === 'manager';
-  const isMod = (): boolean => user?.role === 'mod';
-  const isUser = (): boolean => user?.role === 'user';
+  const isAdmin = (): boolean => role?.toUpperCase() === 'ADMIN';
+  const isManager = (): boolean => role?.toUpperCase() === 'MANAGER';
+  const isMod = (): boolean => role?.toUpperCase() === 'MOD';
+  const isHR = (): boolean => role?.toUpperCase() === 'HR';
+  const isUser = (): boolean => role?.toUpperCase() === 'USER';
 
   return {
-    user,
+    role,
     hasRole,
     hasPermission,
     can,
@@ -51,6 +68,7 @@ export const usePermissions = () => {
     isAdmin,
     isManager,
     isMod,
+    isHR,
     isUser
   };
 };

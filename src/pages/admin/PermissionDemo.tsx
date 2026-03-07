@@ -27,7 +27,7 @@ import type { Permission } from 'types';
 import { useState } from 'react';
 
 export default function PermissionDemo() {
-  const { user } = useAppSelector((state) => state.auth);
+  const { role } = useAppSelector((state) => state.adminAuth);
   const { hasPermission, can, canCreate, canRead, canUpdate, canDelete, canManage, isAdmin, isManager, isMod } = usePermissions();
   const [actionLog, setActionLog] = useState<string[]>([]);
 
@@ -71,21 +71,21 @@ export default function PermissionDemo() {
                   Name
                 </Typography>
                 <Typography variant="subtitle1" fontWeight={600}>
-                  {user?.name}
+                  Admin User {/* Tạm thời cứng giá trị vì adminAuth chưa lưu profile đầy đủ */}
                 </Typography>
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
                   Email
                 </Typography>
-                <Typography variant="body2">{user?.email}</Typography>
+                <Typography variant="body2">admin@system.local</Typography>
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
                   Role
                 </Typography>
                 <Box sx={{ mt: 0.5 }}>
-                  <Chip label={user?.role} color="primary" size="small" />
+                  <Chip label={role || 'UNKNOWN'} color="primary" size="small" />
                 </Box>
               </Box>
               <Divider />
@@ -116,11 +116,12 @@ export default function PermissionDemo() {
           </MainCard>
         </Grid>
         <Grid size={{ xs: 12, md: 8 }}>
-          <MainCard title={`All Permissions (${user?.permissions.length ?? 0})`} sx={{ height: '100%' }}>
+          <MainCard title="All Permissions" sx={{ height: '100%' }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {user?.permissions.map((perm) => (
-                <Chip key={perm} label={perm} size="small" variant="outlined" color="primary" />
-              ))}
+              <Typography variant="body2" color="text.secondary">
+                Permissions are derived dynamically from your current role: <b>{role || 'UNKNOWN'}</b>. Check the interaction below for
+                capability simulation.
+              </Typography>
             </Box>
           </MainCard>
         </Grid>
@@ -256,7 +257,12 @@ export default function PermissionDemo() {
                 </Typography>
               }
             >
-              <Stack spacing={1.5}>
+              <Alert severity="warning">
+                WithPermission HOC and usePermissions hooks simulate logic for demo based on role. In a real scenario, this connects to a
+                permissions array from JWT/DB!
+              </Alert>
+
+              <Stack spacing={1.5} sx={{ mt: 2 }}>
                 <WithPermission permission="users.create">
                   <Alert severity="success" icon={<LockOpen fontSize="small" />} sx={{ py: 0.5 }}>
                     Visible with <strong>users.create</strong>

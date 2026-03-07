@@ -22,3 +22,28 @@ export const registerSchema = z
   });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+// ──────────────────────────────────────────────────────────
+// Admin Auth Schemas (real API)
+// ──────────────────────────────────────────────────────────
+
+export const adminLoginSchema = z.object({
+  email: z.string().email('Email không hợp lệ').min(1, 'Email là bắt buộc'),
+  password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự')
+});
+
+export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
+
+export const adminRegisterSchema = z
+  .object({
+    fullName: z.string().min(2, 'Họ tên phải có ít nhất 2 ký tự').max(100, 'Họ tên quá dài'),
+    email: z.string().email('Email không hợp lệ').min(1, 'Email là bắt buộc'),
+    password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự').max(100, 'Mật khẩu quá dài'),
+    confirmPassword: z.string()
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Mật khẩu xác nhận không khớp',
+    path: ['confirmPassword']
+  });
+
+export type AdminRegisterInput = z.infer<typeof adminRegisterSchema>;

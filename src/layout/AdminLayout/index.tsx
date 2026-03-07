@@ -1,4 +1,4 @@
-﻿import {
+import {
   Box,
   AppBar,
   Toolbar,
@@ -43,8 +43,8 @@ import {
   Folder
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
-import { useAppSelector, useAppDispatch } from 'redux/hooks';
-import { logout } from 'redux/slices/authSlice';
+import { useAppSelector } from 'redux/hooks';
+import { useAdminAuth } from 'hooks/useAdminAuth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -52,8 +52,8 @@ const DRAWER_WIDTH = 280;
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { adminLogout } = useAdminAuth();
+  const { role } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -104,7 +104,7 @@ export default function AdminLayout() {
   };
 
   const handleLogout = () => {
-    dispatch(logout());
+    adminLogout();
     navigate('/auth/login');
   };
 
@@ -240,13 +240,15 @@ export default function AdminLayout() {
             gap: 1.5
           }}
         >
-          <Avatar src={user?.avatar} sx={{ width: 40, height: 40, border: '2px solid', borderColor: 'divider' }} />
+          <Avatar src={''} sx={{ width: 40, height: 40, border: '2px solid', borderColor: 'divider' }}>
+            {role?.charAt(0).toUpperCase() || 'A'}
+          </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="subtitle2" noWrap fontWeight={700}>
-              {user?.name}
+              Admin User
             </Typography>
             <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {user?.role}
+              {role?.toUpperCase()}
             </Typography>
           </Box>
           <IconButton size="small" onClick={handleLogout}>
@@ -422,7 +424,9 @@ export default function AdminLayout() {
                 })}
                 onClick={handleMenu}
               >
-                <Avatar src={user?.avatar} sx={{ width: 38, height: 38, border: '2px solid', borderColor: 'divider' }} />
+                <Avatar src={''} sx={{ width: 38, height: 38, border: '2px solid', borderColor: 'divider' }}>
+                  {role?.charAt(0).toUpperCase() || 'A'}
+                </Avatar>
                 <Settings sx={{ color: 'text.secondary', fontSize: 20 }} />
               </Box>
             </Stack>
