@@ -1,16 +1,32 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from './api';
 
-// ==============================|| COMPANY TYPES ||============================== //
+// ==============================|| COMPANY TYPES — khớp với CompanyDetailResponse của backend ||============================== //
 
 export interface CompanyJobIndustry {
   id: string;
   name: string;
 }
 
+/**
+ * Mapping 1-1 với HrCompanyMapper.toCompanyDetailResponse()
+ *
+ * Nguồn dữ liệu:
+ *   - name, description, logoUrl, coverUrl, contactEmail, contactPhone, websiteUrl, address,
+ *     province, ward → bảng organizations (join qua company.organization_id)
+ *   - jobIndustry      → bảng job_industries (join qua company.job_industry_id)
+ *   - employeeCount, followerCount, workingDays, isVerified,
+ *     facebookUrl, linkedinUrl, metadata → bảng companies
+ *
+ * ⚠️  Các field KHÔNG có trong DB (luôn null/rỗng từ API):
+ *   - province  → DB thường null vì addr là free-text
+ *   - ward      → DB thường null vì addr là free-text
+ *   - coverUrl  → organizations.cover_url (có column, nhưng data MB Bank đang trống)
+ */
 export interface CompanyProfile {
   id: string;
   organizationId: string;
+  // --- từ organizations ---
   name: string;
   description: string | null;
   logoUrl: string | null;
@@ -19,9 +35,11 @@ export interface CompanyProfile {
   contactPhone: string | null;
   websiteUrl: string | null;
   address: string | null;
-  province: string | null;
-  ward: string | null;
+  province: string | null;    // NOTE: thường null — chưa có UI chọn tỉnh/thành
+  ward: string | null;        // NOTE: thường null — chưa có UI chọn phường/xã
+  // --- từ job_industries (ManyToOne) ---
   jobIndustry: CompanyJobIndustry | null;
+  // --- từ companies ---
   employeeCount: string | null;
   followerCount: number;
   workingDays: string | null;
@@ -34,6 +52,7 @@ export interface CompanyProfile {
 }
 
 export interface UpdateCompanyProfileDto {
+  // organizations fields
   name?: string;
   description?: string;
   logoUrl?: string;
@@ -42,52 +61,15 @@ export interface UpdateCompanyProfileDto {
   contactPhone?: string;
   websiteUrl?: string;
   address?: string;
-  provinceId?: string;
-  wardId?: string;
+  provinceId?: string;  // UUID — hiện FE chưa có UI chọn
+  wardId?: string;      // UUID — hiện FE chưa có UI chọn
+  // companies fields
   jobIndustryId?: string;
   employeeCount?: string;
   workingDays?: string;
   facebookUrl?: string;
   linkedinUrl?: string;
 }
-
-// ==============================|| MOCK DATA ||============================== //
-
-// Mock data khớp với cấu trúc dữ liệu hiển thị trên FE mobile
-const MOCK_COMPANY: CompanyProfile = {
-  id: 'c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6',
-  organizationId: 'o1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6',
-  name: 'FPT Software',
-  description:
-    '<p>FPT Software là công ty phần mềm lớn nhất Việt Nam và nằm trong top 100 công ty outsourcing lớn nhất thế giới. Với hơn 20 năm kinh nghiệm, FPT Software cung cấp các giải pháp công nghệ tiên tiến cho các khách hàng toàn cầu.</p><p>Chúng tôi chuyên về: Digital Transformation, Cloud Migration, AI/ML Solutions, và Enterprise Software Development. Đội ngũ hơn 27,000 nhân viên tại 27 quốc gia.</p>',
-  logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/FPT_logo_2010.svg/1200px-FPT_logo_2010.svg.png',
-  coverUrl: null,
-  contactEmail: 'hr@fpt-software.com',
-  contactPhone: '(028) 7300 7300',
-  websiteUrl: 'https://www.fpt-software.com',
-  address: 'Lot T2, D1 Road, Saigon Hi-Tech Park',
-  province: 'Hồ Chí Minh',
-  ward: 'Tân Phú',
-  jobIndustry: { id: 'ind-1', name: 'Công nghệ thông tin' },
-  employeeCount: '5000+',
-  followerCount: 15420,
-  workingDays: 'Thứ 2 - Thứ 6 (8:00 - 17:30)',
-  isVerified: true,
-  facebookUrl: 'https://facebook.com/fptsoftware',
-  linkedinUrl: 'https://linkedin.com/company/fpt-software',
-  metadata: null,
-  createdAt: '2024-01-15T08:00:00.000Z',
-  updatedAt: '2025-02-28T10:30:00.000Z'
-};
-
-// Delay helper
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Toggle true/false khi có API thật
-const USE_MOCK = false;
-
-// In-memory mock store để lưu thay đổi trong session
-let mockCompanyStore: CompanyProfile = { ...MOCK_COMPANY };
 
 // ==============================|| QUERY KEYS ||============================== //
 
@@ -99,78 +81,141 @@ export const companyKeys = {
 
 // ==============================|| HOOKS ||============================== //
 
-/** Lấy company profile của HR đang đăng nhập */
+/**
+ * GET /admin/hr/my-company
+ * Lấy company profile của HR đang đăng nhập (dựa vào accounts.company_id)
+ */
 export const useMyCompany = () => {
   return useQuery({
     queryKey: companyKeys.myCompany(),
     queryFn: async (): Promise<CompanyProfile> => {
-      if (USE_MOCK) {
-        await delay(600);
-        return { ...mockCompanyStore };
-      }
       const { data } = await apiClient.get('/admin/hr/my-company');
-      return data.data;
-    }
+      const d = data.data;
+      // Map snake_case to camelCase
+      return {
+        id: d.id,
+        organizationId: d.organization_id || d.organizationId,
+        name: d.name,
+        description: d.description,
+        logoUrl: d.logo_url || d.logoUrl || null,
+        coverUrl: d.cover_url || d.coverUrl || null,
+        contactEmail: d.contact_email || d.contactEmail || null,
+        contactPhone: d.contact_phone || d.contactPhone || null,
+        websiteUrl: d.website_url || d.websiteUrl || null,
+        address: d.address || null,
+        province: d.province || null,
+        ward: d.ward || null,
+        jobIndustry: d.job_industry || d.jobIndustry || null,
+        employeeCount: d.employee_count || d.employeeCount || null,
+        followerCount: d.follower_count || d.followerCount || 0,
+        workingDays: d.working_days || d.workingDays || null,
+        isVerified: d.is_verified || d.isVerified || false,
+        facebookUrl: d.facebook_url || d.facebookUrl || null,
+        linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
+        metadata: d.metadata || null,
+        createdAt: d.created_at || d.createdAt,
+        updatedAt: d.updated_at || d.updatedAt,
+      };
+    },
+    retry: 1,
+    staleTime: 5 * 60 * 1000 // 5 phút
   });
 };
 
-/** Update company profile */
+/**
+ * PATCH /admin/hr/my-company
+ * Cập nhật company profile
+ */
 export const useUpdateCompanyProfile = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (dto: UpdateCompanyProfileDto): Promise<CompanyProfile> => {
-      if (USE_MOCK) {
-        await delay(800);
-        // Resolve jobIndustry from ID
-        const jobIndustry = dto.jobIndustryId
-          ? MOCK_JOB_INDUSTRIES.find((ind) => ind.id === dto.jobIndustryId) || mockCompanyStore.jobIndustry
-          : mockCompanyStore.jobIndustry;
+      // Map camelCase DTO back to snake_case for the backend
+      const payload: any = {
+        name: dto.name,
+        description: dto.description,
+        logo_url: dto.logoUrl,
+        cover_url: dto.coverUrl,
+        contact_email: dto.contactEmail,
+        contact_phone: dto.contactPhone,
+        website_url: dto.websiteUrl,
+        address: dto.address,
+        province_id: dto.provinceId,
+        ward_id: dto.wardId,
+        job_industry_id: dto.jobIndustryId,
+        employee_count: dto.employeeCount,
+        working_days: dto.workingDays,
+        facebook_url: dto.facebookUrl,
+        linkedin_url: dto.linkedinUrl,
+      };
 
-        // Merge updates into mock store (persist within session)
-        mockCompanyStore = {
-          ...mockCompanyStore,
-          ...dto,
-          jobIndustry,
-          updatedAt: new Date().toISOString()
-        } as CompanyProfile;
+      // Xóa các key undefined để payload gọn nhẹ
+      Object.keys(payload).forEach(key => payload[key] === undefined && delete payload[key]);
 
-        return { ...mockCompanyStore };
-      }
-      const { data } = await apiClient.patch('/admin/hr/my-company', dto);
-      return data.data;
+      const { data } = await apiClient.patch('/admin/hr/my-company', payload);
+      const d = data.data;
+
+      return {
+        id: d.id,
+        organizationId: d.organization_id || d.organizationId,
+        name: d.name,
+        description: d.description,
+        logoUrl: d.logo_url || d.logoUrl || null,
+        coverUrl: d.cover_url || d.coverUrl || null,
+        contactEmail: d.contact_email || d.contactEmail || null,
+        contactPhone: d.contact_phone || d.contactPhone || null,
+        websiteUrl: d.website_url || d.websiteUrl || null,
+        address: d.address || null,
+        province: d.province || null,
+        ward: d.ward || null,
+        jobIndustry: d.job_industry || d.jobIndustry || null,
+        employeeCount: d.employee_count || d.employeeCount || null,
+        followerCount: d.follower_count || d.followerCount || 0,
+        workingDays: d.working_days || d.workingDays || null,
+        isVerified: d.is_verified || d.isVerified || false,
+        facebookUrl: d.facebook_url || d.facebookUrl || null,
+        linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
+        metadata: d.metadata || null,
+        createdAt: d.created_at || d.createdAt,
+        updatedAt: d.updated_at || d.updatedAt,
+      };
     },
     onSuccess: (updatedCompany) => {
-      // Update cache ngay lập tức thay vì refetch
+      // Update cache ngay lập tức
       queryClient.setQueryData(companyKeys.myCompany(), updatedCompany);
     }
   });
 };
 
+/**
+ * GET /admin/hr/job-industries
+ * Danh sách ngành nghề cho dropdown (từ bảng job_industries)
+ * Backend trả: [{ id: uuid, name: string, description: string, ... }]
+ */
 export const useJobIndustries = () => {
   return useQuery({
     queryKey: companyKeys.industries(),
     queryFn: async (): Promise<CompanyJobIndustry[]> => {
-      if (USE_MOCK) return MOCK_JOB_INDUSTRIES;
       const { data } = await apiClient.get('/admin/hr/job-industries');
-      return data.data;
-    }
+      // Backend trả mảng JobIndustry entity thô — chỉ lấy id + name
+      return (data.data as any[]).map((item) => ({ id: item.id, name: item.name }));
+    },
+    staleTime: 10 * 60 * 1000 // 10 phút (ít thay đổi)
   });
 };
 
-// ==============================|| MOCK INDUSTRIES ||============================== //
+// ==============================|| CONSTANTS ||============================== //
 
-export const MOCK_JOB_INDUSTRIES: CompanyJobIndustry[] = [
-  { id: 'ind-1', name: 'Công nghệ thông tin' },
-  { id: 'ind-2', name: 'Tài chính - Ngân hàng' },
-  { id: 'ind-3', name: 'Giáo dục - Đào tạo' },
-  { id: 'ind-4', name: 'Y tế - Dược phẩm' },
-  { id: 'ind-5', name: 'Bất động sản' },
-  { id: 'ind-6', name: 'Marketing - Truyền thông' },
-  { id: 'ind-7', name: 'Sản xuất - Chế biến' },
-  { id: 'ind-8', name: 'Logistics - Vận tải' },
-  { id: 'ind-9', name: 'Bán lẻ - Thương mại điện tử' },
-  { id: 'ind-10', name: 'Tư vấn - Dịch vụ' }
+/**
+ * Khớp với EmployeeCountEnum trong company.entity.ts
+ */
+export const EMPLOYEE_COUNT_OPTIONS = [
+  '1-10',
+  '10-50',
+  '50-200',
+  '200-500',
+  '500-1000',
+  '1000-5000',
+  '5000+'
 ];
-
-export const EMPLOYEE_COUNT_OPTIONS = ['1-10', '10-50', '50-200', '200-500', '500-1000', '1000-5000', '5000+'];
