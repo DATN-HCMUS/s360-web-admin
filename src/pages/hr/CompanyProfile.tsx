@@ -46,7 +46,6 @@ import {
   useMyCompany,
   useUpdateCompanyProfile,
   useJobIndustries,
-  useUploadCompanyImage,
   EMPLOYEE_COUNT_OPTIONS,
   type CompanyProfile,
   type UpdateCompanyProfileDto
@@ -205,7 +204,6 @@ const CompanyProfilePage = () => {
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
   const { data: industries = [] } = useJobIndustries();
-  const uploadImageMutation = useUploadCompanyImage();
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
@@ -249,17 +247,6 @@ const CompanyProfilePage = () => {
   const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
-
-  const handleUploadImage = async (field: 'logoUrl' | 'coverUrl', file: File) => {
-    try {
-      setSnackbar({ open: true, message: 'Đang tải ảnh lên...', severity: 'success' }); // Optional tracking
-      const url = await uploadImageMutation.mutateAsync(file);
-      handleFieldChange(field, url);
-      setSnackbar({ open: true, message: 'Tải ảnh lên thành công!', severity: 'success' });
-    } catch {
-      setSnackbar({ open: true, message: 'Lỗi khi tải ảnh lên. Vui lòng thử lại.', severity: 'error' });
-    }
-  };
 
   const handleSave = async () => {
     try {
@@ -367,33 +354,26 @@ const CompanyProfilePage = () => {
             }}
           />
 
-          {/* Edit Banner Button */}
+          {/* Edit Banner Button — upload tạm disabled */}
           {isEditing && (
-            <Tooltip title="Thay đổi ảnh bìa">
-              <IconButton
-                component="label"
-                sx={{
-                  position: 'absolute',
-                  top: 16,
-                  right: 16,
-                  zIndex: 2,
-                  bgcolor: 'rgba(0,0,0,0.4)',
-                  backdropFilter: 'blur(8px)',
-                  color: 'white',
-                  '&:hover': { bgcolor: 'rgba(0,0,0,0.6)' }
-                }}
-              >
-                <CameraIcon />
-                <input
-                  type="file"
-                  hidden
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleUploadImage('coverUrl', file);
+            <Tooltip title="Chức năng thay đổi ảnh bìa sẽ sớm có">
+              <span>
+                <IconButton
+                  disabled
+                  sx={{
+                    position: 'absolute',
+                    top: 16,
+                    right: 16,
+                    zIndex: 2,
+                    bgcolor: 'rgba(0,0,0,0.4)',
+                    backdropFilter: 'blur(8px)',
+                    color: 'white',
+                    '&:hover': { bgcolor: 'rgba(0,0,0,0.6)' }
                   }}
-                />
-              </IconButton>
+                >
+                  <CameraIcon />
+                </IconButton>
+              </span>
             </Tooltip>
           )}
         </Box>
@@ -436,32 +416,25 @@ const CompanyProfilePage = () => {
                 </Tooltip>
               )}
               {isEditing && (
-                <Tooltip title="Thay đổi logo">
-                  <IconButton
-                    size="small"
-                    component="label"
-                    sx={{
-                      position: 'absolute',
-                      bottom: 0,
-                      right: 0,
-                      bgcolor: 'primary.main',
-                      color: 'white',
-                      width: 32,
-                      height: 32,
-                      '&:hover': { bgcolor: 'primary.dark' }
-                    }}
-                  >
-                    <CameraIcon sx={{ fontSize: 16 }} />
-                    <input
-                      type="file"
-                      hidden
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleUploadImage('logoUrl', file);
+                <Tooltip title="Chức năng thay đổi logo sẽ sớm có">
+                  <span>
+                    <IconButton
+                      disabled
+                      size="small"
+                      sx={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        bgcolor: 'primary.main',
+                        color: 'white',
+                        width: 32,
+                        height: 32,
+                        '&:hover': { bgcolor: 'primary.dark' }
                       }}
-                    />
-                  </IconButton>
+                    >
+                      <CameraIcon sx={{ fontSize: 16 }} />
+                    </IconButton>
+                  </span>
                 </Tooltip>
               )}
             </Box>

@@ -158,22 +158,6 @@ export const useJobIndustries = () => {
   });
 };
 
-/** Upload ảnh logo/cover cho company */
-export const useUploadCompanyImage = () => {
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('file', file);
-      // Giả sử API upload dùng endpoint này
-      const { data } = await apiClient.post('/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      // Tùy theo response của backend, thường có field "url" or "link"
-      return data.data?.url || data.url;
-    }
-  });
-};
-
 // ==============================|| MOCK INDUSTRIES ||============================== //
 
 export const MOCK_JOB_INDUSTRIES: CompanyJobIndustry[] = [
