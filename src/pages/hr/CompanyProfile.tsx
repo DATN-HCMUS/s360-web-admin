@@ -47,7 +47,6 @@ import {
   useUpdateCompanyProfile,
   useJobIndustries,
   EMPLOYEE_COUNT_OPTIONS,
-  type CompanyProfile,
   type UpdateCompanyProfileDto
 } from 'services/companyService';
 import RichTextEditor from 'components/RichTextEditor';
@@ -124,7 +123,6 @@ interface InfoRowProps {
 }
 
 const InfoRow = ({ icon, label, value, link }: InfoRowProps) => {
-  const theme = useTheme();
   return (
     <Stack direction="row" alignItems="flex-start" gap={2} sx={{ py: 1 }}>
       <Box sx={{ color: 'text.secondary', mt: 0.25 }}>{icon}</Box>
@@ -233,16 +231,6 @@ const CompanyProfilePage = () => {
       });
     }
   }, [company]);
-
-  const stripHtml = (html: string) =>
-    html
-      .replace(/<\/p>/gi, '\n\n')
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<[^>]*>/g, '')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/&amp;/g, '&')
-      .replace(/\n\n\n+/g, '\n\n')
-      .trim();
 
   const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -365,10 +353,10 @@ const CompanyProfilePage = () => {
                     top: 16,
                     right: 16,
                     zIndex: 2,
-                    bgcolor: 'rgba(0,0,0,0.4)',
+                    bgcolor: alpha(theme.palette.common.black, 0.4),
                     backdropFilter: 'blur(8px)',
-                    color: 'white',
-                    '&:hover': { bgcolor: 'rgba(0,0,0,0.6)' }
+                    color: 'common.white',
+                    '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) }
                   }}
                 >
                   <CameraIcon />
@@ -426,7 +414,7 @@ const CompanyProfilePage = () => {
                         bottom: 0,
                         right: 0,
                         bgcolor: 'primary.main',
-                        color: 'white',
+                        color: 'common.white',
                         width: 32,
                         height: 32,
                         '&:hover': { bgcolor: 'primary.dark' }
@@ -672,7 +660,7 @@ const CompanyProfilePage = () => {
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">
-                            <FacebookIcon sx={{ color: '#1877F2', fontSize: 20 }} />
+                            <FacebookIcon sx={{ color: alpha('#1877F2', 1), fontSize: 20 }} />
                           </InputAdornment>
                         )
                       }}
@@ -688,7 +676,7 @@ const CompanyProfilePage = () => {
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">
-                            <LinkedInIcon sx={{ color: '#0A66C2', fontSize: 20 }} />
+                            <LinkedInIcon sx={{ color: alpha('#0A66C2', 1), fontSize: 20 }} />
                           </InputAdornment>
                         )
                       }}
@@ -709,8 +697,8 @@ const CompanyProfilePage = () => {
                         borderRadius: 3,
                         textTransform: 'none',
                         fontWeight: 600,
-                        borderColor: '#1877F2',
-                        color: '#1877F2',
+                        borderColor: alpha('#1877F2', 0.9),
+                        color: alpha('#1877F2', 0.9),
                         '&:hover': { bgcolor: alpha('#1877F2', 0.06), borderColor: '#1877F2' }
                       }}
                     >
@@ -732,8 +720,8 @@ const CompanyProfilePage = () => {
                         borderRadius: 3,
                         textTransform: 'none',
                         fontWeight: 600,
-                        borderColor: '#0A66C2',
-                        color: '#0A66C2',
+                        borderColor: alpha('#0A66C2', 0.9),
+                        color: alpha('#0A66C2', 0.9),
                         '&:hover': { bgcolor: alpha('#0A66C2', 0.06), borderColor: '#0A66C2' }
                       }}
                     >
@@ -839,47 +827,6 @@ const CompanyProfilePage = () => {
         </Alert>
       </Snackbar>
     </Box>
-  );
-};
-
-// ── Helper: Profile Completion ──
-
-const getCompletionPercentage = (company: CompanyProfile): number => {
-  const fields: boolean[] = [
-    !!company.logoUrl,
-    !!company.description,
-    !!company.contactEmail,
-    !!company.contactPhone,
-    !!company.websiteUrl,
-    !!company.address,
-    !!company.jobIndustry,
-    !!company.employeeCount,
-    !!company.workingDays,
-    !!(company.facebookUrl || company.linkedinUrl)
-  ];
-  return Math.round((fields.filter(Boolean).length / fields.length) * 100);
-};
-
-// ── Helper: Status Item Component ──
-
-const StatusItem = ({ label, completed }: { label: string; completed: boolean }) => {
-  const theme = useTheme();
-  return (
-    <Stack direction="row" alignItems="center" gap={1.5}>
-      <Box
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          bgcolor: completed ? 'success.main' : 'grey.300',
-          transition: 'background-color 0.3s ease'
-        }}
-      />
-      <Typography variant="body2" fontWeight={500} color={completed ? 'text.primary' : 'text.disabled'} sx={{ flex: 1 }}>
-        {label}
-      </Typography>
-      {completed && <VerifiedIcon sx={{ fontSize: 16, color: 'success.main' }} />}
-    </Stack>
   );
 };
 

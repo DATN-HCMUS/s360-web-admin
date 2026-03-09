@@ -9,7 +9,7 @@ import ImageExtension from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
-import { Box, IconButton, Divider, Stack, Tooltip, ToggleButtonGroup, ToggleButton, Paper } from '@mui/material';
+import { Box, IconButton, Divider, Stack, Tooltip, Paper } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   FormatBold,
