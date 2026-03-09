@@ -14,7 +14,15 @@ export default defineConfig(({ mode }) => {
       open: true,
       // this sets a default port to 4000
       port: PORT,
-      host: true
+      host: true,
+      proxy: {
+        '/api': {
+          // Use network IP to bypass VS Code port forwarding on 127.0.0.1:3000
+          target: 'http://172.25.240.1:3000',
+          changeOrigin: true,
+          secure: false
+        }
+      }
     },
     build: {
       chunkSizeWarningLimit: 1600

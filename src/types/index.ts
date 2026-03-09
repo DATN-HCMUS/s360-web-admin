@@ -59,3 +59,43 @@ export interface PaginatedResponse<T> {
   limit: number;
   totalPages: number;
 }
+
+// ==============================|| JOB TYPES ||============================== //
+
+export type JobStatus = 'active' | 'pending' | 'expired' | 'draft';
+
+export interface Job {
+  id: string;
+  title: string;
+  category: string;
+  subCategory: string;
+  location: string;
+  salaryMin: number;
+  salaryMax: number;
+  salaryCurrency?: string;
+  deadline: string;
+  status: JobStatus;
+  views: number;
+  applicants: number;
+  description?: string;
+  requirements?: string;
+  benefits?: string;
+  companyId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface JobFilterParams extends PaginationParams {
+  search?: string;
+  status?: JobStatus | 'all';
+  category?: string;
+  location?: string;
+}
+
+export interface JobStatusCounts {
+  all: number;
+  active: number;
+  pending: number;
+  expired: number;
+  draft: number;
+}
