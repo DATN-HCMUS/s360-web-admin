@@ -48,6 +48,7 @@ import {
 
 import type { Job, JobStatus, JobFilterParams } from 'types';
 import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'services/jobService';
+import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
 
 // ==============================|| CATEGORY OPTIONS ||============================== //
 
@@ -163,6 +164,11 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
+  const handleRichTextChange = (field: keyof CreateJobFormData) => (value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
   const handleSelectChange = (field: keyof CreateJobFormData) => (e: SelectChangeEvent<string>) => {
     setFormData((prev) => ({
       ...prev,
@@ -181,10 +187,10 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
       if (!formData.subCategory) newErrors.subCategory = 'Vui lòng chọn chuyên môn';
       if (!formData.location) newErrors.location = 'Vui lòng chọn địa điểm';
       if (!formData.salary.trim()) newErrors.salary = 'Vui lòng nhập mức lương';
-      if (!formData.description.trim()) newErrors.description = 'Vui lòng nhập mô tả';
+      if (isRichTextEmpty(formData.description)) newErrors.description = 'Vui lòng nhập mô tả';
     } else if (step === 1) {
-      if (!formData.requirements.trim()) newErrors.requirements = 'Vui lòng nhập yêu cầu';
-      if (!formData.benefits.trim()) newErrors.benefits = 'Vui lòng nhập quyền lợi';
+      if (isRichTextEmpty(formData.requirements)) newErrors.requirements = 'Vui lòng nhập yêu cầu';
+      if (isRichTextEmpty(formData.benefits)) newErrors.benefits = 'Vui lòng nhập quyền lợi';
       if (!formData.deadline) newErrors.deadline = 'Vui lòng chọn hạn nộp';
     }
 
@@ -228,7 +234,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
     <Dialog
       open={open}
       onClose={handleDialogClose}
-      maxWidth="sm"
+      maxWidth="md"
       fullWidth
       PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}
     >
@@ -324,17 +330,14 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
               />
             </Stack>
 
-            <TextField
+            <RichTextEditor
               label="Mô tả công việc"
               placeholder="Mô tả chi tiết về vị trí tuyển dụng..."
               value={formData.description}
-              onChange={handleChange('description')}
+              onChange={handleRichTextChange('description')}
               error={!!errors.description}
               helperText={errors.description}
               required
-              fullWidth
-              multiline
-              rows={4}
             />
           </Stack>
         )}
@@ -342,30 +345,24 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
         {/* Step 2: Yêu cầu & Quyền lợi */}
         {activeStep === 1 && (
           <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField
+            <RichTextEditor
               label="Yêu cầu ứng viên"
               placeholder="VD: Sinh viên năm 3-4 ngành CNTT, có kiến thức về React..."
               value={formData.requirements}
-              onChange={handleChange('requirements')}
+              onChange={handleRichTextChange('requirements')}
               error={!!errors.requirements}
               helperText={errors.requirements}
               required
-              fullWidth
-              multiline
-              rows={4}
             />
 
-            <TextField
+            <RichTextEditor
               label="Quyền lợi"
               placeholder="VD: Lương cạnh tranh, đào tạo chuyên sâu, cơ hội chuyển đổi..."
               value={formData.benefits}
-              onChange={handleChange('benefits')}
+              onChange={handleRichTextChange('benefits')}
               error={!!errors.benefits}
               helperText={errors.benefits}
               required
-              fullWidth
-              multiline
-              rows={4}
             />
 
             <TextField
@@ -418,15 +415,15 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
                 </Stack>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Mô tả</Typography>
-                  <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{formData.description}</Typography>
+                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.description }} />
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Yêu cầu</Typography>
-                  <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{formData.requirements}</Typography>
+                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.requirements }} />
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Quyền lợi</Typography>
-                  <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{formData.benefits}</Typography>
+                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.benefits }} />
                 </Box>
               </Stack>
             </Paper>
