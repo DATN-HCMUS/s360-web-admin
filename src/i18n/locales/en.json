@@ -81,5 +81,21 @@
     "minLength": "Minimum {{count}} characters required",
     "maxLength": "Maximum {{count}} characters allowed",
     "passwordMismatch": "Passwords do not match"
+  },
+  "onboarding": {
+    "badge": "Company Setup",
+    "title": "Select Your Company",
+    "subtitle": "Link your HR account to the company you represent",
+    "searchPlaceholder": "Search company by name\u2026",
+    "noResults": "No companies found",
+    "loadError": "Failed to load companies. Please refresh.",
+    "selectedInfo": "You selected \"{{name}}\". Click Confirm to link your account.",
+    "confirm": "Confirm & Continue",
+    "linking": "Linking\u2026",
+    "notice": "This action links your HR account to the selected company as owner.",
+    "notify": {
+      "success": "Company linked successfully! Welcome aboard.",
+      "error": "Failed to link company. Please try again."
+    }
   }
 }

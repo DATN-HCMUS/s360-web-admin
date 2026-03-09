@@ -8,6 +8,7 @@ import ErrorBoundary from './ErrorBoundary';
 
 const LoginPage = Loadable(lazy(() => import('pages/auth/Login')));
 const RegisterPage = Loadable(lazy(() => import('pages/auth/AdminRegister')));
+const OnboardingPage = Loadable(lazy(() => import('pages/onboarding/CompanySelect')));
 
 // ==============================|| AUTHENTICATION ROUTING ||============================== //
 
@@ -23,6 +24,10 @@ const AuthenticationRoutes: RouteObject = {
     {
       path: '/auth/register',
       element: <RegisterPage />
+    },
+    {
+      path: '/onboarding',
+      element: <OnboardingPage />
     }
   ]
 };

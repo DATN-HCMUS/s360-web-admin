@@ -8,6 +8,8 @@ import type { AdminLoginInput, AdminRegisterInput } from 'validations';
 import i18n from 'i18n';
 import { jwtDecode } from 'jwt-decode';
 import type { AxiosError } from 'axios';
+import apiClient from 'services/api';
+import { store } from 'redux/store';
 
 type ApiError = AxiosError<{ message?: string }>;
 
@@ -25,7 +27,7 @@ const ROLE_ROUTE_MAP: Record<string, string> = {
   MOD: '/mod'
 };
 
-const getDashboardRoute = (role: string) => ROLE_ROUTE_MAP[role.toUpperCase()] ?? '/hr';
+export const getDashboardRoute = (role: string) => ROLE_ROUTE_MAP[role.toUpperCase()] ?? '/hr';
 
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -49,7 +51,19 @@ export const useAdminAuth = () => {
         })
       );
       notifySuccess(i18n.t('auth.notify.loginSuccess'));
-      navigate(getDashboardRoute(role));
+
+      // HR accounts may need onboarding — check via API then redirect
+      if (role.toUpperCase() === 'HR') {
+        apiClient
+          .get('/admin/hr/onboarding/status')
+          .then((res) => {
+            const isLinked: boolean = res.data?.data?.isLinked ?? false;
+            navigate(isLinked ? getDashboardRoute(role) : '/onboarding');
+          })
+          .catch(() => navigate('/onboarding'));
+      } else {
+        navigate(getDashboardRoute(role));
+      }
     },
     onError: (error: unknown) => {
       notifyError(extractErrorMessage(error, i18n.t('auth.notify.loginError')));
@@ -93,6 +107,7 @@ export const useAdminAuth = () => {
     loginErrorMessage,
     isRegisterLoading: registerMutation.isPending,
     isRegisterError: registerMutation.isError,
-    registerErrorMessage
+    registerErrorMessage,
+    role: store.getState().adminAuth.role
   };
 };

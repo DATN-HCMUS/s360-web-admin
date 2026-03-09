@@ -81,5 +81,21 @@
     "minLength": "Tối thiểu {{count}} ký tự",
     "maxLength": "Tối đa {{count}} ký tự",
     "passwordMismatch": "Mật khẩu không khớp"
+  },
+  "onboarding": {
+    "badge": "Thiết Lập Công Ty",
+    "title": "Chọn Công Ty Của Bạn",
+    "subtitle": "Liên kết tài khoản HR của bạn với công ty bạn đại diện",
+    "searchPlaceholder": "Tìm kiếm công ty theo tên\u2026",
+    "noResults": "Không tìm thấy công ty nào",
+    "loadError": "Không thể tải danh sách công ty. Vui lòng thử lại.",
+    "selectedInfo": "Bạn đã chọn \"{{name}}\". Nhấn Xác Nhận để liên kết tài khoản.",
+    "confirm": "Xác Nhận & Tiếp Tục",
+    "linking": "Đang liên kết\u2026",
+    "notice": "Hành động này sẽ liên kết tài khoản HR của bạn với công ty đã chọn với vai trò owner.",
+    "notify": {
+      "success": "Liên kết công ty thành công! Chào mừng bạn.",
+      "error": "Liên kết thất bại. Vui lòng thử lại."
+    }
   }
 }
