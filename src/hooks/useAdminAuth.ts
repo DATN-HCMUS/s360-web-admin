@@ -7,6 +7,14 @@ import { notifySuccess, notifyError } from 'utils/notification';
 import type { AdminLoginInput, AdminRegisterInput } from 'validations';
 import i18n from 'i18n';
 import { jwtDecode } from 'jwt-decode';
+import type { AxiosError } from 'axios';
+
+type ApiError = AxiosError<{ message?: string }>;
+
+const extractErrorMessage = (error: unknown, fallback: string): string => {
+  const axiosErr = error as ApiError;
+  return axiosErr?.response?.data?.message ?? axiosErr?.message ?? fallback;
+};
 
 // ─── Role → route mapping (matches backend DEFAULT_ROLE = 'HR') ───────────────
 
@@ -43,9 +51,8 @@ export const useAdminAuth = () => {
       notifySuccess(i18n.t('auth.notify.loginSuccess'));
       navigate(getDashboardRoute(role));
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || error?.message || i18n.t('auth.notify.loginError');
-      notifyError(msg);
+    onError: (error: unknown) => {
+      notifyError(extractErrorMessage(error, i18n.t('auth.notify.loginError')));
     }
   });
 
@@ -57,9 +64,8 @@ export const useAdminAuth = () => {
       notifySuccess(i18n.t('auth.notify.registerSuccess'));
       navigate('/auth/login');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || error?.message || i18n.t('auth.notify.registerError');
-      notifyError(msg);
+    onError: (error: unknown) => {
+      notifyError(extractErrorMessage(error, i18n.t('auth.notify.registerError')));
     }
   });
 
@@ -72,11 +78,21 @@ export const useAdminAuth = () => {
     navigate('/auth/login');
   };
 
+  const loginErrorMessage = loginMutation.isError ? extractErrorMessage(loginMutation.error, i18n.t('auth.notify.loginError')) : null;
+
+  const registerErrorMessage = registerMutation.isError
+    ? extractErrorMessage(registerMutation.error, i18n.t('auth.notify.registerError'))
+    : null;
+
   return {
     adminLogin: loginMutation.mutate,
     adminRegister: registerMutation.mutate,
     adminLogout: logout,
     isLoginLoading: loginMutation.isPending,
-    isRegisterLoading: registerMutation.isPending
+    isLoginError: loginMutation.isError,
+    loginErrorMessage,
+    isRegisterLoading: registerMutation.isPending,
+    isRegisterError: registerMutation.isError,
+    registerErrorMessage
   };
 };

@@ -45,7 +45,7 @@ const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'warning' |
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { adminLogin, isLoginLoading } = useAdminAuth();
+  const { adminLogin, isLoginLoading, isLoginError, loginErrorMessage } = useAdminAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showDevPanel, setShowDevPanel] = useState(false);
 
@@ -149,6 +149,11 @@ export default function LoginPage() {
           {/* ── Form ── */}
           <Box sx={{ p: 4 }}>
             <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+              <Collapse in={isLoginError}>
+                <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+                  {loginErrorMessage}
+                </Alert>
+              </Collapse>
               <Stack spacing={2.5}>
                 <TextField
                   {...register('email')}
@@ -219,12 +224,12 @@ export default function LoginPage() {
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="body2" color="text.secondary">
                 {t('auth.needAccount')}{' '}
-                <Link to="/auth/register" style={{ textDecoration: 'none' }}>
+                <Link to="/auth/register">
                   <Typography
                     component="span"
                     variant="body2"
                     color="primary.main"
-                    sx={{ fontWeight: 700, '&:hover': { textDecoration: 'underline' } }}
+                    sx={{ fontWeight: 700, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
                   >
                     {t('auth.registerHere')}
                   </Typography>
