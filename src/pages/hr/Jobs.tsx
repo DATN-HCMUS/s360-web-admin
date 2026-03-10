@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -46,8 +46,10 @@ import {
   ArrowForward
 } from '@mui/icons-material';
 
+import { jwtDecode } from 'jwt-decode';
 import type { Job, JobStatus, JobFilterParams } from 'types';
 import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'services/jobService';
+import { useAppSelector } from 'redux/hooks';
 import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
 
 // ==============================|| CATEGORY OPTIONS ||============================== //
@@ -114,10 +116,23 @@ const LOCATION_OPTIONS = [
   { value: 'khac', label: 'Khác' }
 ];
 
+// ==============================|| UTILS ||============================== //
+
+/** Extract company name from email domain. e.g. hr@vietmap.com.vn → Vietmap */
+const extractCompanyFromEmail = (email: string): string => {
+  const domain = email.split('@')[1];
+  if (!domain) return '';
+  // Take the first part of the domain (before first dot)
+  const name = domain.split('.')[0];
+  // Capitalize first letter
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
 // ==============================|| CREATE JOB FORM STATE ||============================== //
 
 interface CreateJobFormData {
   // Step 1: Thông tin cơ bản
+  company: string;
   title: string;
   category: string;
   subCategory: string;
@@ -132,6 +147,7 @@ interface CreateJobFormData {
 }
 
 const INITIAL_FORM_DATA: CreateJobFormData = {
+  company: '',
   title: '',
   category: '',
   subCategory: '',
@@ -155,9 +171,25 @@ interface CreateJobDialogProps {
 
 const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
   const theme = useTheme();
+  const accessToken = useAppSelector((state) => state.adminAuth.accessToken);
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState<CreateJobFormData>(INITIAL_FORM_DATA);
-  const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({}); 
+
+  // Auto-detect company from HR email in JWT token
+  useEffect(() => {
+    if (open && accessToken) {
+      try {
+        const decoded = jwtDecode<{ email?: string }>(accessToken);
+        if (decoded.email) {
+          const company = extractCompanyFromEmail(decoded.email);
+          setFormData((prev) => ({ ...prev, company }));
+        }
+      } catch {
+        // ignore decode errors
+      }
+    }
+  }, [open, accessToken]);
 
   const handleChange = (field: keyof CreateJobFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
@@ -258,6 +290,15 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
         {/* Step 1: Thông tin cơ bản */}
         {activeStep === 0 && (
           <Stack spacing={2.5} sx={{ mt: 1 }}>
+            <TextField
+              label="Công ty"
+              value={formData.company}
+              fullWidth
+              size="small"
+              slotProps={{ input: { readOnly: true } }}
+              sx={{ '& .MuiInputBase-input': { color: 'text.secondary', bgcolor: 'action.hover' } }}
+            />
+
             <TextField
               label="Tiêu đề tin tuyển dụng"
               placeholder="VD: Frontend Developer Intern"
@@ -389,6 +430,10 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
 
             <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
               <Stack spacing={1.5}>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Công ty</Typography>
+                  <Typography variant="body2">{formData.company}</Typography>
+                </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Tiêu đề</Typography>
                   <Typography variant="body1" fontWeight={600}>{formData.title}</Typography>
