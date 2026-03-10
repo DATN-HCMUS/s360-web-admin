@@ -8,8 +8,9 @@ import type { AdminLoginInput, AdminRegisterInput } from 'validations';
 import i18n from 'i18n';
 import { jwtDecode } from 'jwt-decode';
 import type { AxiosError } from 'axios';
-import apiClient from 'services/api';
 import { store } from 'redux/store';
+import { queryClient } from 'services/queryClient';
+import { onboardingKeys } from 'services/onboardingService';
 
 type ApiError = AxiosError<{ message?: string }>;
 
@@ -52,18 +53,9 @@ export const useAdminAuth = () => {
       );
       notifySuccess(i18n.t('auth.notify.loginSuccess'));
 
-      // HR accounts may need onboarding — check via API then redirect
-      if (role.toUpperCase() === 'HR') {
-        apiClient
-          .get('/admin/hr/onboarding/status')
-          .then((res) => {
-            const isLinked: boolean = res.data?.data?.isLinked ?? false;
-            navigate(isLinked ? getDashboardRoute(role) : '/onboarding');
-          })
-          .catch(() => navigate('/onboarding'));
-      } else {
-        navigate(getDashboardRoute(role));
-      }
+      // Always navigate to the role dashboard.
+      // HRLayout has an onboarding guard that will redirect unlinked HR users to /onboarding.
+      navigate(getDashboardRoute(role));
     },
     onError: (error: unknown) => {
       notifyError(extractErrorMessage(error, i18n.t('auth.notify.loginError')));
@@ -88,6 +80,8 @@ export const useAdminAuth = () => {
   const logout = () => {
     adminAuthService.logout();
     dispatch(logoutAdmin());
+    // Clear cached onboarding status so a re-login always fetches fresh data
+    queryClient.removeQueries({ queryKey: onboardingKeys.status() });
     notifySuccess(i18n.t('auth.notify.logoutSuccess'));
     navigate('/auth/login');
   };

@@ -28,7 +28,7 @@ import {
   ArrowForwardRounded
 } from '@mui/icons-material';
 import type { AxiosError } from 'axios';
-import { useOnboardingCompanies, useLinkCompany } from 'services/onboardingService';
+import { useOnboardingCompanies, useLinkCompany, useOnboardingStatus } from 'services/onboardingService';
 import { notifySuccess, notifyError } from 'utils/notification';
 import { useAdminAuth, getDashboardRoute } from 'hooks/useAdminAuth';
 import type { OnboardingCompany } from 'services/onboardingService';
@@ -143,6 +143,14 @@ export default function OnboardingPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const debouncedSearch = useDebounce(search, 400);
 
+  // Guard: if already linked, skip onboarding and go to dashboard
+  const { data: onboardingStatus, isLoading: isCheckingStatus } = useOnboardingStatus();
+  useEffect(() => {
+    if (onboardingStatus?.isLinked) {
+      navigate(getDashboardRoute(role ?? 'HR'), { replace: true });
+    }
+  }, [onboardingStatus, navigate, role]);
+
   const { data: companies = [], isLoading, isError } = useOnboardingCompanies(debouncedSearch);
   const linkMutation = useLinkCompany();
 
@@ -160,6 +168,15 @@ export default function OnboardingPage() {
       }
     });
   };
+
+  // While checking if already linked, show a centered spinner to avoid flash
+  if (isCheckingStatus) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box

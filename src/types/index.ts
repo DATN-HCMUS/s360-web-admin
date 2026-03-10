@@ -87,6 +87,81 @@ export interface Job {
   updatedAt?: string;
 }
 
+// Real API list item from GET /admin/hr/jobs
+export interface JobListItem {
+  id: string;
+  title: string;
+  company: JobCompanyDetail;
+  jobType: string;
+  location: JobLocationDetail;
+  salary: JobSalaryDetail;
+  jobIndustry: { id: string; name: string } | null;
+  jobFunction: { id: string; name: string } | null;
+  jobExperienceLevel: { id: string; name: string } | null;
+  skills: JobSkill[];
+  applyCount: number;
+  deadline: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+// Detailed Job response from GET /admin/hr/jobs/:id
+export interface JobCompanyDetail {
+  id: string;
+  name: string;
+  description: string;
+  logoUrl: string;
+  contactEmail: string;
+  contactPhone: string;
+  websiteUrl: string;
+  isVerified: boolean;
+  employeeCount: string;
+  followerCount: number;
+  jobIndustry: string;
+}
+
+export interface JobLocationDetail {
+  province: { id: string; name: string };
+  ward?: { id: string; name: string };
+  address: string;
+}
+
+export interface JobSalaryDetail {
+  min: number;
+  max: number;
+  currency: { id: string; code: string; symbol: string };
+}
+
+export interface JobSkill {
+  id: string;
+  name: string;
+}
+
+export interface JobDetail {
+  id: string;
+  title: string;
+  description: string;
+  requirements: string;
+  benefits: string;
+  company: JobCompanyDetail;
+  jobType: string;
+  location: JobLocationDetail;
+  salary: JobSalaryDetail;
+  jobIndustry: { id: string; name: string } | null;
+  jobFunction: { id: string; name: string } | null;
+  jobExperienceLevel: { id: string; name: string } | null;
+  skills: JobSkill[];
+  applicationMethod: string;
+  applicationUrl?: string;
+  applicationEmail?: string;
+  applyCount: number;
+  deadline: string;
+  isActive: boolean;
+  isApplied?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface JobFilterParams extends PaginationParams {
   search?: string;
   status?: JobStatus | 'all';

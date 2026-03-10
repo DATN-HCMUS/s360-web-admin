@@ -17,6 +17,7 @@ const PermissionDemo = Loadable(lazy(() => import('pages/admin/PermissionDemo'))
 // HR Pages
 const HRDashboard = Loadable(lazy(() => import('pages/hr/Dashboard')));
 const HRJobs = Loadable(lazy(() => import('pages/hr/Jobs')));
+const HRJobDetail = Loadable(lazy(() => import('pages/hr/JobDetail')));
 const HRScholarships = Loadable(lazy(() => import('pages/hr/Scholarships')));
 const HRCandidates = Loadable(lazy(() => import('pages/hr/Candidates')));
 const HREvents = Loadable(lazy(() => import('pages/hr/Events')));
@@ -91,6 +92,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'jobs',
           element: <HRJobs />
+        },
+        {
+          path: 'jobs/:id',
+          element: <HRJobDetail />
         },
         {
           path: 'scholarships',

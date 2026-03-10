@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Typography,
@@ -21,6 +22,7 @@ import {
   FormControl,
   InputLabel,
   FormHelperText,
+  Avatar,
   type SelectChangeEvent
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -40,6 +42,7 @@ import {
   HourglassEmpty,
   Block,
   DraftsOutlined,
+  WorkOutline,
   Add,
   Close,
   ArrowBack,
@@ -47,7 +50,7 @@ import {
 } from '@mui/icons-material';
 
 import { jwtDecode } from 'jwt-decode';
-import type { Job, JobStatus, JobFilterParams } from 'types';
+import type { JobListItem, JobStatus, JobFilterParams } from 'types';
 import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'services/jobService';
 import { useAppSelector } from 'redux/hooks';
 import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
@@ -170,11 +173,10 @@ interface CreateJobDialogProps {
 }
 
 const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
-  const theme = useTheme();
   const accessToken = useAppSelector((state) => state.adminAuth.accessToken);
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState<CreateJobFormData>(INITIAL_FORM_DATA);
-  const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({}); 
+  const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
 
   // Auto-detect company from HR email in JWT token
   useEffect(() => {
@@ -263,13 +265,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
   const subCategories = SUB_CATEGORY_MAP[formData.category] ?? [];
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleDialogClose}
-      maxWidth="md"
-      fullWidth
-      PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}
-    >
+    <Dialog open={open} onClose={handleDialogClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}>
       {/* Header */}
       <DialogTitle sx={{ pb: 0, pr: 6 }}>
         <Typography variant="h5" fontWeight={700}>
@@ -278,10 +274,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           Bước {activeStep + 1}/{STEP_LABELS.length} - {STEP_LABELS[activeStep]}
         </Typography>
-        <IconButton
-          onClick={handleDialogClose}
-          sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}
-        >
+        <IconButton onClick={handleDialogClose} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
           <Close />
         </IconButton>
       </DialogTitle>
@@ -314,11 +307,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
             <Stack direction="row" spacing={2}>
               <FormControl fullWidth size="small" error={!!errors.category} required>
                 <InputLabel>Ngành nghề cấp 1</InputLabel>
-                <Select
-                  value={formData.category}
-                  onChange={handleSelectChange('category')}
-                  label="Ngành nghề cấp 1"
-                >
+                <Select value={formData.category} onChange={handleSelectChange('category')} label="Ngành nghề cấp 1">
                   {CATEGORY_OPTIONS.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -330,11 +319,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
 
               <FormControl fullWidth size="small" error={!!errors.subCategory} required disabled={!formData.category}>
                 <InputLabel>Ngành nghề cấp 2</InputLabel>
-                <Select
-                  value={formData.subCategory}
-                  onChange={handleSelectChange('subCategory')}
-                  label="Ngành nghề cấp 2"
-                >
+                <Select value={formData.subCategory} onChange={handleSelectChange('subCategory')} label="Ngành nghề cấp 2">
                   {subCategories.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -431,43 +416,65 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
             <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
               <Stack spacing={1.5}>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">Công ty</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Công ty
+                  </Typography>
                   <Typography variant="body2">{formData.company}</Typography>
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">Tiêu đề</Typography>
-                  <Typography variant="body1" fontWeight={600}>{formData.title}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Tiêu đề
+                  </Typography>
+                  <Typography variant="body1" fontWeight={600}>
+                    {formData.title}
+                  </Typography>
                 </Box>
                 <Stack direction="row" spacing={4}>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Ngành nghề</Typography>
-                    <Typography variant="body2">{getCategoryLabel(formData.category)} • {getSubCategoryLabel(formData.category, formData.subCategory)}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Ngành nghề
+                    </Typography>
+                    <Typography variant="body2">
+                      {getCategoryLabel(formData.category)} • {getSubCategoryLabel(formData.category, formData.subCategory)}
+                    </Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Địa điểm</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Địa điểm
+                    </Typography>
                     <Typography variant="body2">{getLocationLabel(formData.location)}</Typography>
                   </Box>
                 </Stack>
                 <Stack direction="row" spacing={4}>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Mức lương</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Mức lương
+                    </Typography>
                     <Typography variant="body2">{formData.salary} triệu VNĐ</Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Hạn nộp</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Hạn nộp
+                    </Typography>
                     <Typography variant="body2">{formData.deadline}</Typography>
                   </Box>
                 </Stack>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">Mô tả</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Mô tả
+                  </Typography>
                   <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.description }} />
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">Yêu cầu</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Yêu cầu
+                  </Typography>
                   <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.requirements }} />
                 </Box>
                 <Box>
-                  <Typography variant="caption" color="text.secondary">Quyền lợi</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Quyền lợi
+                  </Typography>
                   <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.benefits }} />
                 </Box>
               </Stack>
@@ -479,11 +486,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
       {/* Footer Actions */}
       <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         {activeStep > 0 && (
-          <Button
-            onClick={handleBack}
-            startIcon={<ArrowBack />}
-            sx={{ textTransform: 'none', borderRadius: 2, mr: 'auto' }}
-          >
+          <Button onClick={handleBack} startIcon={<ArrowBack />} sx={{ textTransform: 'none', borderRadius: 2, mr: 'auto' }}>
             Quay lại
           </Button>
         )}
@@ -523,89 +526,6 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
       </DialogActions>
     </Dialog>
   );
-};
-
-// ==============================|| MOCK DATA (remove when API is ready) ||============================== //
-
-const MOCK_JOBS: Job[] = [
-  {
-    id: '1',
-    title: 'Frontend Developer Intern',
-    category: 'Công nghệ thông tin',
-    subCategory: 'Phát triển Web',
-    location: 'Hà Nội',
-    salaryMin: 8,
-    salaryMax: 12,
-    deadline: '2025-02-14',
-    status: 'active',
-    views: 1245,
-    applicants: 87,
-    createdAt: '2025-01-10'
-  },
-  {
-    id: '2',
-    title: 'Marketing Assistant',
-    category: 'Marketing',
-    subCategory: 'Digital Marketing',
-    location: 'Hồ Chí Minh',
-    salaryMin: 7,
-    salaryMax: 10,
-    deadline: '2025-02-19',
-    status: 'active',
-    views: 892,
-    applicants: 64,
-    createdAt: '2025-01-12'
-  },
-  {
-    id: '3',
-    title: 'Data Analyst Intern',
-    category: 'Công nghệ thông tin',
-    subCategory: 'Phân tích dữ liệu',
-    location: 'Hà Nội',
-    salaryMin: 10,
-    salaryMax: 15,
-    deadline: '2025-02-28',
-    status: 'active',
-    views: 756,
-    applicants: 43,
-    createdAt: '2025-01-15'
-  },
-  {
-    id: '4',
-    title: 'UI/UX Design Intern',
-    category: 'Thiết kế',
-    subCategory: 'UI/UX',
-    location: 'Đà Nẵng',
-    salaryMin: 6,
-    salaryMax: 9,
-    deadline: '2025-03-01',
-    status: 'pending',
-    views: 320,
-    applicants: 18,
-    createdAt: '2025-01-20'
-  },
-  {
-    id: '5',
-    title: 'Business Development Executive',
-    category: 'Kinh doanh',
-    subCategory: 'Phát triển kinh doanh',
-    location: 'Hồ Chí Minh',
-    salaryMin: 12,
-    salaryMax: 18,
-    deadline: '2025-01-15',
-    status: 'expired',
-    views: 2100,
-    applicants: 156,
-    createdAt: '2024-12-01'
-  }
-];
-
-const MOCK_STATUS_COUNTS = {
-  all: 5,
-  active: 3,
-  pending: 1,
-  expired: 1,
-  draft: 0
 };
 
 // ==============================|| STATUS CONFIG ||============================== //
@@ -651,10 +571,13 @@ interface StatusTabProps {
   label: string;
   selected: boolean;
   onClick: () => void;
+  color?: string;
+  icon?: React.ReactNode;
 }
 
-const StatusTab = ({ count, label, selected, onClick }: StatusTabProps) => {
+const StatusTab = ({ count, label, selected, onClick, color, icon }: StatusTabProps) => {
   const theme = useTheme();
+  const activeColor = color ?? theme.palette.primary.main;
 
   return (
     <Paper
@@ -662,37 +585,54 @@ const StatusTab = ({ count, label, selected, onClick }: StatusTabProps) => {
       onClick={onClick}
       sx={{
         flex: 1,
-        minWidth: 140,
-        py: 2.5,
+        minWidth: 130,
+        py: 2,
         px: 2,
-        textAlign: 'center',
         cursor: 'pointer',
         borderRadius: 3,
-        border: '2px solid',
-        borderColor: selected ? 'primary.main' : 'divider',
-        bgcolor: selected ? alpha(theme.palette.primary.main, 0.04) : 'background.paper',
+        border: '1.5px solid',
+        borderColor: selected ? activeColor : 'divider',
+        bgcolor: selected ? alpha(activeColor, 0.06) : 'background.paper',
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
-          borderColor: selected ? 'primary.main' : alpha(theme.palette.primary.main, 0.4),
-          bgcolor: selected ? alpha(theme.palette.primary.main, 0.06) : alpha(theme.palette.primary.main, 0.02)
+          borderColor: selected ? activeColor : alpha(activeColor, 0.5),
+          bgcolor: selected ? alpha(activeColor, 0.09) : alpha(activeColor, 0.03)
         }
       }}
     >
+      <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ mb: 1 }}>
+        <Typography
+          variant="h3"
+          sx={{
+            fontWeight: 700,
+            color: selected ? activeColor : 'text.primary',
+            lineHeight: 1
+          }}
+        >
+          {count}
+        </Typography>
+        {icon && (
+          <Box
+            sx={{
+              p: 0.75,
+              borderRadius: 1.5,
+              bgcolor: selected ? alpha(activeColor, 0.15) : 'action.hover',
+              color: selected ? activeColor : 'text.secondary',
+              display: 'flex',
+              '& svg': { fontSize: '1rem' }
+            }}
+          >
+            {icon}
+          </Box>
+        )}
+      </Stack>
       <Typography
-        variant="h3"
+        variant="caption"
         sx={{
-          fontWeight: 700,
-          color: selected ? 'primary.main' : 'text.primary',
-          mb: 0.5
-        }}
-      >
-        {count}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{
-          color: selected ? 'primary.main' : 'text.secondary',
-          fontWeight: selected ? 600 : 400
+          color: selected ? activeColor : 'text.secondary',
+          fontWeight: selected ? 600 : 400,
+          display: 'block',
+          lineHeight: 1.3
         }}
       >
         {label}
@@ -704,16 +644,23 @@ const StatusTab = ({ count, label, selected, onClick }: StatusTabProps) => {
 // ==============================|| JOB CARD ||============================== //
 
 interface JobCardProps {
-  job: Job;
-  onView: (job: Job) => void;
-  onEdit: (job: Job) => void;
-  onDuplicate: (job: Job) => void;
-  onDelete: (job: Job) => void;
+  job: JobListItem;
+  onView: (job: JobListItem) => void;
+  onEdit: (job: JobListItem) => void;
+  onDuplicate: (job: JobListItem) => void;
+  onDelete: (job: JobListItem) => void;
 }
 
 const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) => {
   const theme = useTheme();
-  const statusConfig = STATUS_MAP[job.status];
+  // Derive display status from isActive + deadline
+  const deriveStatus = (): JobStatus => {
+    if (!job.isActive) return 'draft';
+    if (new Date(job.deadline) < new Date()) return 'expired';
+    return 'active';
+  };
+  const statusKey = deriveStatus();
+  const statusConfig = STATUS_MAP[statusKey];
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -726,7 +673,8 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
   };
 
   const formatSalary = (min: number, max: number) => {
-    return `${min}-${max} triệu`;
+    if (!min && !max) return 'Thỏa thuận';
+    return `${min.toLocaleString()}–${max.toLocaleString()} triệu`;
   };
 
   const formatDate = (dateStr: string) => {
@@ -734,197 +682,169 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
     return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
   };
 
+  const daysLeft = Math.ceil((new Date(job.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 3,
+        p: 2.5,
         borderRadius: 3,
         border: '1px solid',
         borderColor: 'divider',
         transition: 'all 0.2s ease-in-out',
+        cursor: 'pointer',
         '&:hover': {
-          borderColor: alpha(theme.palette.primary.main, 0.3),
+          borderColor: alpha(theme.palette.primary.main, 0.35),
           boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.08)}`
         }
       }}
+      onClick={() => onView(job)}
     >
-      {/* Header: Title + Status + More */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-            {job.title}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {job.category} • {job.subCategory}
-          </Typography>
+      <Stack direction="row" spacing={2} alignItems="flex-start">
+        {/* Company Logo Avatar */}
+        <Avatar
+          src={job.company?.logoUrl ?? ''}
+          variant="rounded"
+          sx={{
+            width: 52,
+            height: 52,
+            borderRadius: 2.5,
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            color: 'primary.main',
+            fontWeight: 700,
+            fontSize: '1.1rem',
+            border: '1px solid',
+            borderColor: 'divider',
+            flexShrink: 0
+          }}
+        >
+          {job.company?.name?.charAt(0)?.toUpperCase() ?? 'J'}
+        </Avatar>
+
+        {/* Main Content */}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {/* Row 1: Title + Status + More */}
+          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 0.5 }}>
+            <Box sx={{ flex: 1, minWidth: 0, pr: 1 }}>
+              <Typography variant="h5" fontWeight={700} noWrap sx={{ mb: 0.15 }}>
+                {job.title}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {job.company?.name ?? '—'}
+                {job.jobIndustry?.name ? ` · ${job.jobIndustry.name}` : ''}
+                {job.jobFunction?.name ? ` · ${job.jobFunction.name}` : ''}
+              </Typography>
+            </Box>
+            <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+              <Chip
+                icon={statusConfig.icon as React.ReactElement}
+                label={statusConfig.label}
+                size="small"
+                sx={{
+                  color: statusConfig.color,
+                  bgcolor: statusConfig.bgColor,
+                  fontWeight: 600,
+                  fontSize: '0.72rem',
+                  height: 24,
+                  '& .MuiChip-icon': { color: statusConfig.color, fontSize: 13 },
+                  '& .MuiChip-label': { px: 1 }
+                }}
+              />
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleMenuOpen(e);
+                }}
+                sx={{ color: 'text.secondary', p: 0.5 }}
+              >
+                <MoreVert fontSize="small" />
+              </IconButton>
+              <Menu
+                anchorEl={menuAnchorEl}
+                open={Boolean(menuAnchorEl)}
+                onClose={handleMenuClose}
+                onClick={(e) => e.stopPropagation()}
+                transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+              >
+                <MenuItem
+                  onClick={() => {
+                    handleMenuClose();
+                    onView(job);
+                  }}
+                >
+                  <Visibility sx={{ mr: 1, fontSize: 18 }} /> Xem chi tiết
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleMenuClose();
+                    onEdit(job);
+                  }}
+                >
+                  <Edit sx={{ mr: 1, fontSize: 18 }} /> Chỉnh sửa
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleMenuClose();
+                    onDuplicate(job);
+                  }}
+                >
+                  <ContentCopy sx={{ mr: 1, fontSize: 18 }} /> Sao chép
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleMenuClose();
+                    onDelete(job);
+                  }}
+                  sx={{ color: 'error.main' }}
+                >
+                  <Delete sx={{ mr: 1, fontSize: 18 }} /> Xóa
+                </MenuItem>
+              </Menu>
+            </Stack>
+          </Stack>
+
+          {/* Row 2: Meta info pills */}
+          <Stack direction="row" spacing={2} sx={{ mt: 1.25 }} flexWrap="wrap">
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <LocationOn sx={{ fontSize: 15, color: 'text.secondary' }} />
+              <Typography variant="caption" color="text.secondary">
+                {job.location?.province?.name ?? 'Không xác định'}
+              </Typography>
+            </Stack>
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <AttachMoney sx={{ fontSize: 15, color: 'text.secondary' }} />
+              <Typography variant="caption" color="text.secondary">
+                {formatSalary(job.salary?.min ?? 0, job.salary?.max ?? 0)}
+              </Typography>
+            </Stack>
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <CalendarToday sx={{ fontSize: 13, color: 'text.secondary' }} />
+              <Typography
+                variant="caption"
+                color={daysLeft < 0 ? 'error.main' : daysLeft <= 3 ? 'warning.main' : 'text.secondary'}
+                fontWeight={daysLeft >= 0 && daysLeft <= 3 ? 600 : 400}
+              >
+                {daysLeft < 0
+                  ? `Đã hết hạn ${Math.abs(daysLeft)} ngày`
+                  : daysLeft === 0
+                    ? 'Hết hạn hôm nay'
+                    : `Còn ${daysLeft} ngày (${formatDate(job.deadline)})`}
+              </Typography>
+            </Stack>
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <PeopleAlt sx={{ fontSize: 14, color: 'primary.main' }} />
+              <Typography variant="caption" fontWeight={600} color="primary.main">
+                {job.applyCount ?? 0}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                ứng viên
+              </Typography>
+            </Stack>
+          </Stack>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 2 }}>
-          <Chip
-            icon={statusConfig.icon as React.ReactElement}
-            label={statusConfig.label}
-            size="small"
-            sx={{
-              color: statusConfig.color,
-              bgcolor: statusConfig.bgColor,
-              fontWeight: 600,
-              fontSize: '0.75rem',
-              '& .MuiChip-icon': {
-                color: statusConfig.color
-              }
-            }}
-          />
-          <IconButton size="small" onClick={handleMenuOpen}>
-            <MoreVert fontSize="small" />
-          </IconButton>
-          <Menu
-            anchorEl={menuAnchorEl}
-            open={Boolean(menuAnchorEl)}
-            onClose={handleMenuClose}
-            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-          >
-            <MenuItem
-              onClick={() => {
-                handleMenuClose();
-                onView(job);
-              }}
-            >
-              <Visibility sx={{ mr: 1, fontSize: 18 }} /> Xem chi tiết
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                handleMenuClose();
-                onEdit(job);
-              }}
-            >
-              <Edit sx={{ mr: 1, fontSize: 18 }} /> Chỉnh sửa
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                handleMenuClose();
-                onDuplicate(job);
-              }}
-            >
-              <ContentCopy sx={{ mr: 1, fontSize: 18 }} /> Sao chép
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                handleMenuClose();
-                onDelete(job);
-              }}
-              sx={{ color: 'error.main' }}
-            >
-              <Delete sx={{ mr: 1, fontSize: 18 }} /> Xóa
-            </MenuItem>
-          </Menu>
-        </Box>
-      </Box>
-
-      {/* Info: Location, Salary, Deadline */}
-      <Stack direction="row" spacing={3} sx={{ mb: 2, mt: 1.5 }}>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <LocationOn sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <Typography variant="body2" color="text.secondary">
-            {job.location}
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <AttachMoney sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <Typography variant="body2" color="text.secondary">
-            {formatSalary(job.salaryMin, job.salaryMax)}
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <CalendarToday sx={{ fontSize: 16, color: 'text.secondary' }} />
-          <Typography variant="body2" color="text.secondary">
-            Hết hạn: {formatDate(job.deadline)}
-          </Typography>
-        </Stack>
-      </Stack>
-
-      {/* Stats: Views + Applicants */}
-      <Stack direction="row" spacing={3} sx={{ mb: 2.5 }}>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <Visibility sx={{ fontSize: 18, color: 'primary.main' }} />
-          <Typography variant="body2" fontWeight={600} color="primary.main">
-            {job.views.toLocaleString()}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            lượt xem
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={0.5} alignItems="center">
-          <PeopleAlt sx={{ fontSize: 18, color: 'primary.main' }} />
-          <Typography variant="body2" fontWeight={600} color="primary.main">
-            {job.applicants}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            ứng viên
-          </Typography>
-        </Stack>
-      </Stack>
-
-      {/* Action Buttons */}
-      <Stack direction="row" spacing={1.5}>
-        <Button
-          variant="contained"
-          size="small"
-          onClick={() => onView(job)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2,
-            boxShadow: 'none',
-            '&:hover': { boxShadow: 'none' }
-          }}
-        >
-          Xem chi tiết
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<Edit sx={{ fontSize: 16 }} />}
-          onClick={() => onEdit(job)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2
-          }}
-        >
-          Chỉnh sửa
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<ContentCopy sx={{ fontSize: 16 }} />}
-          onClick={() => onDuplicate(job)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2
-          }}
-        >
-          Sao chép
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          color="error"
-          startIcon={<Delete sx={{ fontSize: 16 }} />}
-          onClick={() => onDelete(job)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2
-          }}
-        >
-          Xóa
-        </Button>
       </Stack>
     </Paper>
   );
@@ -933,28 +853,24 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
 // ==============================|| JOB CARD SKELETON ||============================== //
 
 const JobCardSkeleton = () => (
-  <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+  <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+    <Stack direction="row" spacing={2} alignItems="flex-start">
+      <Skeleton variant="rounded" width={52} height={52} sx={{ borderRadius: 2.5, flexShrink: 0 }} />
       <Box sx={{ flex: 1 }}>
-        <Skeleton variant="text" width="60%" height={28} />
-        <Skeleton variant="text" width="40%" height={20} />
+        <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
+          <Box sx={{ flex: 1 }}>
+            <Skeleton variant="text" width="55%" height={24} />
+            <Skeleton variant="text" width="35%" height={16} />
+          </Box>
+          <Skeleton variant="rounded" width={100} height={24} sx={{ borderRadius: 10 }} />
+        </Stack>
+        <Stack direction="row" spacing={2} sx={{ mt: 1.25 }}>
+          <Skeleton variant="text" width={80} height={20} />
+          <Skeleton variant="text" width={80} height={20} />
+          <Skeleton variant="text" width={120} height={20} />
+          <Skeleton variant="text" width={80} height={20} />
+        </Stack>
       </Box>
-      <Skeleton variant="rounded" width={100} height={24} sx={{ borderRadius: 2 }} />
-    </Box>
-    <Stack direction="row" spacing={3} sx={{ mb: 2, mt: 1.5 }}>
-      <Skeleton variant="text" width={80} height={20} />
-      <Skeleton variant="text" width={80} height={20} />
-      <Skeleton variant="text" width={120} height={20} />
-    </Stack>
-    <Stack direction="row" spacing={3} sx={{ mb: 2.5 }}>
-      <Skeleton variant="text" width={100} height={20} />
-      <Skeleton variant="text" width={80} height={20} />
-    </Stack>
-    <Stack direction="row" spacing={1.5}>
-      <Skeleton variant="rounded" width={90} height={32} sx={{ borderRadius: 2 }} />
-      <Skeleton variant="rounded" width={100} height={32} sx={{ borderRadius: 2 }} />
-      <Skeleton variant="rounded" width={90} height={32} sx={{ borderRadius: 2 }} />
-      <Skeleton variant="rounded" width={70} height={32} sx={{ borderRadius: 2 }} />
     </Stack>
   </Paper>
 );
@@ -963,6 +879,7 @@ const JobCardSkeleton = () => (
 
 const Jobs = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
@@ -971,39 +888,25 @@ const Jobs = () => {
 
   // Dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
+  const [jobToDelete, setJobToDelete] = useState<JobListItem | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   // API filter params
-  const _filterParams: JobFilterParams = {
+  const filterParams: JobFilterParams = {
     page: 1,
     limit: 20,
     search: searchQuery || undefined,
     status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined
   };
 
-  // ── API hooks (uncomment khi có backend) ────────────────────────────────
-  // const { data: jobsData, isLoading: isLoadingJobs } = useJobs(_filterParams);
-  // const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
-  // const deleteJobMutation = useDeleteJob();
-  // const duplicateJobMutation = useDuplicateJob();
+  // ── API hooks ────────────────────────────────────────────────────────────
+  const { data: jobsData, isLoading: isLoadingJobs } = useJobs(filterParams);
+  const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
+  const deleteJobMutation = useDeleteJob();
+  const duplicateJobMutation = useDuplicateJob();
   const createJobMutation = useCreateJob();
 
-  // ── Mock data (xóa khi có API thật) ─────────────────────────────────────
-  const isLoadingJobs = false;
-  const isLoadingCounts = false;
-  const statusCounts = MOCK_STATUS_COUNTS;
-
-  // Filter mock data theo status tab & search
-  const filteredJobs = MOCK_JOBS.filter((job) => {
-    const matchesStatus = selectedStatusTab === 'all' || job.status === selectedStatusTab;
-    const matchesSearch =
-      !searchQuery ||
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.subCategory.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesSearch;
-  });
+  const jobs = jobsData?.jobs ?? [];
 
   // ── Handlers ────────────────────────────────────────────────────────────
   const handleStatusTabChange = useCallback((status: JobStatus | 'all') => {
@@ -1017,63 +920,59 @@ const Jobs = () => {
     setSelectedStatusTab(value);
   };
 
-  const handleViewJob = useCallback((job: Job) => {
-    // TODO: Navigate to job detail page
-    console.log('View job:', job.id);
-  }, []);
+  const handleViewJob = useCallback(
+    (job: JobListItem) => {
+      navigate(`/hr/jobs/${job.id}`);
+    },
+    [navigate]
+  );
 
-  const handleEditJob = useCallback((job: Job) => {
+  const handleEditJob = useCallback((job: JobListItem) => {
     // TODO: Navigate to job edit page
     console.log('Edit job:', job.id);
   }, []);
 
-  const handleDuplicateJob = useCallback((job: Job) => {
-    // TODO: Call duplicateJobMutation.mutate(job.id)
-    console.log('Duplicate job:', job.id);
-  }, []);
+  const handleDuplicateJob = useCallback(
+    (job: JobListItem) => {
+      duplicateJobMutation.mutate(job.id);
+    },
+    [duplicateJobMutation]
+  );
 
-  const handleDeleteClick = useCallback((job: Job) => {
+  const handleDeleteClick = useCallback((job: JobListItem) => {
     setJobToDelete(job);
     setDeleteDialogOpen(true);
   }, []);
 
   const handleDeleteConfirm = useCallback(() => {
     if (jobToDelete) {
-      // TODO: Call deleteJobMutation.mutate(jobToDelete.id)
-      console.log('Delete job:', jobToDelete.id);
+      deleteJobMutation.mutate(jobToDelete.id);
     }
     setDeleteDialogOpen(false);
     setJobToDelete(null);
-  }, [jobToDelete]);
+  }, [jobToDelete, deleteJobMutation]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteDialogOpen(false);
     setJobToDelete(null);
   }, []);
 
-  const handleCreateJob = useCallback((formData: CreateJobFormData) => {
-    createJobMutation.mutate({
-      company: formData.company,
-      title: formData.title,
-      description: formData.description,
-      requirements: formData.requirements,
-      benefits: formData.benefits,
-      deadline: formData.deadline,
-      category: formData.category,
-      subCategory: formData.subCategory,
-      location: formData.location,
-      salary: formData.salary,
-    } as any);
-    setCreateDialogOpen(false);
-  }, [createJobMutation]);
+  const handleCreateJob = useCallback(
+    (formData: CreateJobFormData) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      createJobMutation.mutate(formData as any);
+      setCreateDialogOpen(false);
+    },
+    [createJobMutation]
+  );
 
   // ── Status tabs config ──────────────────────────────────────────────────
-  const statusTabs: { key: JobStatus | 'all'; label: string }[] = [
-    { key: 'all', label: 'Tất cả' },
-    { key: 'active', label: 'Đang hoạt động' },
-    { key: 'pending', label: 'Chờ duyệt' },
-    { key: 'expired', label: 'Hết hạn' },
-    { key: 'draft', label: 'Nháp' }
+  const statusTabs: { key: JobStatus | 'all'; label: string; color?: string; icon?: React.ReactNode }[] = [
+    { key: 'all', label: 'Tất cả', color: '#6366f1', icon: <WorkOutline sx={{ fontSize: 16 }} /> },
+    { key: 'active', label: 'Đang hoạt động', color: '#16a34a', icon: <CheckCircle sx={{ fontSize: 16 }} /> },
+    { key: 'pending', label: 'Chờ duyệt', color: '#d97706', icon: <HourglassEmpty sx={{ fontSize: 16 }} /> },
+    { key: 'expired', label: 'Hết hạn', color: '#dc2626', icon: <Block sx={{ fontSize: 16 }} /> },
+    { key: 'draft', label: 'Nháp', color: '#6b7280', icon: <DraftsOutlined sx={{ fontSize: 16 }} /> }
   ];
 
   return (
@@ -1191,6 +1090,8 @@ const Jobs = () => {
                 label={tab.label}
                 selected={selectedStatusTab === tab.key}
                 onClick={() => handleStatusTabChange(tab.key)}
+                color={tab.color}
+                icon={tab.icon}
               />
             ))}
       </Stack>
@@ -1200,7 +1101,7 @@ const Jobs = () => {
         {isLoadingJobs ? (
           // Loading skeletons
           Array.from({ length: 3 }).map((_, index) => <JobCardSkeleton key={index} />)
-        ) : filteredJobs.length === 0 ? (
+        ) : jobs.length === 0 ? (
           // Empty state
           <Paper
             elevation={0}
@@ -1216,14 +1117,12 @@ const Jobs = () => {
               Không tìm thấy việc làm nào
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {searchQuery
-                ? `Không có kết quả phù hợp với "${searchQuery}"`
-                : 'Chưa có việc làm nào trong danh mục này'}
+              {searchQuery ? `Không có kết quả phù hợp với "${searchQuery}"` : 'Chưa có việc làm nào trong danh mục này'}
             </Typography>
           </Paper>
         ) : (
           // Job cards
-          filteredJobs.map((job) => (
+          jobs.map((job) => (
             <JobCard
               key={job.id}
               job={job}

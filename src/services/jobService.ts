@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from './api';
-import type { Job, ApiResponse, PaginatedResponse, JobFilterParams, JobStatusCounts } from 'types';
+import type { Job, JobDetail, ApiResponse, JobFilterParams, JobStatusCounts } from 'types';
 
 // ==============================|| JOB SERVICE - API HOOKS ||============================== //
 
@@ -19,8 +19,8 @@ export const useJobs = (params: JobFilterParams) => {
   return useQuery({
     queryKey: jobKeys.list(params),
     queryFn: async () => {
-      const { data } = await apiClient.get<PaginatedResponse<Job>>('/admin/hr/jobs', { params });
-      return data;
+      const { data } = await apiClient.get<ApiResponse<{ jobs: JobListItem[] }>>('/admin/hr/jobs', { params });
+      return { jobs: data.data?.jobs ?? [] };
     }
   });
 };
@@ -30,7 +30,7 @@ export const useJob = (id: string) => {
   return useQuery({
     queryKey: jobKeys.detail(id),
     queryFn: async () => {
-      const { data } = await apiClient.get<ApiResponse<Job>>(`/admin/hr/jobs/${id}`);
+      const { data } = await apiClient.get<ApiResponse<JobDetail>>(`/admin/hr/jobs/${id}`);
       return data.data;
     },
     enabled: !!id
