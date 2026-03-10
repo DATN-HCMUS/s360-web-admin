@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -23,6 +23,8 @@ import {
   InputLabel,
   FormHelperText,
   Avatar,
+  Snackbar,
+  Alert,
   type SelectChangeEvent
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -51,73 +53,11 @@ import {
 
 import { jwtDecode } from 'jwt-decode';
 import type { JobListItem, JobStatus, JobFilterParams } from 'types';
-import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'services/jobService';
+import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob, useJobFilterOptions } from 'services/jobService';
 import { useAppSelector } from 'redux/hooks';
 import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
 
-// ==============================|| CATEGORY OPTIONS ||============================== //
 
-const CATEGORY_OPTIONS = [
-  { value: 'cntt', label: 'Công nghệ thông tin' },
-  { value: 'marketing', label: 'Marketing' },
-  { value: 'thiet-ke', label: 'Thiết kế' },
-  { value: 'kinh-doanh', label: 'Kinh doanh' },
-  { value: 'ke-toan', label: 'Kế toán - Tài chính' },
-  { value: 'nhan-su', label: 'Nhân sự' },
-  { value: 'hanh-chinh', label: 'Hành chính - Văn phòng' },
-  { value: 'khac', label: 'Khác' }
-];
-
-const SUB_CATEGORY_MAP: Record<string, { value: string; label: string }[]> = {
-  cntt: [
-    { value: 'web', label: 'Phát triển Web' },
-    { value: 'mobile', label: 'Phát triển Mobile' },
-    { value: 'data', label: 'Phân tích dữ liệu' },
-    { value: 'devops', label: 'DevOps' },
-    { value: 'qa', label: 'Kiểm thử phần mềm' }
-  ],
-  marketing: [
-    { value: 'digital', label: 'Digital Marketing' },
-    { value: 'content', label: 'Content Marketing' },
-    { value: 'seo', label: 'SEO/SEM' },
-    { value: 'brand', label: 'Brand Marketing' }
-  ],
-  'thiet-ke': [
-    { value: 'uiux', label: 'UI/UX' },
-    { value: 'graphic', label: 'Graphic Design' },
-    { value: 'product', label: 'Product Design' }
-  ],
-  'kinh-doanh': [
-    { value: 'sales', label: 'Sales' },
-    { value: 'bd', label: 'Phát triển kinh doanh' },
-    { value: 'account', label: 'Account Management' }
-  ],
-  'ke-toan': [
-    { value: 'ke-toan', label: 'Kế toán' },
-    { value: 'tai-chinh', label: 'Tài chính' },
-    { value: 'kiem-toan', label: 'Kiểm toán' }
-  ],
-  'nhan-su': [
-    { value: 'tuyen-dung', label: 'Tuyển dụng' },
-    { value: 'dao-tao', label: 'Đào tạo & Phát triển' },
-    { value: 'c-b', label: 'C&B' }
-  ],
-  'hanh-chinh': [
-    { value: 'van-phong', label: 'Văn phòng' },
-    { value: 'thu-ky', label: 'Thư ký' }
-  ],
-  khac: [{ value: 'khac', label: 'Khác' }]
-};
-
-const LOCATION_OPTIONS = [
-  { value: 'ha-noi', label: 'Hà Nội' },
-  { value: 'hcm', label: 'Hồ Chí Minh' },
-  { value: 'da-nang', label: 'Đà Nẵng' },
-  { value: 'hai-phong', label: 'Hải Phòng' },
-  { value: 'can-tho', label: 'Cần Thơ' },
-  { value: 'remote', label: 'Remote' },
-  { value: 'khac', label: 'Khác' }
-];
 
 // ==============================|| UTILS ||============================== //
 
@@ -134,31 +74,44 @@ const extractCompanyFromEmail = (email: string): string => {
 // ==============================|| CREATE JOB FORM STATE ||============================== //
 
 interface CreateJobFormData {
-  // Step 1: Thông tin cơ bản
   company: string;
   title: string;
-  category: string;
-  subCategory: string;
-  location: string;
-  salary: string;
+  jobIndustryId: string;
+  jobFunctionId: string;
+  jobExperienceLevelId: string;
+  jobType: string;
+  address: string;
+  provinceId: string;
+  salaryMin: number | '';
+  salaryMax: number | '';
+  currencyId: string;
   description: string;
-  // Step 2: Yêu cầu & Quyền lợi
   requirements: string;
   benefits: string;
+  applicationMethod: string;
+  applicationUrl: string;
+  applicationEmail: string;
   deadline: string;
-  // Step 3: Xác nhận
 }
 
 const INITIAL_FORM_DATA: CreateJobFormData = {
   company: '',
   title: '',
-  category: '',
-  subCategory: '',
-  location: '',
-  salary: '',
+  jobIndustryId: '',
+  jobFunctionId: '',
+  jobExperienceLevelId: '',
+  jobType: 'full_time',
+  address: '',
+  provinceId: '',
+  salaryMin: '',
+  salaryMax: '',
+  currencyId: '',
   description: '',
   requirements: '',
   benefits: '',
+  applicationMethod: 'internal',
+  applicationUrl: '',
+  applicationEmail: '',
   deadline: ''
 };
 
@@ -178,23 +131,44 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
   const [formData, setFormData] = useState<CreateJobFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
 
-  // Auto-detect company from HR email in JWT token
+  const { data: filterFields = [] } = useJobFilterOptions();
+
+  const industries = filterFields.find((f) => f.field === 'job_industry_id')?.options ?? [];
+  const jobFunctions = filterFields.find((f) => f.field === 'job_function_id')?.options ?? [];
+  const experienceLevels = filterFields.find((f) => f.field === 'job_experience_level_id')?.options ?? [];
+  const provinces = filterFields.find((f) => f.field === 'province_id')?.options ?? [];
+  const jobTypes = filterFields.find((f) => f.field === 'job_type')?.options ?? [];
+  const currencies = useMemo(
+    () => (filterFields as Array<{ field: string; options: { label: string; value: string }[] }>).find((f) => f.field === 'currency_id')?.options ?? [],
+    [filterFields]
+  );
+
+  // Auto-detect company from HR email and set first currency as default
   useEffect(() => {
     if (open && accessToken) {
+      const updates: Partial<CreateJobFormData> = {};
       try {
         const decoded = jwtDecode<{ email?: string }>(accessToken);
         if (decoded.email) {
-          const company = extractCompanyFromEmail(decoded.email);
-          setFormData((prev) => ({ ...prev, company }));
+          updates.company = extractCompanyFromEmail(decoded.email);
         }
       } catch {
-        // ignore decode errors
+        /* ignore */
+      }
+
+      if (currencies.length > 0 && !formData.currencyId) {
+        updates.currencyId = currencies[0].value;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        setFormData((prev) => ({ ...prev, ...updates }));
       }
     }
-  }, [open, accessToken]);
+  }, [open, accessToken, currencies, formData.currencyId]);
 
   const handleChange = (field: keyof CreateJobFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    const value = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
@@ -204,11 +178,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
   };
 
   const handleSelectChange = (field: keyof CreateJobFormData) => (e: SelectChangeEvent<string>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: e.target.value,
-      ...(field === 'category' ? { subCategory: '' } : {})
-    }));
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
@@ -217,10 +187,12 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
 
     if (step === 0) {
       if (!formData.title.trim()) newErrors.title = 'Vui lòng nhập tiêu đề';
-      if (!formData.category) newErrors.category = 'Vui lòng chọn ngành nghề';
-      if (!formData.subCategory) newErrors.subCategory = 'Vui lòng chọn chuyên môn';
-      if (!formData.location) newErrors.location = 'Vui lòng chọn địa điểm';
-      if (!formData.salary.trim()) newErrors.salary = 'Vui lòng nhập mức lương';
+      if (!formData.jobIndustryId) newErrors.jobIndustryId = 'Vui lòng chọn ngành nghề';
+      if (!formData.jobFunctionId) newErrors.jobFunctionId = 'Vui lòng chọn chức năng';
+      if (!formData.jobExperienceLevelId) newErrors.jobExperienceLevelId = 'Vui lòng chọn cấp bậc';
+      if (!formData.provinceId) newErrors.provinceId = 'Vui lòng chọn địa điểm';
+      if (formData.salaryMin === '') newErrors.salaryMin = 'Vui lòng nhập lương tối thiểu';
+      if (formData.salaryMax === '') newErrors.salaryMax = 'Vui lòng nhập lương tối đa';
       if (isRichTextEmpty(formData.description)) newErrors.description = 'Vui lòng nhập mô tả';
     } else if (step === 1) {
       if (isRichTextEmpty(formData.requirements)) newErrors.requirements = 'Vui lòng nhập yêu cầu';
@@ -258,11 +230,9 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
     onClose();
   };
 
-  const getCategoryLabel = (value: string) => CATEGORY_OPTIONS.find((c) => c.value === value)?.label ?? value;
-  const getSubCategoryLabel = (cat: string, value: string) => SUB_CATEGORY_MAP[cat]?.find((s) => s.value === value)?.label ?? value;
-  const getLocationLabel = (value: string) => LOCATION_OPTIONS.find((l) => l.value === value)?.label ?? value;
-
-  const subCategories = SUB_CATEGORY_MAP[formData.category] ?? [];
+  const getIndustryLabel = (value: string) => industries.find((i) => i.value === value)?.label ?? value;
+  const getFunctionLabel = (value: string) => jobFunctions.find((f) => f.value === value)?.label ?? value;
+  const getProvinceLabel = (value: string) => provinces.find((p) => p.value === value)?.label ?? value;
 
   return (
     <Dialog open={open} onClose={handleDialogClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}>
@@ -305,55 +275,106 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
             />
 
             <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small" error={!!errors.category} required>
-                <InputLabel>Ngành nghề cấp 1</InputLabel>
-                <Select value={formData.category} onChange={handleSelectChange('category')} label="Ngành nghề cấp 1">
-                  {CATEGORY_OPTIONS.map((opt) => (
+              <FormControl fullWidth size="small" error={!!errors.jobIndustryId} required>
+                <InputLabel>Ngành nghề</InputLabel>
+                <Select value={formData.jobIndustryId} onChange={handleSelectChange('jobIndustryId')} label="Ngành nghề">
+                  {industries.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
                       {opt.label}
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.category && <FormHelperText>{errors.category}</FormHelperText>}
+                {errors.jobIndustryId && <FormHelperText>{errors.jobIndustryId}</FormHelperText>}
               </FormControl>
 
-              <FormControl fullWidth size="small" error={!!errors.subCategory} required disabled={!formData.category}>
-                <InputLabel>Ngành nghề cấp 2</InputLabel>
-                <Select value={formData.subCategory} onChange={handleSelectChange('subCategory')} label="Ngành nghề cấp 2">
-                  {subCategories.map((opt) => (
+              <FormControl fullWidth size="small" error={!!errors.jobFunctionId} required>
+                <InputLabel>Chức năng công việc</InputLabel>
+                <Select value={formData.jobFunctionId} onChange={handleSelectChange('jobFunctionId')} label="Chức năng công việc">
+                  {jobFunctions.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
                       {opt.label}
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.subCategory && <FormHelperText>{errors.subCategory}</FormHelperText>}
+                {errors.jobFunctionId && <FormHelperText>{errors.jobFunctionId}</FormHelperText>}
               </FormControl>
             </Stack>
 
             <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small" error={!!errors.location} required>
-                <InputLabel>Địa điểm</InputLabel>
-                <Select value={formData.location} onChange={handleSelectChange('location')} label="Địa điểm">
-                  {LOCATION_OPTIONS.map((opt) => (
+              <FormControl fullWidth size="small" error={!!errors.jobType} required>
+                <InputLabel>Loại hình</InputLabel>
+                <Select value={formData.jobType} onChange={handleSelectChange('jobType')} label="Loại hình">
+                  {jobTypes.map((opt) => (
                     <MenuItem key={opt.value} value={opt.value}>
                       {opt.label}
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.location && <FormHelperText>{errors.location}</FormHelperText>}
+                {errors.jobType && <FormHelperText>{errors.jobType}</FormHelperText>}
               </FormControl>
 
+              <FormControl fullWidth size="small" error={!!errors.jobExperienceLevelId} required>
+                <InputLabel>Cấp bậc</InputLabel>
+                <Select value={formData.jobExperienceLevelId} onChange={handleSelectChange('jobExperienceLevelId')} label="Cấp bậc">
+                  {experienceLevels.map((opt) => (
+                    <MenuItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+                {errors.jobExperienceLevelId && <FormHelperText>{errors.jobExperienceLevelId}</FormHelperText>}
+              </FormControl>
+            </Stack>
+
+            <Stack direction="row" spacing={2}>
+              <FormControl fullWidth size="small" error={!!errors.provinceId} required>
+                <InputLabel>Tỉnh/Thành phố</InputLabel>
+                <Select value={formData.provinceId} onChange={handleSelectChange('provinceId')} label="Tỉnh/Thành phố">
+                  {provinces.map((opt) => (
+                    <MenuItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+                {errors.provinceId && <FormHelperText>{errors.provinceId}</FormHelperText>}
+              </FormControl>
+
+              <TextField label="Địa chỉ" placeholder="Số nhà, tên đường..." value={formData.address} onChange={handleChange('address')} fullWidth size="small" />
+            </Stack>
+
+            <Stack direction="row" spacing={2} alignItems="flex-start">
               <TextField
-                label="Mức lương (triệu VNĐ)"
-                placeholder="VD: 8-12"
-                value={formData.salary}
-                onChange={handleChange('salary')}
-                error={!!errors.salary}
-                helperText={errors.salary}
+                label="Lương tối thiểu"
+                type="number"
+                value={formData.salaryMin}
+                onChange={handleChange('salaryMin')}
+                error={!!errors.salaryMin}
+                helperText={errors.salaryMin}
                 required
                 fullWidth
                 size="small"
               />
+              <TextField
+                label="Lương tối đa"
+                type="number"
+                value={formData.salaryMax}
+                onChange={handleChange('salaryMax')}
+                error={!!errors.salaryMax}
+                helperText={errors.salaryMax}
+                required
+                fullWidth
+                size="small"
+              />
+              <FormControl sx={{ minWidth: 100 }} size="small">
+                <InputLabel>Tiền tệ</InputLabel>
+                <Select value={formData.currencyId} onChange={handleSelectChange('currencyId')} label="Tiền tệ">
+                  {currencies.map((opt: any) => (
+                    <MenuItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Stack>
 
             <RichTextEditor
@@ -391,18 +412,51 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
               required
             />
 
-            <TextField
-              label="Hạn nộp hồ sơ"
-              type="date"
-              value={formData.deadline}
-              onChange={handleChange('deadline')}
-              error={!!errors.deadline}
-              helperText={errors.deadline}
-              required
-              fullWidth
-              size="small"
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
+            <Stack direction="row" spacing={2}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Hình thức ứng tuyển</InputLabel>
+                <Select value={formData.applicationMethod} onChange={handleSelectChange('applicationMethod')} label="Hình thức ứng tuyển">
+                  <MenuItem value="internal">Qua hệ thống</MenuItem>
+                  <MenuItem value="external">Link ngoài</MenuItem>
+                  <MenuItem value="email">Qua Email</MenuItem>
+                </Select>
+              </FormControl>
+
+              <TextField
+                label="Hạn nộp hồ sơ"
+                type="date"
+                value={formData.deadline}
+                onChange={handleChange('deadline')}
+                error={!!errors.deadline}
+                helperText={errors.deadline}
+                required
+                fullWidth
+                size="small"
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+            </Stack>
+
+            {formData.applicationMethod === 'external' && (
+              <TextField
+                label="Trang ứng tuyển (URL)"
+                placeholder="https://company.com/jobs/apply"
+                value={formData.applicationUrl}
+                onChange={handleChange('applicationUrl')}
+                fullWidth
+                size="small"
+              />
+            )}
+
+            {formData.applicationMethod === 'email' && (
+              <TextField
+                label="Email nhận hồ sơ"
+                placeholder="hr@company.com"
+                value={formData.applicationEmail}
+                onChange={handleChange('applicationEmail')}
+                fullWidth
+                size="small"
+              />
+            )}
           </Stack>
         )}
 
@@ -435,14 +489,14 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
                       Ngành nghề
                     </Typography>
                     <Typography variant="body2">
-                      {getCategoryLabel(formData.category)} • {getSubCategoryLabel(formData.category, formData.subCategory)}
+                      {getIndustryLabel(formData.jobIndustryId)} • {getFunctionLabel(formData.jobFunctionId)}
                     </Typography>
                   </Box>
                   <Box>
                     <Typography variant="caption" color="text.secondary">
                       Địa điểm
                     </Typography>
-                    <Typography variant="body2">{getLocationLabel(formData.location)}</Typography>
+                    <Typography variant="body2">{getProvinceLabel(formData.provinceId)}</Typography>
                   </Box>
                 </Stack>
                 <Stack direction="row" spacing={4}>
@@ -450,7 +504,9 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
                     <Typography variant="caption" color="text.secondary">
                       Mức lương
                     </Typography>
-                    <Typography variant="body2">{formData.salary} triệu VNĐ</Typography>
+                    <Typography variant="body2">
+                      {formData.salaryMin}–{formData.salaryMax} {currencies.find((c: any) => c.value === formData.currencyId)?.label ?? ''}
+                    </Typography>
                   </Box>
                   <Box>
                     <Typography variant="caption" color="text.secondary">
@@ -891,6 +947,10 @@ const Jobs = () => {
   const [jobToDelete, setJobToDelete] = useState<JobListItem | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
+  // Snackbar state
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' });
+  const showSnackbar = (message: string, severity: 'success' | 'error') => setSnackbar({ open: true, message, severity });
+
   // API filter params
   const filterParams: JobFilterParams = {
     page: 1,
@@ -959,11 +1019,46 @@ const Jobs = () => {
 
   const handleCreateJob = useCallback(
     (formData: CreateJobFormData) => {
+      // Build a clean payload — omit empty optional strings so @IsUrl/@IsEmail don't reject them
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      createJobMutation.mutate(formData as any);
+      const payload: Record<string, any> = {
+        company: formData.company || undefined,
+        title: formData.title,
+        jobIndustryId: formData.jobIndustryId,
+        jobFunctionId: formData.jobFunctionId,
+        jobExperienceLevelId: formData.jobExperienceLevelId,
+        jobType: formData.jobType,
+        address: formData.address || undefined,
+        provinceId: formData.provinceId,
+        salaryMin: Number(formData.salaryMin),
+        salaryMax: Number(formData.salaryMax),
+        currencyId: formData.currencyId,
+        description: formData.description,
+        requirements: formData.requirements,
+        benefits: formData.benefits,
+        applicationMethod: formData.applicationMethod,
+        applicationUrl: formData.applicationUrl || undefined,
+        applicationEmail: formData.applicationEmail || undefined,
+        deadline: formData.deadline
+      };
       setCreateDialogOpen(false);
+      createJobMutation.mutate(payload as any, {
+        onSuccess: () => {
+          showSnackbar('Tạo tin tuyển dụng thành công!', 'success');
+        },
+        onError: (err: any) => {
+          const responseErrors = err?.response?.data?.errors;
+          if (Array.isArray(responseErrors) && responseErrors.length > 0) {
+            const detail = responseErrors.map((e: any) => e.message).join(' • ');
+            showSnackbar(`Lỗi: ${detail}`, 'error');
+          } else {
+            const message = err?.response?.data?.message ?? 'Có lỗi xảy ra. Vui lòng thử lại.';
+            showSnackbar(message, 'error');
+          }
+        }
+      });
     },
-    [createJobMutation]
+    [createJobMutation, showSnackbar]
   );
 
   // ── Status tabs config ──────────────────────────────────────────────────
@@ -1155,6 +1250,23 @@ const Jobs = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* ── Snackbar Notifications ──────────────────────────────────────── */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

@@ -11,8 +11,25 @@ export const jobKeys = {
   list: (params: JobFilterParams) => [...jobKeys.lists(), params] as const,
   details: () => [...jobKeys.all, 'detail'] as const,
   detail: (id: string) => [...jobKeys.details(), id] as const,
-  statusCounts: () => [...jobKeys.all, 'statusCounts'] as const
+  statusCounts: () => [...jobKeys.all, 'statusCounts'] as const,
+  filterOptions: () => [...jobKeys.all, 'filterOptions'] as const
 };
+
+export interface FilterOption {
+  label: string;
+  value: string;
+}
+
+export interface FilterField {
+  field: string;
+  type: string;
+  label: string;
+  options: FilterOption[];
+}
+
+export interface FilterOptionsResponseData {
+  filters: FilterField[];
+}
 
 // Fetch jobs list with filters
 export const useJobs = (params: JobFilterParams) => {
@@ -45,6 +62,18 @@ export const useJobStatusCounts = () => {
       const { data } = await apiClient.get<ApiResponse<JobStatusCounts>>('/admin/hr/jobs/status-counts');
       return data.data;
     }
+  });
+};
+
+// Fetch all available filter options (industries, functions, provinces, etc.)
+export const useJobFilterOptions = () => {
+  return useQuery({
+    queryKey: jobKeys.filterOptions(),
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiResponse<FilterOptionsResponseData>>('/jobs/filters/options');
+      return data.data?.filters ?? [];
+    },
+    staleTime: 24 * 60 * 60 * 1000 // Cache for 24h as this data is very stable
   });
 };
 
