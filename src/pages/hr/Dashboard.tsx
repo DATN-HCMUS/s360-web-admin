@@ -250,7 +250,7 @@ const HRDashboard = () => {
                 <ReactApexChart type="donut" series={donutSeries} options={donutOptions} height={260} />
                 <Stack spacing={1.5} sx={{ mt: 1 }}>
                   {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
-                    const count = (statusCounts as Record<string, number> | undefined)?.[key] ?? 0;
+                    const count = (statusCounts as unknown as Record<string, number> | undefined)?.[key] ?? 0;
                     const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                     return (
                       <Box key={key}>

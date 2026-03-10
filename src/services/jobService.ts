@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from './api';
-import type { Job, JobDetail, ApiResponse, JobFilterParams, JobStatusCounts } from 'types';
+import type { Job, JobDetail, ApiResponse, JobFilterParams, JobStatusCounts, JobListItem } from 'types';
 
 // ==============================|| JOB SERVICE - API HOOKS ||============================== //
 
