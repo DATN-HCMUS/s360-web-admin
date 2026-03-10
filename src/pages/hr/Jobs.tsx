@@ -987,6 +987,7 @@ const Jobs = () => {
   // const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
   // const deleteJobMutation = useDeleteJob();
   // const duplicateJobMutation = useDuplicateJob();
+  const createJobMutation = useCreateJob();
 
   // ── Mock data (xóa khi có API thật) ─────────────────────────────────────
   const isLoadingJobs = false;
@@ -1051,10 +1052,20 @@ const Jobs = () => {
   }, []);
 
   const handleCreateJob = useCallback((formData: CreateJobFormData) => {
-    // TODO: Call useCreateJob().mutate(formData) khi có backend
-    console.log('Create job:', formData);
+    createJobMutation.mutate({
+      company: formData.company,
+      title: formData.title,
+      description: formData.description,
+      requirements: formData.requirements,
+      benefits: formData.benefits,
+      deadline: formData.deadline,
+      category: formData.category,
+      subCategory: formData.subCategory,
+      location: formData.location,
+      salary: formData.salary,
+    } as any);
     setCreateDialogOpen(false);
-  }, []);
+  }, [createJobMutation]);
 
   // ── Status tabs config ──────────────────────────────────────────────────
   const statusTabs: { key: JobStatus | 'all'; label: string }[] = [

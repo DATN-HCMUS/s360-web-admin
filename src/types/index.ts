@@ -67,6 +67,7 @@ export type JobStatus = 'active' | 'pending' | 'expired' | 'draft';
 export interface Job {
   id: string;
   title: string;
+  company?: string;
   category: string;
   subCategory: string;
   location: string;
@@ -81,6 +82,7 @@ export interface Job {
   requirements?: string;
   benefits?: string;
   companyId?: string;
+  salary?: string;
   createdAt?: string;
   updatedAt?: string;
 }

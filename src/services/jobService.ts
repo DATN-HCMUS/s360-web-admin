@@ -19,7 +19,7 @@ export const useJobs = (params: JobFilterParams) => {
   return useQuery({
     queryKey: jobKeys.list(params),
     queryFn: async () => {
-      const { data } = await apiClient.get<PaginatedResponse<Job>>('/jobs', { params });
+      const { data } = await apiClient.get<PaginatedResponse<Job>>('/admin/hr/jobs', { params });
       return data;
     }
   });
@@ -30,7 +30,7 @@ export const useJob = (id: string) => {
   return useQuery({
     queryKey: jobKeys.detail(id),
     queryFn: async () => {
-      const { data } = await apiClient.get<ApiResponse<Job>>(`/jobs/${id}`);
+      const { data } = await apiClient.get<ApiResponse<Job>>(`/admin/hr/jobs/${id}`);
       return data.data;
     },
     enabled: !!id
@@ -42,7 +42,7 @@ export const useJobStatusCounts = () => {
   return useQuery({
     queryKey: jobKeys.statusCounts(),
     queryFn: async () => {
-      const { data } = await apiClient.get<ApiResponse<JobStatusCounts>>('/jobs/status-counts');
+      const { data } = await apiClient.get<ApiResponse<JobStatusCounts>>('/admin/hr/jobs/status-counts');
       return data.data;
     }
   });
@@ -54,7 +54,7 @@ export const useCreateJob = () => {
 
   return useMutation({
     mutationFn: async (jobData: Partial<Job>) => {
-      const { data } = await apiClient.post<ApiResponse<Job>>('/jobs', jobData);
+      const { data } = await apiClient.post<ApiResponse<Job>>('/admin/hr/jobs', jobData);
       return data.data;
     },
     onSuccess: () => {
@@ -70,7 +70,7 @@ export const useUpdateJob = () => {
 
   return useMutation({
     mutationFn: async ({ id, jobData }: { id: string; jobData: Partial<Job> }) => {
-      const { data } = await apiClient.put<ApiResponse<Job>>(`/jobs/${id}`, jobData);
+      const { data } = await apiClient.put<ApiResponse<Job>>(`/admin/hr/jobs/${id}`, jobData);
       return data.data;
     },
     onSuccess: (_, variables) => {
@@ -87,7 +87,7 @@ export const useDeleteJob = () => {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { data } = await apiClient.delete<ApiResponse<void>>(`/jobs/${id}`);
+      const { data } = await apiClient.delete<ApiResponse<void>>(`/admin/hr/jobs/${id}`);
       return data;
     },
     onSuccess: () => {
@@ -103,7 +103,7 @@ export const useDuplicateJob = () => {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { data } = await apiClient.post<ApiResponse<Job>>(`/jobs/${id}/duplicate`);
+      const { data } = await apiClient.post<ApiResponse<Job>>(`/admin/hr/jobs/${id}/duplicate`);
       return data.data;
     },
     onSuccess: () => {
@@ -119,7 +119,7 @@ export const useUpdateJobStatus = () => {
 
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: Job['status'] }) => {
-      const { data } = await apiClient.patch<ApiResponse<Job>>(`/jobs/${id}/status`, { status });
+      const { data } = await apiClient.patch<ApiResponse<Job>>(`/admin/hr/jobs/${id}/status`, { status });
       return data.data;
     },
     onSuccess: (_, variables) => {
