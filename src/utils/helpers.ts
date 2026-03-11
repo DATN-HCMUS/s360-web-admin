@@ -1,7 +1,7 @@
 /**
  * Debounce function - delays execution until after wait time
  */
-export function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+export function debounce<T extends (...args: unknown[]) => unknown>(func: T, wait: number): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
 
   return function executedFunction(...args: Parameters<T>) {
@@ -18,7 +18,7 @@ export function debounce<T extends (...args: any[]) => any>(func: T, wait: numbe
 /**
  * Throttle function - executes at most once per wait time
  */
-export function throttle<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+export function throttle<T extends (...args: unknown[]) => unknown>(func: T, wait: number): (...args: Parameters<T>) => void {
   let inThrottle: boolean;
 
   return function executedFunction(...args: Parameters<T>) {

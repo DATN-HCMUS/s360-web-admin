@@ -54,7 +54,7 @@ export const useOnboardingStatus = () => {
   return useQuery({
     queryKey: onboardingKeys.status(),
     queryFn: async (): Promise<OnboardingStatus> => {
-      const { data } = await apiClient.get<ApiResponse<any>>('/admin/hr/onboarding/status');
+      const { data } = await apiClient.get<ApiResponse<{ is_linked?: boolean; isLinked?: boolean }>>('/admin/hr/onboarding/status');
       return {
         isLinked: data.data.is_linked ?? data.data.isLinked ?? false
       };

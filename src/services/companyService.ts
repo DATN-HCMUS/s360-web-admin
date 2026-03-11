@@ -35,8 +35,8 @@ export interface CompanyProfile {
   contactPhone: string | null;
   websiteUrl: string | null;
   address: string | null;
-  province: string | null;    // NOTE: thường null — chưa có UI chọn tỉnh/thành
-  ward: string | null;        // NOTE: thường null — chưa có UI chọn phường/xã
+  province: string | null; // NOTE: thường null — chưa có UI chọn tỉnh/thành
+  ward: string | null; // NOTE: thường null — chưa có UI chọn phường/xã
   // --- từ job_industries (ManyToOne) ---
   jobIndustry: CompanyJobIndustry | null;
   // --- từ companies ---
@@ -46,7 +46,7 @@ export interface CompanyProfile {
   isVerified: boolean;
   facebookUrl: string | null;
   linkedinUrl: string | null;
-  metadata: any;
+  metadata: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -61,8 +61,8 @@ export interface UpdateCompanyProfileDto {
   contactPhone?: string;
   websiteUrl?: string;
   address?: string;
-  provinceId?: string;  // UUID — hiện FE chưa có UI chọn
-  wardId?: string;      // UUID — hiện FE chưa có UI chọn
+  provinceId?: string; // UUID — hiện FE chưa có UI chọn
+  wardId?: string; // UUID — hiện FE chưa có UI chọn
   // companies fields
   jobIndustryId?: string;
   employeeCount?: string;
@@ -114,7 +114,7 @@ export const useMyCompany = () => {
         linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
         metadata: d.metadata || null,
         createdAt: d.created_at || d.createdAt,
-        updatedAt: d.updated_at || d.updatedAt,
+        updatedAt: d.updated_at || d.updatedAt
       };
     },
     retry: 1,
@@ -132,7 +132,7 @@ export const useUpdateCompanyProfile = () => {
   return useMutation({
     mutationFn: async (dto: UpdateCompanyProfileDto): Promise<CompanyProfile> => {
       // Map camelCase DTO back to snake_case for the backend
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         name: dto.name,
         description: dto.description,
         logo_url: dto.logoUrl,
@@ -147,11 +147,11 @@ export const useUpdateCompanyProfile = () => {
         employee_count: dto.employeeCount,
         working_days: dto.workingDays,
         facebook_url: dto.facebookUrl,
-        linkedin_url: dto.linkedinUrl,
+        linkedin_url: dto.linkedinUrl
       };
 
       // Xóa các key undefined để payload gọn nhẹ
-      Object.keys(payload).forEach(key => payload[key] === undefined && delete payload[key]);
+      Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key]);
 
       const { data } = await apiClient.patch('/admin/hr/my-company', payload);
       const d = data.data;
@@ -178,7 +178,7 @@ export const useUpdateCompanyProfile = () => {
         linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
         metadata: d.metadata || null,
         createdAt: d.created_at || d.createdAt,
-        updatedAt: d.updated_at || d.updatedAt,
+        updatedAt: d.updated_at || d.updatedAt
       };
     },
     onSuccess: (updatedCompany) => {
@@ -199,7 +199,7 @@ export const useJobIndustries = () => {
     queryFn: async (): Promise<CompanyJobIndustry[]> => {
       const { data } = await apiClient.get('/admin/hr/job-industries');
       // Backend trả mảng JobIndustry entity thô — chỉ lấy id + name
-      return (data.data as any[]).map((item) => ({ id: item.id, name: item.name }));
+      return (data.data as Array<{ id: string; name: string; [key: string]: unknown }>).map((item) => ({ id: item.id, name: item.name }));
     },
     staleTime: 10 * 60 * 1000 // 10 phút (ít thay đổi)
   });
@@ -210,12 +210,4 @@ export const useJobIndustries = () => {
 /**
  * Khớp với EmployeeCountEnum trong company.entity.ts
  */
-export const EMPLOYEE_COUNT_OPTIONS = [
-  '1-10',
-  '10-50',
-  '50-200',
-  '200-500',
-  '500-1000',
-  '1000-5000',
-  '5000+'
-];
+export const EMPLOYEE_COUNT_OPTIONS = ['1-10', '10-50', '50-200', '200-500', '500-1000', '1000-5000', '5000+'];

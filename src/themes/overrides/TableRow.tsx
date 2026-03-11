@@ -1,6 +1,8 @@
+import type { Theme } from '@mui/material/styles';
+
 // ==============================|| OVERRIDES - TABLE ROW ||============================== //
 
-export default function TableRow(theme: any) {
+export default function TableRow(theme: Theme) {
   return {
     MuiTableRow: {
       styleOverrides: {
