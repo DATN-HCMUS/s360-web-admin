@@ -12,7 +12,7 @@ interface ProtectedRouteProps {
  * Usage: <ProtectedRoute>...</ProtectedRoute>
  */
 export function ProtectedRoute({ children, redirectTo = '/login' }: ProtectedRouteProps) {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated } = useAppSelector((state) => state.adminAuth);
 
   if (!isAuthenticated) {
     return <Navigate to={redirectTo} replace />;

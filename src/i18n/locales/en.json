@@ -14,12 +14,38 @@
     "register": "Register",
     "email": "Email",
     "password": "Password",
+    "fullName": "Full Name",
     "confirmPassword": "Confirm Password",
     "forgotPassword": "Forgot Password?",
     "loginButton": "Sign In",
-    "registerButton": "Sign Up",
-    "welcomeBack": "Welcome Back!",
-    "createAccount": "Create Account"
+    "registerButton": "Create Account",
+    "welcomeBack": "Welcome Back",
+    "portalSubtitle": "Sign in to the S360 Admin Portal",
+    "adminPortal": "Admin Portal",
+    "signingIn": "Signing in\u2026",
+    "needAccount": "Need an admin account?",
+    "registerHere": "Register here",
+    "createAccount": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "backToLogin": "Back to Sign In",
+    "registerSubtitle": "Fill in the details below to create a new admin account",
+    "restrictedNotice": "Restricted to authorized administrators only",
+    "devAccounts": "Dev accounts (mock only)",
+    "devWarning": "Mock only \u2014 these won't work with the real backend.",
+    "adminLogin": "Admin Sign In",
+    "internalSystemSubtitle": "S360 Internal Management System",
+    "registerAdmin": "Create Admin Account",
+    "registerHeaderSubtitle": "New accounts receive HR role by default",
+    "defaultRoleNoticePrefix": "After creating the account, the default role is",
+    "defaultRoleNoticeSuffix": "Administrators can change this later.",
+    "creatingAccount": "Creating account\u2026",
+    "notify": {
+      "loginSuccess": "Signed in successfully!",
+      "loginError": "Sign in failed. Please check your credentials.",
+      "registerSuccess": "Admin account created successfully! Please sign in.",
+      "registerError": "Registration failed. Please try again.",
+      "logoutSuccess": "Signed out successfully."
+    }
   },
   "user": {
     "name": "Name",
@@ -55,5 +81,21 @@
     "minLength": "Minimum {{count}} characters required",
     "maxLength": "Maximum {{count}} characters allowed",
     "passwordMismatch": "Passwords do not match"
+  },
+  "onboarding": {
+    "badge": "Company Setup",
+    "title": "Select Your Company",
+    "subtitle": "Link your HR account to the company you represent",
+    "searchPlaceholder": "Search company by name\u2026",
+    "noResults": "No companies found",
+    "loadError": "Failed to load companies. Please refresh.",
+    "selectedInfo": "You selected \"{{name}}\". Click Confirm to link your account.",
+    "confirm": "Confirm & Continue",
+    "linking": "Linking\u2026",
+    "notice": "This action links your HR account to the selected company as owner.",
+    "notify": {
+      "success": "Company linked successfully! Welcome aboard.",
+      "error": "Failed to link company. Please try again."
+    }
   }
 }

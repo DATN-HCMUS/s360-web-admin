@@ -14,12 +14,38 @@
     "register": "Đăng Ký",
     "email": "Email",
     "password": "Mật Khẩu",
+    "fullName": "Họ và Tên",
     "confirmPassword": "Xác Nhận Mật Khẩu",
     "forgotPassword": "Quên Mật Khẩu?",
     "loginButton": "Đăng Nhập",
-    "registerButton": "Đăng Ký",
-    "welcomeBack": "Chào Mừng Trở Lại!",
-    "createAccount": "Tạo Tài Khoản"
+    "registerButton": "Tạo Tài Khoản",
+    "welcomeBack": "Chào Mừng Trở Lại",
+    "portalSubtitle": "Đăng nhập vào Cổng Quản Trị S360",
+    "adminPortal": "Cổng Quản Trị",
+    "signingIn": "Đang đăng nhập\u2026",
+    "needAccount": "Chưa có tài khoản quản trị?",
+    "registerHere": "Đăng ký tại đây",
+    "createAccount": "Tạo Tài Khoản",
+    "alreadyHaveAccount": "Đã có tài khoản?",
+    "backToLogin": "Quay lại Đăng Nhập",
+    "registerSubtitle": "Điền thông tin bên dưới để tạo tài khoản quản trị mới",
+    "restrictedNotice": "Chỉ dành cho quản trị viên được ủy quyền",
+    "devAccounts": "Tài khoản thử (mock only)",
+    "devWarning": "Chỉ dùng mock — không hoạt động với backend thật.",
+    "adminLogin": "Đăng nhập Admin",
+    "internalSystemSubtitle": "Hệ thống quản trị nội bộ S360",
+    "registerAdmin": "Tạo tài khoản Admin",
+    "registerHeaderSubtitle": "Tài khoản mới sẽ được cấp quyền HR mặc định",
+    "defaultRoleNoticePrefix": "Sau khi tạo tài khoản, role mặc định là",
+    "defaultRoleNoticeSuffix": "Quản trị viên có thể thay đổi sau.",
+    "creatingAccount": "Đang tạo tài khoản\u2026",
+    "notify": {
+      "loginSuccess": "Đăng nhập thành công!",
+      "loginError": "Đăng nhập thất bại. Vui lòng kiểm tra thông tin.",
+      "registerSuccess": "Tạo tài khoản thành công! Vui lòng đăng nhập.",
+      "registerError": "Tạo tài khoản thất bại. Vui lòng thử lại.",
+      "logoutSuccess": "Đã đăng xuất thành công."
+    }
   },
   "user": {
     "name": "Tên",
@@ -55,5 +81,21 @@
     "minLength": "Tối thiểu {{count}} ký tự",
     "maxLength": "Tối đa {{count}} ký tự",
     "passwordMismatch": "Mật khẩu không khớp"
+  },
+  "onboarding": {
+    "badge": "Thiết Lập Công Ty",
+    "title": "Chọn Công Ty Của Bạn",
+    "subtitle": "Liên kết tài khoản HR của bạn với công ty bạn đại diện",
+    "searchPlaceholder": "Tìm kiếm công ty theo tên\u2026",
+    "noResults": "Không tìm thấy công ty nào",
+    "loadError": "Không thể tải danh sách công ty. Vui lòng thử lại.",
+    "selectedInfo": "Bạn đã chọn \"{{name}}\". Nhấn Xác Nhận để liên kết tài khoản.",
+    "confirm": "Xác Nhận & Tiếp Tục",
+    "linking": "Đang liên kết\u2026",
+    "notice": "Hành động này sẽ liên kết tài khoản HR của bạn với công ty đã chọn với vai trò owner.",
+    "notify": {
+      "success": "Liên kết công ty thành công! Chào mừng bạn.",
+      "error": "Liên kết thất bại. Vui lòng thử lại."
+    }
   }
 }

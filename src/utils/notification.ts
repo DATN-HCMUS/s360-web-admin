@@ -1,5 +1,5 @@
 import { store } from 'redux/store';
-import { addNotification } from 'redux/slices/uiSlice';
+import { addNotification, removeNotification } from 'redux/slices/uiSlice';
 import { generateId } from './helpers';
 
 type NotificationType = 'success' | 'error' | 'warning' | 'info';
@@ -22,7 +22,7 @@ export const showNotification = (message: string, type: NotificationType = 'info
   // Auto remove notification after duration
   if (duration > 0) {
     setTimeout(() => {
-      store.dispatch(addNotification({ id, message: '', type: 'info' }));
+      store.dispatch(removeNotification(id));
     }, duration);
   }
 };

@@ -35,8 +35,8 @@ import {
   Gavel,
   History
 } from '@mui/icons-material';
-import { useAppSelector, useAppDispatch } from 'redux/hooks';
-import { logout } from 'redux/slices/authSlice';
+import { useAppSelector } from 'redux/hooks';
+import { useAdminAuth } from 'hooks/useAdminAuth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const LEFT_DRAWER_WIDTH = 260;
@@ -45,9 +45,9 @@ const RIGHT_DRAWER_WIDTH = 300;
 export default function ModLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useAppDispatch();
+  const { adminLogout } = useAdminAuth();
 
-  const { user } = useAppSelector((state) => state.auth);
+  const { role } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -60,7 +60,7 @@ export default function ModLayout() {
   };
 
   const handleLogout = () => {
-    dispatch(logout());
+    adminLogout();
     navigate('/auth/login');
   };
 
@@ -251,10 +251,12 @@ export default function ModLayout() {
               </Stack>
               <DarkModeToggle />
               <Avatar
-                src={user?.avatar}
+                src={''}
                 sx={{ width: 40, height: 40, border: '2px solid', borderColor: 'divider', cursor: 'pointer' }}
                 onClick={handleMenu}
-              />
+              >
+                {role?.charAt(0).toUpperCase() || 'M'}
+              </Avatar>
             </Stack>
 
             <Menu

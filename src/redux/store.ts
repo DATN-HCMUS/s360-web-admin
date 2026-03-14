@@ -1,10 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer from './slices/authSlice';
+// Removed authReducer
+import adminAuthReducer from './slices/adminAuthSlice';
 import uiReducer from './slices/uiSlice';
 
 export const store = configureStore({
   reducer: {
-    auth: authReducer,
+    adminAuth: adminAuthReducer,
     ui: uiReducer
   },
   middleware: (getDefaultMiddleware) =>
