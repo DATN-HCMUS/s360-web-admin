@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Box,
   Card,
+  Paper,
   Typography,
   Stack,
   TextField,
@@ -172,17 +173,16 @@ export default function OnboardingPage() {
   // While checking if already linked, show a centered spinner to avoid flash
   if (isCheckingStatus) {
     return (
-      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Stack sx={{ minHeight: '100vh' }} alignItems="center" justifyContent="center">
         <CircularProgress />
-      </Box>
+      </Stack>
     );
   }
 
   return (
-    <Box
+    <Stack
       sx={{
         minHeight: '100vh',
-        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
@@ -192,9 +192,9 @@ export default function OnboardingPage() {
         p: { xs: 2, md: 4 }
       }}
     >
-      <Box sx={{ maxWidth: 560, width: '100%' }}>
+      <Stack sx={{ maxWidth: 560, width: '100%' }}>
         {/* Badge */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <Stack direction="row" justifyContent="center" sx={{ mb: 3 }}>
           <Chip
             icon={<BusinessRounded sx={{ fontSize: '1rem !important' }} />}
             label={t('onboarding.badge')}
@@ -202,11 +202,13 @@ export default function OnboardingPage() {
             variant="outlined"
             sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
           />
-        </Box>
+        </Stack>
 
         <Card elevation={3} sx={{ overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           {/* Header */}
-          <Box
+          <Paper
+            square
+            elevation={0}
             sx={(theme) => ({
               background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, ${theme.palette.secondary.main} 100%)`,
               py: 4,
@@ -244,18 +246,18 @@ export default function OnboardingPage() {
             >
               <BusinessRounded sx={{ color: 'common.white', fontSize: 30 }} />
             </Box>
-            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+            <Stack alignItems="center" sx={{ zIndex: 1 }}>
               <Typography variant="h5" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
                 {t('onboarding.title')}
               </Typography>
               <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
                 {t('onboarding.subtitle')}
               </Typography>
-            </Box>
-          </Box>
+            </Stack>
+          </Paper>
 
           {/* Body */}
-          <Box sx={{ p: 3 }}>
+          <Stack sx={{ p: 3 }}>
             {/* Search */}
             <TextField
               fullWidth
@@ -295,12 +297,12 @@ export default function OnboardingPage() {
                   ))}
                 </Stack>
               ) : companies.length === 0 ? (
-                <Box sx={{ textAlign: 'center', py: 5 }}>
+                <Stack alignItems="center" sx={{ py: 5 }}>
                   <BusinessRounded sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
                   <Typography variant="body2" color="text.secondary">
                     {t('onboarding.noResults')}
                   </Typography>
-                </Box>
+                </Stack>
               ) : (
                 <Stack spacing={1.25}>
                   {companies.map((company) => (
@@ -335,19 +337,18 @@ export default function OnboardingPage() {
               disabled={!selectedId || linkMutation.isPending}
               endIcon={linkMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />}
               onClick={handleConfirm}
-              sx={{ py: 1.4, fontWeight: 700, letterSpacing: 0.5, borderRadius: 2 }}
             >
               {linkMutation.isPending ? t('onboarding.linking') : t('onboarding.confirm')}
             </Button>
-          </Box>
+          </Stack>
         </Card>
 
-        <Box sx={{ textAlign: 'center', mt: 3 }}>
+        <Stack alignItems="center" sx={{ mt: 3 }}>
           <Typography variant="caption" color="text.disabled">
             {t('onboarding.notice')}
           </Typography>
-        </Box>
-      </Box>
-    </Box>
+        </Stack>
+      </Stack>
+    </Stack>
   );
 }

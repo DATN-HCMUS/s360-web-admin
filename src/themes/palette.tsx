@@ -43,7 +43,7 @@ export function buildPalette(presetColor) {
       light: colors.warningLight,
       main: colors.warningMain,
       dark: colors.warningDark,
-      contrastText: colors.grey700
+      contrastText: '#FFFFFF'
     },
     success: {
       light: colors.successLight,
@@ -67,13 +67,13 @@ export function buildPalette(presetColor) {
       900: colors.darkPaper
     },
     text: {
-      primary: colors.grey700,
-      secondary: colors.grey500,
+      primary: colors.grey900,
+      secondary: colors.grey600,
       dark: colors.grey900,
-      hint: colors.grey100,
+      hint: 'rgba(60, 60, 67, 0.38)',
       heading: colors.grey900
     },
-    divider: colors.grey200,
+    divider: colors.grey300,
     background: {
       paper: colors.paper,
       default: colors.paper
@@ -98,9 +98,9 @@ export function buildPalette(presetColor) {
       800: colors.darkSecondary800,
       contrastText: '#fff'
     },
-    error: { light: colors.errorLight, main: colors.errorMain, dark: colors.errorDark },
-    warning: { light: colors.warningLight, main: colors.warningMain, dark: colors.warningDark },
-    success: { light: colors.successLight, main: colors.successMain, dark: colors.successDark },
+    error: { light: colors.errorLight, main: colors.errorMain, dark: colors.errorDark, contrastText: '#FFFFFF' },
+    warning: { light: colors.warningLight, main: colors.warningMain, dark: colors.warningDark, contrastText: '#FFFFFF' },
+    success: { light: colors.successLight, main: colors.successMain, dark: colors.successDark, contrastText: '#FFFFFF' },
     text: {
       primary: colors.darkTextPrimary,
       secondary: colors.darkTextSecondary,

@@ -124,23 +124,18 @@ export default function HRLayout() {
         }}
       >
         <Box
-          sx={(theme) => ({
+          sx={{
             width: 40,
             height: 40,
             borderRadius: 2.5,
-            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'common.white',
-            fontWeight: 800,
-            fontSize: '1rem',
-            letterSpacing: '-0.5px',
-            boxShadow: `0 4px 12px 0 ${alpha(theme.palette.primary.main, 0.45)}`,
-            flexShrink: 0
-          })}
+            flexShrink: 0,
+            overflow: 'hidden'
+          }}
         >
-          S3
+          <Box component="img" src="/s360.svg" alt="Student360" sx={{ width: 28, height: 28, objectFit: 'contain' }} />
         </Box>
         <Box>
           <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.15, letterSpacing: '-0.3px' }}>
@@ -224,7 +219,7 @@ export default function HRLayout() {
       </Box>
 
       {/* User Card in Sidebar */}
-      <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+      <Stack sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
         <Paper
           elevation={0}
           sx={{
@@ -253,7 +248,7 @@ export default function HRLayout() {
             <Logout fontSize="small" />
           </IconButton>
         </Paper>
-      </Box>
+      </Stack>
     </Box>
   );
 
@@ -328,7 +323,7 @@ export default function HRLayout() {
             sx={{
               bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 1px 6px rgba(0,0,0,0.08)',
+              boxShadow: 'none',
               border: '1px solid',
               borderColor: 'divider',
               justifyContent: 'space-between',
@@ -438,7 +433,7 @@ export default function HRLayout() {
                   mt: 1.5,
                   minWidth: 220,
                   borderRadius: 3,
-                  boxShadow: 'var(--shadow-md)',
+                  boxShadow: 'none',
                   padding: 1
                 }
               }}

@@ -49,11 +49,11 @@ const formatLocation = (job: JobDetail) => {
   return parts.join(', ') || 'Không xác định';
 };
 
-const STATUS_MAP: Record<string, { label: string; color: string; bgColor: string; icon: React.ReactNode }> = {
-  active: { label: 'Đang hoạt động', color: '#16a34a', bgColor: '#dcfce7', icon: <CheckCircle sx={{ fontSize: 14 }} /> },
-  pending: { label: 'Chờ duyệt', color: '#d97706', bgColor: '#fef3c7', icon: <HourglassEmpty sx={{ fontSize: 14 }} /> },
-  expired: { label: 'Hết hạn', color: '#dc2626', bgColor: '#fee2e2', icon: <Block sx={{ fontSize: 14 }} /> },
-  draft: { label: 'Nháp', color: '#6b7280', bgColor: '#f3f4f6', icon: <DraftsOutlined sx={{ fontSize: 14 }} /> }
+const STATUS_MAP: Record<string, { label: string; icon: React.ReactNode }> = {
+  active: { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 14 }} /> },
+  pending: { label: 'Chờ duyệt', icon: <HourglassEmpty sx={{ fontSize: 14 }} /> },
+  expired: { label: 'Hết hạn', icon: <Block sx={{ fontSize: 14 }} /> },
+  draft: { label: 'Nháp', icon: <DraftsOutlined sx={{ fontSize: 14 }} /> }
 };
 
 const JOB_TYPE_LABELS: Record<string, string> = {
@@ -247,6 +247,13 @@ const JobDetailPage = () => {
 
   const statusKey = job.isActive ? 'active' : 'draft';
   const statusConfig = STATUS_MAP[statusKey] ?? STATUS_MAP['draft'];
+  const statusStyleMap = {
+    active: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
+    pending: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
+    expired: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
+    draft: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
+  } as const;
+  const statusStyle = statusStyleMap[statusKey as keyof typeof statusStyleMap] ?? statusStyleMap.draft;
   const daysUntilDeadline = Math.ceil((new Date(job.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
   return (
@@ -294,11 +301,11 @@ const JobDetailPage = () => {
                 label={statusConfig.label}
                 size="small"
                 sx={{
-                  color: statusConfig.color,
-                  bgcolor: statusConfig.bgColor,
+                  color: statusStyle.color,
+                  bgcolor: statusStyle.bgColor,
                   fontWeight: 600,
                   fontSize: '0.75rem',
-                  '& .MuiChip-icon': { color: statusConfig.color }
+                  '& .MuiChip-icon': { color: statusStyle.color }
                 }}
               />
             </Stack>

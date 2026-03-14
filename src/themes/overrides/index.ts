@@ -20,6 +20,7 @@ import InputBase from './InputBase';
 import ListItemButton from './ListItemButton';
 import ListItemIcon from './ListItemIcon';
 import ListItemText from './ListItemText';
+import OutlinedInput from './OutlinedInput';
 import Paper from './Paper';
 import Select from './Select';
 import Slider from './Slider';
@@ -50,6 +51,7 @@ export default function ComponentsOverrides(theme, borderRadius, outlinedFilled)
     ListItemButton(theme),
     ListItemIcon(theme),
     ListItemText(theme),
+    OutlinedInput(theme, borderRadius, outlinedFilled),
     Paper(borderRadius),
     Select(),
     Slider(theme),

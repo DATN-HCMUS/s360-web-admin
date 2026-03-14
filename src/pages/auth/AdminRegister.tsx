@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Alert, Chip } from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Alert, Chip, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
   AdminPanelSettingsRounded,
@@ -36,10 +36,9 @@ export default function AdminRegisterPage() {
   };
 
   return (
-    <Box
+    <Stack
       sx={{
         minHeight: '100vh',
-        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
@@ -49,9 +48,9 @@ export default function AdminRegisterPage() {
         p: { xs: 2, md: 4 }
       }}
     >
-      <Box sx={{ maxWidth: 480, width: '100%' }}>
+      <Stack sx={{ maxWidth: 480, width: '100%' }}>
         {/* Badge */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <Stack direction="row" justifyContent="center" sx={{ mb: 3 }}>
           <Chip
             icon={<AdminPanelSettingsRounded sx={{ fontSize: '1rem !important' }} />}
             label="Admin Portal"
@@ -59,7 +58,7 @@ export default function AdminRegisterPage() {
             variant="outlined"
             sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
           />
-        </Box>
+        </Stack>
 
         <Card
           elevation={3}
@@ -71,7 +70,9 @@ export default function AdminRegisterPage() {
           }}
         >
           {/* ── Gradient Header ── */}
-          <Box
+          <Paper
+            square
+            elevation={0}
             sx={(theme) => ({
               background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.primary.main} 100%)`,
               py: 4,
@@ -110,18 +111,18 @@ export default function AdminRegisterPage() {
             >
               <AdminPanelSettingsRounded sx={{ color: 'common.white', fontSize: 30 }} />
             </Box>
-            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+            <Stack alignItems="center" sx={{ zIndex: 1 }}>
               <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
                 {t('auth.registerAdmin')}
               </Typography>
               <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
                 {t('auth.registerHeaderSubtitle')}
               </Typography>
-            </Box>
-          </Box>
+            </Stack>
+          </Paper>
 
           {/* ── Form ── */}
-          <Box sx={{ p: 4 }}>
+          <Stack sx={{ p: 4 }}>
             <Alert severity="info" sx={{ mb: 3, py: 0.75 }}>
               {t('auth.defaultRoleNoticePrefix')} <strong>HR</strong>. {t('auth.defaultRoleNoticeSuffix')}
             </Alert>
@@ -234,13 +235,7 @@ export default function AdminRegisterPage() {
                   size="large"
                   fullWidth
                   disabled={isRegisterLoading}
-                  sx={{
-                    py: 1.4,
-                    fontWeight: 700,
-                    letterSpacing: 0.5,
-                    borderRadius: 2,
-                    mt: 0.5
-                  }}
+                  sx={{ mt: 0.5 }}
                 >
                   {isRegisterLoading ? t('auth.creatingAccount') : t('auth.registerButton')}
                 </Button>
@@ -249,22 +244,22 @@ export default function AdminRegisterPage() {
 
             <Divider sx={{ my: 3 }} />
 
-            <Box sx={{ textAlign: 'center' }}>
+            <Stack alignItems="center">
               <Link to="/auth/login" style={{ textDecoration: 'none' }}>
                 <Button startIcon={<ArrowBackRounded />} variant="text" size="small" sx={{ color: 'text.secondary', fontWeight: 500 }}>
                   {t('auth.backToLogin')}
                 </Button>
               </Link>
-            </Box>
-          </Box>
+            </Stack>
+          </Stack>
         </Card>
 
-        <Box sx={{ textAlign: 'center', mt: 3 }}>
+        <Stack alignItems="center" sx={{ mt: 3 }}>
           <Typography variant="caption" color="text.disabled">
             {t('auth.restrictedNotice')}
           </Typography>
-        </Box>
-      </Box>
-    </Box>
+        </Stack>
+      </Stack>
+    </Stack>
   );
 }

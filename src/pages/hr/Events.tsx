@@ -1,9 +1,9 @@
-import { Box, Typography, Paper } from '@mui/material';
+import { Typography, Paper, Stack } from '@mui/material';
 import { Event } from '@mui/icons-material';
 
 const Events = () => {
   return (
-    <Box>
+    <Stack>
       <Typography variant="h3" gutterBottom>
         Sự kiện
       </Typography>
@@ -14,7 +14,7 @@ const Events = () => {
         </Typography>
         <Typography color="text.secondary">Trang quản lý các sự kiện tuyển dụng, ngày hội việc làm và workshop.</Typography>
       </Paper>
-    </Box>
+    </Stack>
   );
 };
 

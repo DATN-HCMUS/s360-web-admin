@@ -22,16 +22,16 @@ export const SectionCard = ({ icon, title, subtitle, children, action }: Section
         overflow: 'hidden',
         border: '1px solid',
         borderColor: 'divider',
-        transition: 'box-shadow 0.2s ease',
+        transition: 'border-color 0.2s ease',
         '&:hover': {
-          boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.08)}`
+          borderColor: alpha(theme.palette.primary.main, 0.24)
         }
       }}
     >
-      <Box sx={{ p: 3 }}>
+      <Stack sx={{ p: 3 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2.5 }}>
           <Stack direction="row" alignItems="center" gap={1.5}>
-            <Box
+            <Stack
               sx={{
                 width: 40,
                 height: 40,
@@ -44,7 +44,7 @@ export const SectionCard = ({ icon, title, subtitle, children, action }: Section
               }}
             >
               {icon}
-            </Box>
+            </Stack>
             <Box>
               <Typography variant="h5" fontWeight={700}>
                 {title}
@@ -59,7 +59,7 @@ export const SectionCard = ({ icon, title, subtitle, children, action }: Section
           {action}
         </Stack>
         {children}
-      </Box>
+      </Stack>
     </MainCard>
   );
 };
@@ -121,10 +121,10 @@ export interface StatChipProps {
 export const StatChip = ({ icon, label, value, color }: StatChipProps) => {
   const theme = useTheme();
   return (
-    <Box
+    <Stack
+      direction="row"
+      alignItems="center"
       sx={{
-        display: 'flex',
-        alignItems: 'center',
         gap: 1.5,
         px: 2.5,
         py: 1.5,
@@ -143,6 +143,6 @@ export const StatChip = ({ icon, label, value, color }: StatChipProps) => {
           {label}
         </Typography>
       </Box>
-    </Box>
+    </Stack>
   );
 };

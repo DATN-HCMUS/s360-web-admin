@@ -529,7 +529,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
       {/* Footer Actions */}
       <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
         {activeStep > 0 && (
-          <Button onClick={handleBack} startIcon={<ArrowBack />} sx={{ textTransform: 'none', borderRadius: 2, mr: 'auto' }}>
+          <Button onClick={handleBack} startIcon={<ArrowBack />} sx={{ mr: 'auto' }}>
             {t('createJob.back')}
           </Button>
         )}
@@ -539,14 +539,6 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
             variant="contained"
             onClick={handleNext}
             endIcon={<ArrowForward />}
-            sx={{
-              textTransform: 'none',
-              borderRadius: 2,
-              fontWeight: 600,
-              px: 4,
-              boxShadow: 'none',
-              '&:hover': { boxShadow: 'none' }
-            }}
           >
             {t('createJob.next')}
           </Button>
@@ -554,14 +546,6 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
           <Button
             variant="contained"
             onClick={handleSubmit}
-            sx={{
-              textTransform: 'none',
-              borderRadius: 2,
-              fontWeight: 600,
-              px: 4,
-              boxShadow: 'none',
-              '&:hover': { boxShadow: 'none' }
-            }}
           >
             {t('createJob.submit')}
           </Button>

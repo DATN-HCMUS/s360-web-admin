@@ -36,6 +36,11 @@ const Jobs = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const ui = {
+    sectionGap: 3,
+    cardRadius: 3,
+    controlRadius: 2
+  } as const;
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
@@ -168,22 +173,22 @@ const Jobs = () => {
 
   // ── Status tabs config ──────────────────────────────────────────────────
   const statusTabs: { key: JobStatus | 'all'; label: string; color?: string; icon?: React.ReactNode }[] = [
-    { key: 'all', label: t('job.all'), color: '#6366f1', icon: <WorkOutline sx={{ fontSize: 16 }} /> },
-    { key: 'active', label: t('job.active'), color: '#16a34a', icon: <CheckCircle sx={{ fontSize: 16 }} /> },
-    { key: 'pending', label: t('job.pending'), color: '#d97706', icon: <HourglassEmpty sx={{ fontSize: 16 }} /> },
-    { key: 'expired', label: t('job.expired'), color: '#dc2626', icon: <Block sx={{ fontSize: 16 }} /> },
-    { key: 'draft', label: t('job.draft'), color: '#6b7280', icon: <DraftsOutlined sx={{ fontSize: 16 }} /> }
+    { key: 'all', label: t('job.all'), color: theme.palette.primary.main, icon: <WorkOutline sx={{ fontSize: 16 }} /> },
+    { key: 'active', label: t('job.active'), color: theme.palette.success.main, icon: <CheckCircle sx={{ fontSize: 16 }} /> },
+    { key: 'pending', label: t('job.pending'), color: theme.palette.warning.main, icon: <HourglassEmpty sx={{ fontSize: 16 }} /> },
+    { key: 'expired', label: t('job.expired'), color: theme.palette.error.main, icon: <Block sx={{ fontSize: 16 }} /> },
+    { key: 'draft', label: t('job.draft'), color: theme.palette.text.secondary, icon: <DraftsOutlined sx={{ fontSize: 16 }} /> }
   ];
 
   return (
     <Box>
       {/* ── Page Header ─────────────────────────────────────────────────── */}
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: ui.sectionGap }}>
         <Box>
-          <Typography variant="h3" fontWeight={700}>
+          <Typography variant="h2" sx={{ lineHeight: 1.25 }}>
             {t('job.title')}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
             {t('job.manageJobsSubtitle')}
           </Typography>
         </Box>
@@ -191,22 +196,13 @@ const Jobs = () => {
           variant="contained"
           startIcon={<Add />}
           onClick={() => setCreateDialogOpen(true)}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 3,
-            py: 1.2,
-            boxShadow: 'none',
-            '&:hover': { boxShadow: 'none' }
-          }}
         >
           {t('job.createNew')}
         </Button>
       </Stack>
 
       {/* ── Search & Filters ────────────────────────────────────────────── */}
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 3 }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: ui.sectionGap }}>
         {/* Search Input */}
         <Paper
           elevation={0}
@@ -216,12 +212,11 @@ const Jobs = () => {
             alignItems: 'center',
             px: 2,
             py: 0.5,
-            borderRadius: 2,
+            borderRadius: ui.controlRadius,
             border: '1px solid',
             borderColor: 'divider',
             '&:focus-within': {
-              borderColor: 'primary.main',
-              boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.15)}`
+              borderColor: 'primary.main'
             }
           }}
         >
@@ -231,7 +226,6 @@ const Jobs = () => {
             placeholder={t('job.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            sx={{ fontSize: '0.95rem' }}
           />
         </Paper>
 
@@ -241,13 +235,68 @@ const Jobs = () => {
           onChange={handleStatusFilterChange}
           size="small"
           displayEmpty
-          sx={{
-            minWidth: 180,
-            borderRadius: 2,
-            '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: 'divider'
+          MenuProps={{
+            PaperProps: {
+              sx: (theme) => ({
+                ...(theme.palette.mode === 'dark'
+                  ? {
+                      bgcolor: alpha(theme.palette.background.paper, 0.92),
+                      borderColor: alpha(theme.palette.common.white, 0.16)
+                    }
+                  : {
+                      bgcolor: alpha(theme.palette.background.paper, 0.98),
+                      borderColor: alpha(theme.palette.common.black, 0.08)
+                    }),
+                mt: 1,
+                borderRadius: 2,
+                backdropFilter: 'blur(14px) saturate(140%)',
+                WebkitBackdropFilter: 'blur(14px) saturate(140%)',
+                border: '1px solid',
+                '& .MuiMenuItem-root': {
+                  color: 'text.primary',
+                  borderRadius: 1.5,
+                  mx: 0.5,
+                  my: 0.25
+                },
+                '& .MuiMenuItem-root:hover': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.18)
+                      : alpha(theme.palette.primary.main, 0.08)
+                },
+                '& .MuiMenuItem-root.Mui-selected': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.24)
+                      : alpha(theme.palette.primary.main, 0.14)
+                },
+                '& .MuiMenuItem-root.Mui-selected:hover': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.3)
+                      : alpha(theme.palette.primary.main, 0.18)
+                }
+              })
             }
           }}
+          sx={(theme) => ({
+            minWidth: 180,
+            borderRadius: ui.controlRadius,
+            bgcolor: theme.palette.mode === 'dark' ? alpha(theme.palette.background.paper, 0.72) : 'background.paper',
+            color: 'text.primary',
+            '& .MuiSelect-icon': {
+              color: 'text.secondary'
+            },
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'divider'
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              borderColor: theme.palette.text.secondary
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'primary.main'
+            }
+          })}
         >
           <MenuItem value="all">{t('job.allStatuses')}</MenuItem>
           <MenuItem value="active">{t('job.active')}</MenuItem>
@@ -261,10 +310,6 @@ const Jobs = () => {
           variant="outlined"
           startIcon={<Tune />}
           sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 3,
             borderColor: 'divider',
             color: 'text.primary',
             '&:hover': {
@@ -278,10 +323,10 @@ const Jobs = () => {
       </Stack>
 
       {/* ── Status Summary Tabs ─────────────────────────────────────────── */}
-      <Stack direction="row" spacing={2} sx={{ mb: 3, overflowX: 'auto', pb: 0.5 }}>
+      <Stack direction="row" spacing={2} sx={{ mb: ui.sectionGap, overflowX: 'auto', pb: 0.5 }}>
         {isLoadingCounts
           ? statusTabs.map((tab) => (
-              <Skeleton key={tab.key} variant="rounded" sx={{ flex: 1, minWidth: 140, height: 80, borderRadius: 3 }} />
+              <Skeleton key={tab.key} variant="rounded" sx={{ flex: 1, minWidth: 140, height: 84, borderRadius: ui.cardRadius }} />
             ))
           : statusTabs.map((tab) => (
               <StatusTab
@@ -307,16 +352,16 @@ const Jobs = () => {
             elevation={0}
             sx={{
               p: 6,
-              borderRadius: 3,
+              borderRadius: ui.cardRadius,
               border: '1px solid',
               borderColor: 'divider',
               textAlign: 'center'
             }}
           >
-            <Typography variant="h5" color="text.secondary" gutterBottom>
+            <Typography variant="h6" color="text.secondary" gutterBottom>
               {t('job.noJobsFound')}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body1" color="text.secondary">
               {searchQuery ? `${t('job.noSearchResults')} "${searchQuery}"` : t('job.noJobsInCategory')}
             </Typography>
           </Paper>
@@ -339,18 +384,18 @@ const Jobs = () => {
       <CreateJobDialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} onSubmit={handleCreateJob} />
 
       {/* ── Delete Confirmation Dialog ──────────────────────────────────── */}
-      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} PaperProps={{ sx: { borderRadius: 3, minWidth: 400 } }}>
-        <DialogTitle sx={{ fontWeight: 700 }}>{t('job.confirmDelete')}</DialogTitle>
+      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} PaperProps={{ sx: { borderRadius: ui.cardRadius, minWidth: { xs: 320, sm: 420 } } }}>
+        <DialogTitle>{t('job.confirmDelete')}</DialogTitle>
         <DialogContent>
           <DialogContentText>
             {t('job.confirmDeleteMessage')} <strong>{jobToDelete?.title}</strong>
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={handleDeleteCancel} sx={{ textTransform: 'none', borderRadius: 2 }}>
+          <Button onClick={handleDeleteCancel}>
             {t('job.cancel')}
           </Button>
-          <Button onClick={handleDeleteConfirm} variant="contained" color="error" sx={{ textTransform: 'none', borderRadius: 2 }}>
+          <Button onClick={handleDeleteConfirm} variant="contained" color="error">
             {t('job.delete')}
           </Button>
         </DialogActions>

@@ -37,6 +37,7 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
   }, [stylePreset]);
 
   const themeTypography = useMemo(() => Typography(fontFamily), [fontFamily]);
+  const noShadowArray = useMemo(() => Array(25).fill('none') as unknown as ThemeOptions['shadows'], []);
 
   // ── Base theme options (Berry defaults) ───────────────────────────────────
   const themeOptions = useMemo(
@@ -51,6 +52,8 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
           }
         }
       },
+      spacing: 7,
+      shadows: noShadowArray,
       typography: themeTypography,
       colorSchemes: {
         light: {
@@ -69,7 +72,7 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
         colorSchemeSelector: 'data-color-scheme'
       }
     }),
-    [themeTypography, palette]
+    [themeTypography, palette, noShadowArray]
   );
 
   // ── Merge style preset on top of base options ─────────────────────────────
@@ -79,11 +82,42 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
   const preset = useMemo<Record<string, any>>(() => (stylePreset && STYLE_PRESETS[stylePreset]) ?? {}, [stylePreset]);
   const mergedOptions = useMemo(() => merge({}, themeOptions, preset), [themeOptions, preset]);
 
-  const themes = createTheme(mergedOptions as ThemeOptions);
+  const themes = createTheme(mergedOptions as unknown as ThemeOptions);
+  themes.shadows = noShadowArray as any;
   themes.components = useMemo(
-    () => merge(componentsOverrides(themes, borderRadius, outlinedFilled), preset.components ?? {}),
+    () =>
+      merge(componentsOverrides(themes, borderRadius, outlinedFilled), preset.components ?? {}, {
+        MuiPaper: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiCard: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiAppBar: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiDrawer: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiDialog: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiMenu: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiPopover: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiFab: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiButton: {
+          defaultProps: { disableElevation: true },
+          styleOverrides: {
+            root: {
+              minHeight: '40px !important',
+              padding: '10px 18px !important',
+              textTransform: 'none !important'
+            },
+            sizeSmall: {
+              minHeight: '40px !important',
+              padding: '10px 18px !important',
+              fontSize: '0.875rem !important'
+            },
+            sizeLarge: {
+              minHeight: '40px !important',
+              padding: '10px 18px !important',
+              fontSize: '0.875rem !important'
+            }
+          }
+        }
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [themes, borderRadius, outlinedFilled]
+    [themes, borderRadius, outlinedFilled, noShadowArray]
   );
 
   return (

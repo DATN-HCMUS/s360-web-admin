@@ -10,7 +10,7 @@
 const glass = {
   background: 'var(--glass-surface)',
   border: '1px solid var(--glass-surface-border)',
-  boxShadow: 'var(--glass-surface-shadow)',
+  boxShadow: 'none',
   backdropFilter: 'blur(18px) saturate(180%)',
   WebkitBackdropFilter: 'blur(18px) saturate(180%)',
   borderRadius: '20px',
@@ -94,7 +94,7 @@ export const glassPreset = {
           borderRadius: 0,
           background: 'var(--glass-appbar-bg)',
           borderBottom: glass.border,
-          boxShadow: '0 1px 20px rgba(0,0,0,0.25)'
+          boxShadow: 'none'
         }
       }
     },

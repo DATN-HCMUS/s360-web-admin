@@ -79,6 +79,7 @@ interface MenuBarProps {
 
 const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const setLink = useCallback(() => {
@@ -136,7 +137,9 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         p: 1,
         borderBottom: '1px solid',
         borderColor: 'divider',
-        bgcolor: alpha(theme.palette.background.default, 0.5)
+        bgcolor: isDark ? alpha(theme.palette.background.paper, 0.94) : alpha(theme.palette.background.default, 0.9),
+        backdropFilter: 'blur(10px) saturate(130%)',
+        WebkitBackdropFilter: 'blur(10px) saturate(130%)'
       }}
     >
       {/* Text Formatting */}
@@ -183,7 +186,7 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
           <input
             id="tiptap-color-picker"
             type="color"
-            value={editor.getAttributes('textStyle').color || '#000000'}
+            value={editor.getAttributes('textStyle').color || (theme.palette.mode === 'dark' ? '#F5F5F7' : '#1C1C1E')}
             onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
             style={{ position: 'absolute', opacity: 0, width: 0, height: 0, overflow: 'hidden' }}
           />
@@ -333,6 +336,7 @@ export default function RichTextEditor({
   onImageUpload
 }: RichTextEditorProps) {
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const editor = useEditor({
     extensions: [
@@ -377,12 +381,12 @@ export default function RichTextEditor({
       sx={{
         border: '1px solid',
         borderColor: 'divider',
+        bgcolor: isDark ? alpha(theme.palette.background.paper, 0.96) : 'background.paper',
         borderRadius: 3,
         overflow: 'hidden',
         transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
         '&:focus-within': {
-          borderColor: 'primary.main',
-          boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.12)}`
+          borderColor: 'primary.main'
         },
 
         // ── Editor content styles ──
@@ -392,6 +396,7 @@ export default function RichTextEditor({
           overflowY: 'auto',
           padding: '16px 20px',
           outline: 'none',
+          backgroundColor: isDark ? alpha(theme.palette.common.white, 0.02) : theme.palette.background.paper,
           fontSize: '0.95rem',
           lineHeight: 1.75,
           color: theme.palette.text.primary,
@@ -426,15 +431,17 @@ export default function RichTextEditor({
             fontStyle: 'italic'
           },
           '& code': {
-            backgroundColor: alpha(theme.palette.primary.main, 0.08),
+            backgroundColor: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.08),
             borderRadius: 4,
             padding: '2px 6px',
             fontSize: '0.875em',
             fontFamily: '"Fira Code", "Consolas", monospace',
-            color: theme.palette.primary.dark
+            color: theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.dark
           },
           '& pre': {
-            backgroundColor: theme.palette.grey[100],
+            backgroundColor: isDark ? alpha(theme.palette.common.white, 0.05) : alpha(theme.palette.common.black, 0.03),
+            border: '1px solid',
+            borderColor: theme.palette.divider,
             borderRadius: 8,
             padding: '12px 16px',
             overflowX: 'auto',
@@ -461,14 +468,17 @@ export default function RichTextEditor({
             margin: '1.5em 0'
           },
           '& mark': {
-            backgroundColor: alpha(theme.palette.warning.light, 0.5),
+            backgroundColor:
+              theme.palette.mode === 'dark'
+                ? alpha(theme.palette.warning.main, 0.35)
+                : alpha(theme.palette.warning.light, 0.5),
             borderRadius: 2,
             padding: '1px 4px'
           },
 
           // Placeholder
           '& p.is-editor-empty:first-of-type::before': {
-            color: theme.palette.text.disabled,
+            color: isDark ? alpha(theme.palette.common.white, 0.42) : theme.palette.text.disabled,
             content: 'attr(data-placeholder)',
             float: 'left',
             height: 0,

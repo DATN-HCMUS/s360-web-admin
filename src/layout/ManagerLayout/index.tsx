@@ -64,7 +64,7 @@ export default function ManagerLayout() {
   const drawer = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
       {/* Sidebar Header */}
-      <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Stack sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Box
             sx={{
@@ -78,7 +78,7 @@ export default function ManagerLayout() {
               color: 'common.white',
               fontWeight: 'bold',
               fontSize: '1.25rem',
-              boxShadow: '0 4px 14px 0 rgba(240, 147, 251, 0.39)'
+              boxShadow: 'none'
             }}
           >
             M
@@ -92,7 +92,7 @@ export default function ManagerLayout() {
             </Typography>
           </Box>
         </Stack>
-      </Box>
+      </Stack>
 
       {/* Navigation Menu */}
       <List sx={{ flex: 1, py: 2, px: 2 }}>
@@ -136,7 +136,7 @@ export default function ManagerLayout() {
       </List>
 
       {/* Sidebar Footer */}
-      <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+      <Stack sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
         <Paper
           elevation={0}
           sx={(theme) => ({
@@ -155,7 +155,7 @@ export default function ManagerLayout() {
           </Typography>
           <Chip label={`Admin permissions`} size="small" sx={{ mt: 1, height: 20, fontSize: '0.7rem' }} />
         </Paper>
-      </Box>
+      </Stack>
     </Box>
   );
 
@@ -255,7 +255,7 @@ export default function ManagerLayout() {
                   mt: 1.5,
                   minWidth: 200,
                   borderRadius: 3,
-                  boxShadow: 'var(--shadow-md)'
+                  boxShadow: 'none'
                 }
               }}
             >

@@ -2,6 +2,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
   Button,
+  Grid,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +20,6 @@ import {
   MenuItem
 } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
-import MainCard from 'components/cards/MainCard';
 import { useGetApplications, useScholarshipDetail } from 'services/scholarshipService';
 import { useState } from 'react';
 
@@ -80,25 +80,35 @@ export default function ScholarshipApplications() {
   };
 
   const isLoading = isLoadingScholarship || isLoadingApplications;
-  const applications = (applicationsData?.items || []) as Application[];
+  const applications = ((applicationsData?.data || []) as unknown) as Application[];
   const totalApplications = applicationsData?.total || 0;
 
   return (
-    <Box>
-      <Grid container spacing={3}>
-        <Grid item xs={12}>
-          <Button startIcon={<ArrowBack />} onClick={() => navigate(`/hr/scholarships/${id}`)} sx={{ mb: 2 }}>
-            Back to Scholarship
-          </Button>
-        </Grid>
-        <Grid item xs={12}>
-          <MainCard title={`Applications for: ${scholarship?.title || 'Loading...'}`} subtitle={`Total Applications: ${totalApplications}`}>
-            {isLoading ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                <CircularProgress />
-              </Box>
-            ) : (
-              <Stack spacing={2}>
+    <Grid container spacing={3}>
+      <Grid size={12}>
+        <Button startIcon={<ArrowBack />} onClick={() => navigate(`/hr/scholarships/${id}`)} sx={{ mb: 2 }}>
+          Back to Scholarship
+        </Button>
+      </Grid>
+      <Grid size={12}>
+        <Stack spacing={2}>
+          <Stack spacing={0.5}>
+            <Typography variant="h3">Scholarship Applications</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Applications for: {scholarship?.title || 'Loading...'}
+            </Typography>
+          </Stack>
+
+          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
+          {isLoading ? (
+            <Stack direction="row" justifyContent="center" sx={{ py: 4 }}>
+              <CircularProgress />
+            </Stack>
+          ) : (
+            <Stack spacing={2}>
+                <Typography variant="body2" color="text.secondary">
+                  Total Applications: {totalApplications}
+                </Typography>
                 {/* Filter */}
                 <TextField
                   select
@@ -121,7 +131,7 @@ export default function ScholarshipApplications() {
                 {/* Applications Table */}
                 <TableContainer component={Paper} variant="outlined">
                   <Table>
-                    <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+                    <TableHead sx={{ backgroundColor: 'action.hover' }}>
                       <TableRow>
                         <TableCell>Student Name</TableCell>
                         <TableCell>Email</TableCell>
@@ -176,13 +186,11 @@ export default function ScholarshipApplications() {
                   onPageChange={handleChangePage}
                   onRowsPerPageChange={handleChangeRowsPerPage}
                 />
-              </Stack>
-            )}
-          </MainCard>
-        </Grid>
+            </Stack>
+          )}
+          </Paper>
+        </Stack>
       </Grid>
-    </Box>
+    </Grid>
   );
 }
-
-import { Grid } from '@mui/material';

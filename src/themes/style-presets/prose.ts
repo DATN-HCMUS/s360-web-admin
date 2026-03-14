@@ -43,7 +43,7 @@ export const prosePreset = {
       styleOverrides: {
         root: {
           borderRadius: '6px',
-          boxShadow: '0 1px 4px -1px rgba(50,41,42,0.08)',
+          boxShadow: 'none',
           border: '1px solid #e2dbd2',
           backgroundImage: 'none'
         }
@@ -60,8 +60,8 @@ export const prosePreset = {
         },
         contained: {
           background: '#8b6847',
-          boxShadow: '0 1px 3px rgba(50,41,42,0.15)',
-          '&:hover': { background: '#6b4f35', boxShadow: '0 4px 16px -2px rgba(139,104,71,0.15)' }
+          boxShadow: 'none',
+          '&:hover': { background: '#6b4f35', boxShadow: 'none' }
         }
       }
     },

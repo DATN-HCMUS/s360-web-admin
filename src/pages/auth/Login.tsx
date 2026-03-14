@@ -71,10 +71,9 @@ export default function LoginPage() {
   const devAccounts = IS_DEV ? MOCK_USERS.filter((u) => ['admin', 'hr', 'manager', 'mod', 'user'].includes(u.user.role)).slice(0, 5) : [];
 
   return (
-    <Box
+    <Stack
       sx={{
         minHeight: '100vh',
-        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
@@ -84,9 +83,9 @@ export default function LoginPage() {
         p: { xs: 2, md: 4 }
       }}
     >
-      <Box sx={{ maxWidth: 440, width: '100%' }}>
+      <Stack sx={{ maxWidth: 440, width: '100%' }}>
         {/* Badge */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <Stack direction="row" justifyContent="center" sx={{ mb: 3 }}>
           <Chip
             icon={<AdminPanelSettingsRounded sx={{ fontSize: '1rem !important' }} />}
             label={t('auth.adminPortal')}
@@ -94,11 +93,13 @@ export default function LoginPage() {
             variant="outlined"
             sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
           />
-        </Box>
+        </Stack>
 
         <Card elevation={3} sx={{ overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           {/* ── Gradient Header ── */}
-          <Box
+          <Paper
+            square
+            elevation={0}
             sx={(theme) => ({
               background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, ${theme.palette.secondary.main} 100%)`,
               py: 4.5,
@@ -136,18 +137,18 @@ export default function LoginPage() {
             >
               <AdminPanelSettingsRounded sx={{ color: 'common.white', fontSize: 30 }} />
             </Box>
-            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+            <Stack alignItems="center" sx={{ zIndex: 1 }}>
               <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
                 {t('auth.welcomeBack')}
               </Typography>
               <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
                 {t('auth.portalSubtitle')}
               </Typography>
-            </Box>
-          </Box>
+            </Stack>
+          </Paper>
 
           {/* ── Form ── */}
-          <Box sx={{ p: 4 }}>
+          <Stack sx={{ p: 4 }}>
             <Box component="form" onSubmit={handleSubmit(onSubmit)}>
               <Collapse in={isLoginError}>
                 <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
@@ -212,7 +213,6 @@ export default function LoginPage() {
                   size="large"
                   fullWidth
                   disabled={isLoginLoading}
-                  sx={{ py: 1.4, fontWeight: 700, letterSpacing: 0.5, borderRadius: 2 }}
                 >
                   {isLoginLoading ? t('auth.signingIn') : t('auth.loginButton')}
                 </Button>
@@ -221,7 +221,7 @@ export default function LoginPage() {
 
             <Divider sx={{ my: 3 }} />
 
-            <Box sx={{ textAlign: 'center' }}>
+            <Stack alignItems="center">
               <Typography variant="body2" color="text.secondary">
                 {t('auth.needAccount')}{' '}
                 <Link to="/auth/register">
@@ -235,11 +235,11 @@ export default function LoginPage() {
                   </Typography>
                 </Link>
               </Typography>
-            </Box>
+            </Stack>
 
             {/* ── Dev panel (DEV only) ── */}
             {IS_DEV && (
-              <Box sx={{ mt: 3 }}>
+              <Stack sx={{ mt: 3 }}>
                 <Button
                   fullWidth
                   variant="outlined"
@@ -297,17 +297,17 @@ export default function LoginPage() {
                     ))}
                   </Stack>
                 </Collapse>
-              </Box>
+              </Stack>
             )}
-          </Box>
+          </Stack>
         </Card>
 
-        <Box sx={{ textAlign: 'center', mt: 3 }}>
+        <Stack alignItems="center" sx={{ mt: 3 }}>
           <Typography variant="caption" color="text.disabled">
             {t('auth.restrictedNotice')}
           </Typography>
-        </Box>
-      </Box>
-    </Box>
+        </Stack>
+      </Stack>
+    </Stack>
   );
 }

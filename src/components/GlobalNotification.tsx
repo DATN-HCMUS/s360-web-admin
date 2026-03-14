@@ -25,7 +25,7 @@ export default function GlobalNotification() {
           severity={n.type}
           variant="filled"
           onClose={() => dispatch(removeNotification(n.id))}
-          sx={{ boxShadow: 4, borderRadius: 2 }}
+          sx={{ boxShadow: 'none', borderRadius: 2 }}
         >
           {n.message}
         </Alert>

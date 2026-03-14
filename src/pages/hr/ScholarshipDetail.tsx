@@ -25,14 +25,14 @@ interface DetailItemProps {
 }
 
 const DetailItem = ({ label, value }: DetailItemProps) => (
-  <Box sx={{ mb: 2 }}>
+  <Stack sx={{ mb: 2 }}>
     <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
       {label}
     </Typography>
     <Typography variant="body2" sx={{ mt: 0.5 }}>
       {value}
     </Typography>
-  </Box>
+  </Stack>
 );
 
 export default function ScholarshipDetail() {
@@ -76,26 +76,26 @@ export default function ScholarshipDetail() {
 
   if (isLoading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Stack direction="row" justifyContent="center" alignItems="center" sx={{ height: '100vh' }}>
         <CircularProgress />
-      </Box>
+      </Stack>
     );
   }
 
   if (!scholarship) {
     return (
-      <Box>
+      <Stack>
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} sx={{ mb: 2 }}>
           Back to Scholarships
         </Button>
         <Alert severity="error">Scholarship not found</Alert>
-      </Box>
+      </Stack>
     );
   }
 
   return (
     <Grid container spacing={3}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')}>
             Back to Scholarships
@@ -115,11 +115,11 @@ export default function ScholarshipDetail() {
       </Grid>
 
       {/* Basic Information */}
-      <Grid item xs={12} md={8}>
+      <Grid size={{ xs: 12, md: 8 }}>
         <MainCard>
           <Stack spacing={3}>
             {/* Header */}
-            <Box>
+            <Stack>
               <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
                 <Box>
                   <Typography variant="h4" sx={{ mb: 1 }}>
@@ -132,66 +132,66 @@ export default function ScholarshipDetail() {
                 <Chip label={scholarship.status} color={getStatusColor(scholarship.status)} />
               </Stack>
               <Divider />
-            </Box>
+            </Stack>
 
             {/* Description */}
-            <Box>
+            <Stack>
               <Typography variant="h6" sx={{ mb: 1 }}>
                 Description
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {scholarship.description || 'No description provided'}
               </Typography>
-            </Box>
+            </Stack>
 
             <Divider />
 
             {/* Financial Information */}
-            <Box>
+            <Stack>
               <Typography variant="h6" sx={{ mb: 2 }}>
                 Financial Information
               </Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <DetailItem label="Amount" value={`${scholarship.amountCurrency} $${scholarship.amount.toLocaleString()}`} />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <DetailItem label="Total Slots" value={scholarship.totalSlots} />
                 </Grid>
               </Grid>
-            </Box>
+            </Stack>
 
             <Divider />
 
             {/* Dates */}
-            <Box>
+            <Stack>
               <Typography variant="h6" sx={{ mb: 2 }}>
                 Dates
               </Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <DetailItem label="Deadline" value={new Date(scholarship.deadline).toLocaleDateString()} />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <DetailItem label="Created" value={new Date(scholarship.createdAt).toLocaleDateString()} />
                 </Grid>
               </Grid>
-            </Box>
+            </Stack>
 
             <Divider />
 
             {/* Requirements */}
-            <Box>
+            <Stack>
               <Typography variant="h6" sx={{ mb: 2 }}>
                 Requirements
               </Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <DetailItem label="Minimum GPA" value={scholarship.minGPA} />
                 </Grid>
               </Grid>
               {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
-                <Box sx={{ mt: 2 }}>
+                <Stack sx={{ mt: 2 }}>
                   <Typography variant="subtitle2" sx={{ mb: 1 }}>
                     Target Majors
                   </Typography>
@@ -200,43 +200,43 @@ export default function ScholarshipDetail() {
                       <Chip key={idx} label={major} />
                     ))}
                   </Stack>
-                </Box>
+                </Stack>
               )}
-            </Box>
+            </Stack>
 
             {scholarship.requirements && scholarship.requirements.length > 0 && (
               <>
                 <Divider />
-                <Box>
+                <Stack>
                   <Typography variant="h6" sx={{ mb: 2 }}>
                     Requirements
                   </Typography>
-                  <ul style={{ margin: 0, paddingLeft: '1.5rem' }}>
+                  <Box component="ul" sx={{ m: 0, pl: 3 }}>
                     {scholarship.requirements.map((req, idx) => (
                       <li key={idx}>
                         <Typography variant="body2">{req}</Typography>
                       </li>
                     ))}
-                  </ul>
-                </Box>
+                  </Box>
+                </Stack>
               </>
             )}
 
             {scholarship.benefits && scholarship.benefits.length > 0 && (
               <>
                 <Divider />
-                <Box>
+                <Stack>
                   <Typography variant="h6" sx={{ mb: 2 }}>
                     Benefits
                   </Typography>
-                  <ul style={{ margin: 0, paddingLeft: '1.5rem' }}>
+                  <Box component="ul" sx={{ m: 0, pl: 3 }}>
                     {scholarship.benefits.map((benefit, idx) => (
                       <li key={idx}>
                         <Typography variant="body2">{benefit}</Typography>
                       </li>
                     ))}
-                  </ul>
-                </Box>
+                  </Box>
+                </Stack>
               </>
             )}
           </Stack>
@@ -244,33 +244,33 @@ export default function ScholarshipDetail() {
       </Grid>
 
       {/* Statistics Sidebar */}
-      <Grid item xs={12} md={4}>
+      <Grid size={{ xs: 12, md: 4 }}>
         <Card>
           <CardContent>
             <Typography variant="h6" sx={{ mb: 2 }}>
               Statistics
             </Typography>
             <Stack spacing={2}>
-              <Box>
+              <Stack>
                 <Typography variant="caption" color="text.secondary">
                   Total Applications
                 </Typography>
                 <Typography variant="h5">{scholarship.applicationCount || 0}</Typography>
-              </Box>
+              </Stack>
               <Divider />
-              <Box>
+              <Stack>
                 <Typography variant="caption" color="text.secondary">
                   Awarded Count
                 </Typography>
                 <Typography variant="h5">{scholarship.awardedCount || 0}</Typography>
-              </Box>
+              </Stack>
               <Divider />
-              <Box>
+              <Stack>
                 <Typography variant="caption" color="text.secondary">
                   Available Slots
                 </Typography>
                 <Typography variant="h5">{(scholarship.totalSlots || 0) - (scholarship.awardedCount || 0)}</Typography>
-              </Box>
+              </Stack>
             </Stack>
           </CardContent>
           <CardActions>

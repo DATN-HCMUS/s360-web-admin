@@ -4,79 +4,79 @@ const defaultColor = {
   // paper & background
   paper: '#ffffff',
 
-  // primary
-  primaryLight: '#e3f2fd',
-  primary200: '#90caf9',
-  primaryMain: '#2196f3',
-  primaryDark: '#1e88e5',
-  primary800: '#1565c0',
+  // primary - brand teal
+  primaryLight: '#38D6D6',
+  primary200: '#8EECEC',
+  primaryMain: '#00A9A9',
+  primaryDark: '#008383',
+  primary800: '#005C5C',
 
-  // secondary — Steel Blue #0A7EB9
+  // secondary
   secondaryLight: '#D0E9F7',
-  secondary200: '#64B3D9',
+  secondary200: '#9FD1FF',
   secondaryMain: '#0A7EB9',
   secondaryDark: '#07659A',
   secondary800: '#044B74',
 
   // success
-  successLight: '#b9f6ca',
-  success200: '#69f0ae',
-  successMain: '#00e676',
-  successDark: '#00c853',
+  successLight: '#9AE6AF',
+  success200: '#65D680',
+  successMain: '#34C759',
+  successDark: '#248A3D',
 
   // error
-  errorLight: '#ef9a9a',
-  errorMain: '#f44336',
-  errorDark: '#c62828',
+  errorLight: '#FF9A93',
+  errorMain: '#FF3B30',
+  errorDark: '#C1271E',
 
   // orange
-  orangeLight: '#fbe9e7',
-  orangeMain: '#ffab91',
-  orangeDark: '#d84315',
+  orangeLight: '#FFE0B8',
+  orangeMain: '#FF9500',
+  orangeDark: '#C56F00',
 
   // warning
-  warningLight: '#fff8e1',
-  warningMain: '#ffe57f',
-  warningDark: '#ffc107',
+  warningLight: '#FFE0B8',
+  warningMain: '#FF9500',
+  warningDark: '#C56F00',
 
   // grey
-  grey50: '#f8fafc',
-  grey100: '#eef2f6',
-  grey200: '#e3e8ef',
-  grey300: '#cdd5df',
-  grey500: '#697586',
-  grey600: '#4b5565',
-  grey700: '#364152',
-  grey900: '#121926',
+  grey50: '#FFFFFF',
+  grey100: '#F2F2F7',
+  grey200: '#E5E5EA',
+  grey300: '#D1D1D6',
+  grey500: '#AEAEB2',
+  grey600: '#8E8E93',
+  grey700: '#636366',
+  grey900: '#1C1C1E',
 
   // ==============================|| DARK THEME VARIANTS ||============================== //
 
   // paper & background
-  darkPaper: '#111936',
-  darkBackground: '#1a223f',
+  darkPaper: '#1C1C1E',
+  darkBackground: '#000000',
 
   // dark 800 & 900
-  darkLevel1: '#29314f',
-  darkLevel2: '#212946',
+  darkLevel1: '#1C1C1E',
+  darkLevel2: '#111111',
 
   // text variants
-  darkTextTitle: '#d7dcec',
-  darkTextPrimary: '#bdc8f0',
-  darkTextSecondary: '#8492c4',
+  darkTextTitle: '#FFFFFF',
+  darkTextPrimary: '#FFFFFF',
+  darkTextSecondary: 'rgba(235, 235, 245, 0.7)',
 
   // primary dark
-  darkPrimaryLight: '#e3f2fd',
-  darkPrimaryMain: '#2196f3',
-  darkPrimaryDark: '#1e88e5',
-  darkPrimary200: '#90caf9',
-  darkPrimary800: '#1565c0',
+  darkPrimaryLight: '#63E1E1',
+  darkPrimaryMain: '#38D6D6',
+  darkPrimaryDark: '#19C6C6',
+  darkPrimary200: '#8EECEC',
+  darkPrimary800: '#00A9A9',
 
-  // secondary dark — Steel Blue #0A7EB9
-  darkSecondaryLight: '#A8D4EC',
-  darkSecondaryMain: '#2A95CC',
-  darkSecondaryDark: '#0A7EB9',
-  darkSecondary200: '#7DC0E3',
-  darkSecondary800: '#055A8A'
+  // secondary dark
+  darkSecondaryLight: '#78BCF5',
+  darkSecondaryMain: '#51A7E6',
+  darkSecondaryDark: '#2A92D6',
+  darkSecondary200: '#9FD1FF',
+  darkSecondary800: '#09679B'
 };
 
 export default defaultColor;

@@ -128,7 +128,7 @@ export default function Customization() {
             position: 'fixed',
             right: 10,
             zIndex: 1200,
-            boxShadow: `0px 12px 14px 0px ${alpha(theme.palette.secondary.main, 0.3)}`
+            boxShadow: 'none'
           }}
         >
           <AnimateButton type="rotate">

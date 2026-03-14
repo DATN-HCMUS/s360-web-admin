@@ -56,8 +56,8 @@ interface MetricCardProps {
 const MetricCard = ({ icon, label, value, color, bgColor }: MetricCardProps) => (
   <Card sx={{ height: '100%' }}>
     <CardContent>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box
+      <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack
           sx={{
             width: 56,
             height: 56,
@@ -70,14 +70,14 @@ const MetricCard = ({ icon, label, value, color, bgColor }: MetricCardProps) => 
           }}
         >
           {icon}
-        </Box>
+        </Stack>
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
             {label}
           </Typography>
           <Typography variant="h6">{value}</Typography>
         </Box>
-      </Box>
+      </Stack>
     </CardContent>
   </Card>
 );
@@ -89,7 +89,7 @@ interface ScholarshipCardProps {
   onView: (id: string) => void;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
-  onDelete: (id: string) => void;
+  onDelete: (scholarship: ScholarshipListItem) => void;
 }
 
 const ScholarshipCard = ({ scholarship, onView, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
@@ -124,14 +124,13 @@ const ScholarshipCard = ({ scholarship, onView, onEdit, onDuplicate, onDelete }:
         transition: 'all 0.3s ease',
         border: `1px solid ${theme.palette.divider}`,
         '&:hover': {
-          borderColor: theme.palette.primary.main,
-          boxShadow: theme.shadows[4]
+          borderColor: theme.palette.primary.main
         }
       }}
     >
       <CardContent>
         {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
           <Box sx={{ flex: 1 }}>
             <Typography variant="h6" sx={{ mb: 0.5, fontWeight: 600 }}>
               {scholarship.title}
@@ -140,68 +139,68 @@ const ScholarshipCard = ({ scholarship, onView, onEdit, onDuplicate, onDelete }:
               {scholarship.company}
             </Typography>
           </Box>
-        </Box>
+        </Stack>
 
         {/* Description */}
         {scholarship.description && (
-          <Box sx={{ mb: 2 }}>
+          <Stack sx={{ mb: 2 }}>
             <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>
               {scholarship.description}
             </Typography>
-          </Box>
+          </Stack>
         )}
 
         {/* Key Info Row */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Stack direction="row" gap={2} sx={{ mb: 2 }} flexWrap="wrap">
+          <Stack direction="row" alignItems="center" spacing={0.5}>
             <AttachMoney sx={{ fontSize: '1.2rem', color: 'success.main' }} />
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
               {(scholarship.amount / 1000000).toFixed(0)}M VND
             </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          </Stack>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
             <PendingActions sx={{ fontSize: '1.2rem', color: 'info.main' }} />
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
               Hạn: {new Date(scholarship.deadline).toLocaleDateString('vi-VN')}
             </Typography>
-          </Box>
+          </Stack>
           {scholarship.minGPA && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Stack direction="row" alignItems="center" spacing={0.5}>
               <School sx={{ fontSize: '1.2rem', color: 'primary.main' }} />
               <Typography variant="body2" sx={{ fontWeight: 500 }}>
                 GPA: {scholarship.minGPA.toFixed(1)}+
               </Typography>
-            </Box>
+            </Stack>
           )}
-        </Box>
+        </Stack>
 
         {/* Tags/Chips */}
-        <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
+        <Stack direction="row" gap={1} sx={{ mb: 2 }} flexWrap="wrap">
           <Chip label={getStatusLabel(scholarship.status)} color={getStatusColor(scholarship.status)} size="small" />
           <Chip label={`${scholarship.applicationCount} hồ sơ`} variant="outlined" size="small" />
           <Chip label={`${scholarship.awardedCount}/${scholarship.totalSlots} trao`} variant="outlined" size="small" />
           {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
             <Chip label={`${scholarship.targetMajors.length} ngành`} variant="outlined" size="small" color="primary" />
           )}
-        </Box>
+        </Stack>
 
         {/* Target Majors */}
         {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
-          <Box sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.info.main, 0.05), borderRadius: 1 }}>
+          <Stack sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.info.main, 0.05), borderRadius: 1 }}>
             <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Ngành đích
             </Typography>
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <Stack direction="row" gap={1} flexWrap="wrap">
               {scholarship.targetMajors.map((major) => (
                 <Chip key={major} label={major} size="small" variant="filled" color="info" />
               ))}
-            </Box>
-          </Box>
+            </Stack>
+          </Stack>
         )}
 
         {/* Requirements */}
         {scholarship.requirements && scholarship.requirements.length > 0 && (
-          <Box sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.warning.main, 0.05), borderRadius: 1 }}>
+          <Stack sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.warning.main, 0.05), borderRadius: 1 }}>
             <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Yêu cầu
             </Typography>
@@ -212,12 +211,12 @@ const ScholarshipCard = ({ scholarship, onView, onEdit, onDuplicate, onDelete }:
                 </Typography>
               ))}
             </Stack>
-          </Box>
+          </Stack>
         )}
 
         {/* Action Buttons */}
         <Divider sx={{ my: 2 }} />
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Stack direction="row" gap={1} flexWrap="wrap">
           <Button
             variant="contained"
             size="small"
@@ -255,7 +254,7 @@ const ScholarshipCard = ({ scholarship, onView, onEdit, onDuplicate, onDelete }:
           >
             Xóa
           </Button>
-        </Box>
+        </Stack>
       </CardContent>
     </Card>
   );
@@ -337,9 +336,9 @@ const Scholarships = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Stack spacing={3}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
         <Box>
           <Typography variant="h3" sx={{ mb: 1, fontWeight: 700 }}>
             Quản lý Học bổng
@@ -349,24 +348,23 @@ const Scholarships = () => {
         <Button variant="contained" startIcon={<Add />} size="large" onClick={handleCreateScholarship} sx={{ whiteSpace: 'nowrap' }}>
           Tạo học bổng
         </Button>
-      </Box>
+      </Stack>
 
       {/* Error Alert */}
       {isError && (
-        <Alert severity="error" sx={{ mb: 3 }} icon={<Warning />}>
+        <Alert severity="error" icon={<Warning />}>
           Không thể tải dữ liệu học bổng. Vui lòng kiểm tra kết nối hoặc thử lại sau.
         </Alert>
       )}
 
-      <Box sx={{ mb: 3, width: '100%' }}>
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{
-            width: '100%',
-            '& > *': { flex: 1 } // Ép tất cả con trực tiếp phải chia đều width 25%
-          }}
-        >
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          width: '100%',
+          '& > *': { flex: 1 } // Ép tất cả con trực tiếp phải chia đều width 25%
+        }}
+      >
           <MetricCard
             icon={<TrendingUp sx={{ fontSize: 32 }} />}
             label="Học bổng đang mở"
@@ -395,12 +393,11 @@ const Scholarships = () => {
             color={theme.palette.error.main}
             bgColor={alpha(theme.palette.error.main, 0.1)}
           />
-        </Stack>
-      </Box>
+      </Stack>
 
       {/* Search & Filter */}
       <Paper sx={{ p: 2, mb: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, minWidth: 250 }}>
+        <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 250 }}>
           <Search color="action" />
           <InputBase
             placeholder="Tìm kiếm học bổng..."
@@ -411,8 +408,72 @@ const Scholarships = () => {
             }}
             sx={{ flex: 1 }}
           />
-        </Box>
-        <Select value={statusFilter} onChange={handleStatusFilterChange} sx={{ minWidth: 200 }}>
+        </Stack>
+        <Select
+          value={statusFilter}
+          onChange={handleStatusFilterChange}
+          MenuProps={{
+            PaperProps: {
+              sx: (theme) => ({
+                ...(theme.palette.mode === 'dark'
+                  ? {
+                      bgcolor: alpha(theme.palette.background.paper, 0.92),
+                      borderColor: alpha(theme.palette.common.white, 0.16)
+                    }
+                  : {
+                      bgcolor: alpha(theme.palette.background.paper, 0.98),
+                      borderColor: alpha(theme.palette.common.black, 0.08)
+                    }),
+                mt: 1,
+                borderRadius: 2,
+                backdropFilter: 'blur(14px) saturate(140%)',
+                WebkitBackdropFilter: 'blur(14px) saturate(140%)',
+                border: '1px solid',
+                '& .MuiMenuItem-root': {
+                  color: 'text.primary',
+                  borderRadius: 1.5,
+                  mx: 0.5,
+                  my: 0.25
+                },
+                '& .MuiMenuItem-root:hover': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.18)
+                      : alpha(theme.palette.primary.main, 0.08)
+                },
+                '& .MuiMenuItem-root.Mui-selected': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.24)
+                      : alpha(theme.palette.primary.main, 0.14)
+                },
+                '& .MuiMenuItem-root.Mui-selected:hover': {
+                  bgcolor:
+                    theme.palette.mode === 'dark'
+                      ? alpha(theme.palette.primary.main, 0.3)
+                      : alpha(theme.palette.primary.main, 0.18)
+                }
+              })
+            }
+          }}
+          sx={(theme) => ({
+            minWidth: 200,
+            bgcolor: theme.palette.mode === 'dark' ? alpha(theme.palette.background.paper, 0.72) : 'background.paper',
+            color: 'text.primary',
+            '& .MuiSelect-icon': {
+              color: 'text.secondary'
+            },
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'divider'
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              borderColor: theme.palette.text.secondary
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: 'primary.main'
+            }
+          })}
+        >
           <MenuItem value="all">Tất cả trạng thái</MenuItem>
           <MenuItem value="draft">Nháp</MenuItem>
           <MenuItem value="pending">Chờ duyệt</MenuItem>
@@ -426,11 +487,11 @@ const Scholarships = () => {
       </Paper>
 
       {/* Scholarships List */}
-      <Box sx={{ mb: 3 }}>
+      <Stack>
         {isLoading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 5 }}>
+          <Stack direction="row" justifyContent="center" sx={{ py: 5 }}>
             <CircularProgress />
-          </Box>
+          </Stack>
         ) : scholarships.length > 0 ? (
           <>
             {scholarships.map((scholarship) => (
@@ -444,30 +505,30 @@ const Scholarships = () => {
               />
             ))}
             {/* Pagination */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 3, flexWrap: 'wrap' }}>
+            <Stack direction="row" justifyContent="center" gap={1} sx={{ mt: 3 }} flexWrap="wrap">
               <Button disabled={page === 1} onClick={() => setPage(page - 1)} variant="outlined">
                 Trước
               </Button>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Stack direction="row" alignItems="center" spacing={0.5}>
                 <Typography variant="body2">
                   Trang {page} / {Math.ceil(totalCount / 10)}
                 </Typography>
-              </Box>
+              </Stack>
               <Button disabled={page >= Math.ceil(totalCount / 10)} onClick={() => setPage(page + 1)} variant="outlined">
                 Sau
               </Button>
-            </Box>
+            </Stack>
           </>
         ) : (
           <Alert severity="info">Không có học bổng nào phù hợp với tiêu chỉ tìm kiếm</Alert>
         )}
-      </Box>
+      </Stack>
 
       {/* Benefits Section - Full Width Dark Orange */}
       <Paper
         sx={{
-          background: `linear-gradient(135deg, #D97706 0%, #B45309 100%)`,
-          color: 'white',
+          background: `linear-gradient(135deg, ${alpha(theme.palette.warning.dark, 0.9)} 0%, ${alpha(theme.palette.warning.main, 0.85)} 100%)`,
+          color: 'warning.contrastText',
           p: 4,
           borderRadius: 2,
           width: '100%',
@@ -486,32 +547,32 @@ const Scholarships = () => {
             '& > *': { flex: 1 } // "Ép" cả 3 block phải chia đều 100% width
           }}
         >
-          <Box sx={{ backgroundColor: 'rgba(255, 255, 255, 0.12)', p: 2.5, borderRadius: 1.5 }}>
+          <Stack sx={{ backgroundColor: alpha(theme.palette.warning.contrastText, 0.12), p: 2.5, borderRadius: 1.5 }}>
             <Typography variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
               3x
             </Typography>
             <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>
               Tăng nhận diện thương hiệu
             </Typography>
-          </Box>
+          </Stack>
 
-          <Box sx={{ backgroundColor: 'rgba(255, 255, 255, 0.12)', p: 2.5, borderRadius: 1.5 }}>
+          <Stack sx={{ backgroundColor: alpha(theme.palette.warning.contrastText, 0.12), p: 2.5, borderRadius: 1.5 }}>
             <Typography variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
               85%
             </Typography>
             <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>
               Sinh viên nhận học bổng quay lại làm việc
             </Typography>
-          </Box>
+          </Stack>
 
-          <Box sx={{ backgroundColor: 'rgba(255, 255, 255, 0.12)', p: 2.5, borderRadius: 1.5 }}>
+          <Stack sx={{ backgroundColor: alpha(theme.palette.warning.contrastText, 0.12), p: 2.5, borderRadius: 1.5 }}>
             <Typography variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
               Top tier
             </Typography>
             <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>
               Thu hút ứng viên chất lượng cao
             </Typography>
-          </Box>
+          </Stack>
         </Stack>
       </Paper>
 
@@ -535,7 +596,7 @@ const Scholarships = () => {
       <Dialog open={advancedFilterOpen} onClose={() => setAdvancedFilterOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>Lọc nâng cao</DialogTitle>
         <DialogContent>
-          <Box sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Stack sx={{ pt: 2 }} spacing={2}>
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               Trạng thái
             </Typography>
@@ -582,13 +643,13 @@ const Scholarships = () => {
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
               Áp dụng bộ lọc nâng cao để tìm kiếm học bổng phù hợp
             </Typography>
-          </Box>
+          </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setAdvancedFilterOpen(false)}>Đóng</Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </Stack>
   );
 };
 

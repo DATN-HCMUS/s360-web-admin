@@ -1,6 +1,6 @@
 // ── APPLE (custom knobs) ───────────────────────────────────────────────────────
 // Brand: #19C6C6 teal, Inter font, 12px radius, ultra-thin 0.5px borders.
-// Press feedback: scale(0.96). Hover: scale(1.02). Speed: 300ms.
+// Press feedback: opacity only. Speed: 300ms.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Teal primary shades derived from brand #19C6C6 ───────────────────────────
@@ -13,14 +13,17 @@ const BRAND_FG = '#FFFFFF';
 
 // ── Semantic tokens ───────────────────────────────────────────────────────────
 const BG = '#FFFFFF';
+const BG_DARK = '#000000';
 const FG = '#1C1C1E';
+const FG_DARK = '#F5F5F7';
 const CARD = '#FFFFFF';
+const CARD_DARK = '#1C1C1E';
 const BORDER = '#D1D1D6';
 const MUTED = '#F2F2F7';
 const SUCCESS = '#34C759';
 const ERROR = '#FF3B30';
 const WARNING = '#FF9500';
-const INFO = '#007AFF';
+const INFO = '#0A84FF';
 const SPEED = 300;
 const RADIUS = 12;
 const BORDER_W = 0.5;
@@ -75,9 +78,25 @@ export const applePreset = {
         root: {
           borderRadius: `${RADIUS}px`,
           border: `${BORDER_W}px solid ${BORDER}`,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+          boxShadow: 'none',
+          backgroundColor: CARD,
           backgroundImage: 'none',
           '[data-color-scheme="dark"] &': {
+            backgroundColor: CARD_DARK,
+            border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
+          }
+        }
+      }
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: `${RADIUS}px`,
+          border: `${BORDER_W}px solid ${BORDER}`,
+          boxShadow: 'none',
+          backgroundColor: CARD,
+          '[data-color-scheme="dark"] &': {
+            backgroundColor: CARD_DARK,
             border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
           }
         }
@@ -86,13 +105,27 @@ export const applePreset = {
     MuiButton: {
       styleOverrides: {
         root: {
+          minHeight: 40,
+          padding: '10px 18px',
           borderRadius: '980px',
-          fontWeight: 500,
+          fontWeight: 600,
+          fontSize: '0.875rem',
           fontFamily: 'Inter, sans-serif',
           textTransform: 'none' as const,
           letterSpacing: '-0.01em',
           transition: `all ${SPEED}ms cubic-bezier(0.32,0.72,0,1)`,
-          '&:active': { transform: 'scale(0.98)' }
+          '&:hover': { opacity: 0.9 },
+          '&:active': { opacity: 0.8 }
+        },
+        sizeSmall: {
+          minHeight: 30,
+          padding: '6px 12px',
+          fontSize: '0.75rem'
+        },
+        sizeLarge: {
+          minHeight: 46,
+          padding: '12px 20px',
+          fontSize: '0.9375rem'
         },
         contained: {
           backgroundColor: BRAND,
@@ -101,6 +134,23 @@ export const applePreset = {
             backgroundColor: BRAND_LIGHT,
             boxShadow: 'none'
           }
+        }
+      }
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          minHeight: 40,
+          minWidth: 40,
+          borderRadius: '980px'
+        },
+        sizeSmall: {
+          minHeight: 30,
+          minWidth: 30
+        },
+        sizeLarge: {
+          minHeight: 50,
+          minWidth: 50
         }
       }
     },
@@ -126,26 +176,57 @@ export const applePreset = {
       styleOverrides: {
         root: {
           borderRadius: '980px',
-          fontSize: '0.8125rem',
-          fontWeight: 500,
+          fontSize: '0.75rem',
+          fontWeight: 600,
+          padding: '6px 12px',
           border: `${BORDER_W}px solid ${BORDER}`
         }
       }
     },
-    MuiTextField: {
+    MuiOutlinedInput: {
       styleOverrides: {
         root: {
+          minHeight: 40,
+          borderRadius: `${RADIUS}px`,
+          backgroundColor: CARD,
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: BORDER,
-            borderWidth: `${BORDER_W}px`
+            borderWidth: '1px'
           },
-          '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: BRAND
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#E5E5EA'
           },
-          '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: BRAND,
-            borderWidth: '1.5px',
-            boxShadow: `0 0 0 3px rgba(0,169,169,0.15)`
+            borderWidth: '2px'
+          },
+          '[data-color-scheme="dark"] &': {
+            backgroundColor: 'rgba(255,255,255,0.04)'
+          },
+          '[data-color-scheme="dark"] & .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(255,255,255,0.16)'
+          },
+          '[data-color-scheme="dark"] &:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(255,255,255,0.28)'
+          },
+          '[data-color-scheme="dark"] &.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: BRAND_LIGHT
+          }
+        },
+        input: {
+          padding: '10px 14px',
+          fontSize: '0.9375rem',
+          lineHeight: '1.3125',
+          color: FG,
+          '&::placeholder': {
+            color: '#6E6E73',
+            opacity: 1
+          },
+          '[data-color-scheme="dark"] &': {
+            color: FG_DARK
+          },
+          '[data-color-scheme="dark"] &::placeholder': {
+            color: '#A1A1A6'
           }
         }
       }
@@ -156,7 +237,12 @@ export const applePreset = {
           WebkitFontSmoothing: 'antialiased',
           fontFamily: 'Inter, sans-serif',
           fontWeight: 400,
-          backgroundColor: BG
+          backgroundColor: BG,
+          color: FG,
+          '[data-color-scheme="dark"] &': {
+            backgroundColor: BG_DARK,
+            color: FG_DARK
+          }
         }
       }
     }

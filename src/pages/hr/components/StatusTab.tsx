@@ -39,11 +39,10 @@ const StatusTab = ({ count, label, selected, onClick, color, icon }: StatusTabPr
     >
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ mb: 1 }}>
         <Typography
-          variant="h3"
+          variant="h4"
           sx={{
-            fontWeight: 700,
             color: selected ? activeColor : 'text.primary',
-            lineHeight: 1
+            lineHeight: 1.1
           }}
         >
           {count}
@@ -56,7 +55,7 @@ const StatusTab = ({ count, label, selected, onClick, color, icon }: StatusTabPr
               bgcolor: selected ? alpha(activeColor, 0.15) : 'action.hover',
               color: selected ? activeColor : 'text.secondary',
               display: 'flex',
-              '& svg': { fontSize: '1rem' }
+              '& svg': { fontSize: theme.typography.pxToRem(16) }
             }}
           >
             {icon}
@@ -64,12 +63,12 @@ const StatusTab = ({ count, label, selected, onClick, color, icon }: StatusTabPr
         )}
       </Stack>
       <Typography
-        variant="caption"
+        variant="body2"
         sx={{
           color: selected ? activeColor : 'text.secondary',
-          fontWeight: selected ? 600 : 400,
+          fontWeight: selected ? 600 : 500,
           display: 'block',
-          lineHeight: 1.3
+          lineHeight: 1.35
         }}
       >
         {label}

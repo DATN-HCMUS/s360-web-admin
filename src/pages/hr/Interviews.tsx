@@ -1,9 +1,9 @@
-import { Box, Typography, Paper } from '@mui/material';
+import { Typography, Paper, Stack } from '@mui/material';
 import { VideoCall } from '@mui/icons-material';
 
 const Interviews = () => {
   return (
-    <Box>
+    <Stack>
       <Typography variant="h3" gutterBottom>
         Phỏng vấn
       </Typography>
@@ -14,7 +14,7 @@ const Interviews = () => {
         </Typography>
         <Typography color="text.secondary">Trang lên lịch phỏng vấn, quản lý lịch hẹn và kết quả phỏng vấn.</Typography>
       </Paper>
-    </Box>
+    </Stack>
   );
 };
 

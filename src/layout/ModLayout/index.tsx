@@ -93,7 +93,7 @@ export default function ModLayout() {
             alignItems: 'center',
             justifyContent: 'center',
             color: 'common.white',
-            boxShadow: '0 4px 14px 0 rgba(0, 176, 155, 0.39)'
+            boxShadow: 'none'
           }}
         >
           <Shield sx={{ fontSize: '1.4rem' }} />
@@ -169,7 +169,7 @@ export default function ModLayout() {
         })}
       </List>
 
-      <Box sx={{ mt: 'auto', p: 2 }}>
+      <Stack sx={{ mt: 'auto', p: 2 }}>
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: 'action.hover', borderStyle: 'dashed' }}>
           <Typography variant="subtitle2" fontWeight={700}>
             Queue Status
@@ -177,11 +177,11 @@ export default function ModLayout() {
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             Processing speed: <strong>High</strong>
           </Typography>
-          <Box sx={{ mt: 1.5, height: 4, bgcolor: 'action.selected', borderRadius: 2, overflow: 'hidden' }}>
+          <Stack sx={{ mt: 1.5, height: 4, bgcolor: 'action.selected', borderRadius: 2, overflow: 'hidden' }}>
             <Box sx={{ width: '80%', height: '100%', bgcolor: 'success.main' }} />
-          </Box>
+          </Stack>
         </Paper>
-      </Box>
+      </Stack>
     </Box>
   );
 

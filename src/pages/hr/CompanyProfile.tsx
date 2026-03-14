@@ -15,6 +15,7 @@ import {
   InputLabel,
   Skeleton,
   Alert,
+  Paper,
   Snackbar,
   Tooltip,
   InputAdornment
@@ -40,7 +41,6 @@ import {
   Description as DescriptionIcon,
   Link as LinkIcon
 } from '@mui/icons-material';
-import MainCard from 'components/cards/MainCard';
 import { gridSpacing } from 'config/constants';
 import {
   useMyCompany,
@@ -147,7 +147,7 @@ const CompanyProfilePage = () => {
   // ── Error State ──
   if (error || !company) {
     return (
-      <Box sx={{ textAlign: 'center', py: 8 }}>
+      <Stack alignItems="center" sx={{ py: 8 }}>
         <BusinessIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
         <Typography variant="h4" gutterBottom>
           {t('companyProfile.notFound')}
@@ -155,20 +155,18 @@ const CompanyProfilePage = () => {
         <Typography variant="body1" color="text.secondary">
           {t('companyProfile.notFoundDesc')}
         </Typography>
-      </Box>
+      </Stack>
     );
   }
 
   return (
-    <Box>
+    <Stack spacing={gridSpacing}>
       {/* ══════════ HEADER — Banner + Logo ══════════ */}
-      <MainCard
-        content={false}
+      <Paper
+        variant="outlined"
         sx={{
           borderRadius: 4,
           overflow: 'hidden',
-          mb: gridSpacing,
-          border: '1px solid',
           borderColor: 'divider'
         }}
       >
@@ -187,7 +185,7 @@ const CompanyProfilePage = () => {
               left: 0,
               right: 0,
               height: '60%',
-              background: 'linear-gradient(to top, rgba(0,0,0,0.25), transparent)'
+              background: `linear-gradient(to top, ${alpha(theme.palette.common.black, 0.25)}, transparent)`
             }
           }}
         >
@@ -197,7 +195,7 @@ const CompanyProfilePage = () => {
               position: 'absolute',
               inset: 0,
               opacity: 0.07,
-              backgroundImage: `radial-gradient(circle at 25% 25%, white 1px, transparent 1px), radial-gradient(circle at 75% 75%, white 1px, transparent 1px)`,
+              backgroundImage: `radial-gradient(circle at 25% 25%, ${alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.5 : 0.9)} 1px, transparent 1px), radial-gradient(circle at 75% 75%, ${alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.5 : 0.9)} 1px, transparent 1px)`,
               backgroundSize: '40px 40px'
             }}
           />
@@ -238,12 +236,12 @@ const CompanyProfilePage = () => {
                   height: { xs: 96, sm: 112 },
                   border: '4px solid',
                   borderColor: 'background.paper',
-                  bgcolor: 'grey.100',
+                  bgcolor: 'action.hover',
                   fontSize: 42,
                   fontWeight: 800,
                   marginTop: 2,
                   color: 'primary.main',
-                  boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.12)}`
+                  boxShadow: 'none'
                 }}
               >
                 {company.name?.charAt(0).toUpperCase()}
@@ -319,7 +317,6 @@ const CompanyProfilePage = () => {
                     color="inherit"
                     startIcon={<CloseIcon />}
                     onClick={handleCancel}
-                    sx={{ borderRadius: 3, textTransform: 'none', fontWeight: 600, px: 3 }}
                   >
                     {t('common.cancel')}
                   </Button>
@@ -328,13 +325,6 @@ const CompanyProfilePage = () => {
                     startIcon={<SaveIcon />}
                     onClick={handleSave}
                     disabled={updateMutation.isPending}
-                    sx={{
-                      borderRadius: 3,
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      px: 3,
-                      boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`
-                    }}
                   >
                     {updateMutation.isPending ? t('common.saving') : t('companyProfile.saveChanges')}
                   </Button>
@@ -344,13 +334,6 @@ const CompanyProfilePage = () => {
                   variant="contained"
                   startIcon={<EditIcon />}
                   onClick={() => setIsEditing(true)}
-                  sx={{
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    px: 3,
-                    boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`
-                  }}
                 >
                   {t('companyProfile.editProfile')}
                 </Button>
@@ -377,7 +360,7 @@ const CompanyProfilePage = () => {
             />
           </Stack>
         </Box>
-      </MainCard>
+      </Paper>
 
       {/* ══════════ BODY — Two-column layout ══════════ */}
       <Grid container spacing={gridSpacing}>
@@ -546,7 +529,7 @@ const CompanyProfilePage = () => {
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">
-                            <FacebookIcon sx={{ color: alpha('#1877F2', 1), fontSize: 20 }} />
+                            <FacebookIcon sx={{ color: 'info.main', fontSize: 20 }} />
                           </InputAdornment>
                         )
                       }}
@@ -562,7 +545,7 @@ const CompanyProfilePage = () => {
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">
-                            <LinkedInIcon sx={{ color: alpha('#0A66C2', 1), fontSize: 20 }} />
+                            <LinkedInIcon sx={{ color: 'secondary.main', fontSize: 20 }} />
                           </InputAdornment>
                         )
                       }}
@@ -583,9 +566,9 @@ const CompanyProfilePage = () => {
                         borderRadius: 3,
                         textTransform: 'none',
                         fontWeight: 600,
-                        borderColor: alpha('#1877F2', 0.9),
-                        color: alpha('#1877F2', 0.9),
-                        '&:hover': { bgcolor: alpha('#1877F2', 0.06), borderColor: '#1877F2' }
+                        borderColor: alpha(theme.palette.info.main, 0.9),
+                        color: alpha(theme.palette.info.main, 0.9),
+                        '&:hover': { bgcolor: alpha(theme.palette.info.main, 0.08), borderColor: 'info.main' }
                       }}
                     >
                       Facebook
@@ -606,9 +589,9 @@ const CompanyProfilePage = () => {
                         borderRadius: 3,
                         textTransform: 'none',
                         fontWeight: 600,
-                        borderColor: alpha('#0A66C2', 0.9),
-                        color: alpha('#0A66C2', 0.9),
-                        '&:hover': { bgcolor: alpha('#0A66C2', 0.06), borderColor: '#0A66C2' }
+                        borderColor: alpha(theme.palette.secondary.main, 0.9),
+                        color: alpha(theme.palette.secondary.main, 0.9),
+                        '&:hover': { bgcolor: alpha(theme.palette.secondary.main, 0.08), borderColor: 'secondary.main' }
                       }}
                     >
                       LinkedIn
@@ -724,7 +707,7 @@ const CompanyProfilePage = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
-    </Box>
+    </Stack>
   );
 };
 

@@ -1,9 +1,9 @@
-import { Box, Typography, Paper } from '@mui/material';
+import { Typography, Paper, Stack } from '@mui/material';
 import { PeopleAlt } from '@mui/icons-material';
 
 const Candidates = () => {
   return (
-    <Box>
+    <Stack>
       <Typography variant="h3" gutterBottom>
         Ứng viên
       </Typography>
@@ -14,7 +14,7 @@ const Candidates = () => {
         </Typography>
         <Typography color="text.secondary">Trang quản lý danh sách ứng viên, xem hồ sơ và theo dõi trạng thái.</Typography>
       </Paper>
-    </Box>
+    </Stack>
   );
 };
 

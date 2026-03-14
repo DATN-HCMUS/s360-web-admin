@@ -63,7 +63,7 @@ export default function ComingSoon() {
         </Typography>
 
         {/* Back button */}
-        <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate(-1)} sx={{ borderRadius: 2, px: 3 }}>
+        <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate(-1)}>
           Quay lại
         </Button>
       </Stack>

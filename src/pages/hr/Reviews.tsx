@@ -1,9 +1,9 @@
-import { Box, Typography, Paper } from '@mui/material';
+import { Typography, Paper, Stack } from '@mui/material';
 import { RateReview } from '@mui/icons-material';
 
 const Reviews = () => {
   return (
-    <Box>
+    <Stack>
       <Typography variant="h3" gutterBottom>
         Đánh giá
       </Typography>
@@ -14,7 +14,7 @@ const Reviews = () => {
         </Typography>
         <Typography color="text.secondary">Trang đánh giá ứng viên, quản lý feedback và xếp hạng.</Typography>
       </Paper>
-    </Box>
+    </Stack>
   );
 };
 

@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { Box, Typography, Button, Paper } from '@mui/material';
+import { Box, Typography, Button, Paper, Stack } from '@mui/material';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -54,9 +54,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
       // Default fallback UI
       return (
-        <Box
+        <Stack
           sx={{
-            display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             minHeight: '100vh',
@@ -80,7 +79,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             </Typography>
 
             {process.env.NODE_ENV === 'development' && this.state.error && (
-              <Box
+              <Paper
+                elevation={0}
                 sx={{
                   mt: 2,
                   p: 2,
@@ -100,19 +100,19 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                     {this.state.errorInfo.componentStack}
                   </Typography>
                 )}
-              </Box>
+              </Paper>
             )}
 
-            <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+            <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
               <Button variant="contained" onClick={this.handleReset}>
                 Try Again
               </Button>
               <Button variant="outlined" onClick={() => (window.location.href = '/')}>
                 Go Home
               </Button>
-            </Box>
+            </Stack>
           </Paper>
-        </Box>
+        </Stack>
       );
     }
 

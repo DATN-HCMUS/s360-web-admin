@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Chip } from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Chip, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { AdminPanelSettingsRounded, EmailOutlined, LockOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useState } from 'react';
@@ -27,10 +27,9 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <Box
+    <Stack
       sx={{
         minHeight: '100vh',
-        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'background.default',
@@ -40,9 +39,9 @@ export default function AdminLoginPage() {
         p: { xs: 2, md: 4 }
       }}
     >
-      <Box sx={{ maxWidth: 440, width: '100%' }}>
+      <Stack sx={{ maxWidth: 440, width: '100%' }}>
         {/* Badge */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <Stack direction="row" justifyContent="center" sx={{ mb: 3 }}>
           <Chip
             icon={<AdminPanelSettingsRounded sx={{ fontSize: '1rem !important' }} />}
             label="Admin Portal"
@@ -50,7 +49,7 @@ export default function AdminLoginPage() {
             variant="outlined"
             sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
           />
-        </Box>
+        </Stack>
 
         <Card
           elevation={3}
@@ -62,7 +61,9 @@ export default function AdminLoginPage() {
           }}
         >
           {/* ── Gradient Header ── */}
-          <Box
+          <Paper
+            square
+            elevation={0}
             sx={(theme) => ({
               background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, ${theme.palette.secondary.main} 100%)`,
               py: 4.5,
@@ -111,18 +112,18 @@ export default function AdminLoginPage() {
             >
               <AdminPanelSettingsRounded sx={{ color: 'common.white', fontSize: 30 }} />
             </Box>
-            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+            <Stack alignItems="center" sx={{ zIndex: 1 }}>
               <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
                 {t('auth.adminLogin')}
               </Typography>
               <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
                 {t('auth.internalSystemSubtitle')}
               </Typography>
-            </Box>
-          </Box>
+            </Stack>
+          </Paper>
 
           {/* ── Form ── */}
-          <Box sx={{ p: 4 }}>
+          <Stack sx={{ p: 4 }}>
             <Box component="form" onSubmit={handleSubmit(onSubmit)}>
               <Stack spacing={2.5}>
                 <TextField
@@ -182,13 +183,7 @@ export default function AdminLoginPage() {
                   size="large"
                   fullWidth
                   disabled={isLoginLoading}
-                  sx={{
-                    py: 1.4,
-                    fontWeight: 700,
-                    letterSpacing: 0.5,
-                    borderRadius: 2,
-                    mt: 0.5
-                  }}
+                  sx={{ mt: 0.5 }}
                 >
                   {isLoginLoading ? t('auth.signingIn') : t('auth.loginButton')}
                 </Button>
@@ -197,7 +192,7 @@ export default function AdminLoginPage() {
 
             <Divider sx={{ my: 3 }} />
 
-            <Box sx={{ textAlign: 'center' }}>
+            <Stack alignItems="center">
               <Typography variant="body2" color="text.secondary">
                 {t('auth.needAccount')}{' '}
                 <Link to="/auth/admin/register" style={{ textDecoration: 'none', fontWeight: 600, color: 'inherit' }}>
@@ -211,16 +206,16 @@ export default function AdminLoginPage() {
                   </Typography>
                 </Link>
               </Typography>
-            </Box>
-          </Box>
+            </Stack>
+          </Stack>
         </Card>
 
-        <Box sx={{ textAlign: 'center', mt: 3 }}>
+        <Stack alignItems="center" sx={{ mt: 3 }}>
           <Typography variant="caption" color="text.disabled">
             {t('auth.restrictedNotice')}
           </Typography>
-        </Box>
-      </Box>
-    </Box>
+        </Stack>
+      </Stack>
+    </Stack>
   );
 }

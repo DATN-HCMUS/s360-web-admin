@@ -8,12 +8,12 @@
 const hardEdge = {
   borderRadius: '0px',
   border: '2px solid #000',
-  boxShadow: '6px 6px 0px 0px #000',
+  boxShadow: 'none',
   backgroundImage: 'none',
   // Dark mode: flip black strokes to lime so they stay visible on #0a0a0a canvas
   '[data-color-scheme="dark"] &': {
     border: '2px solid #a3e635',
-    boxShadow: '6px 6px 0px 0px #a3e635'
+    boxShadow: 'none'
   }
 };
 
@@ -71,27 +71,27 @@ export const neoPreset = {
         root: {
           borderRadius: '0px',
           border: '2px solid #000',
-          boxShadow: '4px 4px 0px 0px #000',
+          boxShadow: 'none',
           fontWeight: 900,
           textTransform: 'uppercase' as const,
           transition: 'all 100ms steps(3, end)',
           '&:hover': {
             transform: 'translate(-3px, -3px)',
-            boxShadow: '7px 7px 0px 0px #000'
+            boxShadow: 'none'
           },
           '&:active': {
             transform: 'translate(2px, 2px)',
-            boxShadow: '2px 2px 0px 0px #000'
+            boxShadow: 'none'
           },
           '[data-color-scheme="dark"] &': {
             border: '2px solid #a3e635',
-            boxShadow: '4px 4px 0px 0px #a3e635'
+            boxShadow: 'none'
           },
           '[data-color-scheme="dark"] &:hover': {
-            boxShadow: '7px 7px 0px 0px #a3e635'
+            boxShadow: 'none'
           },
           '[data-color-scheme="dark"] &:active': {
-            boxShadow: '2px 2px 0px 0px #a3e635'
+            boxShadow: 'none'
           }
         },
         contained: {
@@ -124,10 +124,10 @@ export const neoPreset = {
         paper: {
           borderRadius: 0,
           borderRight: '3px solid #000',
-          boxShadow: '4px 0px 0px 0px #000',
+          boxShadow: 'none',
           '[data-color-scheme="dark"] &': {
             borderRight: '3px solid #a3e635',
-            boxShadow: '4px 0px 0px 0px #a3e635'
+            boxShadow: 'none'
           }
         }
       }
@@ -150,11 +150,11 @@ export const neoPreset = {
         root: {
           borderRadius: '0px',
           border: '2px solid #000',
-          boxShadow: '3px 3px 0px 0px #000',
+          boxShadow: 'none',
           fontWeight: 800,
           '[data-color-scheme="dark"] &': {
             border: '2px solid #a3e635',
-            boxShadow: '3px 3px 0px 0px #a3e635'
+            boxShadow: 'none'
           }
         }
       }

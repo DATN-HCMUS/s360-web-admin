@@ -24,34 +24,29 @@ import { useTranslation } from 'hooks/useTranslation';
 
 export interface StatusConfig {
   labelKey: string;
-  color: string;
-  bgColor: string;
+  semanticColor: 'success' | 'warning' | 'error' | 'text';
   icon: React.ReactNode;
 }
 
 export const STATUS_MAP: Record<JobStatus, StatusConfig> = {
   active: {
     labelKey: 'job.statusActive',
-    color: '#2e7d32',
-    bgColor: '#e8f5e9',
+    semanticColor: 'success',
     icon: <CheckCircle sx={{ fontSize: 16 }} />
   },
   pending: {
     labelKey: 'job.statusPending',
-    color: '#ed6c02',
-    bgColor: '#fff3e0',
+    semanticColor: 'warning',
     icon: <HourglassEmpty sx={{ fontSize: 16 }} />
   },
   expired: {
     labelKey: 'job.statusExpired',
-    color: '#d32f2f',
-    bgColor: '#ffebee',
+    semanticColor: 'error',
     icon: <Block sx={{ fontSize: 16 }} />
   },
   draft: {
     labelKey: 'job.statusDraft',
-    color: '#757575',
-    bgColor: '#f5f5f5',
+    semanticColor: 'text',
     icon: <DraftsOutlined sx={{ fontSize: 16 }} />
   }
 };
@@ -77,6 +72,14 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
   };
   const statusKey = deriveStatus();
   const statusConfig = STATUS_MAP[statusKey];
+  const statusColorMap = {
+    success: theme.palette.success.main,
+    warning: theme.palette.warning.main,
+    error: theme.palette.error.main,
+    text: theme.palette.text.secondary
+  } as const;
+  const statusColor = statusColorMap[statusConfig.semanticColor];
+  const statusBgColor = alpha(statusColor, 0.14);
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -111,8 +114,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
         transition: 'all 0.2s ease-in-out',
         cursor: 'pointer',
         '&:hover': {
-          borderColor: alpha(theme.palette.primary.main, 0.35),
-          boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.08)}`
+          borderColor: alpha(theme.palette.primary.main, 0.35)
         }
       }}
       onClick={() => onView(job)}
@@ -143,10 +145,21 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
           {/* Row 1: Title + Status + More */}
           <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 0.5 }}>
             <Box sx={{ flex: 1, minWidth: 0, pr: 1 }}>
-              <Typography variant="h5" fontWeight={700} noWrap sx={{ mb: 0.15 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  mb: 0.25,
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  lineHeight: 1.3
+                }}
+              >
                 {job.title}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.35 }}>
                 {job.company?.name ?? '—'}
                 {job.jobIndustry?.name ? ` · ${job.jobIndustry.name}` : ''}
                 {job.jobFunction?.name ? ` · ${job.jobFunction.name}` : ''}
@@ -158,12 +171,12 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
                 label={t(statusConfig.labelKey)}
                 size="small"
                 sx={{
-                  color: statusConfig.color,
-                  bgcolor: statusConfig.bgColor,
+                  color: statusColor,
+                  bgcolor: statusBgColor,
                   fontWeight: 600,
-                  fontSize: '0.72rem',
+                  fontSize: theme.typography.pxToRem(12),
                   height: 24,
-                  '& .MuiChip-icon': { color: statusConfig.color, fontSize: 13 },
+                  '& .MuiChip-icon': { color: statusColor, fontSize: 13 },
                   '& .MuiChip-label': { px: 1 }
                 }}
               />
@@ -226,20 +239,20 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
           <Stack direction="row" spacing={2} sx={{ mt: 1.25 }} flexWrap="wrap">
             <Stack direction="row" spacing={0.5} alignItems="center">
               <LocationOn sx={{ fontSize: 15, color: 'text.secondary' }} />
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" color="text.secondary">
                 {job.location?.province?.name ?? t('jobInfo.unknownLocation')}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
               <AttachMoney sx={{ fontSize: 15, color: 'text.secondary' }} />
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" color="text.secondary">
                 {formatSalary(job.salary?.min ?? 0, job.salary?.max ?? 0)}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
               <CalendarToday sx={{ fontSize: 13, color: 'text.secondary' }} />
               <Typography
-                variant="caption"
+                variant="body2"
                 color={daysLeft < 0 ? 'error.main' : daysLeft <= 3 ? 'warning.main' : 'text.secondary'}
                 fontWeight={daysLeft >= 0 && daysLeft <= 3 ? 600 : 400}
               >
@@ -252,10 +265,10 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
               <PeopleAlt sx={{ fontSize: 14, color: 'primary.main' }} />
-              <Typography variant="caption" fontWeight={600} color="primary.main">
+              <Typography variant="body2" fontWeight={600} color="primary.main">
                 {job.applyCount ?? 0}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" color="text.secondary">
                 {t('job.applicants')}
               </Typography>
             </Stack>

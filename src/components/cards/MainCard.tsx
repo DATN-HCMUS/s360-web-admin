@@ -45,20 +45,18 @@ const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
     },
     ref
   ) => {
-    const defaultShadow = '0 2px 14px 0 rgb(32 40 45 / 8%)';
-
     return (
       <Card
         ref={ref}
         {...others}
-        sx={(theme: Theme) => ({
-          border: border ? '1px solid' : 'none',
-          borderColor: 'divider',
-          ':hover': {
-            boxShadow: boxShadow ? shadow || defaultShadow : 'inherit'
+        sx={[
+          {
+            border: border ? '1px solid' : 'none',
+            borderColor: 'divider',
+            boxShadow: 'none'
           },
-          ...(typeof sx === 'function' ? sx(theme) : sx || {})
-        })}
+          ...(Array.isArray(sx) ? sx : [sx])
+        ] as any}
       >
         {/* card header and action */}
         {!darkTitle && title && <CardHeader sx={{ ...headerStyle, ...headerSX }} title={title} action={secondary} />}

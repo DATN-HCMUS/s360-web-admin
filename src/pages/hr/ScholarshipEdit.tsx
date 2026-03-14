@@ -1,11 +1,14 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
-import { Box, Button, TextField, Stack, Typography, CircularProgress, Alert, Grid, Chip, InputAdornment, MenuItem } from '@mui/material';
+import { Box, Button, TextField, Stack, Typography, CircularProgress, Alert, Grid, Chip, InputAdornment, MenuItem, Paper } from '@mui/material';
 import { ArrowBack, Save } from '@mui/icons-material';
-import MainCard from 'components/cards/MainCard';
 import { useScholarshipDetail, useUpdateScholarship } from 'services/scholarshipService';
-import type { Scholarship, ScholarshipStatus } from 'types';
+import type { Scholarship, ScholarshipStatus, ScholarshipRequirement } from 'types';
 import { useState, useEffect } from 'react';
+
+interface ScholarshipEditFormData extends Omit<Scholarship, 'requirements'> {
+  requirements?: string[];
+}
 
 export default function ScholarshipEdit() {
   const { id } = useParams<{ id: string }>();
@@ -24,7 +27,7 @@ export default function ScholarshipEdit() {
     setValue,
     formState: { errors },
     reset
-  } = useForm<Scholarship>({
+  } = useForm<ScholarshipEditFormData>({
     defaultValues: {
       id: '',
       title: '',
@@ -50,7 +53,10 @@ export default function ScholarshipEdit() {
 
   useEffect(() => {
     if (scholarship) {
-      reset(scholarship);
+      reset({
+        ...scholarship,
+        requirements: (scholarship.requirements || []).map((req) => (typeof req === 'string' ? req : req.title))
+      });
     }
   }, [scholarship, reset]);
 
@@ -85,7 +91,7 @@ export default function ScholarshipEdit() {
     );
   };
 
-  const onSubmit = async (data: Scholarship) => {
+  const onSubmit = async (data: ScholarshipEditFormData) => {
     if (!id) return;
     try {
       // Remove read-only fields and ensure number types are correct
@@ -95,7 +101,11 @@ export default function ScholarshipEdit() {
         ...updateData,
         amount: Number(updateData.amount),
         totalSlots: Number(updateData.totalSlots),
-        minGPA: Number(updateData.minGPA)
+        minGPA: Number(updateData.minGPA),
+        requirements: (data.requirements || []).map((title, index): ScholarshipRequirement => ({
+          id: `req-${index + 1}`,
+          title
+        }))
       };
 
       await updateMutation.mutateAsync({ id, scholarship: submitData });
@@ -115,13 +125,21 @@ export default function ScholarshipEdit() {
 
   return (
     <Grid container spacing={3}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} sx={{ mb: 2 }}>
           Back to Scholarships
         </Button>
       </Grid>
-      <Grid item xs={12}>
-        <MainCard title="Edit Scholarship">
+      <Grid size={12}>
+        <Stack spacing={2}>
+          <Stack spacing={0.5}>
+            <Typography variant="h3">Edit Scholarship</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Update scholarship information and save changes.
+            </Typography>
+          </Stack>
+
+          <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
           {updateMutation.isError && (
             <Alert severity="error" sx={{ mb: 2 }}>
               Failed to update scholarship. Please try again.
@@ -131,12 +149,12 @@ export default function ScholarshipEdit() {
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2.5}>
               {/* Basic Information */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Basic Information
                 </Typography>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="title"
                       control={control}
@@ -152,7 +170,7 @@ export default function ScholarshipEdit() {
                       )}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="company"
                       control={control}
@@ -168,7 +186,7 @@ export default function ScholarshipEdit() {
                       )}
                     />
                   </Grid>
-                  <Grid item xs={12}>
+                  <Grid size={12}>
                     <Controller
                       name="description"
                       control={control}
@@ -186,15 +204,15 @@ export default function ScholarshipEdit() {
                     />
                   </Grid>
                 </Grid>
-              </Box>
+              </Stack>
 
               {/* Financial Information */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Financial Information
                 </Typography>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="amount"
                       control={control}
@@ -214,7 +232,7 @@ export default function ScholarshipEdit() {
                       )}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="amountCurrency"
                       control={control}
@@ -222,15 +240,15 @@ export default function ScholarshipEdit() {
                     />
                   </Grid>
                 </Grid>
-              </Box>
+              </Stack>
 
               {/* Requirements */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Requirements
                 </Typography>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="minGPA"
                       control={control}
@@ -247,7 +265,7 @@ export default function ScholarshipEdit() {
                       )}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="totalSlots"
                       control={control}
@@ -264,10 +282,10 @@ export default function ScholarshipEdit() {
                     />
                   </Grid>
                 </Grid>
-              </Box>
+              </Stack>
 
               {/* Target Majors */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Target Majors
                 </Typography>
@@ -289,10 +307,10 @@ export default function ScholarshipEdit() {
                     <Chip key={idx} label={major} onDelete={() => handleRemove(formValues.targetMajors || [], idx, 'targetMajors')} />
                   ))}
                 </Stack>
-              </Box>
+              </Stack>
 
               {/* Requirements Text */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Requirements
                 </Typography>
@@ -309,15 +327,15 @@ export default function ScholarshipEdit() {
                     Add
                   </Button>
                 </Stack>
-                <Stack direction="column" spacing={1}>
+                <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
                   {formValues.requirements?.map((req, idx) => (
-                    <Chip key={idx} label={req} onDelete={() => handleRemove(formValues.requirements || [], idx, 'requirements')} />
+                    <Chip key={idx} label={req} onDelete={() => handleRemove(formValues.requirements || [], idx, 'requirements')} sx={{ maxWidth: '100%' }} />
                   ))}
                 </Stack>
-              </Box>
+              </Stack>
 
               {/* Benefits */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Benefits
                 </Typography>
@@ -334,20 +352,20 @@ export default function ScholarshipEdit() {
                     Add
                   </Button>
                 </Stack>
-                <Stack direction="column" spacing={1}>
+                <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
                   {formValues.benefits?.map((benefit, idx) => (
-                    <Chip key={idx} label={benefit} onDelete={() => handleRemove(formValues.benefits || [], idx, 'benefits')} />
+                    <Chip key={idx} label={benefit} onDelete={() => handleRemove(formValues.benefits || [], idx, 'benefits')} sx={{ maxWidth: '100%' }} />
                   ))}
                 </Stack>
-              </Box>
+              </Stack>
 
               {/* Dates and Status */}
-              <Box>
+              <Stack>
                 <Typography variant="h6" sx={{ mb: 2 }}>
                   Dates & Status
                 </Typography>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="deadline"
                       control={control}
@@ -364,7 +382,7 @@ export default function ScholarshipEdit() {
                       )}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       name="status"
                       control={control}
@@ -380,10 +398,10 @@ export default function ScholarshipEdit() {
                     />
                   </Grid>
                 </Grid>
-              </Box>
+              </Stack>
 
               {/* Form Actions */}
-              <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+              <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                 <Button variant="outlined" onClick={() => navigate('/hr/scholarships')} disabled={updateMutation.isPending}>
                   Cancel
                 </Button>
@@ -398,7 +416,8 @@ export default function ScholarshipEdit() {
               </Stack>
             </Stack>
           </form>
-        </MainCard>
+          </Paper>
+        </Stack>
       </Grid>
     </Grid>
   );

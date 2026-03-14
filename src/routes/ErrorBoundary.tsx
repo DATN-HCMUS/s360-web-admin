@@ -56,7 +56,7 @@ export default function ErrorBoundary() {
         bgcolor: theme.palette.background.default
       }}
     >
-      <Card sx={{ maxWidth: 500, boxShadow: 3, borderRadius: 2 }}>
+      <Card sx={{ maxWidth: 500, boxShadow: 'none', borderRadius: 2 }}>
         <CardContent>
           <Stack spacing={3} alignItems="center" textAlign="center">
             {icon}

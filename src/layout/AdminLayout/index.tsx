@@ -128,7 +128,7 @@ export default function AdminLayout() {
             color: 'common.white',
             fontWeight: 'bold',
             fontSize: '1.2rem',
-            boxShadow: '0 4px 12px 0 rgba(102, 126, 234, 0.4)'
+            boxShadow: 'none'
           }}
         >
           B
@@ -207,7 +207,7 @@ export default function AdminLayout() {
         ))}
 
         {/* Permission Demo Link */}
-        <Box sx={{ px: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Stack sx={{ px: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
           <ListItemButton
             onClick={() => navigate('/admin/permission-demo')}
             sx={(theme) => ({
@@ -222,11 +222,11 @@ export default function AdminLayout() {
             </ListItemIcon>
             <ListItemText primary="Permission Demo" primaryTypographyProps={{ fontWeight: 600 }} />
           </ListItemButton>
-        </Box>
+        </Stack>
       </Box>
 
       {/* User Card in Sidebar */}
-      <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+      <Stack sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
         <Paper
           elevation={0}
           sx={{
@@ -255,7 +255,7 @@ export default function AdminLayout() {
             <Logout fontSize="small" />
           </IconButton>
         </Paper>
-      </Box>
+      </Stack>
     </Box>
   );
 
@@ -330,7 +330,7 @@ export default function AdminLayout() {
             sx={{
               bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 1px 6px rgba(0,0,0,0.08)',
+              boxShadow: 'none',
               border: '1px solid',
               borderColor: 'divider',
               justifyContent: 'space-between',
@@ -440,7 +440,7 @@ export default function AdminLayout() {
                   mt: 1.5,
                   minWidth: 220,
                   borderRadius: 3,
-                  boxShadow: 'var(--shadow-md)',
+                  boxShadow: 'none',
                   padding: 1
                 }
               }}

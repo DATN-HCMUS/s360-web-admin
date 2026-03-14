@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Typography, Paper, CircularProgress, Alert } from '@mui/material';
+import { Typography, Paper, CircularProgress, Alert, Box } from '@mui/material';
 import apiClient from 'services/api';
 
 const TestAccessPage = () => {
@@ -42,9 +42,20 @@ const TestAccessPage = () => {
           <Typography variant="h5" gutterBottom>
             {typeof data.message === 'string' ? data.message : String(data.message)}
           </Typography>
-          <pre style={{ backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '4px', overflowX: 'auto' }}>
+          <Box
+            component="pre"
+            sx={{
+              bgcolor: 'action.hover',
+              color: 'text.primary',
+              p: 2,
+              borderRadius: 1,
+              overflowX: 'auto',
+              border: '1px solid',
+              borderColor: 'divider'
+            }}
+          >
             {JSON.stringify(data.user, null, 2)}
-          </pre>
+          </Box>
         </Alert>
       )}
     </Paper>

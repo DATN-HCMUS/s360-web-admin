@@ -27,7 +27,7 @@ const PRESETS: {
       accent: '#2196f3',
       radius: '8px',
       border: '1px solid #e3e8ef',
-      shadow: '0 1px 4px rgba(0,0,0,0.08)'
+      shadow: 'none'
     }
   },
   {
@@ -40,14 +40,14 @@ const PRESETS: {
       accent: '#f472b6',
       radius: '16px',
       border: '1px solid rgba(255,255,255,0.12)',
-      shadow: '0 8px 32px rgba(0,0,0,0.5)'
+      shadow: 'none'
     }
   },
   {
     id: 'neo',
     label: 'Neo',
     description: 'Neobrutalism — raw & mechanical',
-    preview: { bg: '#fdfcf0', cardBg: '#ffffff', accent: '#a3e635', radius: '0px', border: '2px solid #000', shadow: '5px 5px 0px #000' }
+    preview: { bg: '#fdfcf0', cardBg: '#ffffff', accent: '#a3e635', radius: '0px', border: '2px solid #000', shadow: 'none' }
   },
   {
     id: 'apple',
@@ -59,7 +59,7 @@ const PRESETS: {
       accent: '#0071e3',
       radius: '14px',
       border: '0.5px solid rgba(0,0,0,0.08)',
-      shadow: '0 2px 8px rgba(0,0,0,0.06)'
+      shadow: 'none'
     }
   },
   {
@@ -72,7 +72,7 @@ const PRESETS: {
       accent: '#8b6847',
       radius: '6px',
       border: '1px solid #e2dbd2',
-      shadow: '0 1px 4px rgba(50,41,42,0.08)'
+      shadow: 'none'
     }
   }
 ];
@@ -151,7 +151,7 @@ export default function StylePresetPicker() {
                             borderRadius: p.radius === '0px' ? 0 : '4px',
                             bgcolor: p.accent,
                             border: p.radius === '0px' ? '1.5px solid #000' : 'none',
-                            boxShadow: p.radius === '0px' ? '2px 2px 0px #000' : 'none'
+                            boxShadow: 'none'
                           }}
                         />
                         <Box

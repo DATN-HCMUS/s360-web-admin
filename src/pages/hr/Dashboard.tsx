@@ -20,11 +20,11 @@ import type { JobListItem } from 'types';
 
 // ==============================|| CONSTANTS ||============================== //
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string; icon: React.ReactNode }> = {
-  active: { label: 'Đang hoạt động', color: '#16a34a', bgColor: '#dcfce7', icon: <CheckCircle sx={{ fontSize: 20 }} /> },
-  pending: { label: 'Chờ duyệt', color: '#d97706', bgColor: '#fef3c7', icon: <HourglassEmpty sx={{ fontSize: 20 }} /> },
-  expired: { label: 'Hết hạn', color: '#dc2626', bgColor: '#fee2e2', icon: <Block sx={{ fontSize: 20 }} /> },
-  draft: { label: 'Nháp', color: '#6b7280', bgColor: '#f3f4f6', icon: <DraftsOutlined sx={{ fontSize: 20 }} /> }
+const STATUS_CONFIG: Record<string, { label: string; icon: React.ReactNode }> = {
+  active: { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 20 }} /> },
+  pending: { label: 'Chờ duyệt', icon: <HourglassEmpty sx={{ fontSize: 20 }} /> },
+  expired: { label: 'Hết hạn', icon: <Block sx={{ fontSize: 20 }} /> },
+  draft: { label: 'Nháp', icon: <DraftsOutlined sx={{ fontSize: 20 }} /> }
 };
 
 const deriveJobStatus = (job: JobListItem): 'active' | 'pending' | 'expired' | 'draft' => {
@@ -61,7 +61,18 @@ const StatCard = ({ icon, label, value, color, bgColor, subtitle, isLoading }: S
       </Stack>
     ) : (
       <Stack spacing={2}>
-        <Box sx={{ p: 1.25, borderRadius: 2.5, bgcolor: bgColor, color, display: 'inline-flex', width: 'fit-content' }}>{icon}</Box>
+        <Stack
+          sx={{
+            p: 1.25,
+            borderRadius: 2.5,
+            bgcolor: bgColor,
+            color,
+            display: 'inline-flex',
+            width: 'fit-content'
+          }}
+        >
+          {icon}
+        </Stack>
         <Box>
           <Typography variant="h3" fontWeight={700} sx={{ mb: 0.25, lineHeight: 1.2 }}>
             {value.toLocaleString()}
@@ -84,6 +95,17 @@ const HRDashboard = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const isDarkMode = theme.palette.mode === 'dark';
+
+  const statusStyles = useMemo(
+    () => ({
+      active: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
+      pending: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
+      expired: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
+      draft: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) },
+      all: { color: theme.palette.primary.main, bgColor: alpha(theme.palette.primary.main, 0.14) }
+    }),
+    [theme]
+  );
 
   const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
   const { data: recentJobsData, isLoading: isLoadingRecent } = useJobs({ page: 1, limit: 6 });
@@ -108,7 +130,7 @@ const HRDashboard = () => {
     () => ({
       chart: { type: 'donut' as const, background: 'transparent', toolbar: { show: false } },
       labels: ['Đang hoạt động', 'Chờ duyệt', 'Hết hạn', 'Nháp'],
-      colors: ['#16a34a', '#d97706', '#dc2626', '#9ca3af'],
+      colors: [statusStyles.active.color, statusStyles.pending.color, statusStyles.expired.color, statusStyles.draft.color],
       legend: {
         show: true,
         position: 'bottom' as const,
@@ -143,7 +165,7 @@ const HRDashboard = () => {
       stroke: { width: 2, colors: [theme.palette.background.paper] },
       tooltip: { theme: isDarkMode ? 'dark' : 'light' }
     }),
-    [theme, isDarkMode, total]
+    [theme, isDarkMode, total, statusStyles]
   );
 
   return (
@@ -162,7 +184,6 @@ const HRDashboard = () => {
           variant="contained"
           startIcon={<Add />}
           onClick={() => navigate('/hr/jobs')}
-          sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3, boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
         >
           Đăng tin mới
         </Button>
@@ -175,32 +196,32 @@ const HRDashboard = () => {
             icon: <CheckCircle sx={{ fontSize: 22 }} />,
             label: 'Đang hoạt động',
             value: statusCounts?.active ?? 0,
-            color: '#16a34a',
-            bgColor: '#dcfce7',
+            color: statusStyles.active.color,
+            bgColor: statusStyles.active.bgColor,
             subtitle: 'Tin tuyển dụng đang chạy'
           },
           {
             icon: <HourglassEmpty sx={{ fontSize: 22 }} />,
             label: 'Chờ duyệt',
             value: statusCounts?.pending ?? 0,
-            color: '#d97706',
-            bgColor: '#fef3c7',
+            color: statusStyles.pending.color,
+            bgColor: statusStyles.pending.bgColor,
             subtitle: 'Cần xem xét phê duyệt'
           },
           {
             icon: <WorkOutline sx={{ fontSize: 22 }} />,
             label: 'Tổng tin đăng',
             value: statusCounts?.all ?? 0,
-            color: '#2563eb',
-            bgColor: '#dbeafe',
+            color: statusStyles.all.color,
+            bgColor: statusStyles.all.bgColor,
             subtitle: 'Tất cả tin tuyển dụng'
           },
           {
             icon: <Block sx={{ fontSize: 22 }} />,
             label: 'Đã hết hạn',
             value: statusCounts?.expired ?? 0,
-            color: '#dc2626',
-            bgColor: '#fee2e2',
+            color: statusStyles.expired.color,
+            bgColor: statusStyles.expired.bgColor,
             subtitle: 'Tin tuyển dụng hết hạn'
           }
         ].map((stat) => (
@@ -240,7 +261,7 @@ const HRDashboard = () => {
                   startIcon={<Add />}
                   size="small"
                   onClick={() => navigate('/hr/jobs')}
-                  sx={{ mt: 2, borderRadius: 2, textTransform: 'none', fontWeight: 600, boxShadow: 'none' }}
+                  sx={{ mt: 2 }}
                 >
                   Đăng tin đầu tiên
                 </Button>
@@ -252,13 +273,14 @@ const HRDashboard = () => {
                   {Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
                     const count = (statusCounts as unknown as Record<string, number> | undefined)?.[key] ?? 0;
                     const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                    const statusStyle = statusStyles[key as keyof typeof statusStyles];
                     return (
                       <Box key={key}>
                         <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
                           <Typography variant="caption" color="text.secondary" fontWeight={500}>
                             {cfg.label}
                           </Typography>
-                          <Typography variant="caption" fontWeight={700} sx={{ color: cfg.color }}>
+                          <Typography variant="caption" fontWeight={700} sx={{ color: statusStyle.color }}>
                             {count} ({pct}%)
                           </Typography>
                         </Stack>
@@ -268,8 +290,8 @@ const HRDashboard = () => {
                           sx={{
                             borderRadius: 4,
                             height: 6,
-                            bgcolor: alpha(cfg.color, 0.15),
-                            '& .MuiLinearProgress-bar': { bgcolor: cfg.color, borderRadius: 4 }
+                            bgcolor: alpha(statusStyle.color, 0.15),
+                            '& .MuiLinearProgress-bar': { bgcolor: statusStyle.color, borderRadius: 4 }
                           }}
                         />
                       </Box>
@@ -327,7 +349,7 @@ const HRDashboard = () => {
                   variant="contained"
                   startIcon={<Add />}
                   onClick={() => navigate('/hr/jobs')}
-                  sx={{ mt: 2, borderRadius: 2, textTransform: 'none', fontWeight: 600, boxShadow: 'none' }}
+                  sx={{ mt: 2 }}
                 >
                   Đăng tin đầu tiên
                 </Button>
@@ -337,6 +359,7 @@ const HRDashboard = () => {
                 {recentJobs.map((job) => {
                   const statusKey = deriveJobStatus(job);
                   const cfg = STATUS_CONFIG[statusKey];
+                  const statusStyle = statusStyles[statusKey];
                   return (
                     <Box
                       key={job.id}
@@ -398,8 +421,8 @@ const HRDashboard = () => {
                           label={cfg.label}
                           size="small"
                           sx={{
-                            color: cfg.color,
-                            bgcolor: alpha(cfg.color, 0.1),
+                            color: statusStyle.color,
+                            bgcolor: alpha(statusStyle.color, 0.1),
                             fontWeight: 600,
                             fontSize: '0.7rem',
                             height: 22,
