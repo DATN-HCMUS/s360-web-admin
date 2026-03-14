@@ -18,9 +18,10 @@ import {
   ListItemButton,
   ListItemText,
   InputBase,
-  Paper
+  Paper,
+  CircularProgress
 } from '@mui/material';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useState } from 'react';
 import {
   Logout,
@@ -38,9 +39,10 @@ import {
   VideoCall,
   RateReview
 } from '@mui/icons-material';
-import { alpha, Theme } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'redux/hooks';
 import { useAdminAuth } from 'hooks/useAdminAuth';
+import { useOnboardingStatus } from 'services/onboardingService';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -53,25 +55,38 @@ export default function HRLayout() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Onboarding guard: redirect unlinked HR users to /onboarding
+  const { data: onboardingStatus, isLoading: isCheckingOnboarding } = useOnboardingStatus();
+  if (isCheckingOnboarding) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+  if (onboardingStatus?.isLinked === false) {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   // HR Menu - tabs theo yêu cầu
   const menuGroups = [
     {
       id: 'main',
       title: 'Chính',
       items: [
-        { title: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard' },
-        { title: 'Việc làm', icon: <Work />, path: '/hr/jobs' },
-        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships' },
-        { title: 'Ứng viên', icon: <PeopleAlt />, path: '/hr/candidates' }
+        { title: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
+        { title: 'Việc làm', icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
+        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
+        { title: 'Ứng viên', icon: <PeopleAlt />, path: '/hr/candidates', color: '#10b981' }
       ]
     },
     {
       id: 'activities',
       title: 'Hoạt động',
       items: [
-        { title: 'Sự kiện', icon: <Event />, path: '/hr/events' },
-        { title: 'Phỏng vấn', icon: <VideoCall />, path: '/hr/interviews' },
-        { title: 'Đánh giá', icon: <RateReview />, path: '/hr/reviews' }
+        { title: 'Sự kiện', icon: <Event />, path: '/hr/events', color: '#ec4899' },
+        { title: 'Phỏng vấn', icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
+        { title: 'Đánh giá', icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
       ]
     }
   ];
@@ -96,30 +111,43 @@ export default function HRLayout() {
   const drawer = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       {/* Brand */}
-      <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box
+        sx={{
+          px: 3,
+          pt: 3,
+          pb: 2.5,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
         <Box
-          sx={{
+          sx={(theme) => ({
             width: 40,
             height: 40,
-            borderRadius: 3,
-            bgcolor: 'primary.main',
+            borderRadius: 2.5,
+            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: 'common.white',
-            fontWeight: 'bold',
-            fontSize: '1.2rem',
-            boxShadow: '0 4px 12px 0 rgba(102, 126, 234, 0.4)'
-          }}
+            fontWeight: 800,
+            fontSize: '1rem',
+            letterSpacing: '-0.5px',
+            boxShadow: `0 4px 12px 0 ${alpha(theme.palette.primary.main, 0.45)}`,
+            flexShrink: 0
+          })}
         >
-          B
+          S3
         </Box>
         <Box>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-            BERRY
+          <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.15, letterSpacing: '-0.3px' }}>
+            Student360
           </Typography>
-          <Typography variant="caption" color="text.secondary" fontWeight={500}>
-            HR Panel
+          <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ fontSize: '0.72rem' }}>
+            Nhà tuyển dụng
           </Typography>
         </Box>
       </Box>
@@ -137,45 +165,53 @@ export default function HRLayout() {
               {group.title.toUpperCase()}
             </Typography>
             <List disablePadding>
-              {group.items.map((item) => {
-                const isSelected = location.pathname === item.path;
+              {group.items.map((item: { title: string; icon: React.ReactNode; path: string; color: string }) => {
+                const isSelected = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
                 return (
                   <ListItem key={item.title} disablePadding sx={{ mb: 0.5 }}>
                     <ListItemButton
                       selected={isSelected}
                       onClick={() => navigate(item.path)}
                       sx={{
-                        borderRadius: 3,
-                        py: 1.25,
+                        borderRadius: 2.5,
+                        py: 1.1,
+                        px: 1.5,
                         '&.Mui-selected': {
-                          bgcolor: (theme: Theme) => alpha(theme.palette.primary.main, 0.12),
-                          color: 'primary.main',
-                          '& .MuiListItemIcon-root': {
-                            color: 'primary.main'
-                          },
-                          '&:hover': {
-                            bgcolor: (theme: Theme) => alpha(theme.palette.primary.main, 0.22)
-                          }
+                          bgcolor: alpha(item.color, 0.1),
+                          '&:hover': { bgcolor: alpha(item.color, 0.15) }
                         },
-                        '&:hover': {
-                          bgcolor: 'action.hover'
-                        }
+                        '&:hover': { bgcolor: 'action.hover' }
                       }}
                     >
                       <ListItemIcon
                         sx={{
-                          minWidth: 36,
-                          color: isSelected ? 'primary.main' : 'text.secondary',
-                          '& svg': { fontSize: '1.3rem' }
+                          minWidth: 34,
+                          '& svg': { fontSize: '1.2rem' }
                         }}
                       >
-                        {item.icon}
+                        <Box
+                          sx={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: 2,
+                            bgcolor: isSelected ? alpha(item.color, 0.15) : 'transparent',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: isSelected ? item.color : 'text.secondary',
+                            transition: 'all 0.15s'
+                          }}
+                        >
+                          {item.icon}
+                        </Box>
                       </ListItemIcon>
                       <ListItemText
                         primary={item.title}
                         primaryTypographyProps={{
                           variant: 'body2',
-                          fontWeight: isSelected ? 600 : 500
+                          fontWeight: isSelected ? 700 : 500,
+                          color: isSelected ? item.color : 'text.primary',
+                          sx: { transition: 'color 0.15s' }
                         }}
                       />
                     </ListItemButton>
@@ -209,8 +245,8 @@ export default function HRLayout() {
             <Typography variant="subtitle2" noWrap fontWeight={700}>
               HR Admin
             </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {role?.toUpperCase()}
+            <Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ textTransform: 'capitalize' }}>
+              Nhà tuyển dụng
             </Typography>
           </Box>
           <IconButton size="small" onClick={handleLogout}>

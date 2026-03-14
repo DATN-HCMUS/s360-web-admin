@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from './api';
 import type { ApiResponse } from 'types';
 
@@ -54,10 +54,12 @@ export const useOnboardingStatus = () => {
   return useQuery({
     queryKey: onboardingKeys.status(),
     queryFn: async (): Promise<OnboardingStatus> => {
-      const { data } = await apiClient.get<ApiResponse<OnboardingStatus>>('/admin/hr/onboarding/status');
-      return data.data;
-    },
-    staleTime: 0
+      const { data } = await apiClient.get<ApiResponse<{ is_linked?: boolean; isLinked?: boolean }>>('/admin/hr/onboarding/status');
+      return {
+        isLinked: data.data.is_linked ?? data.data.isLinked ?? false
+      };
+    }
+    // staleTime inherits global default (5 min) from queryClient.ts
   });
 };
 
@@ -89,11 +91,16 @@ export const useOnboardingCompanies = (search: string) => {
 };
 
 export const useLinkCompany = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (companyId: string): Promise<void> => {
       await apiClient.post('/admin/hr/onboarding/link-company', {
         company_id: companyId
       });
+    },
+    onSuccess: () => {
+      // Invalidate the cached onboarding status so HRLayout re-fetches fresh data
+      queryClient.invalidateQueries({ queryKey: onboardingKeys.status() });
     }
   });
 };

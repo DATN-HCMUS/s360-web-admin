@@ -3,17 +3,18 @@ import { Typography, Paper, CircularProgress, Alert } from '@mui/material';
 import apiClient from 'services/api';
 
 const TestAccessPage = () => {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await apiClient.get('/admin/hr/test-access');
-        setData(response.data);
-      } catch (err: any) {
-        setError(err.response?.data?.message || err.message || 'Lỗi khi gọi API');
+        const response = await apiClient.get<{ message: string; user?: Record<string, unknown> }>('/admin/hr/test-access');
+        setData(response.data as Record<string, unknown>);
+      } catch (err: unknown) {
+        const error = err as { response?: { data?: { message?: string } }; message?: string };
+        setError(error.response?.data?.message || error.message || 'Lỗi khi gọi API');
       } finally {
         setLoading(false);
       }
@@ -39,7 +40,7 @@ const TestAccessPage = () => {
       {data && (
         <Alert severity="success" sx={{ mt: 2 }}>
           <Typography variant="h5" gutterBottom>
-            {data.message}
+            {typeof data.message === 'string' ? data.message : String(data.message)}
           </Typography>
           <pre style={{ backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '4px', overflowX: 'auto' }}>
             {JSON.stringify(data.user, null, 2)}

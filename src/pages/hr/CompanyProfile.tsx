@@ -51,154 +51,14 @@ import {
 } from 'services/companyService';
 import RichTextEditor from 'components/RichTextEditor';
 
-// ==============================|| SECTION CARD COMPONENT ||============================== //
-
-interface SectionCardProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle?: string;
-  children: React.ReactNode;
-  action?: React.ReactNode;
-}
-
-const SectionCard = ({ icon, title, subtitle, children, action }: SectionCardProps) => {
-  const theme = useTheme();
-  return (
-    <MainCard
-      content={false}
-      sx={{
-        borderRadius: 4,
-        overflow: 'hidden',
-        border: '1px solid',
-        borderColor: 'divider',
-        transition: 'box-shadow 0.2s ease',
-        '&:hover': {
-          boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.08)}`
-        }
-      }}
-    >
-      <Box sx={{ p: 3 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2.5 }}>
-          <Stack direction="row" alignItems="center" gap={1.5}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 2.5,
-                bgcolor: alpha(theme.palette.primary.main, 0.1),
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'primary.main'
-              }}
-            >
-              {icon}
-            </Box>
-            <Box>
-              <Typography variant="h5" fontWeight={700}>
-                {title}
-              </Typography>
-              {subtitle && (
-                <Typography variant="caption" color="text.secondary">
-                  {subtitle}
-                </Typography>
-              )}
-            </Box>
-          </Stack>
-          {action}
-        </Stack>
-        {children}
-      </Box>
-    </MainCard>
-  );
-};
-
-// ==============================|| INFO ROW COMPONENT ||============================== //
-
-interface InfoRowProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string | null | undefined;
-  link?: boolean;
-}
-
-const InfoRow = ({ icon, label, value, link }: InfoRowProps) => {
-  return (
-    <Stack direction="row" alignItems="flex-start" gap={2} sx={{ py: 1 }}>
-      <Box sx={{ color: 'text.secondary', mt: 0.25 }}>{icon}</Box>
-      <Box sx={{ flex: 1 }}>
-        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-          {label}
-        </Typography>
-        {link && value ? (
-          <Typography
-            variant="body2"
-            component="a"
-            href={value.startsWith('http') ? value : `https://${value}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{
-              display: 'block',
-              color: 'primary.main',
-              textDecoration: 'none',
-              fontWeight: 500,
-              '&:hover': { textDecoration: 'underline' }
-            }}
-          >
-            {value}
-          </Typography>
-        ) : (
-          <Typography variant="body2" fontWeight={500} color={value ? 'text.primary' : 'text.disabled'}>
-            {value || 'Chưa cập nhật'}
-          </Typography>
-        )}
-      </Box>
-    </Stack>
-  );
-};
-
-// ==============================|| STAT CHIP COMPONENT ||============================== //
-
-interface StatChipProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string | number;
-  color?: string;
-}
-
-const StatChip = ({ icon, label, value, color }: StatChipProps) => {
-  const theme = useTheme();
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        px: 2.5,
-        py: 1.5,
-        borderRadius: 3,
-        bgcolor: alpha(color || theme.palette.primary.main, 0.06),
-        border: '1px solid',
-        borderColor: alpha(color || theme.palette.primary.main, 0.12)
-      }}
-    >
-      <Box sx={{ color: color || 'primary.main', display: 'flex' }}>{icon}</Box>
-      <Box>
-        <Typography variant="h5" fontWeight={700} lineHeight={1.2}>
-          {typeof value === 'number' ? value.toLocaleString() : value}
-        </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={500}>
-          {label}
-        </Typography>
-      </Box>
-    </Box>
-  );
-};
+import { SectionCard, InfoRow, StatChip } from './components/ProfileComponents';
+import { useTranslation } from 'hooks/useTranslation';
 
 // ==============================|| COMPANY PROFILE PAGE ||============================== //
 
 const CompanyProfilePage = () => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
   const { data: industries = [] } = useJobIndustries();
@@ -240,9 +100,9 @@ const CompanyProfilePage = () => {
     try {
       await updateMutation.mutateAsync(formData);
       setIsEditing(false);
-      setSnackbar({ open: true, message: 'Cập nhật hồ sơ công ty thành công!', severity: 'success' });
+      setSnackbar({ open: true, message: t('companyProfile.notify.success'), severity: 'success' });
     } catch {
-      setSnackbar({ open: true, message: 'Có lỗi xảy ra. Vui lòng thử lại.', severity: 'error' });
+      setSnackbar({ open: true, message: t('companyProfile.notify.error'), severity: 'error' });
     }
   };
 
@@ -290,10 +150,10 @@ const CompanyProfilePage = () => {
       <Box sx={{ textAlign: 'center', py: 8 }}>
         <BusinessIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
         <Typography variant="h4" gutterBottom>
-          Không tìm thấy hồ sơ công ty
+          {t('companyProfile.notFound')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Vui lòng liên hệ quản trị viên hoặc thử lại sau.
+          {t('companyProfile.notFoundDesc')}
         </Typography>
       </Box>
     );
@@ -344,7 +204,7 @@ const CompanyProfilePage = () => {
 
           {/* Edit Banner Button — upload tạm disabled */}
           {isEditing && (
-            <Tooltip title="Chức năng thay đổi ảnh bìa sẽ sớm có">
+            <Tooltip title={t('companyProfile.changeCoverSoon')}>
               <span>
                 <IconButton
                   disabled
@@ -389,7 +249,7 @@ const CompanyProfilePage = () => {
                 {company.name?.charAt(0).toUpperCase()}
               </Avatar>
               {company.isVerified && (
-                <Tooltip title="Công ty đã xác minh">
+                <Tooltip title={t('companyProfile.verifiedCompany')}>
                   <VerifiedIcon
                     sx={{
                       position: 'absolute',
@@ -404,7 +264,7 @@ const CompanyProfilePage = () => {
                 </Tooltip>
               )}
               {isEditing && (
-                <Tooltip title="Chức năng thay đổi logo sẽ sớm có">
+                <Tooltip title={t('companyProfile.changeLogoSoon')}>
                   <span>
                     <IconButton
                       disabled
@@ -461,7 +321,7 @@ const CompanyProfilePage = () => {
                     onClick={handleCancel}
                     sx={{ borderRadius: 3, textTransform: 'none', fontWeight: 600, px: 3 }}
                   >
-                    Hủy
+                    {t('common.cancel')}
                   </Button>
                   <Button
                     variant="contained"
@@ -476,7 +336,7 @@ const CompanyProfilePage = () => {
                       boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`
                     }}
                   >
-                    {updateMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+                    {updateMutation.isPending ? t('common.saving') : t('companyProfile.saveChanges')}
                   </Button>
                 </>
               ) : (
@@ -492,7 +352,7 @@ const CompanyProfilePage = () => {
                     boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`
                   }}
                 >
-                  Chỉnh sửa hồ sơ
+                  {t('companyProfile.editProfile')}
                 </Button>
               )}
             </Stack>
@@ -500,18 +360,18 @@ const CompanyProfilePage = () => {
 
           {/* Stats Row */}
           <Stack direction="row" gap={2} sx={{ mt: 3 }} flexWrap="wrap">
-            <StatChip icon={<PeopleIcon fontSize="small" />} label="Người theo dõi" value={company.followerCount} />
+            <StatChip icon={<PeopleIcon fontSize="small" />} label={t('companyProfile.followers')} value={company.followerCount} />
             {company.employeeCount && (
               <StatChip
                 icon={<WorkIcon fontSize="small" />}
-                label="Quy mô"
+                label={t('companyProfile.companySize')}
                 value={company.employeeCount}
                 color={theme.palette.secondary.main}
               />
             )}
             <StatChip
               icon={<CalendarIcon fontSize="small" />}
-              label="Ngày tham gia"
+              label={t('companyProfile.joinDate')}
               value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}
               color={theme.palette.success.main}
             />
@@ -525,12 +385,16 @@ const CompanyProfilePage = () => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <Stack spacing={gridSpacing}>
             {/* About Section */}
-            <SectionCard icon={<DescriptionIcon fontSize="small" />} title="Giới thiệu" subtitle="Mô tả chi tiết về công ty">
+            <SectionCard
+              icon={<DescriptionIcon fontSize="small" />}
+              title={t('companyProfile.introduction')}
+              subtitle={t('companyProfile.introductionDesc')}
+            >
               {isEditing ? (
                 <RichTextEditor
                   content={formData.description || ''}
                   onChange={(html) => handleFieldChange('description', html)}
-                  placeholder="Mô tả về công ty của bạn..."
+                  placeholder={t('companyProfile.descriptionPlaceholder')}
                   minHeight={200}
                   maxHeight={500}
                 />
@@ -558,19 +422,23 @@ const CompanyProfilePage = () => {
                 />
               ) : (
                 <Typography variant="body1" color="text.disabled">
-                  Chưa có mô tả
+                  {t('companyProfile.noDescription')}
                 </Typography>
               )}
             </SectionCard>
 
             {/* Contact Information Section */}
-            <SectionCard icon={<EmailIcon fontSize="small" />} title="Thông tin liên hệ" subtitle="Email, điện thoại, địa chỉ">
+            <SectionCard
+              icon={<EmailIcon fontSize="small" />}
+              title={t('companyProfile.contact')}
+              subtitle={t('companyProfile.contactDesc')}
+            >
               {isEditing ? (
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                       fullWidth
-                      label="Email liên hệ"
+                      label={t('companyProfile.contactEmail')}
                       value={formData.contactEmail || ''}
                       onChange={(e) => handleFieldChange('contactEmail', e.target.value)}
                       type="email"
@@ -587,7 +455,7 @@ const CompanyProfilePage = () => {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                       fullWidth
-                      label="Số điện thoại"
+                      label={t('companyProfile.contactPhone')}
                       value={formData.contactPhone || ''}
                       onChange={(e) => handleFieldChange('contactPhone', e.target.value)}
                       InputProps={{
@@ -603,7 +471,7 @@ const CompanyProfilePage = () => {
                   <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
-                      label="Website"
+                      label={t('companyProfile.website')}
                       value={formData.websiteUrl || ''}
                       onChange={(e) => handleFieldChange('websiteUrl', e.target.value)}
                       InputProps={{
@@ -619,7 +487,7 @@ const CompanyProfilePage = () => {
                   <Grid size={{ xs: 12 }}>
                     <TextField
                       fullWidth
-                      label="Địa chỉ"
+                      label={t('companyProfile.address')}
                       value={formData.address || ''}
                       onChange={(e) => handleFieldChange('address', e.target.value)}
                       InputProps={{
@@ -635,12 +503,26 @@ const CompanyProfilePage = () => {
                 </Grid>
               ) : (
                 <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
-                  <InfoRow icon={<EmailIcon sx={{ fontSize: 20 }} />} label="Email" value={company.contactEmail} link />
-                  <InfoRow icon={<PhoneIcon sx={{ fontSize: 20 }} />} label="Điện thoại" value={company.contactPhone} />
-                  <InfoRow icon={<LanguageIcon sx={{ fontSize: 20 }} />} label="Website" value={company.websiteUrl} link />
+                  <InfoRow
+                    icon={<EmailIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.contactEmail')}
+                    value={company.contactEmail}
+                    link
+                  />
+                  <InfoRow
+                    icon={<PhoneIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.contactPhone')}
+                    value={company.contactPhone}
+                  />
+                  <InfoRow
+                    icon={<LanguageIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.website')}
+                    value={company.websiteUrl}
+                    link
+                  />
                   <InfoRow
                     icon={<LocationIcon sx={{ fontSize: 20 }} />}
-                    label="Địa chỉ"
+                    label={t('companyProfile.address')}
                     value={[company.address, company.ward, company.province].filter(Boolean).join(', ')}
                   />
                 </Stack>
@@ -648,7 +530,11 @@ const CompanyProfilePage = () => {
             </SectionCard>
 
             {/* Social Links Section */}
-            <SectionCard icon={<LinkIcon fontSize="small" />} title="Mạng xã hội" subtitle="Facebook, LinkedIn">
+            <SectionCard
+              icon={<LinkIcon fontSize="small" />}
+              title={t('companyProfile.socialMedia')}
+              subtitle={t('companyProfile.socialMediaDesc')}
+            >
               {isEditing ? (
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 6 }}>
@@ -706,7 +592,7 @@ const CompanyProfilePage = () => {
                     </Button>
                   ) : (
                     <Typography variant="body2" color="text.disabled">
-                      Chưa liên kết Facebook
+                      {t('companyProfile.noFacebook')}
                     </Typography>
                   )}
                   {company.linkedinUrl ? (
@@ -729,7 +615,7 @@ const CompanyProfilePage = () => {
                     </Button>
                   ) : (
                     <Typography variant="body2" color="text.disabled">
-                      Chưa liên kết LinkedIn
+                      {t('companyProfile.noLinkedin')}
                     </Typography>
                   )}
                 </Stack>
@@ -742,23 +628,27 @@ const CompanyProfilePage = () => {
         <Grid size={{ xs: 12, lg: 4 }}>
           <Stack spacing={gridSpacing}>
             {/* Company Details Section */}
-            <SectionCard icon={<BusinessIcon fontSize="small" />} title="Thông tin công ty" subtitle="Chi tiết doanh nghiệp">
+            <SectionCard
+              icon={<BusinessIcon fontSize="small" />}
+              title={t('companyProfile.companyInfo')}
+              subtitle={t('companyProfile.companyInfoDesc')}
+            >
               {isEditing ? (
                 <Stack spacing={2.5}>
                   <TextField
                     fullWidth
-                    label="Tên công ty"
+                    label={t('companyProfile.companyName')}
                     value={formData.name || ''}
                     onChange={(e) => handleFieldChange('name', e.target.value)}
                     sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
                   />
                   <FormControl fullWidth>
-                    <InputLabel id="industry-label">Ngành nghề</InputLabel>
+                    <InputLabel id="industry-label">{t('companyProfile.industry')}</InputLabel>
                     <Select
                       labelId="industry-label"
                       value={formData.jobIndustryId || ''}
                       onChange={(e) => handleFieldChange('jobIndustryId', e.target.value)}
-                      label="Ngành nghề"
+                      label={t('companyProfile.industry')}
                       sx={{ borderRadius: 3 }}
                     >
                       {industries.map((ind) => (
@@ -769,40 +659,48 @@ const CompanyProfilePage = () => {
                     </Select>
                   </FormControl>
                   <FormControl fullWidth>
-                    <InputLabel id="emp-count-label">Quy mô nhân sự</InputLabel>
+                    <InputLabel id="emp-count-label">{t('companyProfile.employeeCount')}</InputLabel>
                     <Select
                       labelId="emp-count-label"
                       value={formData.employeeCount || ''}
                       onChange={(e) => handleFieldChange('employeeCount', e.target.value)}
-                      label="Quy mô nhân sự"
+                      label={t('companyProfile.employeeCount')}
                       sx={{ borderRadius: 3 }}
                     >
                       {EMPLOYEE_COUNT_OPTIONS.map((opt) => (
                         <MenuItem key={opt} value={opt}>
-                          {opt} nhân viên
+                          {opt} {t('companyProfile.employees')}
                         </MenuItem>
                       ))}
                     </Select>
                   </FormControl>
                   <TextField
                     fullWidth
-                    label="Ngày làm việc"
+                    label={t('companyProfile.workingDays')}
                     value={formData.workingDays || ''}
                     onChange={(e) => handleFieldChange('workingDays', e.target.value)}
-                    placeholder="VD: Thứ 2 - Thứ 6 (8:00 - 17:30)"
+                    placeholder={t('companyProfile.workingDaysPlaceholder')}
                     sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
                   />
                 </Stack>
               ) : (
                 <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
-                  <InfoRow icon={<BusinessIcon sx={{ fontSize: 20 }} />} label="Tên công ty" value={company.name} />
-                  <InfoRow icon={<WorkIcon sx={{ fontSize: 20 }} />} label="Ngành nghề" value={company.jobIndustry?.name} />
+                  <InfoRow icon={<BusinessIcon sx={{ fontSize: 20 }} />} label={t('companyProfile.companyName')} value={company.name} />
+                  <InfoRow
+                    icon={<WorkIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.industry')}
+                    value={company.jobIndustry?.name}
+                  />
                   <InfoRow
                     icon={<PeopleIcon sx={{ fontSize: 20 }} />}
-                    label="Quy mô"
-                    value={company.employeeCount ? `${company.employeeCount} nhân viên` : null}
+                    label={t('companyProfile.companySize')}
+                    value={company.employeeCount ? `${company.employeeCount} ${t('companyProfile.employees')}` : null}
                   />
-                  <InfoRow icon={<CalendarIcon sx={{ fontSize: 20 }} />} label="Ngày làm việc" value={company.workingDays} />
+                  <InfoRow
+                    icon={<CalendarIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.workingDays')}
+                    value={company.workingDays}
+                  />
                 </Stack>
               )}
             </SectionCard>
