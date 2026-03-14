@@ -19,6 +19,10 @@ const HRDashboard = Loadable(lazy(() => import('pages/hr/Dashboard')));
 const HRJobs = Loadable(lazy(() => import('pages/hr/Jobs')));
 const HRJobDetail = Loadable(lazy(() => import('pages/hr/JobDetail')));
 const HRScholarships = Loadable(lazy(() => import('pages/hr/Scholarships')));
+const HRScholarshipCreate = Loadable(lazy(() => import('pages/hr/ScholarshipCreate')));
+const HRScholarshipEdit = Loadable(lazy(() => import('pages/hr/ScholarshipEdit')));
+const HRScholarshipDetail = Loadable(lazy(() => import('pages/hr/ScholarshipDetail')));
+const HRScholarshipApplications = Loadable(lazy(() => import('pages/hr/ScholarshipApplications')));
 const HRCandidates = Loadable(lazy(() => import('pages/hr/Candidates')));
 const HREvents = Loadable(lazy(() => import('pages/hr/Events')));
 const HRInterviews = Loadable(lazy(() => import('pages/hr/Interviews')));
@@ -100,6 +104,22 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'scholarships',
           element: <HRScholarships />
+        },
+        {
+          path: 'scholarships/create',
+          element: <HRScholarshipCreate />
+        },
+        {
+          path: 'scholarships/:id',
+          element: <HRScholarshipDetail />
+        },
+        {
+          path: 'scholarships/:id/edit',
+          element: <HRScholarshipEdit />
+        },
+        {
+          path: 'scholarships/:id/applications',
+          element: <HRScholarshipApplications />
         },
         {
           path: 'candidates',

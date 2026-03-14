@@ -105,6 +105,69 @@ export interface JobListItem {
   createdAt: string;
 }
 
+// ==============================|| SCHOLARSHIP TYPES ||============================== //
+
+export type ScholarshipStatus = 'draft' | 'pending' | 'active' | 'expired' | 'closed';
+
+export interface ScholarshipRequirement {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+export interface Scholarship {
+  id: string;
+  title: string;
+  company: string;
+  description: string;
+  amount: number;
+  amountCurrency?: string;
+  deadline: string;
+  status: ScholarshipStatus;
+  applicationCount: number;
+  awardedCount: number;
+  totalSlots: number;
+  requirements?: ScholarshipRequirement[];
+  benefits?: string[];
+  targetMajors?: string[];
+  minGPA?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScholarshipListItem {
+  id: string;
+  title: string;
+  company: string;
+  description: string;
+  amount: number;
+  deadline: string;
+  status: ScholarshipStatus;
+  applicationCount: number;
+  awardedCount: number;
+  totalSlots: number;
+  minGPA?: number;
+  targetMajors?: string[];
+  requirements?: string[];
+  benefits?: string[];
+  createdAt: string;
+}
+
+export interface ScholarshipFilterParams extends PaginationParams {
+  search?: string;
+  status?: ScholarshipStatus | 'all';
+  company?: string;
+}
+
+export interface ScholarshipStatusCounts {
+  all: number;
+  draft: number;
+  pending: number;
+  active: number;
+  expired: number;
+  closed: number;
+}
+
 // Detailed Job response from GET /admin/hr/jobs/:id
 export interface JobCompanyDetail {
   id: string;
