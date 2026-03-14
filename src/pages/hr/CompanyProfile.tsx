@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -36,6 +36,8 @@ import {
   CalendarMonth as CalendarIcon,
   Facebook as FacebookIcon,
   LinkedIn as LinkedInIcon,
+  Instagram as InstagramIcon,
+  YouTube as YouTubeIcon,
   Verified as VerifiedIcon,
   WorkOutline as WorkIcon,
   Description as DescriptionIcon,
@@ -45,6 +47,7 @@ import { gridSpacing } from 'config/constants';
 import {
   useMyCompany,
   useUpdateCompanyProfile,
+  useUploadCompanyImage,
   useJobIndustries,
   EMPLOYEE_COUNT_OPTIONS,
   type UpdateCompanyProfileDto
@@ -56,14 +59,26 @@ import { useTranslation } from 'hooks/useTranslation';
 
 // ==============================|| COMPANY PROFILE PAGE ||============================== //
 
+const SOCIAL_FIELDS = [
+  { key: 'facebook', label: 'Facebook', color: '#1877F2', icon: FacebookIcon, placeholder: 'https://facebook.com/your-company' },
+  { key: 'linkedin', label: 'LinkedIn', color: '#0A66C2', icon: LinkedInIcon, placeholder: 'https://linkedin.com/company/your-company' },
+  { key: 'instagram', label: 'Instagram', color: '#E1306C', icon: InstagramIcon, placeholder: 'https://instagram.com/your-company' },
+  { key: 'twitter', label: 'X / Twitter', color: '#0F1419', icon: LinkIcon, placeholder: 'https://x.com/your-company' },
+  { key: 'youtube', label: 'YouTube', color: '#FF0000', icon: YouTubeIcon, placeholder: 'https://youtube.com/@your-company' }
+] as const;
+
 const CompanyProfilePage = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
+  const uploadImageMutation = useUploadCompanyImage();
   const { data: industries = [] } = useJobIndustries();
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'cover' | 'editor' | null>(null);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -86,15 +101,80 @@ const CompanyProfilePage = () => {
         jobIndustryId: company.jobIndustry?.id || '',
         employeeCount: company.employeeCount || '',
         workingDays: company.workingDays || '',
-        facebookUrl: company.facebookUrl || '',
-        linkedinUrl: company.linkedinUrl || ''
+        socialLinks: company.socialLinks || {}
       });
     }
   }, [company]);
 
-  const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: string) => {
+  const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
+
+  const validateImageFile = useCallback((file: File): string | null => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      return t('companyProfile.invalidImageType', 'Only JPG, JPEG, PNG, GIF, and WebP are allowed.');
+    }
+    const maxFileSize = 5 * 1024 * 1024;
+    if (file.size > maxFileSize) {
+      return t('companyProfile.invalidImageSize', 'Image size must be smaller than 5MB.');
+    }
+    return null;
+  }, [t]);
+
+  const uploadImageAndGetUrl = useCallback(
+    async (file: File, target: 'logo' | 'cover' | 'editor', subfolder: string) => {
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        setSnackbar({ open: true, message: validationError, severity: 'error' });
+        throw new Error(validationError);
+      }
+
+      setUploadingTarget(target);
+      try {
+        const result = await uploadImageMutation.mutateAsync({ file, subfolder });
+        return result.url;
+      } catch {
+        const fallbackError = t('companyProfile.uploadFailed', 'Image upload failed. Please try again.');
+        setSnackbar({ open: true, message: fallbackError, severity: 'error' });
+        throw new Error(fallbackError);
+      } finally {
+        setUploadingTarget(null);
+      }
+    },
+    [uploadImageMutation, validateImageFile, t]
+  );
+
+  const handleMediaUpload = useCallback(
+    async (event: React.ChangeEvent<HTMLInputElement>, target: 'logo' | 'cover') => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const subfolder = target === 'logo' ? 'company-logos' : 'company-covers';
+        const uploadedUrl = await uploadImageAndGetUrl(file, target, subfolder);
+
+        if (target === 'logo') {
+          handleFieldChange('logoUrl', uploadedUrl);
+        } else {
+          handleFieldChange('coverUrl', uploadedUrl);
+        }
+
+        setSnackbar({
+          open: true,
+          message: target === 'logo'
+            ? t('companyProfile.logoUploaded', 'Logo uploaded successfully.')
+            : t('companyProfile.coverUploaded', 'Cover image uploaded successfully.'),
+          severity: 'success',
+        });
+      } catch {
+        // uploadImageAndGetUrl already handles snackbar error state.
+      } finally {
+        event.target.value = '';
+      }
+    },
+    [handleFieldChange, t, uploadImageAndGetUrl]
+  );
 
   const handleSave = async () => {
     try {
@@ -120,8 +200,7 @@ const CompanyProfilePage = () => {
         jobIndustryId: company.jobIndustry?.id || '',
         employeeCount: company.employeeCount || '',
         workingDays: company.workingDays || '',
-        facebookUrl: company.facebookUrl || '',
-        linkedinUrl: company.linkedinUrl || ''
+        socialLinks: company.socialLinks || {}
       });
     }
     setIsEditing(false);
@@ -200,26 +279,25 @@ const CompanyProfilePage = () => {
             }}
           />
 
-          {/* Edit Banner Button — upload tạm disabled */}
+          {/* Edit Banner Button */}
           {isEditing && (
-            <Tooltip title={t('companyProfile.changeCoverSoon')}>
-              <span>
-                <IconButton
-                  disabled
-                  sx={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    zIndex: 2,
-                    bgcolor: alpha(theme.palette.common.black, 0.4),
-                    backdropFilter: 'blur(8px)',
-                    color: 'common.white',
-                    '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) }
-                  }}
-                >
-                  <CameraIcon />
-                </IconButton>
-              </span>
+            <Tooltip title={t('companyProfile.changeCover', 'Change cover image')}>
+              <IconButton
+                onClick={() => coverInputRef.current?.click()}
+                disabled={uploadingTarget === 'cover'}
+                sx={{
+                  position: 'absolute',
+                  top: 16,
+                  right: 16,
+                  zIndex: 2,
+                  bgcolor: alpha(theme.palette.common.black, 0.4),
+                  backdropFilter: 'blur(8px)',
+                  color: 'common.white',
+                  '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) }
+                }}
+              >
+                <CameraIcon />
+              </IconButton>
             </Tooltip>
           )}
         </Box>
@@ -262,25 +340,24 @@ const CompanyProfilePage = () => {
                 </Tooltip>
               )}
               {isEditing && (
-                <Tooltip title={t('companyProfile.changeLogoSoon')}>
-                  <span>
-                    <IconButton
-                      disabled
-                      size="small"
-                      sx={{
-                        position: 'absolute',
-                        bottom: 0,
-                        right: 0,
-                        bgcolor: 'primary.main',
-                        color: 'common.white',
-                        width: 32,
-                        height: 32,
-                        '&:hover': { bgcolor: 'primary.dark' }
-                      }}
-                    >
-                      <CameraIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </span>
+                <Tooltip title={t('companyProfile.changeLogo', 'Change company logo')}>
+                  <IconButton
+                    onClick={() => logoInputRef.current?.click()}
+                    disabled={uploadingTarget === 'logo'}
+                    size="small"
+                    sx={{
+                      position: 'absolute',
+                      bottom: 0,
+                      right: 0,
+                      bgcolor: 'primary.main',
+                      color: 'common.white',
+                      width: 32,
+                      height: 32,
+                      '&:hover': { bgcolor: 'primary.dark' }
+                    }}
+                  >
+                    <CameraIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
                 </Tooltip>
               )}
             </Box>
@@ -341,6 +418,25 @@ const CompanyProfilePage = () => {
             </Stack>
           </Stack>
 
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={(event) => {
+              void handleMediaUpload(event, 'cover');
+            }}
+          />
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={(event) => {
+              void handleMediaUpload(event, 'logo');
+            }}
+          />
+
           {/* Stats Row */}
           <Stack direction="row" gap={2} sx={{ mt: 3 }} flexWrap="wrap">
             <StatChip icon={<PeopleIcon fontSize="small" />} label={t('companyProfile.followers')} value={company.followerCount} />
@@ -377,6 +473,7 @@ const CompanyProfilePage = () => {
                 <RichTextEditor
                   content={formData.description || ''}
                   onChange={(html) => handleFieldChange('description', html)}
+                  onImageUpload={async (file) => uploadImageAndGetUrl(file, 'editor', 'company-descriptions')}
                   placeholder={t('companyProfile.descriptionPlaceholder')}
                   minHeight={200}
                   maxHeight={500}
@@ -520,85 +617,67 @@ const CompanyProfilePage = () => {
             >
               {isEditing ? (
                 <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Facebook"
-                      value={formData.facebookUrl || ''}
-                      onChange={(e) => handleFieldChange('facebookUrl', e.target.value)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <FacebookIcon sx={{ color: 'info.main', fontSize: 20 }} />
-                          </InputAdornment>
-                        )
-                      }}
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="LinkedIn"
-                      value={formData.linkedinUrl || ''}
-                      onChange={(e) => handleFieldChange('linkedinUrl', e.target.value)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <LinkedInIcon sx={{ color: 'secondary.main', fontSize: 20 }} />
-                          </InputAdornment>
-                        )
-                      }}
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
-                    />
-                  </Grid>
+                  {SOCIAL_FIELDS.map((social) => {
+                    const SocialIcon = social.icon;
+                    return (
+                      <Grid key={social.key} size={{ xs: 12, sm: 6 }}>
+                        <TextField
+                          fullWidth
+                          label={social.label}
+                          placeholder={social.placeholder}
+                          value={formData.socialLinks?.[social.key] || ''}
+                          onChange={(e) =>
+                            handleFieldChange('socialLinks', {
+                              ...(formData.socialLinks || {}),
+                              [social.key]: e.target.value
+                            })
+                          }
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <SocialIcon sx={{ color: social.color, fontSize: 20 }} />
+                              </InputAdornment>
+                            )
+                          }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                        />
+                      </Grid>
+                    );
+                  })}
                 </Grid>
               ) : (
-                <Stack direction="row" gap={2} flexWrap="wrap">
-                  {company.facebookUrl ? (
-                    <Button
-                      variant="outlined"
-                      startIcon={<FacebookIcon />}
-                      href={company.facebookUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{
-                        borderRadius: 3,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        borderColor: alpha(theme.palette.info.main, 0.9),
-                        color: alpha(theme.palette.info.main, 0.9),
-                        '&:hover': { bgcolor: alpha(theme.palette.info.main, 0.08), borderColor: 'info.main' }
-                      }}
-                    >
-                      Facebook
-                    </Button>
+                <Stack direction="row" gap={1.5} flexWrap="wrap">
+                  {SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).length > 0 ? (
+                    SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).map((social) => {
+                      const SocialIcon = social.icon;
+                      return (
+                        <Button
+                          key={social.key}
+                          variant="outlined"
+                          startIcon={<SocialIcon />}
+                          href={company.socialLinks?.[social.key]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            borderRadius: 3,
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            borderColor: alpha(social.color, 0.5),
+                            color: social.color,
+                            bgcolor: alpha(social.color, 0.06),
+                            '&:hover': {
+                              borderColor: social.color,
+                              bgcolor: alpha(social.color, 0.12)
+                            }
+                          }}
+                        >
+                          {social.label}
+                        </Button>
+                      );
+                    })
                   ) : (
                     <Typography variant="body2" color="text.disabled">
-                      {t('companyProfile.noFacebook')}
-                    </Typography>
-                  )}
-                  {company.linkedinUrl ? (
-                    <Button
-                      variant="outlined"
-                      startIcon={<LinkedInIcon />}
-                      href={company.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{
-                        borderRadius: 3,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        borderColor: alpha(theme.palette.secondary.main, 0.9),
-                        color: alpha(theme.palette.secondary.main, 0.9),
-                        '&:hover': { bgcolor: alpha(theme.palette.secondary.main, 0.08), borderColor: 'secondary.main' }
-                      }}
-                    >
-                      LinkedIn
-                    </Button>
-                  ) : (
-                    <Typography variant="body2" color="text.disabled">
-                      {t('companyProfile.noLinkedin')}
+                      {t('companyProfile.noSocialMedia', 'No social links added yet')}
                     </Typography>
                   )}
                 </Stack>
