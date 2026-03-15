@@ -74,7 +74,7 @@ const ToolbarButton = ({ onClick, isActive, disabled, tooltip, children }: Toolb
 
 interface MenuBarProps {
   editor: Editor;
-  onImageUpload?: () => void;
+  onImageUpload?: (file: File) => Promise<string>;
 }
 
 const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
@@ -96,35 +96,41 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
   }, [editor]);
 
   const handleImageSelect = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (!file) return;
 
-      // TODO: Thay bằng upload API thật (POST /upload/image) để lấy URL từ cloud
-      // Hiện tại dùng base64 để preview
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        if (result) {
-          editor.chain().focus().setImage({ src: result }).run();
+      try {
+        if (onImageUpload) {
+          const uploadedUrl = await onImageUpload(file);
+          if (uploadedUrl) {
+            editor.chain().focus().setImage({ src: uploadedUrl }).run();
+            event.target.value = '';
+            return;
+          }
         }
-      };
-      reader.readAsDataURL(file);
 
-      // Reset input để có thể chọn lại cùng file
-      event.target.value = '';
+        // Fallback for local preview when no upload callback is provided.
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const result = e.target?.result as string;
+          if (result) {
+            editor.chain().focus().setImage({ src: result }).run();
+          }
+        };
+        reader.readAsDataURL(file);
+      } finally {
+        // Reset input so selecting the same file still triggers onChange.
+        event.target.value = '';
+      }
     },
-    [editor]
+    [editor, onImageUpload]
   );
 
   const addImage = useCallback(() => {
-    if (onImageUpload) {
-      onImageUpload();
-      return;
-    }
     // Mở file picker
     fileInputRef.current?.click();
-  }, [onImageUpload]);
+  }, []);
 
   return (
     <Paper
@@ -324,7 +330,7 @@ interface RichTextEditorProps {
   placeholder?: string;
   minHeight?: number;
   maxHeight?: number;
-  onImageUpload?: () => void;
+  onImageUpload?: (file: File) => Promise<string>;
 }
 
 export default function RichTextEditor({

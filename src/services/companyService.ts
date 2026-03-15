@@ -44,8 +44,7 @@ export interface CompanyProfile {
   followerCount: number;
   workingDays: string | null;
   isVerified: boolean;
-  facebookUrl: string | null;
-  linkedinUrl: string | null;
+  socialLinks: Record<string, string> | null;
   metadata: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
@@ -67,8 +66,21 @@ export interface UpdateCompanyProfileDto {
   jobIndustryId?: string;
   employeeCount?: string;
   workingDays?: string;
-  facebookUrl?: string;
-  linkedinUrl?: string;
+  socialLinks?: Record<string, string>;
+}
+
+export interface UploadImageResult {
+  url: string;
+  key: string;
+  bucket: string;
+  originalName: string;
+  size: number;
+  mimetype: string;
+}
+
+interface UploadCompanyImageParams {
+  file: File;
+  subfolder?: string;
 }
 
 // ==============================|| QUERY KEYS ||============================== //
@@ -110,8 +122,7 @@ export const useMyCompany = () => {
         followerCount: d.follower_count || d.followerCount || 0,
         workingDays: d.working_days || d.workingDays || null,
         isVerified: d.is_verified || d.isVerified || false,
-        facebookUrl: d.facebook_url || d.facebookUrl || null,
-        linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
+        socialLinks: d.social_links || d.socialLinks || null,
         metadata: d.metadata || null,
         createdAt: d.created_at || d.createdAt,
         updatedAt: d.updated_at || d.updatedAt
@@ -146,8 +157,7 @@ export const useUpdateCompanyProfile = () => {
         job_industry_id: dto.jobIndustryId,
         employee_count: dto.employeeCount,
         working_days: dto.workingDays,
-        facebook_url: dto.facebookUrl,
-        linkedin_url: dto.linkedinUrl
+        social_links: dto.socialLinks
       };
 
       // Xóa các key undefined để payload gọn nhẹ
@@ -174,8 +184,7 @@ export const useUpdateCompanyProfile = () => {
         followerCount: d.follower_count || d.followerCount || 0,
         workingDays: d.working_days || d.workingDays || null,
         isVerified: d.is_verified || d.isVerified || false,
-        facebookUrl: d.facebook_url || d.facebookUrl || null,
-        linkedinUrl: d.linkedin_url || d.linkedinUrl || null,
+        socialLinks: d.social_links || d.socialLinks || null,
         metadata: d.metadata || null,
         createdAt: d.created_at || d.createdAt,
         updatedAt: d.updated_at || d.updatedAt
@@ -185,6 +194,33 @@ export const useUpdateCompanyProfile = () => {
       // Update cache ngay lập tức
       queryClient.setQueryData(companyKeys.myCompany(), updatedCompany);
     }
+  });
+};
+
+/**
+ * POST /upload/image?type=public&subfolder=...
+ * Reuse backend upload module for company assets and rich text editor images.
+ */
+export const useUploadCompanyImage = () => {
+  return useMutation({
+    mutationFn: async ({ file, subfolder = 'companies' }: UploadCompanyImageParams): Promise<UploadImageResult> => {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const { data } = await apiClient.post(
+        `/admin/hr/upload/image?type=public&subfolder=${encodeURIComponent(subfolder)}`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        },
+      );
+
+      // Some endpoints are wrapped as { data: ... }, others return raw payload.
+      const payload = (data?.data ?? data) as UploadImageResult;
+      return payload;
+    },
   });
 };
 
