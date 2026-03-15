@@ -63,6 +63,39 @@ export interface PaginatedResponse<T> {
 // ==============================|| JOB TYPES ||============================== //
 
 export type JobStatus = 'active' | 'pending' | 'expired' | 'draft';
+export type JobType = 'full_time' | 'part_time' | 'internship' | 'contract';
+
+export interface JobOptionItem {
+  value: string;
+  label: string;
+}
+
+export interface JobFiltersOptions {
+  jobType: JobOptionItem[];
+  jobIndustry: JobOptionItem[];
+  jobFunction: JobOptionItem[];
+  province: JobOptionItem[];
+  jobExperienceLevel: JobOptionItem[];
+}
+
+export interface JobCreatePayload {
+  company?: string;
+  companyId?: string;
+  title: string;
+  description: string;
+  requirements: string;
+  benefits: string;
+  deadline: string;
+  jobType: JobType;
+  jobIndustryId: string;
+  jobFunctionId: string;
+  provinceId: string;
+  jobExperienceLevelId?: string;
+  salaryMin: number;
+  salaryMax: number;
+}
+
+export type JobUpdatePayload = Partial<JobCreatePayload>;
 
 export interface Job {
   id: string;
