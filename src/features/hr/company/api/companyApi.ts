@@ -1,6 +1,6 @@
 import apiClient from 'shared/api/client';
 import { mapCompanyProfile } from '../model/mappers';
-import type { CompanyJobIndustry, CompanyProfile, UpdateCompanyProfileDto } from '../model/types';
+import type { CompanyJobIndustry, CompanyProfile, UpdateCompanyProfileDto, UploadImageResult, UploadCompanyImageParams } from '../model/types';
 
 export const companyApi = {
   getMyCompany: async (): Promise<CompanyProfile> => {
@@ -23,8 +23,7 @@ export const companyApi = {
       job_industry_id: dto.jobIndustryId,
       employee_count: dto.employeeCount,
       working_days: dto.workingDays,
-      facebook_url: dto.facebookUrl,
-      linkedin_url: dto.linkedinUrl
+      social_links: dto.socialLinks
     };
 
     // Drop undefined keys so the PATCH payload stays minimal
@@ -37,6 +36,18 @@ export const companyApi = {
   getJobIndustries: async (): Promise<CompanyJobIndustry[]> => {
     const { data } = await apiClient.get('/admin/hr/job-industries');
     return (data.data as Array<{ id: string; name: string; [key: string]: unknown }>).map((item) => ({ id: item.id, name: item.name }));
+  },
+
+  uploadCompanyImage: async ({ file, subfolder = 'companies' }: UploadCompanyImageParams): Promise<UploadImageResult> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post(
+      `/admin/hr/upload/image?type=public&subfolder=${encodeURIComponent(subfolder)}`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    const payload = (data?.data ?? data) as UploadImageResult;
+    return payload;
   }
 };
 

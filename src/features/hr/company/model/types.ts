@@ -24,8 +24,7 @@ export interface CompanyProfile {
   followerCount: number;
   workingDays: string | null;
   isVerified: boolean;
-  facebookUrl: string | null;
-  linkedinUrl: string | null;
+  socialLinks: Record<string, string> | null;
   metadata: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
@@ -45,8 +44,21 @@ export interface UpdateCompanyProfileDto {
   jobIndustryId?: string;
   employeeCount?: string;
   workingDays?: string;
-  facebookUrl?: string;
-  linkedinUrl?: string;
+  socialLinks?: Record<string, string>;
+}
+
+export interface UploadImageResult {
+  url: string;
+  key: string;
+  bucket: string;
+  originalName: string;
+  size: number;
+  mimetype: string;
+}
+
+export interface UploadCompanyImageParams {
+  file: File;
+  subfolder?: string;
 }
 
 /**

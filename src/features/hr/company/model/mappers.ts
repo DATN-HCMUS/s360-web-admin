@@ -20,8 +20,7 @@ export function mapCompanyProfile(d: any): CompanyProfile {
     followerCount: d.follower_count ?? d.followerCount ?? 0,
     workingDays: d.working_days ?? d.workingDays ?? null,
     isVerified: d.is_verified ?? d.isVerified ?? false,
-    facebookUrl: d.facebook_url ?? d.facebookUrl ?? null,
-    linkedinUrl: d.linkedin_url ?? d.linkedinUrl ?? null,
+    socialLinks: d.social_links ?? d.socialLinks ?? null,
     metadata: d.metadata ?? null,
     createdAt: d.created_at ?? d.createdAt,
     updatedAt: d.updated_at ?? d.updatedAt
