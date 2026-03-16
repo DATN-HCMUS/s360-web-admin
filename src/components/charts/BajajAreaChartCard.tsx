@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -11,7 +11,7 @@ import Chart from 'react-apexcharts';
 
 // project imports
 import bajajChartOptions from './chart-data/bajaj-area-chart';
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 
 // ===========================|| DASHBOARD DEFAULT - BAJAJ AREA CHART CARD ||=========================== //
 
@@ -72,3 +72,4 @@ export default function BajajAreaChartCard() {
     </Card>
   );
 }
+

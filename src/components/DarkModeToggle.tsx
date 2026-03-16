@@ -47,3 +47,4 @@ export default function DarkModeToggle({ sx, size = 'medium' }: DarkModeTogglePr
     </Tooltip>
   );
 }
+

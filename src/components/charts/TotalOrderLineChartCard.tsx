@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 
 // material-ui
@@ -166,3 +166,4 @@ export default function TotalOrderLineChartCard({ isLoading }: { isLoading: bool
 }
 
 TotalOrderLineChartCard.propTypes = { isLoading: PropTypes.bool };
+

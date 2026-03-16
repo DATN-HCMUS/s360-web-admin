@@ -1,4 +1,4 @@
-﻿import type { ApexOptions } from 'apexcharts';
+import type { ApexOptions } from 'apexcharts';
 
 // ==============================|| DASHBOARD - BAJAJ AREA CHART ||============================== //
 
@@ -21,3 +21,4 @@ const chartOptions: ApexOptions = {
 };
 
 export default chartOptions;
+

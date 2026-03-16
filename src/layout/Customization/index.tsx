@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { Activity, useState, type ReactNode } from 'react';
 
 // material-ui
@@ -27,7 +27,7 @@ import { DEFAULT_THEME_MODE } from 'config';
 import MainCard from 'components/cards/MainCard';
 import AnimateButton from 'components/extended/AnimateButton';
 import SimpleBar from 'components/third-party/SimpleBar';
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 
 // assets
 import { IconSettings, IconPlus } from '@tabler/icons-react';
@@ -52,7 +52,7 @@ function CustomTabPanel({
   );
 }
 
-// ── Color Mode Section ───────────────────────────────────────────────────────
+// -- Color Mode Section -------------------------------------------------------
 function ColorModeSection() {
   const { mode, setMode } = useColorScheme();
   const theme = useTheme();
@@ -93,7 +93,6 @@ function ColorModeSection() {
 }
 
 export default function Customization() {
-  const theme = useTheme();
   const { resetState } = useConfig();
   const { setMode } = useColorScheme();
 
@@ -132,7 +131,7 @@ export default function Customization() {
           }}
         >
           <AnimateButton type="rotate">
-            <IconButton color="inherit" size="large" disableRipple aria-label="live customize">
+            <IconButton color="inherit" disableRipple aria-label="live customize">
               <IconSettings />
             </IconButton>
           </AnimateButton>
@@ -156,7 +155,7 @@ export default function Customization() {
               <Divider />
               <Grid container spacing={2}>
                 <Grid size={12}>
-                  {/* color mode — Light / System / Dark */}
+                  {/* color mode � Light / System / Dark */}
                   <ColorModeSection />
                   <Divider />
                 </Grid>
@@ -185,3 +184,4 @@ export default function Customization() {
 }
 
 CustomTabPanel.propTypes = { children: PropTypes.node, value: PropTypes.number, index: PropTypes.number, other: PropTypes.any };
+

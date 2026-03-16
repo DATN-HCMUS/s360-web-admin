@@ -12,3 +12,4 @@ const reportWebVitals = (onPerfEntry?: (metric: Metric) => void) => {
 };
 
 export default reportWebVitals;
+

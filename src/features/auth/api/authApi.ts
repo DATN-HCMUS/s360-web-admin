@@ -1,0 +1,78 @@
+import { jwtDecode } from 'jwt-decode';
+import apiClient from 'shared/api/client';
+import type { ApiResponse } from 'shared/types/common';
+import type { AuthLoginRequest, AuthRegisterRequest, AuthRegisterResponse, AuthTokenResponse } from '../model/types';
+import { AUTH_ACCESS_TOKEN_KEY, AUTH_REFRESH_TOKEN_KEY, AUTH_ROLE_KEY } from '../model/types';
+
+export const authTokenStorage = {
+  save: (accessToken: string, refreshToken: string, role: string) => {
+    localStorage.setItem(AUTH_ACCESS_TOKEN_KEY, accessToken);
+    localStorage.setItem(AUTH_REFRESH_TOKEN_KEY, refreshToken);
+    localStorage.setItem(AUTH_ROLE_KEY, role);
+  },
+  getAccessToken: () => localStorage.getItem(AUTH_ACCESS_TOKEN_KEY),
+  getRefreshToken: () => localStorage.getItem(AUTH_REFRESH_TOKEN_KEY),
+  getRole: () => localStorage.getItem(AUTH_ROLE_KEY),
+  clear: () => {
+    localStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
+    localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_ROLE_KEY);
+  }
+};
+
+export const authApi = {
+  login: async (email: string, password: string): Promise<AuthTokenResponse> => {
+    const { data } = await apiClient.post<ApiResponse<AuthTokenResponse>>('/admin/auth/login', {
+      email,
+      password
+    } satisfies AuthLoginRequest);
+
+    const tokens = data.data;
+    let role = 'HR';
+    try {
+      const decoded = jwtDecode<{ role: string }>(tokens.access_token);
+      if (decoded.role) role = decoded.role;
+    } catch {
+      // no-op: keep default role fallback
+    }
+
+    authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
+    return tokens;
+  },
+
+  register: async (email: string, password: string, fullName: string): Promise<AuthRegisterResponse> => {
+    const { data } = await apiClient.post<ApiResponse<AuthRegisterResponse>>('/admin/auth/register', {
+      email,
+      password,
+      full_name: fullName
+    } satisfies AuthRegisterRequest);
+
+    return data.data;
+  },
+
+  refreshToken: async (): Promise<AuthTokenResponse> => {
+    const refreshToken = authTokenStorage.getRefreshToken();
+    if (!refreshToken) throw new Error('No refresh token found');
+
+    const { data } = await apiClient.post<ApiResponse<AuthTokenResponse>>('/admin/auth/refresh-token', {
+      refreshToken
+    });
+
+    const tokens = data.data;
+    let role = 'HR';
+    try {
+      const decoded = jwtDecode<{ role: string }>(tokens.access_token);
+      if (decoded.role) role = decoded.role;
+    } catch {
+      // no-op: keep default role fallback
+    }
+
+    authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
+    return tokens;
+  },
+
+  logout: () => {
+    authTokenStorage.clear();
+  }
+};
+

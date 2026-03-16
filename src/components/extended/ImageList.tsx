@@ -7,7 +7,7 @@ import MImageList from '@mui/material/ImageList';
 import Box from '@mui/material/Box';
 
 // project imports
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 import { getImageUrl, ImagePath } from 'utils/getImageUrl';
 
 // set image width & height radio
@@ -62,3 +62,4 @@ export default function ImageList({ itemData }) {
 }
 
 ImageList.propTypes = { itemData: PropTypes.array };
+

@@ -1,10 +1,9 @@
 import { Alert, Stack } from '@mui/material';
-import { useAppSelector, useAppDispatch } from 'redux/hooks';
-import { removeNotification } from 'redux/slices/uiSlice';
+import { useNotificationStore } from 'shared/ui/stores/notificationStore';
 
 export default function GlobalNotification() {
-  const dispatch = useAppDispatch();
-  const notifications = useAppSelector((state) => state.ui.notifications);
+  const notifications = useNotificationStore((state) => state.notifications);
+  const removeNotification = useNotificationStore((state) => state.removeNotification);
 
   if (notifications.length === 0) return null;
 
@@ -24,7 +23,7 @@ export default function GlobalNotification() {
           key={n.id}
           severity={n.type}
           variant="filled"
-          onClose={() => dispatch(removeNotification(n.id))}
+          onClose={() => removeNotification(n.id)}
           sx={{ boxShadow: 'none', borderRadius: 2 }}
         >
           {n.message}
@@ -33,3 +32,4 @@ export default function GlobalNotification() {
     </Stack>
   );
 }
+

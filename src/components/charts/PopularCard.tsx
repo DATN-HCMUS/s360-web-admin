@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import React from 'react';
 
 // material-ui
@@ -19,7 +19,7 @@ import Box from '@mui/material/Box';
 import BajajAreaChartCard from './BajajAreaChartCard';
 import MainCard from 'components/cards/MainCard';
 import SkeletonPopularCard from 'components/cards/Skeleton/PopularCard';
-import { gridSpacing } from 'config/constants';
+import { gridSpacing } from 'shared/constants';
 
 // assets
 import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
@@ -74,7 +74,7 @@ export default function PopularCard({ isLoading }) {
               </Menu>
 
               <BajajAreaChartCard />
-              {/* Stock rows ΓÇö borderRadius uses theme multiplier (not hardcoded px).
+              {/* Stock rows G�� borderRadius uses theme multiplier (not hardcoded px).
                   Text uses .main variants for contrast on any bg including glass dark. */}
               <Box>
                 {[
@@ -94,7 +94,7 @@ export default function PopularCard({ isLoading }) {
                           sx={(theme) => ({
                             width: 16,
                             height: 16,
-                            borderRadius: 1, // theme multiplier ΓÇö respects shape.borderRadius
+                            borderRadius: 1, // theme multiplier G�� respects shape.borderRadius
                             bgcolor: row.up ? alpha(theme.palette.success.main, 0.18) : alpha(theme.palette.warning.main, 0.18),
                             color: row.up ? 'success.main' : 'warning.main',
                             ml: 2
@@ -130,3 +130,4 @@ export default function PopularCard({ isLoading }) {
 }
 
 PopularCard.propTypes = { isLoading: PropTypes.bool };
+

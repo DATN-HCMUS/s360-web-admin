@@ -6,7 +6,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 
 // project imports
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 import type { StylePreset } from 'config';
 
 // ==============================|| CUSTOMIZATION - STYLE PRESET ||============================== //
@@ -184,3 +184,4 @@ export default function StylePresetPicker() {
     </Stack>
   );
 }
+

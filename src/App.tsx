@@ -5,7 +5,7 @@ import router from 'routes';
 
 // project imports
 import NavigationScroll from 'layout/NavigationScroll';
-import ThemeCustomization from 'themes';
+import ThemeCustomization from 'shared/theme';
 import GlobalNotification from 'components/GlobalNotification';
 
 // ==============================|| APP ||============================== //
@@ -22,3 +22,4 @@ export default function App() {
     </ThemeCustomization>
   );
 }
+

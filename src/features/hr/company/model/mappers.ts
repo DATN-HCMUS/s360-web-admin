@@ -1,0 +1,30 @@
+import type { CompanyJobIndustry, CompanyProfile } from './types';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function mapCompanyProfile(d: any): CompanyProfile {
+  return {
+    id: d.id,
+    organizationId: d.organization_id ?? d.organizationId,
+    name: d.name,
+    description: d.description ?? null,
+    logoUrl: d.logo_url ?? d.logoUrl ?? null,
+    coverUrl: d.cover_url ?? d.coverUrl ?? null,
+    contactEmail: d.contact_email ?? d.contactEmail ?? null,
+    contactPhone: d.contact_phone ?? d.contactPhone ?? null,
+    websiteUrl: d.website_url ?? d.websiteUrl ?? null,
+    address: d.address ?? null,
+    province: d.province ?? null,
+    ward: d.ward ?? null,
+    jobIndustry: (d.job_industry ?? d.jobIndustry) as CompanyJobIndustry | null,
+    employeeCount: d.employee_count ?? d.employeeCount ?? null,
+    followerCount: d.follower_count ?? d.followerCount ?? 0,
+    workingDays: d.working_days ?? d.workingDays ?? null,
+    isVerified: d.is_verified ?? d.isVerified ?? false,
+    facebookUrl: d.facebook_url ?? d.facebookUrl ?? null,
+    linkedinUrl: d.linkedin_url ?? d.linkedinUrl ?? null,
+    metadata: d.metadata ?? null,
+    createdAt: d.created_at ?? d.createdAt,
+    updatedAt: d.updated_at ?? d.updatedAt
+  };
+}
+
