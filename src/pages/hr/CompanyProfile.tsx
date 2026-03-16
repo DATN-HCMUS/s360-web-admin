@@ -59,6 +59,11 @@ import { useTranslation } from 'hooks/useTranslation';
 
 // ==============================|| COMPANY PROFILE PAGE ||============================== //
 
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MIN_LOGO_DIMENSION = 256;
+const MIN_COVER_WIDTH = 1200;
+const MIN_COVER_HEIGHT = 400;
+
 const SOCIAL_FIELDS = [
   { key: 'facebook', label: 'Facebook', color: '#1877F2', icon: FacebookIcon, placeholder: 'https://facebook.com/your-company' },
   { key: 'linkedin', label: 'LinkedIn', color: '#0A66C2', icon: LinkedInIcon, placeholder: 'https://linkedin.com/company/your-company' },
@@ -110,21 +115,58 @@ const CompanyProfilePage = () => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  const validateImageFile = useCallback((file: File): string | null => {
+  const getImageDimensions = useCallback(
+    (file: File): Promise<{ width: number; height: number }> =>
+      new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const image = new window.Image();
+
+        image.onload = () => {
+          resolve({ width: image.naturalWidth, height: image.naturalHeight });
+          URL.revokeObjectURL(objectUrl);
+        };
+
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Unable to read image dimensions.'));
+        };
+
+        image.src = objectUrl;
+      }),
+    []
+  );
+
+  const validateImageFile = useCallback(async (file: File, target: 'logo' | 'cover' | 'editor'): Promise<string | null> => {
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
       return t('companyProfile.invalidImageType', 'Only JPG, JPEG, PNG, GIF, and WebP are allowed.');
     }
-    const maxFileSize = 5 * 1024 * 1024;
-    if (file.size > maxFileSize) {
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
       return t('companyProfile.invalidImageSize', 'Image size must be smaller than 5MB.');
     }
+
+    const { width, height } = await getImageDimensions(file);
+
+    if (target === 'cover' && (width < MIN_COVER_WIDTH || height < MIN_COVER_HEIGHT)) {
+      return t(
+        'companyProfile.invalidCoverResolution',
+        'Cover image should be at least 1200x400 to avoid blur on large displays.'
+      );
+    }
+
+    if (target === 'logo' && (width < MIN_LOGO_DIMENSION || height < MIN_LOGO_DIMENSION)) {
+      return t(
+        'companyProfile.invalidLogoResolution',
+        'Logo should be at least 256x256 for crisp rendering.'
+      );
+    }
+
     return null;
-  }, [t]);
+  }, [getImageDimensions, t]);
 
   const uploadImageAndGetUrl = useCallback(
     async (file: File, target: 'logo' | 'cover' | 'editor', subfolder: string) => {
-      const validationError = validateImageFile(file);
+      const validationError = await validateImageFile(file, target);
       if (validationError) {
         setSnackbar({ open: true, message: validationError, severity: 'error' });
         throw new Error(validationError);
@@ -253,9 +295,7 @@ const CompanyProfilePage = () => {
         <Box
           sx={{
             height: { xs: 160, sm: 200, md: 240 },
-            background: (isEditing ? formData.coverUrl : company.coverUrl)
-              ? `url(${isEditing ? formData.coverUrl : company.coverUrl}) center/cover no-repeat`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.85)} 0%, ${alpha(theme.palette.secondary.main, 0.65)} 50%, ${alpha(theme.palette.primary.dark, 0.9)} 100%)`,
+            background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.85)} 0%, ${alpha(theme.palette.secondary.main, 0.65)} 50%, ${alpha(theme.palette.primary.dark, 0.9)} 100%)`,
             position: 'relative',
             '&::after': {
               content: '""',
@@ -268,6 +308,23 @@ const CompanyProfilePage = () => {
             }
           }}
         >
+          {(isEditing ? formData.coverUrl : company.coverUrl) && (
+            <Box
+              component="img"
+              src={isEditing ? formData.coverUrl : company.coverUrl}
+              alt={`${company.name} cover`}
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                display: 'block'
+              }}
+            />
+          )}
+
           {/* Decorative pattern overlay */}
           <Box
             sx={{
@@ -455,6 +512,15 @@ const CompanyProfilePage = () => {
               color={theme.palette.success.main}
             />
           </Stack>
+
+          {isEditing && (
+            <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
+              {t(
+                'companyProfile.imageUploadHint',
+                'For best quality, use a cover image of at least 1200x400 and a logo of at least 256x256. WebP or PNG usually keeps text and edges sharper.'
+              )}
+            </Alert>
+          )}
         </Box>
       </Paper>
 
