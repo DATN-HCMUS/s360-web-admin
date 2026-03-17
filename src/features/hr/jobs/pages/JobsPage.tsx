@@ -132,10 +132,6 @@ const Jobs = () => {
         jobFunctionId: formData.jobFunctionId,
         jobExperienceLevelId: formData.jobExperienceLevelId,
         jobType: formData.jobType,
-        address: formData.address || undefined,
-        provinceId: formData.provinceId || undefined,
-        salaryMin: formData.salaryMin === '' ? undefined : Number(formData.salaryMin),
-        salaryMax: formData.salaryMax === '' ? undefined : Number(formData.salaryMax),
         // address: formData.address || undefined,
         provinceId: formData.provinceId,
         salaryMin: Number(formData.salaryMin),
@@ -204,7 +200,14 @@ const Jobs = () => {
       { key: 'expired', label: t('job.expired'), color: theme.palette.error.main, icon: <Block sx={{ fontSize: 16 }} /> },
       { key: 'draft', label: t('job.draft'), color: theme.palette.text.secondary, icon: <DraftsOutlined sx={{ fontSize: 16 }} /> }
     ],
-    [t, theme.palette.error.main, theme.palette.primary.main, theme.palette.success.main, theme.palette.text.secondary, theme.palette.warning.main]
+    [
+      t,
+      theme.palette.error.main,
+      theme.palette.primary.main,
+      theme.palette.success.main,
+      theme.palette.text.secondary,
+      theme.palette.warning.main
+    ]
   );
 
   return (
@@ -219,12 +222,7 @@ const Jobs = () => {
             {t('job.manageJobsSubtitle')}
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setCreateDialogOpen(true)}
-          sx={{ whiteSpace: 'nowrap' }}
-        >
+        <Button variant="contained" startIcon={<Add />} onClick={() => setCreateDialogOpen(true)} sx={{ whiteSpace: 'nowrap' }}>
           {t('job.createNew')}
         </Button>
       </Stack>
@@ -399,4 +397,3 @@ const Jobs = () => {
 };
 
 export default Jobs;
-
