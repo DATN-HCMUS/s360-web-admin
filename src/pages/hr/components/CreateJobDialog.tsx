@@ -208,7 +208,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
   return (
     <Dialog open={open} onClose={handleDialogClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}>
       {/* Header */}
-      <DialogTitle sx={{ pb: 0, pr: 6 }}>
+      <DialogTitle component="div" sx={{ pb: 0, pr: 6 }}>
         <Typography variant="h5" fontWeight={700}>
           {t('createJob.title')}
         </Typography>
@@ -314,6 +314,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
                 {errors.provinceId && <FormHelperText>{errors.provinceId}</FormHelperText>}
               </FormControl>
 
+              {/*
               <TextField
                 label={t('createJob.address')}
                 placeholder={t('createJob.addressPlaceholder')}
@@ -322,6 +323,7 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
                 fullWidth
                 size="small"
               />
+              */}
             </Stack>
 
             <Stack direction="row" spacing={2} alignItems="flex-start">
@@ -535,18 +537,11 @@ const CreateJobDialog = ({ open, onClose, onSubmit }: CreateJobDialogProps) => {
         )}
         <Box sx={{ flex: activeStep === 0 ? 1 : 'none' }} />
         {activeStep < STEP_LABELS.length - 1 ? (
-          <Button
-            variant="contained"
-            onClick={handleNext}
-            endIcon={<ArrowForward />}
-          >
+          <Button variant="contained" onClick={handleNext} endIcon={<ArrowForward />}>
             {t('createJob.next')}
           </Button>
         ) : (
-          <Button
-            variant="contained"
-            onClick={handleSubmit}
-          >
+          <Button variant="contained" onClick={handleSubmit}>
             {t('createJob.submit')}
           </Button>
         )}

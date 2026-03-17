@@ -132,7 +132,7 @@ const Jobs = () => {
         jobFunctionId: formData.jobFunctionId,
         jobExperienceLevelId: formData.jobExperienceLevelId,
         jobType: formData.jobType,
-        address: formData.address || undefined,
+        // address: formData.address || undefined,
         provinceId: formData.provinceId,
         salaryMin: Number(formData.salaryMin),
         salaryMax: Number(formData.salaryMax),
