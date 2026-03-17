@@ -5,7 +5,7 @@ import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
 
 // project imports
-import { gridSpacing } from 'config/constants';
+import { gridSpacing } from 'shared/constants';
 
 // ==============================|| SKELETON - POPULAR CARD ||============================== //
 
@@ -155,3 +155,4 @@ export default function PopularCard() {
     </Card>
   );
 }
+

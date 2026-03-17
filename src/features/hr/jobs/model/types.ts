@@ -1,0 +1,161 @@
+// ─── Job domain types (inlined from legacy types/index.ts) ─────────────────
+
+export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
+
+export interface JobCompanyDetail {
+  id: string;
+  name: string;
+  description: string;
+  logoUrl: string;
+  contactEmail: string;
+  contactPhone: string;
+  websiteUrl: string;
+  isVerified: boolean;
+  employeeCount: string;
+  followerCount: number;
+  jobIndustry: string;
+}
+
+export interface JobLocationDetail {
+  province: { id: string; name: string };
+  ward?: { id: string; name: string };
+  address: string;
+}
+
+export interface JobSalaryDetail {
+  min: number;
+  max: number;
+  currency: { id: string; code: string; symbol: string };
+}
+
+export interface JobSkill {
+  id: string;
+  name: string;
+}
+
+export interface HrJobListItem {
+  id: string;
+  title: string;
+  company: JobCompanyDetail;
+  jobType: string;
+  location: JobLocationDetail;
+  salary: JobSalaryDetail;
+  jobIndustry: { id: string; name: string } | null;
+  jobFunction: { id: string; name: string } | null;
+  jobExperienceLevel: { id: string; name: string } | null;
+  skills: JobSkill[];
+  applyCount: number;
+  deadline: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface HrJobDetail {
+  id: string;
+  title: string;
+  description: string;
+  requirements: string;
+  benefits: string;
+  company: JobCompanyDetail;
+  jobType: string;
+  location: JobLocationDetail;
+  salary: JobSalaryDetail;
+  jobIndustry: { id: string; name: string } | null;
+  jobFunction: { id: string; name: string } | null;
+  jobExperienceLevel: { id: string; name: string } | null;
+  skills: JobSkill[];
+  applicationMethod: string;
+  applicationUrl?: string;
+  applicationEmail?: string;
+  applyCount: number;
+  deadline: string;
+  isActive: boolean;
+  isApplied?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HrJob {
+  id: string;
+  title: string;
+  description: string;
+  requirements: string;
+  benefits: string;
+  jobType: string;
+  jobIndustryId?: string;
+  jobFunctionId?: string;
+  jobExperienceLevelId?: string;
+  address?: string;
+  provinceId?: string;
+  wardId?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  currencyId?: string;
+  applicationMethod?: string;
+  applicationUrl?: string;
+  applicationEmail?: string;
+  deadline: string;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface HrJobCreateInput {
+  title: string;
+  description: string;
+  requirements: string;
+  benefits: string;
+  jobType: string;
+  jobIndustryId?: string;
+  category?: string;
+  jobFunctionId?: string;
+  subCategory?: string;
+  jobExperienceLevelId: string;
+  address?: string;
+  provinceId?: string;
+  wardId?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  currencyId?: string;
+  applicationMethod?: string;
+  applicationUrl?: string;
+  applicationEmail?: string;
+  deadline: string;
+  isActive?: boolean;
+}
+
+export type HrJobUpdateInput = Partial<HrJobCreateInput>;
+
+export interface HrJobFilterParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: HrJobStatus | 'all';
+  sortBy?: 'created_at' | 'deadline' | 'title' | 'apply_count';
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface HrJobStatusCounts {
+  all: number;
+  active: number;
+  pending: number;
+  expired: number;
+  draft: number;
+}
+
+export interface FilterOption {
+  label: string;
+  value: string;
+}
+
+export interface FilterField {
+  field: string;
+  type: string;
+  label: string;
+  options: FilterOption[];
+}
+
+export interface FilterOptionsResponseData {
+  filters: FilterField[];
+}
+

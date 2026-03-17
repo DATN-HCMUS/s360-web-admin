@@ -85,7 +85,7 @@ export default function ErrorBoundary() {
                 </Typography>
               )}
             </Box>
-            <Button variant="contained" color="primary" size="large" startIcon={<HomeIcon />} onClick={handleHome}>
+            <Button variant="contained" color="primary" startIcon={<HomeIcon />} onClick={handleHome}>
               Back to Home
             </Button>
           </Stack>
@@ -94,3 +94,4 @@ export default function ErrorBoundary() {
     </Box>
   );
 }
+

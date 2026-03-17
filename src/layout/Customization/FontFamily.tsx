@@ -1,4 +1,4 @@
-﻿// material-ui
+// material-ui
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/Grid';
 import Radio from '@mui/material/Radio';
@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 // project imports
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 import MainCard from 'components/cards/MainCard';
 
 // ==============================|| CUSTOMIZATION - FONT FAMILY ||============================== //
@@ -81,3 +81,4 @@ export default function FontFamilyPage() {
     </Stack>
   );
 }
+

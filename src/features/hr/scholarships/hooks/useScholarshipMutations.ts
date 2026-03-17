@@ -1,0 +1,83 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { notifyError, notifySuccess } from 'utils/notification';
+import { hrScholarshipsApi } from '../api/scholarshipsApi';
+import { hrScholarshipsKeys } from '../model/queryKeys';
+import type { HrScholarshipCreateInput, HrScholarshipUpdateInput } from '../model/types';
+
+export const useCreateScholarshipMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: HrScholarshipCreateInput) => hrScholarshipsApi.create(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
+      notifySuccess('Scholarship created successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to create scholarship');
+    }
+  });
+};
+
+export const useUpdateScholarshipMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+      scholarship
+    }: {
+      id: string;
+      payload?: HrScholarshipUpdateInput;
+      scholarship?: HrScholarshipUpdateInput;
+    }) => hrScholarshipsApi.update(id, payload || scholarship || {}),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
+      notifySuccess('Scholarship updated successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to update scholarship');
+    }
+  });
+};
+
+export const useDeleteScholarshipMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hrScholarshipsApi.remove(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
+      notifySuccess('Scholarship deleted successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to delete scholarship');
+    }
+  });
+};
+
+export const useDuplicateScholarshipMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hrScholarshipsApi.duplicate(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
+      notifySuccess('Scholarship duplicated successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to duplicate scholarship');
+    }
+  });
+};
+

@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { cloneElement, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -131,3 +131,4 @@ export default function AppBar({ ...others }) {
 }
 
 ElevationScroll.propTypes = { children: PropTypes.node, window: PropTypes.any };
+

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Box,
   AppBar,
   Toolbar,
@@ -35,8 +35,8 @@ import {
   Gavel,
   History
 } from '@mui/icons-material';
-import { useAppSelector } from 'redux/hooks';
-import { useAdminAuth } from 'hooks/useAdminAuth';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const LEFT_DRAWER_WIDTH = 260;
@@ -390,3 +390,4 @@ export default function ModLayout() {
     </Box>
   );
 }
+

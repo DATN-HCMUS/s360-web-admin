@@ -1,0 +1,848 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  Box,
+  Typography,
+  Avatar,
+  IconButton,
+  TextField,
+  Button,
+  Divider,
+  Chip,
+  Stack,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+  Skeleton,
+  Alert,
+  Paper,
+  Snackbar,
+  Tooltip,
+  InputAdornment
+} from '@mui/material';
+import Grid from '@mui/material/Grid';
+import { alpha, useTheme } from '@mui/material/styles';
+import {
+  Edit as EditIcon,
+  Save as SaveIcon,
+  Close as CloseIcon,
+  CameraAlt as CameraIcon,
+  Business as BusinessIcon,
+  Language as LanguageIcon,
+  Email as EmailIcon,
+  Phone as PhoneIcon,
+  LocationOn as LocationIcon,
+  People as PeopleIcon,
+  CalendarMonth as CalendarIcon,
+  Facebook as FacebookIcon,
+  LinkedIn as LinkedInIcon,
+  Instagram as InstagramIcon,
+  YouTube as YouTubeIcon,
+  Verified as VerifiedIcon,
+  WorkOutline as WorkIcon,
+  Description as DescriptionIcon,
+  Link as LinkIcon
+} from '@mui/icons-material';
+import { gridSpacing } from 'shared/constants';
+import {
+  useMyCompanyQuery as useMyCompany,
+  useUpdateCompanyProfileMutation as useUpdateCompanyProfile,
+  useUploadCompanyImageMutation as useUploadCompanyImage,
+  useJobIndustriesQuery as useJobIndustries,
+  EMPLOYEE_COUNT_OPTIONS
+} from 'features/hr/company';
+import type { UpdateCompanyProfileDto } from 'features/hr/company';
+import RichTextEditor from 'components/RichTextEditor';
+import { parseApiError } from 'shared/api/error';
+
+import { SectionCard, InfoRow, StatChip } from '../components/ProfileComponents';
+import { useTranslation } from 'shared/hooks';
+
+// ==============================|| COMPANY PROFILE PAGE ||============================== //
+
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MIN_LOGO_DIMENSION = 256;
+const MIN_COVER_WIDTH = 1200;
+const MIN_COVER_HEIGHT = 400;
+
+const SOCIAL_FIELDS = [
+  { key: 'facebook', label: 'Facebook', color: '#1877F2', icon: FacebookIcon, placeholder: 'https://facebook.com/your-company' },
+  { key: 'linkedin', label: 'LinkedIn', color: '#0A66C2', icon: LinkedInIcon, placeholder: 'https://linkedin.com/company/your-company' },
+  { key: 'instagram', label: 'Instagram', color: '#E1306C', icon: InstagramIcon, placeholder: 'https://instagram.com/your-company' },
+  { key: 'twitter', label: 'X / Twitter', color: '#0F1419', icon: LinkIcon, placeholder: 'https://x.com/your-company' },
+  { key: 'youtube', label: 'YouTube', color: '#FF0000', icon: YouTubeIcon, placeholder: 'https://youtube.com/@your-company' }
+] as const;
+
+const CompanyProfilePage = () => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { data: company, isLoading, error } = useMyCompany();
+  const updateMutation = useUpdateCompanyProfile();
+  const uploadImageMutation = useUploadCompanyImage();
+  const { data: industries = [] } = useJobIndustries();
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'cover' | 'editor' | null>(null);
+  const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success'
+  });
+
+  // Populate form when data loaded
+  useEffect(() => {
+    if (company) {
+      setFormData({
+        name: company.name,
+        description: company.description || '',
+        logoUrl: company.logoUrl || '',
+        coverUrl: company.coverUrl || '',
+        contactEmail: company.contactEmail || '',
+        contactPhone: company.contactPhone || '',
+        websiteUrl: company.websiteUrl || '',
+        address: company.address || '',
+        jobIndustryId: company.jobIndustry?.id || '',
+        employeeCount: company.employeeCount || '',
+        workingDays: company.workingDays || '',
+        socialLinks: company.socialLinks || {}
+      });
+    }
+  }, [company]);
+
+  const handleFieldChange = useCallback((field: keyof UpdateCompanyProfileDto, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  const getImageDimensions = useCallback(
+    (file: File): Promise<{ width: number; height: number }> =>
+      new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const image = new window.Image();
+
+        image.onload = () => {
+          resolve({ width: image.naturalWidth, height: image.naturalHeight });
+          URL.revokeObjectURL(objectUrl);
+        };
+
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Unable to read image dimensions.'));
+        };
+
+        image.src = objectUrl;
+      }),
+    []
+  );
+
+  const validateImageFile = useCallback(async (file: File, target: 'logo' | 'cover' | 'editor'): Promise<string | null> => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      return t('companyProfile.invalidImageType', 'Only JPG, JPEG, PNG, GIF, and WebP are allowed.');
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      return t('companyProfile.invalidImageSize', 'Image size must be smaller than 5MB.');
+    }
+
+    const { width, height } = await getImageDimensions(file);
+
+    if (target === 'cover' && (width < MIN_COVER_WIDTH || height < MIN_COVER_HEIGHT)) {
+      return t(
+        'companyProfile.invalidCoverResolution',
+        'Cover image should be at least 1200x400 to avoid blur on large displays.'
+      );
+    }
+
+    if (target === 'logo' && (width < MIN_LOGO_DIMENSION || height < MIN_LOGO_DIMENSION)) {
+      return t(
+        'companyProfile.invalidLogoResolution',
+        'Logo should be at least 256x256 for crisp rendering.'
+      );
+    }
+
+    return null;
+  }, [getImageDimensions, t]);
+
+  const uploadImageAndGetUrl = useCallback(
+    async (file: File, target: 'logo' | 'cover' | 'editor', subfolder: string) => {
+      const validationError = await validateImageFile(file, target);
+      if (validationError) {
+        setSnackbar({ open: true, message: validationError, severity: 'error' });
+        throw new Error(validationError);
+      }
+
+      setUploadingTarget(target);
+      try {
+        const result = await uploadImageMutation.mutateAsync({ file, subfolder });
+        return result.url;
+      } catch {
+        const fallbackError = t('companyProfile.uploadFailed', 'Image upload failed. Please try again.');
+        setSnackbar({ open: true, message: fallbackError, severity: 'error' });
+        throw new Error(fallbackError);
+      } finally {
+        setUploadingTarget(null);
+      }
+    },
+    [uploadImageMutation, validateImageFile, t]
+  );
+
+  const handleMediaUpload = useCallback(
+    async (event: React.ChangeEvent<HTMLInputElement>, target: 'logo' | 'cover') => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const subfolder = target === 'logo' ? 'company-logos' : 'company-covers';
+        const uploadedUrl = await uploadImageAndGetUrl(file, target, subfolder);
+
+        if (target === 'logo') {
+          handleFieldChange('logoUrl', uploadedUrl);
+        } else {
+          handleFieldChange('coverUrl', uploadedUrl);
+        }
+
+        setSnackbar({
+          open: true,
+          message: target === 'logo'
+            ? t('companyProfile.logoUploaded', 'Logo uploaded successfully.')
+            : t('companyProfile.coverUploaded', 'Cover image uploaded successfully.'),
+          severity: 'success',
+        });
+      } catch {
+        // uploadImageAndGetUrl already handles snackbar error state.
+      } finally {
+        event.target.value = '';
+      }
+    },
+    [handleFieldChange, t, uploadImageAndGetUrl]
+  );
+
+  const handleSave = async () => {
+    try {
+      await updateMutation.mutateAsync(formData);
+      setIsEditing(false);
+      setSnackbar({ open: true, message: t('companyProfile.notify.success'), severity: 'success' });
+    } catch (error) {
+      const parsed = parseApiError(error, t('companyProfile.notify.error'));
+      setSnackbar({ open: true, message: parsed.message, severity: 'error' });
+    }
+  };
+
+  const handleCancel = () => {
+    if (company) {
+      setFormData({
+        name: company.name,
+        description: company.description || '',
+        logoUrl: company.logoUrl || '',
+        coverUrl: company.coverUrl || '',
+        contactEmail: company.contactEmail || '',
+        contactPhone: company.contactPhone || '',
+        websiteUrl: company.websiteUrl || '',
+        address: company.address || '',
+        jobIndustryId: company.jobIndustry?.id || '',
+        employeeCount: company.employeeCount || '',
+        workingDays: company.workingDays || '',
+        socialLinks: company.socialLinks || {}
+      });
+    }
+    setIsEditing(false);
+  };
+
+  // ── Loading State ──
+  if (isLoading) {
+    return (
+      <Grid container spacing={gridSpacing}>
+        <Grid size={12}>
+          <Skeleton variant="rounded" height={240} sx={{ borderRadius: 4 }} />
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Skeleton variant="rounded" height={300} sx={{ borderRadius: 4 }} />
+        </Grid>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Skeleton variant="rounded" height={300} sx={{ borderRadius: 4 }} />
+        </Grid>
+      </Grid>
+    );
+  }
+
+  // ── Error State ──
+  if (error || !company) {
+    return (
+      <Stack alignItems="center" sx={{ py: 8 }}>
+        <BusinessIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
+        <Typography variant="h4" gutterBottom>
+          {t('companyProfile.notFound')}
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          {t('companyProfile.notFoundDesc')}
+        </Typography>
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack spacing={gridSpacing}>
+      {/* ══════════ HEADER — Banner + Logo ══════════ */}
+      <Paper
+        variant="outlined"
+        sx={{
+          borderRadius: 4,
+          overflow: 'hidden',
+          borderColor: 'divider'
+        }}
+      >
+        {/* Banner / Cover */}
+        <Box
+          sx={{
+            height: { xs: 160, sm: 200, md: 240 },
+            background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.85)} 0%, ${alpha(theme.palette.secondary.main, 0.65)} 50%, ${alpha(theme.palette.primary.dark, 0.9)} 100%)`,
+            position: 'relative',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: '60%',
+              background: `linear-gradient(to top, ${alpha(theme.palette.common.black, 0.25)}, transparent)`
+            }
+          }}
+        >
+          {(isEditing ? formData.coverUrl : company.coverUrl) && (
+            <Box
+              component="img"
+              src={isEditing ? formData.coverUrl : company.coverUrl}
+              alt={`${company.name} cover`}
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                display: 'block'
+              }}
+            />
+          )}
+
+          {/* Decorative pattern overlay */}
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              opacity: 0.07,
+              backgroundImage: `radial-gradient(circle at 25% 25%, ${alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.5 : 0.9)} 1px, transparent 1px), radial-gradient(circle at 75% 75%, ${alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.5 : 0.9)} 1px, transparent 1px)`,
+              backgroundSize: '40px 40px'
+            }}
+          />
+
+          {/* Edit Banner Button */}
+          {isEditing && (
+            <Tooltip title={t('companyProfile.changeCover', 'Change cover image')}>
+              <IconButton
+                onClick={() => coverInputRef.current?.click()}
+                disabled={uploadingTarget === 'cover'}
+                sx={{
+                  position: 'absolute',
+                  top: 16,
+                  right: 16,
+                  zIndex: 2,
+                  bgcolor: alpha(theme.palette.common.black, 0.4),
+                  backdropFilter: 'blur(8px)',
+                  color: 'common.white',
+                  '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) }
+                }}
+              >
+                <CameraIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+
+        {/* Profile Info Bar */}
+        <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, mt: -6, position: 'relative', zIndex: 1 }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-end' }} gap={2.5}>
+            {/* Avatar / Logo */}
+            <Box sx={{ position: 'relative' }}>
+              <Avatar
+                src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
+                sx={{
+                  width: { xs: 96, sm: 112 },
+                  height: { xs: 96, sm: 112 },
+                  border: '4px solid',
+                  borderColor: 'background.paper',
+                  bgcolor: 'action.hover',
+                  fontSize: 42,
+                  fontWeight: 800,
+                  marginTop: 2,
+                  color: 'primary.main',
+                  boxShadow: 'none'
+                }}
+              >
+                {company.name?.charAt(0).toUpperCase()}
+              </Avatar>
+              {company.isVerified && (
+                <Tooltip title={t('companyProfile.verifiedCompany')}>
+                  <VerifiedIcon
+                    sx={{
+                      position: 'absolute',
+                      bottom: 4,
+                      right: -2,
+                      fontSize: 28,
+                      color: 'primary.main',
+                      bgcolor: 'background.paper',
+                      borderRadius: '50%'
+                    }}
+                  />
+                </Tooltip>
+              )}
+              {isEditing && (
+                <Tooltip title={t('companyProfile.changeLogo', 'Change company logo')}>
+                  <IconButton
+                    onClick={() => logoInputRef.current?.click()}
+                    disabled={uploadingTarget === 'logo'}
+                    size="small"
+                    sx={{
+                      position: 'absolute',
+                      bottom: 0,
+                      right: 0,
+                      bgcolor: 'primary.main',
+                      color: 'common.white',
+                      width: 32,
+                      height: 32,
+                      '&:hover': { bgcolor: 'primary.dark' }
+                    }}
+                  >
+                    <CameraIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
+
+            {/* Company Name + Industry */}
+            <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, mb: { xs: 0, sm: 1 } }}>
+              <Stack direction="row" alignItems="center" gap={1} justifyContent={{ xs: 'center', sm: 'flex-start' }}>
+                <Typography variant="h3" fontWeight={800} lineHeight={1.2}>
+                  {company.name}
+                </Typography>
+              </Stack>
+              {company.jobIndustry && (
+                <Chip
+                  label={company.jobIndustry.name}
+                  size="small"
+                  sx={{
+                    mt: 1,
+                    fontWeight: 600,
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: 'primary.main',
+                    borderRadius: 2,
+                    height: 28
+                  }}
+                />
+              )}
+            </Box>
+
+            {/* Action Buttons */}
+            <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 1 } }}>
+              {isEditing ? (
+                <>
+                  <Button variant="outlined" color="inherit" startIcon={<CloseIcon />} onClick={handleCancel}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} disabled={updateMutation.isPending}>
+                    {updateMutation.isPending ? t('common.saving') : t('companyProfile.saveChanges')}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="contained" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
+                  {t('companyProfile.editProfile')}
+                </Button>
+              )}
+            </Stack>
+          </Stack>
+
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={(event) => {
+              void handleMediaUpload(event, 'cover');
+            }}
+          />
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={(event) => {
+              void handleMediaUpload(event, 'logo');
+            }}
+          />
+
+          {/* Stats Row */}
+          <Stack direction="row" gap={2} sx={{ mt: 3 }} flexWrap="wrap">
+            <StatChip icon={<PeopleIcon fontSize="small" />} label={t('companyProfile.followers')} value={company.followerCount} />
+            {company.employeeCount && (
+              <StatChip
+                icon={<WorkIcon fontSize="small" />}
+                label={t('companyProfile.companySize')}
+                value={company.employeeCount}
+                color={theme.palette.secondary.main}
+              />
+            )}
+            <StatChip
+              icon={<CalendarIcon fontSize="small" />}
+              label={t('companyProfile.joinDate')}
+              value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}
+              color={theme.palette.success.main}
+            />
+          </Stack>
+
+          {isEditing && (
+            <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
+              {t(
+                'companyProfile.imageUploadHint',
+                'For best quality, use a cover image of at least 1200x400 and a logo of at least 256x256. WebP or PNG usually keeps text and edges sharper.'
+              )}
+            </Alert>
+          )}
+        </Box>
+      </Paper>
+
+      {/* ══════════ BODY — Two-column layout ══════════ */}
+      <Grid container spacing={gridSpacing}>
+        {/* ── LEFT COLUMN ── */}
+        <Grid size={{ xs: 12, lg: 8 }}>
+          <Stack spacing={gridSpacing}>
+            {/* About Section */}
+            <SectionCard
+              icon={<DescriptionIcon fontSize="small" />}
+              title={t('companyProfile.introduction')}
+              subtitle={t('companyProfile.introductionDesc')}
+            >
+              {isEditing ? (
+                <RichTextEditor
+                  content={formData.description || ''}
+                  onChange={(html) => handleFieldChange('description', html)}
+                  onImageUpload={async (file) => uploadImageAndGetUrl(file, 'editor', 'company-descriptions')}
+                  placeholder={t('companyProfile.descriptionPlaceholder')}
+                  minHeight={200}
+                  maxHeight={500}
+                />
+              ) : company.description ? (
+                <Box
+                  sx={{
+                    lineHeight: 1.8,
+                    color: 'text.secondary',
+                    '& p': { mb: 1.5 },
+                    '& h2': { fontSize: '1.3rem', fontWeight: 700, mt: 2, mb: 1, color: 'text.primary' },
+                    '& h3': { fontSize: '1.1rem', fontWeight: 600, mt: 1.5, mb: 0.75, color: 'text.primary' },
+                    '& ul, & ol': { pl: 3, mb: 1.5 },
+                    '& a': { color: 'primary.main', textDecoration: 'underline' },
+                    '& img': { maxWidth: '100%', borderRadius: 2, my: 1 },
+                    '& blockquote': {
+                      borderLeft: '3px solid',
+                      borderColor: 'primary.main',
+                      pl: 2,
+                      ml: 0,
+                      fontStyle: 'italic',
+                      color: 'text.disabled'
+                    }
+                  }}
+                  dangerouslySetInnerHTML={{ __html: company.description }}
+                />
+              ) : (
+                <Typography variant="body1" color="text.disabled">
+                  {t('companyProfile.noDescription')}
+                </Typography>
+              )}
+            </SectionCard>
+
+            {/* Contact Information Section */}
+            <SectionCard
+              icon={<EmailIcon fontSize="small" />}
+              title={t('companyProfile.contact')}
+              subtitle={t('companyProfile.contactDesc')}
+            >
+              {isEditing ? (
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      label={t('companyProfile.contactEmail')}
+                      value={formData.contactEmail || ''}
+                      onChange={(e) => handleFieldChange('contactEmail', e.target.value)}
+                      type="email"
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <EmailIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      fullWidth
+                      label={t('companyProfile.contactPhone')}
+                      value={formData.contactPhone || ''}
+                      onChange={(e) => handleFieldChange('contactPhone', e.target.value)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <PhoneIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      label={t('companyProfile.website')}
+                      value={formData.websiteUrl || ''}
+                      onChange={(e) => handleFieldChange('websiteUrl', e.target.value)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <LanguageIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12 }}>
+                    <TextField
+                      fullWidth
+                      label={t('companyProfile.address')}
+                      value={formData.address || ''}
+                      onChange={(e) => handleFieldChange('address', e.target.value)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <LocationIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                    />
+                  </Grid>
+                </Grid>
+              ) : (
+                <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
+                  <InfoRow
+                    icon={<EmailIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.contactEmail')}
+                    value={company.contactEmail}
+                    link
+                  />
+                  <InfoRow
+                    icon={<PhoneIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.contactPhone')}
+                    value={company.contactPhone}
+                  />
+                  <InfoRow
+                    icon={<LanguageIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.website')}
+                    value={company.websiteUrl}
+                    link
+                  />
+                  <InfoRow
+                    icon={<LocationIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.address')}
+                    value={[company.address, company.ward, company.province].filter(Boolean).join(', ')}
+                  />
+                </Stack>
+              )}
+            </SectionCard>
+
+            {/* Social Links Section */}
+            <SectionCard
+              icon={<LinkIcon fontSize="small" />}
+              title={t('companyProfile.socialMedia')}
+              subtitle={t('companyProfile.socialMediaDesc')}
+            >
+              {isEditing ? (
+                <Grid container spacing={2}>
+                  {SOCIAL_FIELDS.map((social) => {
+                    const SocialIcon = social.icon;
+                    return (
+                      <Grid key={social.key} size={{ xs: 12, sm: 6 }}>
+                        <TextField
+                          fullWidth
+                          label={social.label}
+                          placeholder={social.placeholder}
+                          value={formData.socialLinks?.[social.key] || ''}
+                          onChange={(e) =>
+                            handleFieldChange('socialLinks', {
+                              ...(formData.socialLinks || {}),
+                              [social.key]: e.target.value
+                            })
+                          }
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <SocialIcon sx={{ color: social.color, fontSize: 20 }} />
+                              </InputAdornment>
+                            )
+                          }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                        />
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              ) : (
+                <Stack direction="row" gap={1.5} flexWrap="wrap">
+                  {SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).length > 0 ? (
+                    SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).map((social) => {
+                      const SocialIcon = social.icon;
+                      return (
+                        <Button
+                          key={social.key}
+                          variant="outlined"
+                          startIcon={<SocialIcon />}
+                          href={company.socialLinks?.[social.key]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            borderRadius: 3,
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            borderColor: alpha(social.color, 0.5),
+                            color: social.color,
+                            bgcolor: alpha(social.color, 0.06),
+                            '&:hover': {
+                              borderColor: social.color,
+                              bgcolor: alpha(social.color, 0.12)
+                            }
+                          }}
+                        >
+                          {social.label}
+                        </Button>
+                      );
+                    })
+                  ) : (
+                    <Typography variant="body2" color="text.disabled">
+                      {t('companyProfile.noSocialMedia', 'No social links added yet')}
+                    </Typography>
+                  )}
+                </Stack>
+              )}
+            </SectionCard>
+          </Stack>
+        </Grid>
+
+        {/* ── RIGHT COLUMN ── */}
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <Stack spacing={gridSpacing}>
+            {/* Company Details Section */}
+            <SectionCard
+              icon={<BusinessIcon fontSize="small" />}
+              title={t('companyProfile.companyInfo')}
+              subtitle={t('companyProfile.companyInfoDesc')}
+            >
+              {isEditing ? (
+                <Stack spacing={2.5}>
+                  <TextField
+                    fullWidth
+                    label={t('companyProfile.companyName')}
+                    value={formData.name || ''}
+                    onChange={(e) => handleFieldChange('name', e.target.value)}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                  />
+                  <FormControl fullWidth>
+                    <InputLabel id="industry-label">{t('companyProfile.industry')}</InputLabel>
+                    <Select
+                      labelId="industry-label"
+                      value={formData.jobIndustryId || ''}
+                      onChange={(e) => handleFieldChange('jobIndustryId', e.target.value)}
+                      label={t('companyProfile.industry')}
+                      sx={{ borderRadius: 3 }}
+                    >
+                      {industries.map((ind) => (
+                        <MenuItem key={ind.id} value={ind.id}>
+                          {ind.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <FormControl fullWidth>
+                    <InputLabel id="emp-count-label">{t('companyProfile.employeeCount')}</InputLabel>
+                    <Select
+                      labelId="emp-count-label"
+                      value={formData.employeeCount || ''}
+                      onChange={(e) => handleFieldChange('employeeCount', e.target.value)}
+                      label={t('companyProfile.employeeCount')}
+                      sx={{ borderRadius: 3 }}
+                    >
+                      {EMPLOYEE_COUNT_OPTIONS.map((opt) => (
+                        <MenuItem key={opt} value={opt}>
+                          {opt} {t('companyProfile.employees')}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <TextField
+                    fullWidth
+                    label={t('companyProfile.workingDays')}
+                    value={formData.workingDays || ''}
+                    onChange={(e) => handleFieldChange('workingDays', e.target.value)}
+                    placeholder={t('companyProfile.workingDaysPlaceholder')}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                  />
+                </Stack>
+              ) : (
+                <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
+                  <InfoRow icon={<BusinessIcon sx={{ fontSize: 20 }} />} label={t('companyProfile.companyName')} value={company.name} />
+                  <InfoRow
+                    icon={<WorkIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.industry')}
+                    value={company.jobIndustry?.name}
+                  />
+                  <InfoRow
+                    icon={<PeopleIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.companySize')}
+                    value={company.employeeCount ? `${company.employeeCount} ${t('companyProfile.employees')}` : null}
+                  />
+                  <InfoRow
+                    icon={<CalendarIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.workingDays')}
+                    value={company.workingDays}
+                  />
+                </Stack>
+              )}
+            </SectionCard>
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {/* Snackbar Notifications */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ borderRadius: 3, fontWeight: 600 }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Stack>
+  );
+};
+
+export default CompanyProfilePage;
+

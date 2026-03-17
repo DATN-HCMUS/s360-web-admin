@@ -71,3 +71,4 @@ SubCard.propTypes = {
   actions: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   others: PropTypes.any
 };
+

@@ -1,4 +1,4 @@
-﻿// ==============================|| DASHBOARD - TOTAL GROWTH BAR CHART ||============================== //
+// ==============================|| DASHBOARD - TOTAL GROWTH BAR CHART ||============================== //
 
 const chartOptions = {
   chart: {
@@ -31,3 +31,4 @@ const chartOptions = {
 };
 
 export default chartOptions;
+

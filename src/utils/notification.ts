@@ -1,28 +1,26 @@
-import { store } from 'redux/store';
-import { addNotification, removeNotification } from 'redux/slices/uiSlice';
+import { useNotificationStore } from 'shared/ui/stores/notificationStore';
 import { generateId } from './helpers';
 
 type NotificationType = 'success' | 'error' | 'warning' | 'info';
 
 /**
- * Show notification using Redux store
+ * Show notification using Zustand store
  */
 export const showNotification = (message: string, type: NotificationType = 'info', duration = 5000) => {
   const id = generateId();
+  const { addNotification, removeNotification } = useNotificationStore.getState();
 
-  store.dispatch(
-    addNotification({
-      id,
-      message,
-      type,
-      duration
-    })
-  );
+  addNotification({
+    id,
+    message,
+    type,
+    duration
+  });
 
   // Auto remove notification after duration
   if (duration > 0) {
     setTimeout(() => {
-      store.dispatch(removeNotification(id));
+      removeNotification(id);
     }, duration);
   }
 };
@@ -54,3 +52,4 @@ export const notifyWarning = (message: string, duration?: number) => {
 export const notifyInfo = (message: string, duration?: number) => {
   showNotification(message, 'info', duration);
 };
+

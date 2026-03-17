@@ -1,7 +1,8 @@
-﻿import { lazy } from 'react';
+import { lazy } from 'react';
 import { RouteObject } from 'react-router-dom';
 import Loadable from 'components/Loadable';
-import { WithRole } from 'hoc';
+import { RoleGuard } from 'shared/access-control';
+import OnboardingGuard from 'shared/access-control/components/OnboardingGuard';
 import ErrorBoundary from './ErrorBoundary';
 
 // Role-specific Layouts
@@ -11,36 +12,36 @@ import ManagerLayout from 'layout/ManagerLayout';
 import ModLayout from 'layout/ModLayout';
 
 // Admin Pages
-const AdminDashboard = Loadable(lazy(() => import('pages/admin/Dashboard')));
-const PermissionDemo = Loadable(lazy(() => import('pages/admin/PermissionDemo')));
+const AdminDashboard = Loadable(lazy(() => import('features/admin/dashboard/pages/AdminDashboardPage')));
+const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-demo/pages/PermissionDemoPage')));
 
 // HR Pages
-const HRDashboard = Loadable(lazy(() => import('pages/hr/Dashboard')));
-const HRJobs = Loadable(lazy(() => import('pages/hr/Jobs')));
-const HRJobDetail = Loadable(lazy(() => import('pages/hr/JobDetail')));
-const HRScholarships = Loadable(lazy(() => import('pages/hr/Scholarships')));
-const HRScholarshipCreate = Loadable(lazy(() => import('pages/hr/ScholarshipCreate')));
-const HRScholarshipEdit = Loadable(lazy(() => import('pages/hr/ScholarshipEdit')));
-const HRScholarshipDetail = Loadable(lazy(() => import('pages/hr/ScholarshipDetail')));
-const HRScholarshipApplications = Loadable(lazy(() => import('pages/hr/ScholarshipApplications')));
-const HRCandidates = Loadable(lazy(() => import('pages/hr/Candidates')));
-const HREvents = Loadable(lazy(() => import('pages/hr/Events')));
-const HRInterviews = Loadable(lazy(() => import('pages/hr/Interviews')));
-const HRReviews = Loadable(lazy(() => import('pages/hr/Reviews')));
-const HRCompanyProfile = Loadable(lazy(() => import('pages/hr/CompanyProfile')));
-const HRTestAccess = Loadable(lazy(() => import('pages/hr/TestAccess')));
+const HRDashboard = Loadable(lazy(() => import('features/hr/dashboard/pages/HrDashboardPage')));
+const HRJobs = Loadable(lazy(() => import('features/hr/jobs/pages/JobsPage')));
+const HRJobDetail = Loadable(lazy(() => import('features/hr/jobs/pages/JobDetailPage')));
+const HRJobEdit = Loadable(lazy(() => import('features/hr/jobs/pages/JobEditPage')));
+const HRScholarships = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipsPage')));
+const HRScholarshipCreate = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipCreatePage')));
+const HRScholarshipEdit = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipEditPage')));
+const HRScholarshipDetail = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipDetailPage')));
+const HRScholarshipApplications = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipApplicationsPage')));
+const HRCandidates = Loadable(lazy(() => import('features/hr/candidates/pages/CandidatesPage')));
+const HREvents = Loadable(lazy(() => import('features/hr/events/pages/EventsPage')));
+const HRInterviews = Loadable(lazy(() => import('features/hr/interviews/pages/InterviewsPage')));
+const HRReviews = Loadable(lazy(() => import('features/hr/reviews/pages/ReviewsPage')));
+const HRCompanyProfile = Loadable(lazy(() => import('features/hr/company/pages/CompanyProfilePage')));
 
 // Manager Pages
-const ManagerDashboard = Loadable(lazy(() => import('pages/manager/Dashboard')));
-const ManagerTeam = Loadable(lazy(() => import('pages/manager/Team')));
-const ManagerAnalytics = Loadable(lazy(() => import('pages/manager/Analytics')));
+const ManagerDashboard = Loadable(lazy(() => import('features/manager/dashboard/pages/ManagerDashboardPage')));
+const ManagerTeam = Loadable(lazy(() => import('features/manager/team/pages/TeamPage')));
+const ManagerAnalytics = Loadable(lazy(() => import('features/manager/analytics/pages/AnalyticsPage')));
 
 // Mod Pages
-const ModDashboard = Loadable(lazy(() => import('pages/mod/Dashboard')));
-const ModQueue = Loadable(lazy(() => import('pages/mod/Queue')));
+const ModDashboard = Loadable(lazy(() => import('features/mod/dashboard/pages/ModDashboardPage')));
+const ModQueue = Loadable(lazy(() => import('features/mod/queue/pages/QueuePage')));
 
 // Fallback for unimplemented routes
-const ComingSoon = Loadable(lazy(() => import('pages/ComingSoon')));
+const ComingSoon = Loadable(lazy(() => import('shared/ui/components/ComingSoon')));
 
 // ==============================|| ROLE-BASED ROUTES ||============================== //
 
@@ -52,9 +53,9 @@ const RoleBasedRoutes: RouteObject = {
     {
       path: '/admin',
       element: (
-        <WithRole allowedRoles={['admin']}>
+        <RoleGuard allowedRoles={['admin']}>
           <AdminLayout />
-        </WithRole>
+        </RoleGuard>
       ),
       children: [
         {
@@ -80,9 +81,11 @@ const RoleBasedRoutes: RouteObject = {
     {
       path: '/hr',
       element: (
-        <WithRole allowedRoles={['hr']}>
-          <HRLayout />
-        </WithRole>
+        <RoleGuard allowedRoles={['hr']}>
+          <OnboardingGuard>
+            <HRLayout />
+          </OnboardingGuard>
+        </RoleGuard>
       ),
       children: [
         {
@@ -100,6 +103,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'jobs/:id',
           element: <HRJobDetail />
+        },
+        {
+          path: 'jobs/:id/edit',
+          element: <HRJobEdit />
         },
         {
           path: 'scholarships',
@@ -146,10 +153,6 @@ const RoleBasedRoutes: RouteObject = {
           element: <HRCompanyProfile />
         },
         {
-          path: 'test-access',
-          element: <HRTestAccess />
-        },
-        {
           path: '*',
           element: <ComingSoon />
         }
@@ -160,9 +163,9 @@ const RoleBasedRoutes: RouteObject = {
     {
       path: '/manager',
       element: (
-        <WithRole allowedRoles={['manager']}>
+        <RoleGuard allowedRoles={['manager']}>
           <ManagerLayout />
-        </WithRole>
+        </RoleGuard>
       ),
       children: [
         {
@@ -200,9 +203,9 @@ const RoleBasedRoutes: RouteObject = {
     {
       path: '/mod',
       element: (
-        <WithRole allowedRoles={['mod']}>
+        <RoleGuard allowedRoles={['mod']}>
           <ModLayout />
-        </WithRole>
+        </RoleGuard>
       ),
       children: [
         {
@@ -240,12 +243,13 @@ const RoleBasedRoutes: RouteObject = {
     {
       path: '/permission-demo',
       element: (
-        <WithRole allowedRoles={['admin', 'manager', 'mod']}>
+        <RoleGuard allowedRoles={['admin', 'manager', 'mod']}>
           <PermissionDemo />
-        </WithRole>
+        </RoleGuard>
       )
     }
   ]
 };
 
 export default RoleBasedRoutes;
+

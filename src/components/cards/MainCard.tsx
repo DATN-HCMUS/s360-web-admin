@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import { SxProps, Theme } from '@mui/material';
+import { SxProps } from '@mui/material';
 
 // constant
 const headerStyle = {
@@ -80,3 +80,4 @@ const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
 );
 
 export default MainCard;
+

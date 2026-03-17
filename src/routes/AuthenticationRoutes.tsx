@@ -1,4 +1,4 @@
-﻿import { lazy } from 'react';
+import { lazy } from 'react';
 import { RouteObject } from 'react-router-dom';
 
 // project imports
@@ -6,9 +6,9 @@ import Loadable from 'components/Loadable';
 import MinimalLayout from 'layout/MinimalLayout';
 import ErrorBoundary from './ErrorBoundary';
 
-const LoginPage = Loadable(lazy(() => import('pages/auth/Login')));
-const RegisterPage = Loadable(lazy(() => import('pages/auth/AdminRegister')));
-const OnboardingPage = Loadable(lazy(() => import('pages/onboarding/CompanySelect')));
+const LoginPage = Loadable(lazy(() => import('features/auth/login/pages/LoginPage')));
+const RegisterPage = Loadable(lazy(() => import('features/auth/register/pages/RegisterPage')));
+const OnboardingPage = Loadable(lazy(() => import('features/hr/onboarding/pages/OnboardingPage')));
 
 // ==============================|| AUTHENTICATION ROUTING ||============================== //
 
@@ -33,3 +33,4 @@ const AuthenticationRoutes: RouteObject = {
 };
 
 export default AuthenticationRoutes;
+

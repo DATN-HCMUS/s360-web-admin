@@ -1,4 +1,4 @@
-﻿import type { ApexOptions } from 'apexcharts';
+import type { ApexOptions } from 'apexcharts';
 
 // ==============================|| DASHBOARD - TOTAL ORDER LINE CHART ||============================== //
 
@@ -29,3 +29,4 @@ const chartOptions: ApexOptions = {
 };
 
 export default chartOptions;
+

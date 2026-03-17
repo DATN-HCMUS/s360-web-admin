@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import React from 'react';
 
 // material-ui
@@ -161,3 +161,4 @@ export default function EarningCard({ isLoading }: { isLoading: boolean }) {
 }
 
 EarningCard.propTypes = { isLoading: PropTypes.bool };
+

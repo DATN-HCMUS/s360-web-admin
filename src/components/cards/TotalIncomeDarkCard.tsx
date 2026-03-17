@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 // material-ui
 import { styled, useTheme, alpha } from '@mui/material/styles';
 import Avatar from '@mui/material/Avatar';
@@ -96,3 +96,4 @@ export default function TotalIncomeDarkCard({ isLoading }) {
 }
 
 TotalIncomeDarkCard.propTypes = { isLoading: PropTypes.bool };
+

@@ -18,10 +18,9 @@ import {
   ListItemButton,
   ListItemText,
   InputBase,
-  Paper,
-  CircularProgress
+  Paper
 } from '@mui/material';
-import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import {
   Logout,
@@ -40,9 +39,8 @@ import {
   RateReview
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
-import { useAppSelector } from 'redux/hooks';
-import { useAdminAuth } from 'hooks/useAdminAuth';
-import { useOnboardingStatus } from 'services/onboardingService';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -54,19 +52,6 @@ export default function HRLayout() {
   const { role } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Onboarding guard: redirect unlinked HR users to /onboarding
-  const { data: onboardingStatus, isLoading: isCheckingOnboarding } = useOnboardingStatus();
-  if (isCheckingOnboarding) {
-    return (
-      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-  if (onboardingStatus?.isLinked === false) {
-    return <Navigate to="/onboarding" replace />;
-  }
 
   // HR Menu - tabs theo yêu cầu
   const menuGroups = [
@@ -125,30 +110,62 @@ export default function HRLayout() {
       >
         <Box
           sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 2.5,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            overflow: 'hidden'
+            gap: 1.5
           }}
         >
-          <Box component="img" src="/s360.svg" alt="Student360" sx={{ width: 28, height: 28, objectFit: 'contain' }} />
-        </Box>
-        <Box>
-          <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.15, letterSpacing: '-0.3px' }}>
-            Student360
-          </Typography>
-          <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ fontSize: '0.72rem' }}>
-            Nhà tuyển dụng
-          </Typography>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
+            <Box
+              component="img"
+              src="/s360.svg"
+              alt="Student360"
+              sx={{
+                width: 40,
+                height: 40,
+                objectFit: 'contain'
+              }}
+            />
+          </Box>
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <Typography
+              variant="h6"
+              fontWeight={800}
+              sx={{
+                lineHeight: 1.1,
+                letterSpacing: '-0.2px'
+              }}
+            >
+              Student360
+            </Typography>
+
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={500}
+              sx={{
+                fontSize: '0.72rem',
+                lineHeight: 1.2
+              }}
+            >
+              Nhà tuyển dụng
+            </Typography>
+          </Box>
         </Box>
       </Box>
 
       {/* Navigation */}
-      <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2 }}>
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2, mt: 4 }}>
         {menuGroups.map((group) => (
           <Box key={group.id} sx={{ mb: 3 }}>
             <Typography
@@ -189,7 +206,7 @@ export default function HRLayout() {
                             width: 32,
                             height: 32,
                             borderRadius: 2,
-                            bgcolor: isSelected ? alpha(item.color, 0.15) : 'transparent',
+                            bgcolor: 'transparent',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -219,7 +236,7 @@ export default function HRLayout() {
       </Box>
 
       {/* User Card in Sidebar */}
-      <Stack sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+      <Stack sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
         <Paper
           elevation={0}
           sx={{
@@ -487,3 +504,4 @@ export default function HRLayout() {
     </Box>
   );
 }
+

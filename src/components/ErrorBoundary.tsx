@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { Box, Typography, Button, Paper, Stack } from '@mui/material';
+import { Typography, Button, Paper, Stack } from '@mui/material';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -78,7 +78,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
               We're sorry for the inconvenience. An unexpected error has occurred.
             </Typography>
 
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <Paper
                 elevation={0}
                 sx={{
@@ -121,3 +121,4 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 }
 
 export default ErrorBoundary;
+

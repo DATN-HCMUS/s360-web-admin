@@ -43,8 +43,8 @@ import {
   Folder
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
-import { useAppSelector } from 'redux/hooks';
-import { useAdminAuth } from 'hooks/useAdminAuth';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -494,3 +494,4 @@ export default function AdminLayout() {
     </Box>
   );
 }
+

@@ -55,3 +55,4 @@ Accordion.propTypes = {
   square: PropTypes.bool,
   toggle: PropTypes.bool
 };
+

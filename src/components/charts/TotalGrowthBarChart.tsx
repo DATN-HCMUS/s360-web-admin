@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 
 // material-ui
@@ -13,10 +13,10 @@ import Box from '@mui/material/Box';
 import Chart from 'react-apexcharts';
 
 // project imports
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
 import SkeletonTotalGrowthBarChart from 'components/cards/Skeleton/TotalGrowthBarChart';
 import MainCard from 'components/cards/MainCard';
-import { gridSpacing } from 'config/constants';
+import { gridSpacing } from 'shared/constants';
 
 // chart data
 import barChartOptions from './chart-data/total-growth-bar-chart';
@@ -108,3 +108,4 @@ export default function TotalGrowthBarChart({ isLoading }) {
 }
 
 TotalGrowthBarChart.propTypes = { isLoading: PropTypes.bool };
+

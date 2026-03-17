@@ -23,8 +23,8 @@ import { alpha } from '@mui/material/styles';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { Logout, Menu as MenuIcon, Dashboard, Group, BarChart, Settings, FolderOpen } from '@mui/icons-material';
-import { useAppSelector } from 'redux/hooks';
-import { useAdminAuth } from 'hooks/useAdminAuth';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
@@ -313,3 +313,4 @@ export default function ManagerLayout() {
     </Box>
   );
 }
+

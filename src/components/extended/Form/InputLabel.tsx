@@ -20,3 +20,4 @@ export default function InputLabel({ children, horizontal = false, ...others }) 
 }
 
 InputLabel.propTypes = { children: PropTypes.any, horizontal: PropTypes.bool, others: PropTypes.any };
+
