@@ -1,9 +1,29 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Box, CircularProgress, Snackbar, Stack } from '@mui/material';
+import { Alert, Box, CircularProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useJob, useUpdateJob } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
+
+const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+const getIdFromRef = (value: unknown): string => {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value !== 'object') return '';
+
+  const ref = value as Record<string, unknown>;
+  return asString(ref.id) || asString(ref._id) || asString(ref.value) || '';
+};
+
+const normalizeJobType = (value: string): string => value.trim().toLowerCase().replace(/-/g, '_');
+
+const normalizeApplicationMethod = (value: string): string => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'platform') return 'internal';
+  if (normalized === 'url') return 'external';
+  return normalized || 'internal';
+};
 
 const JobEditPage = () => {
   const navigate = useNavigate();
@@ -20,25 +40,52 @@ const JobEditPage = () => {
   const initialData = useMemo<Partial<CreateJobFormData> | undefined>(() => {
     if (!job) return undefined;
 
+    const rawJob = job as unknown as Record<string, unknown>;
+    const rawLocation = (rawJob.location as Record<string, unknown> | undefined) ?? {};
+    const rawSalary = (rawJob.salary as Record<string, unknown> | undefined) ?? {};
+    const rawProvince = (rawLocation.province as Record<string, unknown> | undefined) ?? {};
+    const rawCurrency = (rawSalary.currency as Record<string, unknown> | undefined) ?? {};
+
+    const salaryMin = typeof rawSalary.min === 'number' ? rawSalary.min : typeof rawJob.salaryMin === 'number' ? rawJob.salaryMin : typeof rawJob.salary_min === 'number' ? rawJob.salary_min : '';
+    const salaryMax = typeof rawSalary.max === 'number' ? rawSalary.max : typeof rawJob.salaryMax === 'number' ? rawJob.salaryMax : typeof rawJob.salary_max === 'number' ? rawJob.salary_max : '';
+
     return {
       company: job.company?.name ?? '',
       title: job.title,
-      jobIndustryId: job.jobIndustry?.id ?? '',
-      jobFunctionId: job.jobFunction?.id ?? '',
-      jobExperienceLevelId: job.jobExperienceLevel?.id ?? '',
-      jobType: job.jobType,
-      address: job.location?.address ?? '',
-      provinceId: job.location?.province?.id ?? '',
-      salaryMin: job.salary?.min ?? '',
-      salaryMax: job.salary?.max ?? '',
-      currencyId: job.salary?.currency?.id ?? '',
+      jobIndustryId:
+        getIdFromRef(rawJob.jobIndustry) ||
+        getIdFromRef(rawJob.job_industry) ||
+        asString(rawJob.jobIndustryId) ||
+        asString(rawJob.job_industry_id) ||
+        asString(rawJob.category) ||
+        '',
+      jobFunctionId:
+        getIdFromRef(rawJob.jobFunction) ||
+        getIdFromRef(rawJob.job_function) ||
+        asString(rawJob.jobFunctionId) ||
+        asString(rawJob.job_function_id) ||
+        asString(rawJob.subCategory) ||
+        asString(rawJob.sub_category) ||
+        '',
+      jobExperienceLevelId:
+        getIdFromRef(rawJob.jobExperienceLevel) ||
+        getIdFromRef(rawJob.job_experience_level) ||
+        asString(rawJob.jobExperienceLevelId) ||
+        asString(rawJob.job_experience_level_id) ||
+        '',
+      jobType: normalizeJobType(asString(rawJob.jobType) || asString(rawJob.job_type) || 'full_time'),
+      address: asString(rawLocation.address) || asString(rawJob.address),
+      provinceId: getIdFromRef(rawProvince) || asString(rawJob.provinceId) || asString(rawJob.province_id) || '',
+      salaryMin,
+      salaryMax,
+      currencyId: getIdFromRef(rawCurrency) || asString(rawJob.currencyId) || asString(rawJob.currency_id) || '',
       description: job.description,
       requirements: job.requirements,
       benefits: job.benefits,
-      applicationMethod: job.applicationMethod,
-      applicationUrl: job.applicationUrl ?? '',
-      applicationEmail: job.applicationEmail ?? '',
-      deadline: job.deadline ? job.deadline.slice(0, 10) : ''
+      applicationMethod: normalizeApplicationMethod(asString(rawJob.applicationMethod) || asString(rawJob.application_method)),
+      applicationUrl: asString(rawJob.applicationUrl) || asString(rawJob.application_url),
+      applicationEmail: asString(rawJob.applicationEmail) || asString(rawJob.application_email),
+      deadline: asString(rawJob.deadline) ? asString(rawJob.deadline).slice(0, 10) : ''
     };
   }, [job]);
 
@@ -54,7 +101,6 @@ const JobEditPage = () => {
       jobIndustryId: formData.jobIndustryId || undefined,
       jobFunctionId: formData.jobFunctionId || undefined,
       jobExperienceLevelId: formData.jobExperienceLevelId,
-      address: formData.address || undefined,
       provinceId: formData.provinceId || undefined,
       salaryMin: formData.salaryMin === '' ? undefined : Number(formData.salaryMin),
       salaryMax: formData.salaryMax === '' ? undefined : Number(formData.salaryMax),
@@ -102,9 +148,7 @@ const JobEditPage = () => {
           });
 
           setServerErrors(mappedFieldErrors);
-          if (Object.keys(mappedFieldErrors).length === 0) {
-            setSnackbar({ open: true, message: parsed.message, severity: 'error' });
-          }
+          setSnackbar({ open: true, message: parsed.message, severity: 'error' });
         }
       }
     );
@@ -127,7 +171,13 @@ const JobEditPage = () => {
   }
 
   return (
-    <>
+    <Stack spacing={3}>
+      <Box>
+        <Typography variant="h3" fontWeight={700}>
+          Edit Job
+        </Typography>
+      </Box>
+
       <CreateJobDialog
         open
         onClose={() => navigate(`/hr/jobs/${id}`)}
@@ -136,6 +186,7 @@ const JobEditPage = () => {
         initialData={initialData}
         dialogTitle="Edit Job"
         submitLabel="Update Job"
+        mode="page"
       />
 
       <Snackbar
@@ -153,7 +204,7 @@ const JobEditPage = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
-    </>
+    </Stack>
   );
 };
 
