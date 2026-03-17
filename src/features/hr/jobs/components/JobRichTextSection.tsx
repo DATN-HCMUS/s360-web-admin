@@ -21,11 +21,21 @@ export default function JobRichTextSection({ title, html, icon }: JobRichTextSec
       </Stack>
       <Box
         sx={{
+          minWidth: 0,
+          maxWidth: '100%',
           '& ul, & ol': { pl: 2.5, m: 0 },
           '& li': { mb: 0.5 },
           '& p': { m: 0, mb: 1 },
           '& strong': { fontWeight: 700 },
           '& h1,h2,h3,h4': { mt: 1.5, mb: 0.5 },
+          '& *': {
+            maxWidth: '100%',
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word'
+          },
+          '& img, & iframe, & table': {
+            maxWidth: '100%'
+          },
           color: 'text.primary',
           fontSize: '0.9rem',
           lineHeight: 1.7,

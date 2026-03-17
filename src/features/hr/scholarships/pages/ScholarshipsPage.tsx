@@ -66,9 +66,12 @@ const Scholarships = () => {
 
   const handleEdit = useCallback(
     (id: string) => {
-      navigate(`/hr/scholarships/${id}/edit`);
+      const matched = scholarships.find((item) => item.id === id);
+      navigate(`/hr/scholarships/${id}/edit`, {
+        state: matched ? { scholarshipPrefill: matched } : undefined
+      });
     },
-    [navigate]
+    [navigate, scholarships]
   );
 
   const handleDuplicate = useCallback(

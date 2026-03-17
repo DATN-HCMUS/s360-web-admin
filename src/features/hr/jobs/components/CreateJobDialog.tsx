@@ -93,6 +93,7 @@ interface CreateJobDialogProps {
   initialData?: Partial<CreateJobFormData>;
   dialogTitle?: string;
   submitLabel?: string;
+  mode?: 'dialog' | 'page';
 }
 
 const CreateJobDialog = ({
@@ -102,7 +103,8 @@ const CreateJobDialog = ({
   serverErrors = {},
   initialData,
   dialogTitle,
-  submitLabel
+  submitLabel,
+  mode = 'dialog'
 }: CreateJobDialogProps) => {
   const { t } = useTranslation();
   const accessToken = useAppSelector((state) => state.adminAuth.accessToken);
@@ -186,9 +188,6 @@ const CreateJobDialog = ({
       if (!formData.jobIndustryId) newErrors.jobIndustryId = t('createJob.validation.industryRequired');
       if (!formData.jobFunctionId) newErrors.jobFunctionId = t('createJob.validation.functionRequired');
       if (!formData.jobExperienceLevelId) newErrors.jobExperienceLevelId = t('createJob.validation.levelRequired');
-      if (!formData.provinceId) newErrors.provinceId = t('createJob.validation.provinceRequired');
-      if (formData.salaryMin === '') newErrors.salaryMin = t('createJob.validation.salaryMinRequired');
-      if (formData.salaryMax === '') newErrors.salaryMax = t('createJob.validation.salaryMaxRequired');
       if (isRichTextEmpty(formData.description)) newErrors.description = t('createJob.validation.descriptionRequired');
     } else if (step === 1) {
       if (isRichTextEmpty(formData.requirements)) newErrors.requirements = t('createJob.validation.requirementsRequired');
@@ -228,346 +227,377 @@ const CreateJobDialog = ({
   const getIndustryLabel = (value: string) => industries.find((i) => i.value === value)?.label ?? value;
   const getFunctionLabel = (value: string) => jobFunctions.find((f) => f.value === value)?.label ?? value;
   const getProvinceLabel = (value: string) => provinces.find((p) => p.value === value)?.label ?? value;
+  const isPageMode = mode === 'page';
+
+  const headerContent = (
+    <>
+      <Typography variant="h5" fontWeight={700}>
+        {dialogTitle || t('createJob.title')}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        {t('createJob.step', { current: activeStep + 1, total: STEP_LABELS.length, label: STEP_LABELS[activeStep] })}
+      </Typography>
+    </>
+  );
+
+  const stepContent = (
+    <>
+      {/* Step 1: Thông tin cơ bản */}
+      {activeStep === 0 && (
+        <Stack spacing={2.5} sx={{ mt: 1 }}>
+          <TextField
+            label={t('createJob.company')}
+            value={formData.company}
+            fullWidth
+            size="small"
+            slotProps={{ input: { readOnly: true } }}
+            sx={{ '& .MuiInputBase-input': { color: 'text.secondary', bgcolor: 'action.hover' } }}
+          />
+
+          <TextField
+            label={t('createJob.jobTitle')}
+            placeholder={t('createJob.jobTitlePlaceholder')}
+            value={formData.title}
+            onChange={handleChange('title')}
+            error={!!errors.title}
+            helperText={errors.title}
+            required
+            fullWidth
+            size="small"
+          />
+
+          <Stack direction="row" spacing={2}>
+            <FormControl fullWidth size="small" error={!!errors.jobIndustryId} required>
+              <InputLabel>{t('createJob.industry')}</InputLabel>
+              <Select value={formData.jobIndustryId} onChange={handleSelectChange('jobIndustryId')} label={t('createJob.industry')}>
+                {industries.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.jobIndustryId && <FormHelperText>{errors.jobIndustryId}</FormHelperText>}
+            </FormControl>
+
+            <FormControl fullWidth size="small" error={!!errors.jobFunctionId} required>
+              <InputLabel>{t('createJob.function')}</InputLabel>
+              <Select value={formData.jobFunctionId} onChange={handleSelectChange('jobFunctionId')} label={t('createJob.function')}>
+                {jobFunctions.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.jobFunctionId && <FormHelperText>{errors.jobFunctionId}</FormHelperText>}
+            </FormControl>
+          </Stack>
+
+          <Stack direction="row" spacing={2}>
+            <FormControl fullWidth size="small" error={!!errors.jobType} required>
+              <InputLabel>{t('createJob.jobType')}</InputLabel>
+              <Select value={formData.jobType} onChange={handleSelectChange('jobType')} label={t('createJob.jobType')}>
+                {jobTypes.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.jobType && <FormHelperText>{errors.jobType}</FormHelperText>}
+            </FormControl>
+
+            <FormControl fullWidth size="small" error={!!errors.jobExperienceLevelId} required>
+              <InputLabel>{t('createJob.experienceLevel')}</InputLabel>
+              <Select
+                value={formData.jobExperienceLevelId}
+                onChange={handleSelectChange('jobExperienceLevelId')}
+                label={t('createJob.experienceLevel')}
+              >
+                {experienceLevels.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.jobExperienceLevelId && <FormHelperText>{errors.jobExperienceLevelId}</FormHelperText>}
+            </FormControl>
+          </Stack>
+
+          <Stack direction="row" spacing={2}>
+            <FormControl fullWidth size="small" error={!!errors.provinceId}>
+              <InputLabel>{t('createJob.province')}</InputLabel>
+              <Select value={formData.provinceId} onChange={handleSelectChange('provinceId')} label={t('createJob.province')}>
+                {provinces.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.provinceId && <FormHelperText>{errors.provinceId}</FormHelperText>}
+            </FormControl>
+
+            <TextField
+              label={t('createJob.address')}
+              placeholder={t('createJob.addressPlaceholder')}
+              value={formData.address}
+              onChange={handleChange('address')}
+              error={!!errors.address}
+              helperText={errors.address}
+              fullWidth
+              size="small"
+            />
+          </Stack>
+
+          <Stack direction="row" spacing={2} alignItems="flex-start">
+            <TextField
+              label={t('createJob.salaryMin')}
+              type="number"
+              value={formData.salaryMin}
+              onChange={handleChange('salaryMin')}
+              error={!!errors.salaryMin}
+              helperText={errors.salaryMin}
+              fullWidth
+              size="small"
+            />
+            <TextField
+              label={t('createJob.salaryMax')}
+              type="number"
+              value={formData.salaryMax}
+              onChange={handleChange('salaryMax')}
+              error={!!errors.salaryMax}
+              helperText={errors.salaryMax}
+              fullWidth
+              size="small"
+            />
+            <FormControl sx={{ minWidth: 100 }} size="small">
+              <InputLabel>{t('createJob.currency')}</InputLabel>
+              <Select value={formData.currencyId} onChange={handleSelectChange('currencyId')} label={t('createJob.currency')}>
+                {currencies.map((opt: { value: string; label: string }) => (
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+
+          <RichTextEditor
+            label={t('createJob.description')}
+            placeholder={t('createJob.descriptionPlaceholder')}
+            value={formData.description}
+            onChange={handleRichTextChange('description')}
+            error={!!errors.description}
+            helperText={errors.description}
+            required
+          />
+        </Stack>
+      )}
+
+      {/* Step 2: Yêu cầu & Quyền lợi */}
+      {activeStep === 1 && (
+        <Stack spacing={2.5} sx={{ mt: 1 }}>
+          <RichTextEditor
+            label={t('createJob.requirements')}
+            placeholder={t('createJob.requirementsPlaceholder')}
+            value={formData.requirements}
+            onChange={handleRichTextChange('requirements')}
+            error={!!errors.requirements}
+            helperText={errors.requirements}
+            required
+          />
+
+          <RichTextEditor
+            label={t('createJob.benefits')}
+            placeholder={t('createJob.benefitsPlaceholder')}
+            value={formData.benefits}
+            onChange={handleRichTextChange('benefits')}
+            error={!!errors.benefits}
+            helperText={errors.benefits}
+            required
+          />
+
+          <Stack direction="row" spacing={2}>
+            <FormControl fullWidth size="small">
+              <InputLabel>{t('createJob.applicationMethod')}</InputLabel>
+              <Select
+                value={formData.applicationMethod}
+                onChange={handleSelectChange('applicationMethod')}
+                label={t('createJob.applicationMethod')}
+              >
+                <MenuItem value="internal">{t('createJob.methodInternal')}</MenuItem>
+                <MenuItem value="external">{t('createJob.methodExternal')}</MenuItem>
+                <MenuItem value="email">{t('createJob.methodEmail')}</MenuItem>
+              </Select>
+            </FormControl>
+
+            <TextField
+              label={t('createJob.deadline')}
+              type="date"
+              value={formData.deadline}
+              onChange={handleChange('deadline')}
+              error={!!errors.deadline}
+              helperText={errors.deadline}
+              required
+              fullWidth
+              size="small"
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </Stack>
+
+          {formData.applicationMethod === 'external' && (
+            <TextField
+              label={t('createJob.applicationUrl')}
+              placeholder="https://company.com/jobs/apply"
+              value={formData.applicationUrl}
+              onChange={handleChange('applicationUrl')}
+              error={!!errors.applicationUrl}
+              helperText={errors.applicationUrl}
+              fullWidth
+              size="small"
+            />
+          )}
+
+          {formData.applicationMethod === 'email' && (
+            <TextField
+              label={t('createJob.applicationEmail')}
+              placeholder="hr@company.com"
+              value={formData.applicationEmail}
+              onChange={handleChange('applicationEmail')}
+              error={!!errors.applicationEmail}
+              helperText={errors.applicationEmail}
+              fullWidth
+              size="small"
+            />
+          )}
+        </Stack>
+      )}
+
+      {/* Step 3: Xác nhận */}
+      {activeStep === 2 && (
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <Typography variant="subtitle1" fontWeight={600}>
+            {t('createJob.reviewBeforeSubmit')}
+          </Typography>
+
+          <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+            <Stack spacing={1.5}>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  {t('createJob.company')}
+                </Typography>
+                <Typography variant="body2">{formData.company}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  {t('createJob.jobTitle')}
+                </Typography>
+                <Typography variant="body1" fontWeight={600}>
+                  {formData.title}
+                </Typography>
+              </Box>
+              <Stack direction="row" spacing={4}>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Ngành nghề
+                  </Typography>
+                  <Typography variant="body2">
+                    {getIndustryLabel(formData.jobIndustryId)} • {getFunctionLabel(formData.jobFunctionId)}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    {t('createJob.province')}
+                  </Typography>
+                  <Typography variant="body2">{getProvinceLabel(formData.provinceId)}</Typography>
+                </Box>
+              </Stack>
+              <Stack direction="row" spacing={4}>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    {t('createJob.salaryMin')} - {t('createJob.salaryMax')}
+                  </Typography>
+                  <Typography variant="body2">
+                    {formData.salaryMin}–{formData.salaryMax}{' '}
+                    {currencies.find((c: { value: string; label: string }) => c.value === formData.currencyId)?.label ?? ''}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    {t('createJob.deadline')}
+                  </Typography>
+                  <Typography variant="body2">{formData.deadline}</Typography>
+                </Box>
+              </Stack>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  {t('createJob.description')}
+                </Typography>
+                <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.description }} />
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  {t('createJob.requirements')}
+                </Typography>
+                <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.requirements }} />
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Quyền lợi
+                </Typography>
+                <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.benefits }} />
+              </Box>
+            </Stack>
+          </Paper>
+        </Stack>
+      )}
+    </>
+  );
+
+  const footerActions = (
+    <>
+      {activeStep > 0 && (
+        <Button onClick={handleBack} startIcon={<ArrowBack />} sx={{ mr: 'auto' }}>
+          {t('createJob.back')}
+        </Button>
+      )}
+      <Box sx={{ flex: activeStep === 0 ? 1 : 'none' }} />
+      {activeStep < STEP_LABELS.length - 1 ? (
+        <Button variant="contained" onClick={handleNext} endIcon={<ArrowForward />}>
+          {t('createJob.next')}
+        </Button>
+      ) : (
+        <Button variant="contained" onClick={handleSubmit}>
+          {submitLabel || t('createJob.submit')}
+        </Button>
+      )}
+    </>
+  );
+
+  if (isPageMode) {
+    return (
+      <Paper elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+        <Box sx={{ p: { xs: 2, md: 3 }, pb: 0, position: 'relative' }}>
+          {headerContent}
+          <IconButton onClick={handleDialogClose} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
+            <Close />
+          </IconButton>
+        </Box>
+        <Box sx={{ px: { xs: 2, md: 3 }, pt: 3 }}>{stepContent}</Box>
+        <Stack direction="row" alignItems="center" sx={{ px: { xs: 2, md: 3 }, pb: 2.5, pt: 2 }}>{footerActions}</Stack>
+      </Paper>
+    );
+  }
 
   return (
     <Dialog open={open} onClose={handleDialogClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'visible' } }}>
-      {/* Header */}
       <DialogTitle sx={{ pb: 0, pr: 6 }}>
-        <Typography variant="h5" fontWeight={700}>
-          {dialogTitle || t('createJob.title')}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          {t('createJob.step', { current: activeStep + 1, total: STEP_LABELS.length, label: STEP_LABELS[activeStep] })}
-        </Typography>
+        {headerContent}
         <IconButton onClick={handleDialogClose} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
           <Close />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ pt: 3 }}>
-        {/* Step 1: Thông tin cơ bản */}
-        {activeStep === 0 && (
-          <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <TextField
-              label={t('createJob.company')}
-              value={formData.company}
-              fullWidth
-              size="small"
-              slotProps={{ input: { readOnly: true } }}
-              sx={{ '& .MuiInputBase-input': { color: 'text.secondary', bgcolor: 'action.hover' } }}
-            />
-
-            <TextField
-              label={t('createJob.jobTitle')}
-              placeholder={t('createJob.jobTitlePlaceholder')}
-              value={formData.title}
-              onChange={handleChange('title')}
-              error={!!errors.title}
-              helperText={errors.title}
-              required
-              fullWidth
-              size="small"
-            />
-
-            <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small" error={!!errors.jobIndustryId} required>
-                <InputLabel>{t('createJob.industry')}</InputLabel>
-                <Select value={formData.jobIndustryId} onChange={handleSelectChange('jobIndustryId')} label={t('createJob.industry')}>
-                  {industries.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.jobIndustryId && <FormHelperText>{errors.jobIndustryId}</FormHelperText>}
-              </FormControl>
-
-              <FormControl fullWidth size="small" error={!!errors.jobFunctionId} required>
-                <InputLabel>{t('createJob.function')}</InputLabel>
-                <Select value={formData.jobFunctionId} onChange={handleSelectChange('jobFunctionId')} label={t('createJob.function')}>
-                  {jobFunctions.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.jobFunctionId && <FormHelperText>{errors.jobFunctionId}</FormHelperText>}
-              </FormControl>
-            </Stack>
-
-            <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small" error={!!errors.jobType} required>
-                <InputLabel>{t('createJob.jobType')}</InputLabel>
-                <Select value={formData.jobType} onChange={handleSelectChange('jobType')} label={t('createJob.jobType')}>
-                  {jobTypes.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.jobType && <FormHelperText>{errors.jobType}</FormHelperText>}
-              </FormControl>
-
-              <FormControl fullWidth size="small" error={!!errors.jobExperienceLevelId} required>
-                <InputLabel>{t('createJob.experienceLevel')}</InputLabel>
-                <Select
-                  value={formData.jobExperienceLevelId}
-                  onChange={handleSelectChange('jobExperienceLevelId')}
-                  label={t('createJob.experienceLevel')}
-                >
-                  {experienceLevels.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.jobExperienceLevelId && <FormHelperText>{errors.jobExperienceLevelId}</FormHelperText>}
-              </FormControl>
-            </Stack>
-
-            <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small" error={!!errors.provinceId} required>
-                <InputLabel>{t('createJob.province')}</InputLabel>
-                <Select value={formData.provinceId} onChange={handleSelectChange('provinceId')} label={t('createJob.province')}>
-                  {provinces.map((opt) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.provinceId && <FormHelperText>{errors.provinceId}</FormHelperText>}
-              </FormControl>
-
-              <TextField
-                label={t('createJob.address')}
-                placeholder={t('createJob.addressPlaceholder')}
-                value={formData.address}
-                onChange={handleChange('address')}
-                fullWidth
-                size="small"
-              />
-            </Stack>
-
-            <Stack direction="row" spacing={2} alignItems="flex-start">
-              <TextField
-                label={t('createJob.salaryMin')}
-                type="number"
-                value={formData.salaryMin}
-                onChange={handleChange('salaryMin')}
-                error={!!errors.salaryMin}
-                helperText={errors.salaryMin}
-                required
-                fullWidth
-                size="small"
-              />
-              <TextField
-                label={t('createJob.salaryMax')}
-                type="number"
-                value={formData.salaryMax}
-                onChange={handleChange('salaryMax')}
-                error={!!errors.salaryMax}
-                helperText={errors.salaryMax}
-                required
-                fullWidth
-                size="small"
-              />
-              <FormControl sx={{ minWidth: 100 }} size="small">
-                <InputLabel>{t('createJob.currency')}</InputLabel>
-                <Select value={formData.currencyId} onChange={handleSelectChange('currencyId')} label={t('createJob.currency')}>
-                  {currencies.map((opt: { value: string; label: string }) => (
-                    <MenuItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Stack>
-
-            <RichTextEditor
-              label={t('createJob.description')}
-              placeholder={t('createJob.descriptionPlaceholder')}
-              value={formData.description}
-              onChange={handleRichTextChange('description')}
-              error={!!errors.description}
-              helperText={errors.description}
-              required
-            />
-          </Stack>
-        )}
-
-        {/* Step 2: Yêu cầu & Quyền lợi */}
-        {activeStep === 1 && (
-          <Stack spacing={2.5} sx={{ mt: 1 }}>
-            <RichTextEditor
-              label={t('createJob.requirements')}
-              placeholder={t('createJob.requirementsPlaceholder')}
-              value={formData.requirements}
-              onChange={handleRichTextChange('requirements')}
-              error={!!errors.requirements}
-              helperText={errors.requirements}
-              required
-            />
-
-            <RichTextEditor
-              label={t('createJob.benefits')}
-              placeholder={t('createJob.benefitsPlaceholder')}
-              value={formData.benefits}
-              onChange={handleRichTextChange('benefits')}
-              error={!!errors.benefits}
-              helperText={errors.benefits}
-              required
-            />
-
-            <Stack direction="row" spacing={2}>
-              <FormControl fullWidth size="small">
-                <InputLabel>{t('createJob.applicationMethod')}</InputLabel>
-                <Select
-                  value={formData.applicationMethod}
-                  onChange={handleSelectChange('applicationMethod')}
-                  label={t('createJob.applicationMethod')}
-                >
-                  <MenuItem value="internal">{t('createJob.methodInternal')}</MenuItem>
-                  <MenuItem value="external">{t('createJob.methodExternal')}</MenuItem>
-                  <MenuItem value="email">{t('createJob.methodEmail')}</MenuItem>
-                </Select>
-              </FormControl>
-
-              <TextField
-                label={t('createJob.deadline')}
-                type="date"
-                value={formData.deadline}
-                onChange={handleChange('deadline')}
-                error={!!errors.deadline}
-                helperText={errors.deadline}
-                required
-                fullWidth
-                size="small"
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
-            </Stack>
-
-            {formData.applicationMethod === 'external' && (
-              <TextField
-                label={t('createJob.applicationUrl')}
-                placeholder="https://company.com/jobs/apply"
-                value={formData.applicationUrl}
-                onChange={handleChange('applicationUrl')}
-                fullWidth
-                size="small"
-              />
-            )}
-
-            {formData.applicationMethod === 'email' && (
-              <TextField
-                label={t('createJob.applicationEmail')}
-                placeholder="hr@company.com"
-                value={formData.applicationEmail}
-                onChange={handleChange('applicationEmail')}
-                fullWidth
-                size="small"
-              />
-            )}
-          </Stack>
-        )}
-
-        {/* Step 3: Xác nhận */}
-        {activeStep === 2 && (
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <Typography variant="subtitle1" fontWeight={600}>
-              {t('createJob.reviewBeforeSubmit')}
-            </Typography>
-
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-              <Stack spacing={1.5}>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    {t('createJob.company')}
-                  </Typography>
-                  <Typography variant="body2">{formData.company}</Typography>
-                </Box>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    {t('createJob.jobTitle')}
-                  </Typography>
-                  <Typography variant="body1" fontWeight={600}>
-                    {formData.title}
-                  </Typography>
-                </Box>
-                <Stack direction="row" spacing={4}>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Ngành nghề
-                    </Typography>
-                    <Typography variant="body2">
-                      {getIndustryLabel(formData.jobIndustryId)} • {getFunctionLabel(formData.jobFunctionId)}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('createJob.province')}
-                    </Typography>
-                    <Typography variant="body2">{getProvinceLabel(formData.provinceId)}</Typography>
-                  </Box>
-                </Stack>
-                <Stack direction="row" spacing={4}>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('createJob.salaryMin')} - {t('createJob.salaryMax')}
-                    </Typography>
-                    <Typography variant="body2">
-                      {formData.salaryMin}–{formData.salaryMax}{' '}
-                      {currencies.find((c: { value: string; label: string }) => c.value === formData.currencyId)?.label ?? ''}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('createJob.deadline')}
-                    </Typography>
-                    <Typography variant="body2">{formData.deadline}</Typography>
-                  </Box>
-                </Stack>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    {t('createJob.description')}
-                  </Typography>
-                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.description }} />
-                </Box>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    {t('createJob.requirements')}
-                  </Typography>
-                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.requirements }} />
-                </Box>
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    Quyền lợi
-                  </Typography>
-                  <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.benefits }} />
-                </Box>
-              </Stack>
-            </Paper>
-          </Stack>
-        )}
-      </DialogContent>
-
-      {/* Footer Actions */}
-      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
-        {activeStep > 0 && (
-          <Button onClick={handleBack} startIcon={<ArrowBack />} sx={{ mr: 'auto' }}>
-            {t('createJob.back')}
-          </Button>
-        )}
-        <Box sx={{ flex: activeStep === 0 ? 1 : 'none' }} />
-        {activeStep < STEP_LABELS.length - 1 ? (
-          <Button variant="contained" onClick={handleNext} endIcon={<ArrowForward />}>
-            {t('createJob.next')}
-          </Button>
-        ) : (
-          <Button variant="contained" onClick={handleSubmit}>
-            {submitLabel || t('createJob.submit')}
-          </Button>
-        )}
-      </DialogActions>
+      <DialogContent sx={{ pt: 3 }}>{stepContent}</DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>{footerActions}</DialogActions>
     </Dialog>
   );
 };

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Box, Stack, CircularProgress, Alert, Paper } from '@mui/material';
 import { useScholarshipDetail, useUpdateScholarship } from 'features/hr/scholarships';
@@ -11,14 +11,59 @@ interface ScholarshipEditFormData extends Omit<Scholarship, 'requirements'> {
   requirements?: string[];
 }
 
+const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+const asNumber = (value: unknown, fallback = 0): number => {
+  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
+  return Number.isFinite(normalized) ? normalized : fallback;
+};
+
+const asNumberOrUndefined = (value: unknown): number | undefined => {
+  if (value === null || value === undefined || value === '') return undefined;
+  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
+  return Number.isFinite(normalized) ? normalized : undefined;
+};
+
+const normalizeDateInput = (value: unknown): string => {
+  const dateValue = asString(value);
+  if (!dateValue) return '';
+  return dateValue.length >= 10 ? dateValue.slice(0, 10) : dateValue;
+};
+
+const normalizeStringArray = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (typeof item === 'string') return item.trim();
+        if (!item || typeof item !== 'object') return '';
+        const record = item as Record<string, unknown>;
+        return asString(record.title) || asString(record.name) || asString(record.value);
+      })
+      .filter(Boolean);
+  }
+
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 export default function ScholarshipEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const routePrefill = (location.state as { scholarshipPrefill?: Partial<Scholarship> } | null)?.scholarshipPrefill;
   const [benefitsInput, setBenefitsInput] = useState('');
   const [requirementsInput, setRequirementsInput] = useState('');
   const [majorsInput, setMajorsInput] = useState('');
 
-  const { data: scholarship, isLoading: isLoadingDetail } = useScholarshipDetail(id || '');
+  const { data: scholarship, isLoading: isLoadingDetail, isError: isDetailError } = useScholarshipDetail(id || '', {
+    enabled: !routePrefill
+  });
   const updateMutation = useUpdateScholarship();
 
   const {
@@ -62,13 +107,31 @@ export default function ScholarshipEdit() {
   ];
 
   useEffect(() => {
-    if (scholarship) {
+    const source = routePrefill || scholarship;
+    if (source) {
+      const raw = source as unknown as Record<string, unknown>;
+
       reset({
-        ...scholarship,
-        requirements: scholarship.requirements || []
+        id: asString(raw.id),
+        title: asString(raw.title),
+        company: asString(raw.company),
+        description: asString(raw.description),
+        amount: asNumber(raw.amount, 0),
+        amountCurrency: asString(raw.amountCurrency) || asString(raw.amount_currency) || 'VND',
+        deadline: normalizeDateInput(raw.deadline),
+        status: (asString(raw.status) || 'draft') as Scholarship['status'],
+        totalSlots: asNumber(raw.totalSlots ?? raw.total_slots, 1),
+        minGPA: asNumberOrUndefined(raw.minGPA ?? raw.min_g_p_a),
+        targetMajors: normalizeStringArray(raw.targetMajors ?? raw.target_majors),
+        requirements: normalizeStringArray(raw.requirements),
+        benefits: normalizeStringArray(raw.benefits),
+        applicationCount: asNumber(raw.applicationCount ?? raw.application_count, 0),
+        awardedCount: asNumber(raw.awardedCount ?? raw.awarded_count, 0),
+        createdAt: asString(raw.createdAt ?? raw.created_at) || new Date().toISOString(),
+        updatedAt: asString(raw.updatedAt ?? raw.updated_at) || new Date().toISOString()
       });
     }
-  }, [scholarship, reset]);
+  }, [routePrefill, scholarship, reset]);
 
   const handleAddBenefit = () => {
     if (benefitsInput.trim()) {
@@ -111,6 +174,7 @@ export default function ScholarshipEdit() {
         company: data.company,
         description: data.description,
         amount: Number(data.amount),
+        amountCurrency: data.amountCurrency || 'VND',
         deadline: data.deadline,
         status: data.status,
         totalSlots: Number(data.totalSlots),
@@ -131,6 +195,7 @@ export default function ScholarshipEdit() {
       const companyError = getFieldErrorMessage(parsed.fieldErrors, 'company');
       const descriptionError = getFieldErrorMessage(parsed.fieldErrors, 'description');
       const amountError = getFieldErrorMessage(parsed.fieldErrors, 'amount');
+      const amountCurrencyError = getFieldErrorMessage(parsed.fieldErrors, 'amountCurrency', 'amount_currency');
       const deadlineError = getFieldErrorMessage(parsed.fieldErrors, 'deadline');
       const statusError = getFieldErrorMessage(parsed.fieldErrors, 'status');
       const totalSlotsError = getFieldErrorMessage(parsed.fieldErrors, 'totalSlots', 'total_slots');
@@ -143,6 +208,7 @@ export default function ScholarshipEdit() {
       if (companyError) setError('company', { type: 'server', message: companyError });
       if (descriptionError) setError('description', { type: 'server', message: descriptionError });
       if (amountError) setError('amount', { type: 'server', message: amountError });
+      if (amountCurrencyError) setError('amountCurrency', { type: 'server', message: amountCurrencyError });
       if (deadlineError) setError('deadline', { type: 'server', message: deadlineError });
       if (statusError) setError('status', { type: 'server', message: statusError });
       if (totalSlotsError) setError('totalSlots', { type: 'server', message: totalSlotsError });
@@ -153,11 +219,27 @@ export default function ScholarshipEdit() {
     }
   };
 
-  if (isLoadingDetail) {
+  if (!routePrefill && isLoadingDetail) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
+    );
+  }
+
+  if (!id) {
+    return (
+      <Stack spacing={2}>
+        <Alert severity="error">Missing scholarship id.</Alert>
+      </Stack>
+    );
+  }
+
+  if (!routePrefill && (isDetailError || !scholarship?.id)) {
+    return (
+      <Stack spacing={2}>
+        <Alert severity="error">Unable to load scholarship details for editing.</Alert>
+      </Stack>
     );
   }
 

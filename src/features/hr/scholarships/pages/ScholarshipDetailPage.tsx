@@ -64,7 +64,15 @@ export default function ScholarshipDetail() {
             <Button variant="outlined" startIcon={<ContentCopy />} onClick={handleDuplicate} disabled={duplicateMutation.isPending}>
               Duplicate
             </Button>
-            <Button variant="contained" startIcon={<Edit />} onClick={() => navigate(`/hr/scholarships/${id}/edit`)}>
+            <Button
+              variant="contained"
+              startIcon={<Edit />}
+              onClick={() =>
+                navigate(`/hr/scholarships/${id}/edit`, {
+                  state: scholarship ? { scholarshipPrefill: scholarship } : undefined
+                })
+              }
+            >
               Edit
             </Button>
             <Button variant="contained" color="error" startIcon={<Delete />} onClick={() => setOpenDeleteDialog(true)}>

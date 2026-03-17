@@ -59,8 +59,11 @@ interface RawScholarshipListResponse {
   meta?: RawMeta;
 }
 
-interface RawScholarshipDetailResponse {
-  data: RawScholarshipItem;
+interface RawContractResponse<T> {
+  code?: number;
+  message?: string;
+  data?: T;
+  meta?: RawMeta;
 }
 
 interface RawScholarshipStatsResponse {
@@ -108,6 +111,84 @@ const mapSortField = (sort?: HrScholarshipListParams['sort']) => {
   return sort;
 };
 
+const toRecord = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {});
+
+const toStringValue = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+const toNumberValue = (value: unknown, fallback = 0): number => {
+  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
+  return Number.isFinite(normalized) ? normalized : fallback;
+};
+
+const normalizeStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map((item) => {
+      if (typeof item === 'string') return item.trim();
+      const record = toRecord(item);
+      return toStringValue(record.title) || toStringValue(record.name) || toStringValue(record.value);
+    })
+    .filter(Boolean);
+};
+
+const extractFromArrayById = (value: unknown, id: string): Record<string, unknown> | null => {
+  if (!Array.isArray(value)) return null;
+  const records = value.map((item) => toRecord(item)).filter((item) => Object.keys(item).length > 0);
+  if (records.length === 0) return null;
+  const matched = records.find((item) => toStringValue(item.id) === id || toStringValue(item.scholarship_id) === id);
+  return matched || records[0];
+};
+
+const findDeepValue = (input: unknown, keys: string[], maxDepth = 6): unknown => {
+  if (!input || maxDepth < 0) return undefined;
+
+  if (Array.isArray(input)) {
+    for (const item of input) {
+      const found = findDeepValue(item, keys, maxDepth - 1);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+
+  if (typeof input !== 'object') return undefined;
+
+  const record = input as Record<string, unknown>;
+  for (const key of keys) {
+    const value = record[key];
+    if (value !== undefined && value !== null && value !== '') return value;
+  }
+
+  for (const value of Object.values(record)) {
+    const found = findDeepValue(value, keys, maxDepth - 1);
+    if (found !== undefined) return found;
+  }
+
+  return undefined;
+};
+
+const extractScholarshipDetailItem = (response: unknown, id: string): Record<string, unknown> => {
+  const root = toRecord(response);
+
+  const directArray = extractFromArrayById(root.data, id);
+  if (directArray) return directArray;
+
+  const level1 = root.data ?? root.scholarship ?? root.item ?? response;
+
+  const level1Array = extractFromArrayById(level1, id);
+  if (level1Array) return level1Array;
+
+  const level1Record = toRecord(level1);
+  const level2 = level1Record.data ?? level1Record.scholarship ?? level1Record.item ?? level1;
+
+  const level2Array = extractFromArrayById(level2, id);
+  if (level2Array) return level2Array;
+
+  const extracted = toRecord(level2);
+  if (Object.keys(extracted).length > 0) return extracted;
+  return root;
+};
+
 const mapScholarshipListItem = (item: RawScholarshipItem): HrScholarshipListItem => ({
   id: item.id,
   title: item.title,
@@ -128,31 +209,52 @@ const mapScholarshipListItem = (item: RawScholarshipItem): HrScholarshipListItem
   createdAt: item.created_at || item.createdAt
 });
 
-const mapScholarshipDetail = (item: RawScholarshipItem): HrScholarship => ({
-  id: item.id,
-  title: item.title,
-  company: item.company || '',
-  description: item.description || '',
-  amount: Number(item.amount || 0),
-  amountCurrency: item.amount_currency || item.amountCurrency || 'VND',
-  deadline: item.deadline,
-  status: item.status,
-  applicationCount: item.application_count || item.applicationCount || 0,
-  awardedCount: item.awarded_count || item.awardedCount || 0,
-  totalSlots: item.total_slots || item.totalSlots || 1,
-  minGPA: item.min_g_p_a || item.minGPA || 0,
-  targetMajors: item.target_majors || item.targetMajors || [],
-  requirements: Array.isArray(item.requirements)
-    ? item.requirements.map((req) => (typeof req === 'string' ? req : req?.title)).filter((v): v is string => Boolean(v))
-    : [],
-  benefits: item.benefits || [],
-  createdAt: item.created_at || item.createdAt,
-  updatedAt: item.updated_at || item.updatedAt || item.created_at || item.createdAt
-});
+const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
+  const item = toRecord(itemLike);
+  const companyValue = findDeepValue(item, ['company']);
+  const company = typeof companyValue === 'string' ? companyValue : toStringValue(toRecord(companyValue).name);
+  const statusRaw = toStringValue(findDeepValue(item, ['status']));
+
+  const idValue = findDeepValue(item, ['id', 'scholarship_id']);
+  const titleValue = findDeepValue(item, ['title', 'name']);
+  const descriptionValue = findDeepValue(item, ['description', 'content']);
+  const amountValue = findDeepValue(item, ['amount', 'value', 'scholarship_amount']);
+  const amountCurrencyValue = findDeepValue(item, ['amountCurrency', 'amount_currency', 'currency']);
+  const deadlineValue = findDeepValue(item, ['deadline', 'end_date']);
+  const applicationCountValue = findDeepValue(item, ['applicationCount', 'application_count', 'applications_count']);
+  const awardedCountValue = findDeepValue(item, ['awardedCount', 'awarded_count', 'awards_count']);
+  const totalSlotsValue = findDeepValue(item, ['totalSlots', 'total_slots', 'slots']);
+  const minGpaValue = findDeepValue(item, ['minGPA', 'min_g_p_a', 'min_gpa']);
+  const targetMajorsValue = findDeepValue(item, ['targetMajors', 'target_majors', 'majors']);
+  const requirementsValue = findDeepValue(item, ['requirements', 'criteria']);
+  const benefitsValue = findDeepValue(item, ['benefits', 'perks']);
+  const createdAtValue = findDeepValue(item, ['createdAt', 'created_at']);
+  const updatedAtValue = findDeepValue(item, ['updatedAt', 'updated_at']);
+
+  return {
+    id: toStringValue(idValue),
+    title: toStringValue(titleValue),
+    company,
+    description: toStringValue(descriptionValue),
+    amount: toNumberValue(amountValue, 0),
+    amountCurrency: toStringValue(amountCurrencyValue) || 'VND',
+    deadline: toStringValue(deadlineValue),
+    status: (statusRaw || 'draft') as HrScholarship['status'],
+    applicationCount: toNumberValue(applicationCountValue, 0),
+    awardedCount: toNumberValue(awardedCountValue, 0),
+    totalSlots: toNumberValue(totalSlotsValue, 1),
+    minGPA: toNumberValue(minGpaValue, 0),
+    targetMajors: normalizeStringArray(targetMajorsValue),
+    requirements: normalizeStringArray(requirementsValue),
+    benefits: normalizeStringArray(benefitsValue),
+    createdAt: toStringValue(createdAtValue) || new Date().toISOString(),
+    updatedAt: toStringValue(updatedAtValue) || toStringValue(createdAtValue) || new Date().toISOString()
+  };
+};
 
 export const hrScholarshipsApi = {
   getList: async (params: HrScholarshipListParams = {}): Promise<HrPaginatedResult<HrScholarshipListItem>> => {
-    const { data } = await apiClient.get<RawScholarshipListResponse>(HR_SCHOLARSHIPS_BASE, {
+    const { data } = await apiClient.get<RawContractResponse<RawScholarshipItem[]>>(HR_SCHOLARSHIPS_BASE, {
       params: {
         page: params.page || 1,
         limit: params.limit || 10,
@@ -175,12 +277,13 @@ export const hrScholarshipsApi = {
   },
 
   getDetail: async (id: string): Promise<HrScholarship> => {
-    const { data } = await apiClient.get<RawScholarshipDetailResponse>(`${HR_SCHOLARSHIPS_BASE}/${id}`);
-    return mapScholarshipDetail(data.data);
+    const { data } = await apiClient.get<RawContractResponse<RawScholarshipItem | RawScholarshipItem[]>>(`${HR_SCHOLARSHIPS_BASE}/${id}`);
+    const detailItem = extractScholarshipDetailItem(data, id);
+    return mapScholarshipDetail(detailItem);
   },
 
   getStats: async () => {
-    const { data } = await apiClient.get<RawScholarshipStatsResponse>(`${HR_SCHOLARSHIPS_BASE}/stats/summary`);
+    const { data } = await apiClient.get<RawContractResponse<RawScholarshipStatsResponse['data']>>(`${HR_SCHOLARSHIPS_BASE}/stats/summary`);
 
     return {
       totalActive: data.data?.total_active || 0,
@@ -201,7 +304,7 @@ export const hrScholarshipsApi = {
       body.amountCurrency = 'VND';
     }
 
-    const { data } = await apiClient.post<RawMutationResponse<HrScholarship>>(HR_SCHOLARSHIPS_BASE, body);
+    const { data } = await apiClient.post<RawContractResponse<HrScholarship>>(HR_SCHOLARSHIPS_BASE, body);
     return data.data;
   },
 
@@ -228,7 +331,7 @@ export const hrScholarshipsApi = {
       body.requirements = updatePayload.requirements;
     if (updatePayload.benefits !== undefined && Array.isArray(updatePayload.benefits)) body.benefits = updatePayload.benefits;
 
-    const { data } = await apiClient.put<RawMutationResponse<HrScholarship>>(`${HR_SCHOLARSHIPS_BASE}/${id}`, body);
+    const { data } = await apiClient.put<RawContractResponse<HrScholarship>>(`${HR_SCHOLARSHIPS_BASE}/${id}`, body);
     return data.data;
   },
 
@@ -237,12 +340,12 @@ export const hrScholarshipsApi = {
       throw new Error('Invalid scholarship ID');
     }
 
-    const { data } = await apiClient.delete<RawMutationResponse<void>>(`${HR_SCHOLARSHIPS_BASE}/${id}`);
+    const { data } = await apiClient.delete<RawContractResponse<void>>(`${HR_SCHOLARSHIPS_BASE}/${id}`);
     return data.data;
   },
 
   duplicate: async (id: string) => {
-    const { data } = await apiClient.post<RawMutationResponse<HrScholarship>>(`${HR_SCHOLARSHIPS_BASE}/${id}/duplicate`, {});
+    const { data } = await apiClient.post<RawContractResponse<HrScholarship>>(`${HR_SCHOLARSHIPS_BASE}/${id}/duplicate`, {});
     return data.data;
   },
 
@@ -250,7 +353,7 @@ export const hrScholarshipsApi = {
     id: string,
     params: HrScholarshipApplicationsParams = {}
   ): Promise<HrPaginatedResult<HrScholarshipApplicationItem>> => {
-    const { data } = await apiClient.get<RawApplicationsResponse>(`${HR_SCHOLARSHIPS_BASE}/${id}/applications`, {
+    const { data } = await apiClient.get<RawContractResponse<RawApplicationItem[]>>(`${HR_SCHOLARSHIPS_BASE}/${id}/applications`, {
       params: {
         page: params.page || 1,
         limit: params.limit || 10,
