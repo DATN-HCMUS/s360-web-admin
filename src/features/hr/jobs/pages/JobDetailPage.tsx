@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Box,
@@ -9,6 +9,7 @@ import {
   Tabs,
   Tab,
   Badge,
+  Skeleton,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import {
@@ -30,6 +31,9 @@ import {
 } from '../components';
 import JobCandidatesTab from '../components/JobCandidatesTab';
 import { formatDate } from '../utils/formatters';
+
+// Lazy-load AI candidates section — defers AI matching bundle until needed
+const JobCandidatesSection = lazy(() => import('../components/JobCandidatesSection'));
 
 // ── Tab Panel helper ──────────────────────────────────────────────────────────
 interface TabPanelProps {
@@ -89,9 +93,7 @@ const JobDetailPage = () => {
     );
   }
 
-  const daysUntilDeadline = Math.ceil(
-    (new Date(job.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-  );
+  const daysUntilDeadline = Math.ceil((new Date(job.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
   return (
     <Box>
@@ -108,24 +110,14 @@ const JobDetailPage = () => {
 
       {/* ── Stats Row ─────────────────────────────────────────────────── */}
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
-        <JobStatCard
-          icon={<PeopleAlt />}
-          label="Ứng viên"
-          value={job.applyCount ?? 0}
-          color={theme.palette.primary.main}
-        />
+        <JobStatCard icon={<PeopleAlt />} label="Ứng viên" value={job.applyCount ?? 0} color={theme.palette.primary.main} />
         <JobStatCard
           icon={<TrendingUp />}
           label="Ngày còn lại"
           value={daysUntilDeadline > 0 ? daysUntilDeadline : 0}
           color={daysUntilDeadline < 7 ? theme.palette.error.main : theme.palette.success.main}
         />
-        <JobStatCard
-          icon={<CalendarToday />}
-          label="Đăng ngày"
-          value={formatDate(job.createdAt)}
-          color={theme.palette.info.main}
-        />
+        <JobStatCard icon={<CalendarToday />} label="Đăng ngày" value={formatDate(job.createdAt)} color={theme.palette.info.main} />
       </Stack>
 
       {/* ── Tabs ──────────────────────────────────────────────────────── */}
@@ -200,12 +192,29 @@ const JobDetailPage = () => {
             </Grid>
           </TabPanel>
 
-          {/* ── Tab 1: Candidates ── */}
+          {/* ── Tab 1: Applied Candidates ── */}
           <TabPanel value={activeTab} index={1}>
             {id && <JobCandidatesTab jobId={id} />}
           </TabPanel>
         </Box>
       </Box>
+
+      {/* ── AI Suggested Candidates — lazy loaded after main content ── */}
+      <Suspense fallback={
+        <Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>
+          {[...Array(3)].map((_, i) => (
+            <Stack key={i} direction="row" spacing={1.5} alignItems="center">
+              <Skeleton variant="circular" width={40} height={40} />
+              <Box sx={{ flex: 1 }}>
+                <Skeleton width="35%" height={20} />
+                <Skeleton width="55%" height={16} />
+              </Box>
+            </Stack>
+          ))}
+        </Stack>
+      }>
+        <JobCandidatesSection jobId={id ?? ''} />
+      </Suspense>
     </Box>
   );
 };

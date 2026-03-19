@@ -56,11 +56,6 @@ interface RawScholarshipItem {
   updatedAt?: string;
 }
 
-interface RawScholarshipListResponse {
-  data?: RawScholarshipItem[];
-  meta?: RawMeta;
-}
-
 interface RawContractResponse<T> {
   code?: number;
   message?: string;
@@ -88,15 +83,6 @@ interface RawApplicationItem {
   submittedAt?: string;
   created_at?: string;
   createdAt?: string;
-}
-
-interface RawApplicationsResponse {
-  data?: RawApplicationItem[];
-  meta?: RawMeta;
-}
-
-interface RawMutationResponse<T> {
-  data: T;
 }
 
 const normalizeApplicationStatus = (status: string): HrScholarshipApplicationItem['status'] => {
