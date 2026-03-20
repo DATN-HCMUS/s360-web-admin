@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { RouteObject } from 'react-router-dom';
+import { Navigate, RouteObject } from 'react-router-dom';
 import Loadable from 'components/Loadable';
 import { RoleGuard } from 'shared/access-control';
 import OnboardingGuard from 'shared/access-control/components/OnboardingGuard';
@@ -25,7 +25,6 @@ const HRScholarshipCreate = Loadable(lazy(() => import('features/hr/scholarships
 const HRScholarshipEdit = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipEditPage')));
 const HRScholarshipDetail = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipDetailPage')));
 const HRScholarshipApplications = Loadable(lazy(() => import('features/hr/scholarships/pages/ScholarshipApplicationsPage')));
-const HRCandidates = Loadable(lazy(() => import('features/hr/candidates/pages/CandidatesPage')));
 const HREvents = Loadable(lazy(() => import('features/hr/events/pages/EventsPage')));
 const HRInterviews = Loadable(lazy(() => import('features/hr/interviews/pages/InterviewsPage')));
 const HRReviews = Loadable(lazy(() => import('features/hr/reviews/pages/ReviewsPage')));
@@ -130,7 +129,7 @@ const RoleBasedRoutes: RouteObject = {
         },
         {
           path: 'candidates',
-          element: <HRCandidates />
+          element: <Navigate to="/hr/jobs" replace />
         },
         {
           path: 'events',

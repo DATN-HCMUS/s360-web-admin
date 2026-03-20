@@ -9,8 +9,13 @@ import type {
   HrJobListItem,
   HrJobStatus,
   HrJobStatusCounts,
-  HrJobUpdateInput
+  HrJobUpdateInput,
+  GetCandidatesParams,
+  CandidatesResponse,
+  CandidateItem,
+  CandidateStatus,
 } from '../model/types';
+import { mapCandidateItem, mapCandidatesResponse } from '../model/mappers';
 
 const HR_JOBS_BASE = '/admin/hr/jobs';
 
@@ -67,6 +72,39 @@ export const hrJobsApi = {
   updateStatus: async ({ id, status }: { id: string; status: HrJobStatus }): Promise<HrJob> => {
     const { data } = await apiClient.patch<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/status`, { status });
     return data.data;
-  }
-};
+  },
 
+  getCandidates: async (
+    jobId: string,
+    params?: GetCandidatesParams,
+  ): Promise<{ data: CandidatesResponse; meta: any }> => {
+    const { data } = await apiClient.get<ApiResponse<any>>(
+      `${HR_JOBS_BASE}/${jobId}/candidates`,
+      { params }
+    );
+
+    const payload = ((data as any)?.data ?? {}) as Record<string, any>;
+
+    return {
+      data: mapCandidatesResponse(payload, jobId),
+      meta: (data as any).meta,
+    };
+  },
+
+  updateCandidateStatus: async ({
+    jobId,
+    applicationId,
+    status,
+  }: {
+    jobId: string;
+    applicationId: string;
+    status: CandidateStatus;
+  }): Promise<CandidateItem> => {
+    const { data } = await apiClient.patch<ApiResponse<any>>(
+      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
+      { status }
+    );
+
+    return mapCandidateItem((data as any).data ?? {});
+  },
+};

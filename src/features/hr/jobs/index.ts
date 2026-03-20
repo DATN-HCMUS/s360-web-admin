@@ -16,13 +16,19 @@ export type {
   JobCompanyDetail,
   JobLocationDetail,
   JobSalaryDetail,
-  JobSkill
+  JobSkill,
+  CandidateStatus,
+  CandidateInfo,
+  CandidateItem,
+  GetCandidatesParams,
+  CandidatesResponse,
 } from './model/types';
 
 export { useJobsQuery } from './hooks/useJobsQuery';
 export { useJobDetailQuery } from './hooks/useJobDetailQuery';
 export { useJobStatusCountsQuery } from './hooks/useJobStatusCountsQuery';
 export { useJobFilterOptionsQuery } from './hooks/useJobFilterOptionsQuery';
+export { useJobCandidatesQuery, useUpdateCandidateStatusMutation } from './hooks/useJobCandidates';
 export {
   useCreateJobMutation,
   useUpdateJobMutation,
@@ -42,4 +48,3 @@ export { useUpdateJobMutation as useUpdateJob } from './hooks/useJobMutations';
 export { useDeleteJobMutation as useDeleteJob } from './hooks/useJobMutations';
 export { useDuplicateJobMutation as useDuplicateJob } from './hooks/useJobMutations';
 export { useUpdateJobStatusMutation as useUpdateJobStatus } from './hooks/useJobMutations';
-

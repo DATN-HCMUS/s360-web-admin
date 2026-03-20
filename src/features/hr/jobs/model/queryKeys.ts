@@ -7,6 +7,6 @@ export const hrJobKeys = {
   details: () => [...hrJobKeys.all, 'detail'] as const,
   detail: (id: string) => [...hrJobKeys.details(), id] as const,
   statusCounts: () => [...hrJobKeys.all, 'statusCounts'] as const,
-  filterOptions: () => [...hrJobKeys.all, 'filterOptions'] as const
+  filterOptions: () => [...hrJobKeys.all, 'filterOptions'] as const,
+  candidates: (jobId: string) => [...hrJobKeys.all, 'candidates', jobId] as const,
 };
-

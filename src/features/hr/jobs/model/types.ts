@@ -159,3 +159,43 @@ export interface FilterOptionsResponseData {
   filters: FilterField[];
 }
 
+// ─── Candidate (Job Application) domain types ──────────────────────────────
+
+export type CandidateStatus = 'applied' | 'waiting' | 'passedcv' | 'interview' | 'offer' | 'rejected';
+
+export interface CandidateInfo {
+  userId: string | null;
+  fullName: string | null;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  headline: string | null;
+  portfolioUrl: string | null;
+  linkedinUrl: string | null;
+  resumeUrl: string | null;  // from users_profiles.resume_url
+
+  visibility: 'public' | 'private';  // Profile visibility setting
+}
+export interface CandidateItem {
+  applicationId: string;
+  status: CandidateStatus;
+  resumeUrl: string | null;
+  coverUrl: string | null;
+  note: string | null;
+  appliedAt: string;
+  updatedAt: string;
+  candidate: CandidateInfo;
+}
+
+export interface GetCandidatesParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: CandidateStatus | 'all';
+}
+
+export interface CandidatesResponse {
+  jobId: string;
+  jobTitle: string;
+  candidates: CandidateItem[];
+}
