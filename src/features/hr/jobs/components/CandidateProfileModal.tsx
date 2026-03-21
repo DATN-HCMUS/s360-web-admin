@@ -235,11 +235,11 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               {(profile.interests?.length ?? 0) > 0 && (
                 <Grid size={{ xs: 12 }}>
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.75, display: 'block' }}>
-                    Sở thích
+                    Ngành nghề yêu thích
                   </Typography>
                   <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
                     {profile.interests.map((item) => (
-                      <Chip key={item} label={item} size="small" />
+                      <Chip key={item} label={item} size="small" variant="outlined" />
                     ))}
                   </Stack>
                 </Grid>

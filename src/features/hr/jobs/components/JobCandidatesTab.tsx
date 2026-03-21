@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Typography,
@@ -17,20 +17,16 @@ import {
   Tooltip,
   IconButton,
   Divider,
-  Button,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import {
   Search,
-  LinkedIn,
-  Language,
   Email,
   Phone,
-  PictureAsPdf,
   ExpandMore,
   PersonOff,
-  Description,
-  Visibility as VisibilityIcon,
+  CalendarMonth,
+  ChevronRight,
   Edit as EditIcon,
 } from '@mui/icons-material';
 import { useJobCandidatesQuery, useUpdateCandidateStatusMutation } from '../hooks/useJobCandidates';
@@ -78,18 +74,16 @@ const formatDate = (value: string | Date | null | undefined): string => {
 
 interface CandidateCardProps {
   item: CandidateItem;
-  jobId: string;
   onViewProfile: () => void;
   onUpdateStatus: () => void;
+  isUpdating: boolean;
 }
 
-const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: CandidateCardProps) => {
+const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: CandidateCardProps) => {
   const theme = useTheme();
-  const { applicationId, candidate, status, appliedAt, resumeUrl, note } = item;
+  const { candidate, status, appliedAt } = item;
   const cfg = STATUS_CONFIG[status as CandidateStatus] ?? STATUS_CONFIG.applied;
-  const updateMutation = useUpdateCandidateStatusMutation(jobId);
 
-  // Determine display name — prefer full name, fallback to full email.
   const displayName = candidate.fullName?.trim() || candidate.email || 'Ứng viên';
 
   const initials = displayName
@@ -99,16 +93,15 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
     .join('')
     .toUpperCase();
 
-  // CV: prefer application-level resumeUrl, fallback to profile resumeUrl
-  const cvUrl = resumeUrl || candidate.resumeUrl;
-
   return (
     <Paper
       elevation={0}
+      onClick={onViewProfile}
       sx={{
         border: `1px solid ${alpha(theme.palette.divider, 0.7)}`,
         borderRadius: 3,
-        p: 2.5,
+        p: 2,
+        cursor: 'pointer',
         transition: 'all 0.2s ease',
         '&:hover': {
           borderColor: theme.palette.primary.light,
@@ -117,7 +110,7 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
         },
       }}
     >
-      {/* ── Top row: avatar + info + action links ── */}
+      {/* Mobile-first: keep card concise; full details in modal on tap */}
       <Stack direction="row" spacing={2} alignItems="flex-start">
         <Avatar
           src={candidate.avatarUrl ?? undefined}
@@ -136,8 +129,7 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
         </Avatar>
 
         <Box flex={1} minWidth={0}>
-          {/* Name + Status badge */}
-          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" mb={0.5}>
+          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" mb={0.75}>
             <Typography variant="subtitle1" fontWeight={600} noWrap>
               {displayName}
             </Typography>
@@ -155,15 +147,13 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
             />
           </Stack>
 
-          {/* Headline */}
-          {candidate.headline && (
-            <Typography variant="body2" color="text.secondary" noWrap mb={0.5}>
-              {candidate.headline}
-            </Typography>
-          )}
-
-          {/* Contact row */}
-          <Stack direction="row" spacing={2} flexWrap="wrap" mt={0.5} alignItems="center">
+          <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
+            <Stack direction="row" alignItems="center" spacing={0.5}>
+              <CalendarMonth sx={{ fontSize: 14, color: 'text.disabled' }} />
+              <Typography variant="caption" color="text.secondary">
+                Nộp ngày: {formatDate(appliedAt)}
+              </Typography>
+            </Stack>
             {candidate.email && (
               <Stack direction="row" alignItems="center" spacing={0.5}>
                 <Email sx={{ fontSize: 14, color: 'text.disabled' }} />
@@ -180,71 +170,24 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
                 </Typography>
               </Stack>
             )}
-            <Typography variant="caption" color="text.disabled">
-              Ứng tuyển {formatDate(appliedAt)}
-            </Typography>
           </Stack>
         </Box>
 
-        {/* Action icon links + View Profile + Update Status */}
-        <Stack direction="row" spacing={0.5} alignItems="center" flexShrink={0}>
-          <Tooltip title="Xem hồ sơ">
-            <IconButton
-              size="small"
-              onClick={onViewProfile}
-              sx={{ color: theme.palette.primary.main }}
-            >
-              <VisibilityIcon fontSize="small" />
-            </IconButton>
+        <Stack direction="row" spacing={0.25} alignItems="center" flexShrink={0}>
+          <Tooltip title="Mở chi tiết hồ sơ">
+            <ChevronRight sx={{ color: 'text.disabled' }} />
           </Tooltip>
 
-          {cvUrl && (
-            <Tooltip title="Xem CV / Resume">
-              <IconButton
-                size="small"
-                href={cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ color: theme.palette.error.main }}
-              >
-                <PictureAsPdf fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-          {candidate.linkedinUrl && (
-            <Tooltip title="LinkedIn">
-              <IconButton
-                size="small"
-                href={candidate.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ color: '#0077B5' }}
-              >
-                <LinkedIn fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-          {candidate.portfolioUrl && (
-            <Tooltip title="Portfolio / Website">
-              <IconButton
-                size="small"
-                href={candidate.portfolioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ color: 'text.secondary' }}
-              >
-                <Language fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-
-          <Divider orientation="vertical" sx={{ height: 20, mx: 0.25 }} />
+          <Divider orientation="vertical" sx={{ height: 20, mx: 0.5 }} />
 
           <Tooltip title="Cập nhật trạng thái">
             <IconButton
               size="small"
-              onClick={onUpdateStatus}
-              disabled={updateMutation.isPending || !applicationId}
+              onClick={(e) => {
+                e.stopPropagation();
+                onUpdateStatus();
+              }}
+              disabled={isUpdating}
               sx={{
                 color: theme.palette.text.secondary,
               }}
@@ -254,37 +197,6 @@ const CandidateCard = ({ item, jobId, onViewProfile, onUpdateStatus }: Candidate
           </Tooltip>
         </Stack>
       </Stack>
-
-      {/* ── CV / Note section ── */}
-      {(cvUrl || note) && (
-        <Box
-          sx={{
-            mt: 1.5,
-            p: 1.5,
-            bgcolor: alpha(theme.palette.grey[500], 0.04),
-            borderRadius: 2,
-            border: `1px dashed ${alpha(theme.palette.divider, 0.6)}`,
-          }}
-        >
-          {cvUrl && (
-            <Stack direction="row" alignItems="center" spacing={1} mb={note ? 1 : 0}>
-              <Description sx={{ fontSize: 16, color: theme.palette.error.light }} />
-              <Typography variant="caption" color="text.secondary">
-                CV đính kèm:{' '}
-                <a href={cvUrl} target="_blank" rel="noopener noreferrer"
-                  style={{ color: theme.palette.primary.main, fontWeight: 600 }}>
-                  Xem CV
-                </a>
-              </Typography>
-            </Stack>
-          )}
-          {note && (
-            <Typography variant="caption" color="text.secondary" component="p">
-              📝 <em>{note}</em>
-            </Typography>
-          )}
-        </Box>
-      )}
     </Paper>
   );
 };
@@ -295,10 +207,16 @@ interface JobCandidatesTabProps {
   jobId: string;
 }
 
+type CandidateSortOrder = 'newest' | 'oldest';
+
 const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const theme = useTheme();
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<CandidateStatus | 'all'>('all');
+  const [appliedFrom, setAppliedFrom] = useState('');
+  const [appliedTo, setAppliedTo] = useState('');
+  const [sortOrder, setSortOrder] = useState<CandidateSortOrder>('newest');
   
   // Modal states
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -307,15 +225,46 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const [selectedCandidateForStatus, setSelectedCandidateForStatus] = useState<CandidateItem | null>(null);
   const updateMutation = useUpdateCandidateStatusMutation(jobId);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const { data, isLoading, isError } = useJobCandidatesQuery(jobId, {
     search: search || undefined,
     status: statusFilter,
     page: 1,
-    limit: 50,
+    limit: 100,
   });
 
-  const candidates: CandidateItem[] = data?.data?.candidates ?? [];
-  const total = data?.meta?.total ?? candidates.length;
+  const candidatesRaw: CandidateItem[] = data?.data?.candidates ?? [];
+
+  const candidates = useMemo(() => {
+    if (!appliedFrom && !appliedTo) return candidatesRaw;
+
+    const fromTime = appliedFrom ? new Date(`${appliedFrom}T00:00:00`).getTime() : null;
+    const toTime = appliedTo ? new Date(`${appliedTo}T23:59:59`).getTime() : null;
+
+    const filtered = candidatesRaw.filter((item) => {
+      const appliedTime = new Date(item.appliedAt).getTime();
+      if (Number.isNaN(appliedTime)) return false;
+      if (fromTime !== null && appliedTime < fromTime) return false;
+      if (toTime !== null && appliedTime > toTime) return false;
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      const aTime = new Date(a.appliedAt).getTime();
+      const bTime = new Date(b.appliedAt).getTime();
+      if (Number.isNaN(aTime) || Number.isNaN(bTime)) return 0;
+      return sortOrder === 'oldest' ? aTime - bTime : bTime - aTime;
+    });
+  }, [candidatesRaw, appliedFrom, appliedTo, sortOrder]);
+
+  const total = candidates.length;
 
   const handleViewProfile = (candidate: CandidateItem) => {
     setSelectedCandidateForProfile(candidate);
@@ -370,8 +319,8 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
         <TextField
           size="small"
           placeholder="Tìm tên, email ứng viên..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -381,6 +330,25 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           }}
           sx={{ flex: 1, maxWidth: 360 }}
         />
+
+        <TextField
+          size="small"
+          type="date"
+          label="Nộp từ ngày"
+          value={appliedFrom}
+          onChange={(e) => setAppliedFrom(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+
+        <TextField
+          size="small"
+          type="date"
+          label="Nộp đến ngày"
+          value={appliedTo}
+          onChange={(e) => setAppliedTo(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+
         <FormControl size="small" sx={{ minWidth: 180 }}>
           <InputLabel>Trạng thái</InputLabel>
           <Select
@@ -408,6 +376,19 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
                 </Stack>
               </MenuItem>
             ))}
+          </Select>
+        </FormControl>
+
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Sắp xếp</InputLabel>
+          <Select
+            value={sortOrder}
+            label="Sắp xếp"
+            onChange={(e) => setSortOrder(e.target.value as CandidateSortOrder)}
+            IconComponent={ExpandMore}
+          >
+            <MenuItem value="newest">Nộp mới nhất</MenuItem>
+            <MenuItem value="oldest">Nộp sớm nhất</MenuItem>
           </Select>
         </FormControl>
       </Stack>
@@ -448,9 +429,9 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             <CandidateCard
               key={item.applicationId}
               item={item}
-              jobId={jobId}
               onViewProfile={() => handleViewProfile(item)}
               onUpdateStatus={() => handleUpdateStatus(item)}
+              isUpdating={updateMutation.isPending}
             />
           ))}
         </Stack>
