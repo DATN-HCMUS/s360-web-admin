@@ -392,16 +392,19 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             <MenuItem value="all">Tất cả trạng thái</MenuItem>
             {STATUS_ORDER.map((s) => (
               <MenuItem key={s} value={s}>
-                <Stack direction="row" alignItems="center" spacing={1}>
+                <Stack direction="row" alignItems="center" spacing={1.25}>
                   <Box
                     sx={{
-                      width: 8,
-                      height: 8,
+                      width: 10,
+                      height: 10,
                       borderRadius: '50%',
                       bgcolor: STATUS_CONFIG[s].color,
+                      ml: 0.5,
                     }}
                   />
-                  {STATUS_CONFIG[s].label}
+                  <Typography variant="body2" sx={{ pr: 0.5 }}>
+                    {STATUS_CONFIG[s].label}
+                  </Typography>
                 </Stack>
               </MenuItem>
             ))}

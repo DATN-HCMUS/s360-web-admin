@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { Close as CloseIcon } from '@mui/icons-material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CandidateStatus } from '../model/types';
 
 interface UpdateCandidateStatusDialogProps {
@@ -46,6 +46,12 @@ export const UpdateCandidateStatusDialog = ({
 }: UpdateCandidateStatusDialogProps) => {
   const theme = useTheme();
   const [selectedStatus, setSelectedStatus] = useState<CandidateStatus>(currentStatus);
+
+  useEffect(() => {
+    if (open) {
+      setSelectedStatus(currentStatus);
+    }
+  }, [open, currentStatus]);
 
   const handleConfirm = () => {
     if (selectedStatus !== currentStatus) {

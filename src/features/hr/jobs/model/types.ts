@@ -170,11 +170,24 @@ export interface CandidateInfo {
   phone: string | null;
   avatarUrl: string | null;
   headline: string | null;
+  summary: string | null;
+  careerGoal: string | null;
+  gender: string | null;
+  dateOfBirth: string | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  provinceId: string | null;
+  coverPhotoUrl: string | null;
+  personalWebsite: string | null;
+  interests: string[];
+  skill: string[];
   portfolioUrl: string | null;
   linkedinUrl: string | null;
   resumeUrl: string | null;  // from users_profiles.resume_url
+  profileUpdatedAt: string | null;
 
-  visibility: 'public' | 'private';  // Profile visibility setting
+  visibility: 'public' | 'private' | 'connections_only';
 }
 export interface CandidateItem {
   applicationId: string;

@@ -11,12 +11,14 @@ import {
   Divider,
   Link,
   Chip,
+  Grid,
   IconButton,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import {
   Close as CloseIcon,
   Email as EmailIcon,
+  Phone as PhoneIcon,
   LinkedIn as LinkedInIcon,
   Language as LanguageIcon,
   CalendarMonth as CalendarIcon,
@@ -41,6 +43,11 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
 const formatDate = (value: string | Date | null | undefined): string => {
   if (!value) return '—';
   try {
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [year, month, day] = value.split('-');
+      return `${day}/${month}/${year}`;
+    }
+
     let normalized: string;
     if (value instanceof Date) {
       normalized = value.toISOString();
@@ -117,11 +124,6 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                 <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
                   {displayName}
                 </Typography>
-                {profile.email && (
-                  <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                    {profile.email}
-                  </Typography>
-                )}
               </Box>
 
               <Chip
@@ -146,14 +148,103 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
 
           <Divider />
 
-          {/* Headline */}
-          {profile.headline && (
+          {/* Public profile details */}
+          {showExtended && profile.headline && (
             <Box>
               <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
                 Tiêu đề
               </Typography>
               <Typography variant="body2">{profile.headline}</Typography>
             </Box>
+          )}
+
+          {showExtended && profile.summary && (
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
+                Tóm tắt
+              </Typography>
+              <Typography variant="body2">{profile.summary}</Typography>
+            </Box>
+          )}
+
+          {showExtended && profile.careerGoal && (
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
+                Mục tiêu nghề nghiệp
+              </Typography>
+              <Typography variant="body2">{profile.careerGoal}</Typography>
+            </Box>
+          )}
+
+          {showExtended && (profile.gender || profile.dateOfBirth) && (
+            <Stack direction="row" spacing={3}>
+              {profile.gender && (
+                <Box>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
+                    Giới tính
+                  </Typography>
+                  <Typography variant="body2">{profile.gender}</Typography>
+                </Box>
+              )}
+              {profile.dateOfBirth && (
+                <Box>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
+                    Ngày sinh
+                  </Typography>
+                  <Typography variant="body2">{formatDate(profile.dateOfBirth)}</Typography>
+                </Box>
+              )}
+            </Stack>
+          )}
+
+          {showExtended && profile.provinceId && (
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
+                Province ID
+              </Typography>
+              <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>{profile.provinceId}</Typography>
+            </Box>
+          )}
+
+          {showExtended && (profile.address || profile.city || profile.country) && (
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
+                Địa chỉ
+              </Typography>
+              <Typography variant="body2">
+                {[profile.address, profile.city, profile.country].filter(Boolean).join(', ')}
+              </Typography>
+            </Box>
+          )}
+
+          {showExtended && ((profile.skill?.length ?? 0) > 0 || (profile.interests?.length ?? 0) > 0) && (
+            <Grid container spacing={2}>
+              {(profile.skill?.length ?? 0) > 0 && (
+                <Grid size={{ xs: 12 }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.75, display: 'block' }}>
+                    Kỹ năng
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                    {profile.skill.map((item) => (
+                      <Chip key={item} label={item} size="small" variant="outlined" />
+                    ))}
+                  </Stack>
+                </Grid>
+              )}
+
+              {(profile.interests?.length ?? 0) > 0 && (
+                <Grid size={{ xs: 12 }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.75, display: 'block' }}>
+                    Sở thích
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                    {profile.interests.map((item) => (
+                      <Chip key={item} label={item} size="small" />
+                    ))}
+                  </Stack>
+                </Grid>
+              )}
+            </Grid>
           )}
 
           {/* Contact Links */}
@@ -173,7 +264,14 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               </Stack>
             )}
 
-            {profile.linkedinUrl && (
+            {profile.phone && (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <PhoneIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                <Typography variant="body2">{profile.phone}</Typography>
+              </Stack>
+            )}
+
+            {showExtended && profile.linkedinUrl && (
               <Stack direction="row" spacing={1} alignItems="center">
                 <LinkedInIcon sx={{ fontSize: 18, color: '#0A66C2' }} />
                 <Link
@@ -188,7 +286,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               </Stack>
             )}
 
-            {profile.portfolioUrl && (
+            {showExtended && profile.portfolioUrl && (
               <Stack direction="row" spacing={1} alignItems="center">
                 <LanguageIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                 <Link
@@ -199,6 +297,36 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                   sx={{ textDecoration: 'none', fontSize: '0.875rem' }}
                 >
                   Portfolio
+                </Link>
+              </Stack>
+            )}
+
+            {showExtended && profile.personalWebsite && (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <LanguageIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                <Link
+                  href={profile.personalWebsite}
+                  component="a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ textDecoration: 'none', fontSize: '0.875rem' }}
+                >
+                  Website cá nhân
+                </Link>
+              </Stack>
+            )}
+
+            {showExtended && profile.coverPhotoUrl && (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <LanguageIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                <Link
+                  href={profile.coverPhotoUrl}
+                  component="a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ textDecoration: 'none', fontSize: '0.875rem' }}
+                >
+                  Cover photo
                 </Link>
               </Stack>
             )}
@@ -225,6 +353,21 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               </Stack>
             )}
           </Stack>
+
+          {!showExtended && (
+            <Box
+              sx={{
+                p: 1.5,
+                borderRadius: 1.5,
+                bgcolor: alpha(theme.palette.warning.main, 0.08),
+                border: `1px solid ${alpha(theme.palette.warning.main, 0.25)}`,
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                Hồ sơ này chưa để public nên chỉ hiển thị thông tin cơ bản.
+              </Typography>
+            </Box>
+          )}
         </Stack>
       </DialogContent>
 
