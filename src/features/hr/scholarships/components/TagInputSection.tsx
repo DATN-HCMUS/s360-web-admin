@@ -46,7 +46,7 @@ const TagInputSection = ({
       </Stack>
       <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
         {items.map((item, idx) => (
-          <Chip key={idx} label={item} onDelete={() => onRemove(idx)} sx={{ maxWidth: '100%' }} />
+          <Chip key={idx} label={item} onDelete={() => onRemove(idx)} sx={{ maxWidth: '100%' }} variant="outlined" />
         ))}
       </Stack>
     </Stack>
@@ -54,4 +54,3 @@ const TagInputSection = ({
 };
 
 export default TagInputSection;
-
