@@ -1,33 +1,32 @@
 import { useState } from 'react';
 import { Box, Button, Typography, Stack, Chip, CircularProgress, Alert, LinearProgress, Tooltip } from '@mui/material';
 import { Psychology, CheckCircle, ErrorOutline } from '@mui/icons-material';
-import { useAiStats, useBackfill } from 'shared/api/aiMatchingService';
+import { useAiStats, useBackfill, useQueueStats } from 'shared/api/aiMatchingService';
 
 /**
- * Widget cho phép HR trigger backfill AI index và theo dõi tiến trình
- * qua polling GET /admin/ai/stats (3s interval).
+ * Widget cho phép HR trigger backfill AI index và theo dõi tiến trình.
+ * Progress dựa trên Bull queue counts (completed/total) — không phụ thuộc Qdrant delta.
  */
 const AiBackfillWidget = () => {
   const [polling, setPolling] = useState(false);
-  const [queued, setQueued] = useState<{ jobs: number; candidates: number } | null>(null);
-  // baseline = counts at the moment backfill was triggered, to compute delta progress
-  const [baseline, setBaseline] = useState<{ jobs: number; candidates: number } | null>(null);
+  const [totalQueued, setTotalQueued] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: stats } = useAiStats(polling);
+  const { data: stats } = useAiStats(false); // fetch once on mount, no polling
+  // poll Bull queue counts during backfill — tracks actual processing progress
+  const { data: queueStats } = useQueueStats(polling);
   const { mutate: triggerBackfill, isPending } = useBackfill();
 
   const handleBackfill = () => {
     setError(null);
-    setQueued(null);
-    // capture current counts as baseline before new batch starts
-    setBaseline({ jobs: stats?.jobs_indexed ?? 0, candidates: stats?.candidates_indexed ?? 0 });
+    setTotalQueued(null);
     triggerBackfill('all', {
       onSuccess: (result) => {
-        setQueued({ jobs: result.jobs_queued, candidates: result.candidates_queued });
+        const total = result.jobs_queued + result.candidates_queued;
+        setTotalQueued(total);
         setPolling(true);
-        // dừng polling sau 90s
-        setTimeout(() => setPolling(false), 90_000);
+        // auto-stop polling once queue drains or after 120s timeout
+        setTimeout(() => setPolling(false), 120_000);
       },
       onError: (err: unknown) => {
         const msg = err instanceof Error ? err.message : 'Backfill thất bại';
@@ -36,17 +35,17 @@ const AiBackfillWidget = () => {
     });
   };
 
-  // delta = how many NEW items indexed since backfill started
-  const indexProgress =
-    queued && stats && baseline
-      ? Math.min(
-          100,
-          Math.round(
-            ((stats.jobs_indexed - baseline.jobs + (stats.candidates_indexed - baseline.candidates)) / (queued.jobs + queued.candidates)) *
-              100
-          )
-        )
-      : null;
+  // progress = completed / totalQueued (Bull counts, not Qdrant delta)
+  const completed = queueStats ? queueStats.completed : 0;
+  const indexProgress = totalQueued && totalQueued > 0 ? Math.min(100, Math.round((completed / totalQueued) * 100)) : null;
+
+  // auto-stop polling when all jobs completed or failed
+  if (polling && queueStats && totalQueued) {
+    const done = queueStats.completed + queueStats.failed;
+    if (done >= totalQueued) {
+      setPolling(false);
+    }
+  }
 
   return (
     <Box sx={{ p: 2.5, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
@@ -84,15 +83,13 @@ const AiBackfillWidget = () => {
         )}
       </Stack>
 
-      {/* Progress bar while indexing */}
-      {polling && queued && (
+      {/* Progress bar while indexing — driven by Bull queue completed count */}
+      {polling && totalQueued && (
         <Box sx={{ mb: 1.5 }}>
           <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Đang index…{' '}
-              {stats && baseline
-                ? `${stats.jobs_indexed - baseline.jobs + (stats.candidates_indexed - baseline.candidates)} / ${queued.jobs + queued.candidates}`
-                : ''}
+              Đang index… {completed} / {totalQueued}
+              {queueStats?.failed ? ` (${queueStats.failed} lỗi)` : ''}
             </Typography>
             <Typography variant="caption" color="text.secondary">
               {indexProgress !== null ? `${indexProgress}%` : ''}
@@ -103,9 +100,9 @@ const AiBackfillWidget = () => {
       )}
 
       {/* Result after backfill */}
-      {queued && !polling && (
+      {totalQueued && !polling && (
         <Alert severity="success" sx={{ mb: 1.5, py: 0.5 }}>
-          Đã queue {queued.jobs} jobs + {queued.candidates} candidates vào index.
+          Đã hoàn thành index {completed} / {totalQueued} items.
         </Alert>
       )}
 

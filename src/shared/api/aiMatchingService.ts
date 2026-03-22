@@ -123,3 +123,22 @@ export const useBackfill = () =>
       return data.data;
     }
   });
+
+export interface QueueStats {
+  waiting: number;
+  active: number;
+  completed: number;
+  failed: number;
+}
+
+export const useQueueStats = (polling: boolean) =>
+  useQuery({
+    queryKey: ['ai-matching', 'queue-stats'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiResponse<QueueStats>>('/admin/ai/queue-stats');
+      return data.data;
+    },
+    enabled: polling,
+    refetchInterval: polling ? 2000 : false, // poll every 2s during backfill
+    staleTime: 0
+  });
