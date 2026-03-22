@@ -53,6 +53,31 @@ export const useSuggestedCandidates = (jobId: string, params?: SuggestParams) =>
   });
 };
 
+export interface MatchExplanationResponse {
+  job_id: string;
+  user_id: string;
+  explanation: string;
+  match_score: number;
+  matched_skills: string[];
+}
+
+export const aiExplainKeys = {
+  explain: (jobId: string, userId: string) => ['ai-matching', 'explain', jobId, userId] as const
+};
+
+export const useMatchExplanation = (jobId: string, userId: string, enabled: boolean) => {
+  return useQuery({
+    queryKey: aiExplainKeys.explain(jobId, userId),
+    queryFn: async () => {
+      const { data } = await apiClient.post<ApiResponse<MatchExplanationResponse>>(`/admin/hr/jobs/${jobId}/explain/${userId}`);
+      return data.data;
+    },
+    enabled: enabled && !!jobId && !!userId,
+    staleTime: 60 * 60 * 1000, // 1 hour — matches AI service cache
+    retry: 1
+  });
+};
+
 export const useMatchFeedback = () => {
   return useMutation({
     mutationFn: async ({ jobId, userId, action }: { jobId: string; userId: string; action: 'clicked' | 'contacted' | 'dismissed' }) => {

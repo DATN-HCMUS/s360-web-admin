@@ -16,11 +16,15 @@ import {
   MenuItem,
   Alert,
   Tooltip,
-  IconButton
+  IconButton,
+  Button,
+  CircularProgress,
+  InputAdornment
 } from '@mui/material';
 import { PeopleAlt, LocationOn, CheckCircle, OpenInNew, EmojiObjectsOutlined, HowToReg, Psychology } from '@mui/icons-material';
 import { useJobs, type HrJobFilterParams as JobFilterParams } from 'features/hr/jobs';
 import { useSuggestedCandidates, useMatchFeedback, type SuggestedCandidate } from 'shared/api/aiMatchingService';
+import ExplanationModal from '../components/ExplanationModal';
 
 // ==============================|| HELPERS ||============================== //
 
@@ -34,7 +38,15 @@ const scoreLabel = (score: number) => `${Math.round(score * 100)}%`;
 
 // ==============================|| CANDIDATE CARD ||============================== //
 
-const CandidateCard = ({ candidate, jobId }: { candidate: SuggestedCandidate; jobId: string }) => {
+const CandidateCard = ({
+  candidate,
+  jobId,
+  onExplain
+}: {
+  candidate: SuggestedCandidate;
+  jobId: string;
+  onExplain: (userId: string, name: string | null) => void;
+}) => {
   const { mutate: sendFeedback } = useMatchFeedback();
 
   const handleContact = () => {
@@ -145,6 +157,17 @@ const CandidateCard = ({ candidate, jobId }: { candidate: SuggestedCandidate; jo
               <CheckCircle fontSize="small" />
             </IconButton>
           </Tooltip>
+          <Tooltip title="Xem lý do phù hợp">
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<Psychology sx={{ fontSize: '14px !important' }} />}
+              onClick={() => onExplain(candidate.user_id, candidate.full_name)}
+              sx={{ fontSize: '0.7rem', py: 0.25, px: 1, minWidth: 0, whiteSpace: 'nowrap' }}
+            >
+              Lý do
+            </Button>
+          </Tooltip>
         </Stack>
       </Stack>
     </Paper>
@@ -171,10 +194,11 @@ const CandidateSkeleton = () => (
 const CandidatesPage = () => {
   const [selectedJobId, setSelectedJobId] = useState<string>('');
   const [activeTab, setActiveTab] = useState(0);
+  const [explainTarget, setExplainTarget] = useState<{ userId: string; name: string | null } | null>(null);
 
   const { data: jobsData, isLoading: loadingJobs } = useJobs({
     page: 1,
-    limit: 100
+    limit: 50
   } as JobFilterParams);
 
   const {
@@ -199,15 +223,22 @@ const CandidatesPage = () => {
 
       <Paper sx={{ p: 2.5, borderRadius: 3 }}>
         <FormControl fullWidth size="small">
-          <InputLabel>Chọn vị trí tuyển dụng</InputLabel>
+          <InputLabel>{loadingJobs ? 'Đang tải...' : 'Chọn vị trí tuyển dụng'}</InputLabel>
           <Select
             value={selectedJobId}
             onChange={(e) => {
               setSelectedJobId(e.target.value);
               setActiveTab(0);
             }}
-            label="Chọn vị trí tuyển dụng"
+            label={loadingJobs ? 'Đang tải...' : 'Chọn vị trí tuyển dụng'}
             disabled={loadingJobs}
+            endAdornment={
+              loadingJobs ? (
+                <InputAdornment position="end" sx={{ mr: 3 }}>
+                  <CircularProgress size={16} />
+                </InputAdornment>
+              ) : undefined
+            }
           >
             {jobs.map((job) => (
               <MenuItem key={job.id} value={job.id}>
@@ -265,7 +296,12 @@ const CandidatesPage = () => {
                 ) : (
                   <Stack spacing={1.5}>
                     {candidates.map((c) => (
-                      <CandidateCard key={c.user_id} candidate={c} jobId={selectedJobId} />
+                      <CandidateCard
+                        key={c.user_id}
+                        candidate={c}
+                        jobId={selectedJobId}
+                        onExplain={(userId, name) => setExplainTarget({ userId, name })}
+                      />
                     ))}
                   </Stack>
                 )}
@@ -280,6 +316,15 @@ const CandidatesPage = () => {
             )}
           </Box>
         </Paper>
+      )}
+      {explainTarget && (
+        <ExplanationModal
+          open={!!explainTarget}
+          onClose={() => setExplainTarget(null)}
+          jobId={selectedJobId}
+          userId={explainTarget.userId}
+          candidateName={explainTarget.name}
+        />
       )}
     </Stack>
   );
