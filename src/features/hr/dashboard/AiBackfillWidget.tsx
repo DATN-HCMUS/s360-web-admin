@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Button, Typography, Stack, Chip, CircularProgress, Alert, LinearProgress, Tooltip } from '@mui/material';
-import { Psychology, Refresh, CheckCircle, ErrorOutline } from '@mui/icons-material';
+import { Psychology, CheckCircle, ErrorOutline } from '@mui/icons-material';
 import { useAiStats, useBackfill } from 'shared/api/aiMatchingService';
 
 /**
@@ -8,23 +8,26 @@ import { useAiStats, useBackfill } from 'shared/api/aiMatchingService';
  * qua polling GET /admin/ai/stats (3s interval).
  */
 const AiBackfillWidget = () => {
-  // polling chỉ bật sau khi backfill hoàn thành
   const [polling, setPolling] = useState(false);
   const [queued, setQueued] = useState<{ jobs: number; candidates: number } | null>(null);
+  // baseline = counts at the moment backfill was triggered, to compute delta progress
+  const [baseline, setBaseline] = useState<{ jobs: number; candidates: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: stats, isFetching: statsFetching } = useAiStats(polling);
+  const { data: stats } = useAiStats(polling);
   const { mutate: triggerBackfill, isPending } = useBackfill();
 
   const handleBackfill = () => {
     setError(null);
     setQueued(null);
+    // capture current counts as baseline before new batch starts
+    setBaseline({ jobs: stats?.jobs_indexed ?? 0, candidates: stats?.candidates_indexed ?? 0 });
     triggerBackfill('all', {
       onSuccess: (result) => {
         setQueued({ jobs: result.jobs_queued, candidates: result.candidates_queued });
         setPolling(true);
-        // dừng polling sau 60s
-        setTimeout(() => setPolling(false), 60_000);
+        // dừng polling sau 90s
+        setTimeout(() => setPolling(false), 90_000);
       },
       onError: (err: unknown) => {
         const msg = err instanceof Error ? err.message : 'Backfill thất bại';
@@ -33,9 +36,16 @@ const AiBackfillWidget = () => {
     });
   };
 
+  // delta = how many NEW items indexed since backfill started
   const indexProgress =
-    queued && stats
-      ? Math.min(100, Math.round(((stats.jobs_indexed + stats.candidates_indexed) / (queued.jobs + queued.candidates)) * 100))
+    queued && stats && baseline
+      ? Math.min(
+          100,
+          Math.round(
+            ((stats.jobs_indexed - baseline.jobs + (stats.candidates_indexed - baseline.candidates)) / (queued.jobs + queued.candidates)) *
+              100
+          )
+        )
       : null;
 
   return (
@@ -65,26 +75,12 @@ const AiBackfillWidget = () => {
                     <ErrorOutline sx={{ fontSize: '12px !important' }} />
                   )
                 }
-                label={stats.status}
+                label={stats.qdrant === 'connected' ? 'connected' : 'offline'}
                 size="small"
                 color={stats.qdrant === 'connected' ? 'success' : 'error'}
               />
             </Tooltip>
           </Stack>
-        )}
-
-        {/* Refresh stats button (nếu chưa có polling) */}
-        {!polling && !isPending && (
-          <Tooltip title="Làm mới thống kê">
-            <Button
-              size="small"
-              startIcon={statsFetching ? <CircularProgress size={12} /> : <Refresh />}
-              onClick={() => setPolling(true)}
-              sx={{ minWidth: 0 }}
-            >
-              {!stats ? 'Kiểm tra' : ''}
-            </Button>
-          </Tooltip>
         )}
       </Stack>
 
@@ -93,7 +89,10 @@ const AiBackfillWidget = () => {
         <Box sx={{ mb: 1.5 }}>
           <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Đang index… {stats ? `${stats.jobs_indexed + stats.candidates_indexed} / ${queued.jobs + queued.candidates}` : ''}
+              Đang index…{' '}
+              {stats && baseline
+                ? `${stats.jobs_indexed - baseline.jobs + (stats.candidates_indexed - baseline.candidates)} / ${queued.jobs + queued.candidates}`
+                : ''}
             </Typography>
             <Typography variant="caption" color="text.secondary">
               {indexProgress !== null ? `${indexProgress}%` : ''}

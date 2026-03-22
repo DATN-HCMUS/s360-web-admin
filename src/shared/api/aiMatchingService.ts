@@ -104,15 +104,15 @@ export interface BackfillResult {
   candidates_queued: number;
 }
 
-export const useAiStats = (enabled: boolean) =>
+export const useAiStats = (polling: boolean) =>
   useQuery({
     queryKey: ['ai-matching', 'stats'],
     queryFn: async () => {
       const { data } = await apiClient.get<ApiResponse<AiIndexStats>>('/admin/ai/stats');
       return data.data;
     },
-    enabled,
-    refetchInterval: enabled ? 3000 : false, // poll every 3s when enabled
+    enabled: true, // always fetch on mount to show current counts
+    refetchInterval: polling ? 3000 : false, // poll every 3s only during backfill
     staleTime: 0
   });
 
