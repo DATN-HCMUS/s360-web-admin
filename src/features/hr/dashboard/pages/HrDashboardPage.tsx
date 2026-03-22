@@ -17,6 +17,7 @@ import ReactApexChart from 'react-apexcharts';
 import { useNavigate } from 'react-router-dom';
 import { useJobs, useJobStatusCounts } from 'features/hr/jobs';
 import type { HrJobListItem as JobListItem } from 'features/hr/jobs';
+import AiBackfillWidget from '../AiBackfillWidget';
 
 // ==============================|| CONSTANTS ||============================== //
 
@@ -435,6 +436,7 @@ const HrDashboardPage = () => {
           </Paper>
         </Grid>
       </Grid>
+      <AiBackfillWidget />
     </Box>
   );
 };

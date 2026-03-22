@@ -88,3 +88,38 @@ export const useMatchFeedback = () => {
     }
   });
 };
+
+// ── Backfill & Stats ──────────────────────────────────────────────────────────
+
+export interface AiIndexStats {
+  status: string;
+  model_version: string;
+  qdrant: string;
+  jobs_indexed: number;
+  candidates_indexed: number;
+}
+
+export interface BackfillResult {
+  jobs_queued: number;
+  candidates_queued: number;
+}
+
+export const useAiStats = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['ai-matching', 'stats'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiResponse<AiIndexStats>>('/admin/ai/stats');
+      return data.data;
+    },
+    enabled,
+    refetchInterval: enabled ? 3000 : false, // poll every 3s when enabled
+    staleTime: 0
+  });
+
+export const useBackfill = () =>
+  useMutation({
+    mutationFn: async (target: 'jobs' | 'candidates' | 'all' = 'all') => {
+      const { data } = await apiClient.post<ApiResponse<BackfillResult>>('/admin/ai/backfill', { target });
+      return data.data;
+    }
+  });
