@@ -22,4 +22,3 @@ export default function ScholarshipFormHeader({ title, subtitle, onBack }: Schol
     </Stack>
   );
 }
-

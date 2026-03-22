@@ -8,4 +8,3 @@ export const useJobIndustriesQuery = () =>
     queryFn: companyApi.getJobIndustries,
     staleTime: 10 * 60 * 1000
   });
-

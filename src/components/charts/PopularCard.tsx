@@ -130,4 +130,3 @@ export default function PopularCard({ isLoading }) {
 }
 
 PopularCard.propTypes = { isLoading: PropTypes.bool };
-

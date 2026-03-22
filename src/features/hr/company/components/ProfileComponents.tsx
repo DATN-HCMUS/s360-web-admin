@@ -146,4 +146,3 @@ export const StatChip = ({ icon, label, value, color }: StatChipProps) => {
     </Stack>
   );
 };
-

@@ -31,6 +31,8 @@ interface RawScholarshipItem {
   title: string;
   company?: string;
   description?: string;
+  image_url?: string;
+  imageUrl?: string;
   amount?: number | string;
   amount_currency?: string;
   amountCurrency?: string;
@@ -52,11 +54,6 @@ interface RawScholarshipItem {
   createdAt?: string;
   updated_at?: string;
   updatedAt?: string;
-}
-
-interface RawScholarshipListResponse {
-  data?: RawScholarshipItem[];
-  meta?: RawMeta;
 }
 
 interface RawContractResponse<T> {
@@ -88,15 +85,6 @@ interface RawApplicationItem {
   createdAt?: string;
 }
 
-interface RawApplicationsResponse {
-  data?: RawApplicationItem[];
-  meta?: RawMeta;
-}
-
-interface RawMutationResponse<T> {
-  data: T;
-}
-
 const normalizeApplicationStatus = (status: string): HrScholarshipApplicationItem['status'] => {
   if (status === 'reviewing' || status === 'under_review') return 'under_review';
   if (status === 'approved') return 'approved';
@@ -111,7 +99,8 @@ const mapSortField = (sort?: HrScholarshipListParams['sort']) => {
   return sort;
 };
 
-const toRecord = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {});
+const toRecord = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 
 const toStringValue = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -201,6 +190,7 @@ const mapScholarshipListItem = (item: RawScholarshipItem): HrScholarshipListItem
   awardedCount: item.awarded_count || item.awardedCount || 0,
   totalSlots: item.total_slots || item.totalSlots || 1,
   minGPA: item.min_g_p_a || item.minGPA || 0,
+  imageUrl: item.imageUrl || item.image_url,
   targetMajors: item.target_majors || item.targetMajors || [],
   requirements: Array.isArray(item.requirements)
     ? item.requirements.map((req) => (typeof req === 'string' ? req : req.title)).filter((v): v is string => Boolean(v))
@@ -225,6 +215,7 @@ const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
   const awardedCountValue = findDeepValue(item, ['awardedCount', 'awarded_count', 'awards_count']);
   const totalSlotsValue = findDeepValue(item, ['totalSlots', 'total_slots', 'slots']);
   const minGpaValue = findDeepValue(item, ['minGPA', 'min_g_p_a', 'min_gpa']);
+  const imageUrlValue = findDeepValue(item, ['imageUrl', 'image_url']);
   const targetMajorsValue = findDeepValue(item, ['targetMajors', 'target_majors', 'majors']);
   const requirementsValue = findDeepValue(item, ['requirements', 'criteria']);
   const benefitsValue = findDeepValue(item, ['benefits', 'perks']);
@@ -244,6 +235,7 @@ const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
     awardedCount: toNumberValue(awardedCountValue, 0),
     totalSlots: toNumberValue(totalSlotsValue, 1),
     minGPA: toNumberValue(minGpaValue, 0),
+    imageUrl: toStringValue(imageUrlValue) || undefined,
     targetMajors: normalizeStringArray(targetMajorsValue),
     requirements: normalizeStringArray(requirementsValue),
     benefits: normalizeStringArray(benefitsValue),
@@ -378,6 +370,20 @@ export const hrScholarshipsApi = {
       currentPage: data?.meta?.current_page || params.page || 1,
       totalPages: data?.meta?.total_pages || 1
     };
+  },
+
+  uploadImage: async (id: string, file: File, uploadType: 'public' | 'private' | 'user' = 'public'): Promise<HrScholarship> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const { data } = await apiClient.post<RawContractResponse<HrScholarship>>(`${HR_SCHOLARSHIPS_BASE}/${id}/upload/image`, formData, {
+      params: {
+        type: uploadType
+      },
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return data.data;
   }
 };
-

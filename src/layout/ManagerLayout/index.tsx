@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Box,
   AppBar,
@@ -313,4 +314,3 @@ export default function ManagerLayout() {
     </Box>
   );
 }
-

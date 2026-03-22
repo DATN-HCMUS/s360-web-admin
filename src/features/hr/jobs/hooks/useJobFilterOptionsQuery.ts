@@ -9,4 +9,3 @@ export const useJobFilterOptionsQuery = () => {
     staleTime: 24 * 60 * 60 * 1000
   });
 };
-

@@ -25,4 +25,3 @@ const ScholarshipDeleteDialog = ({ open, onClose, onConfirm, isPending }: Schola
 };
 
 export default ScholarshipDeleteDialog;
-

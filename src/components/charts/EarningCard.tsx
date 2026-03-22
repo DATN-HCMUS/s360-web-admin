@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -161,4 +162,3 @@ export default function EarningCard({ isLoading }: { isLoading: boolean }) {
 }
 
 EarningCard.propTypes = { isLoading: PropTypes.bool };
-

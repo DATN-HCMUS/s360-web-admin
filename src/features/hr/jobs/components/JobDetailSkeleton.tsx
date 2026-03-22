@@ -38,4 +38,3 @@ export default function JobDetailSkeleton() {
     </Box>
   );
 }
-

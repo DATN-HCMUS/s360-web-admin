@@ -52,4 +52,3 @@ const ManagerDashboardPage = () => {
 };
 
 export default ManagerDashboardPage;
-

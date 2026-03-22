@@ -67,4 +67,3 @@ export const formatCurrency = (amount: number, currency = 'USD', locale = 'en-US
 export const formatNumber = (num: number, locale = 'en-US'): string => {
   return new Intl.NumberFormat(locale).format(num);
 };
-

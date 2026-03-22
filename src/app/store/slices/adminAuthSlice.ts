@@ -45,4 +45,3 @@ const adminAuthSlice = createSlice({
 
 export const { setAdminCredentials, logoutAdmin } = adminAuthSlice.actions;
 export default adminAuthSlice.reducer;
-

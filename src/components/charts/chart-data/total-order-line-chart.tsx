@@ -29,4 +29,3 @@ const chartOptions: ApexOptions = {
 };
 
 export default chartOptions;
-

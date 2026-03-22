@@ -305,4 +305,3 @@ export const JobCardSkeleton = () => (
     </Stack>
   </Paper>
 );
-

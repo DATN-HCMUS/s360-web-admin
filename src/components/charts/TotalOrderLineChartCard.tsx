@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 
@@ -166,4 +167,3 @@ export default function TotalOrderLineChartCard({ isLoading }: { isLoading: bool
 }
 
 TotalOrderLineChartCard.propTypes = { isLoading: PropTypes.bool };
-

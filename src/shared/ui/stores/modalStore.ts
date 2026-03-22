@@ -14,4 +14,3 @@ export const useModalStore = create<ModalStoreState>((set) => ({
   openModal: (content) => set({ isOpen: true, content }),
   closeModal: () => set({ isOpen: false, content: null })
 }));
-

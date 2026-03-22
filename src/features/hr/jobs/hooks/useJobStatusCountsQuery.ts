@@ -8,4 +8,3 @@ export const useJobStatusCountsQuery = () => {
     queryFn: () => hrJobsApi.getStatusCounts()
   });
 };
-

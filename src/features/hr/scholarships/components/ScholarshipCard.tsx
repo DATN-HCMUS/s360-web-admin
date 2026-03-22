@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, CardMedia, Chip, Divider, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { AttachMoney, ContentCopy, Delete, Edit, PendingActions, School, Visibility } from '@mui/icons-material';
 import type { HrScholarshipListItem, HrScholarshipStatus } from '../model/types';
@@ -6,12 +6,13 @@ import type { HrScholarshipListItem, HrScholarshipStatus } from '../model/types'
 interface ScholarshipCardProps {
   scholarship: HrScholarshipListItem;
   onViewApplications: (id: string) => void;
+  onViewDetails: (id: string) => void;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (scholarship: HrScholarshipListItem) => void;
 }
 
-const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
+const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
   const theme = useTheme();
 
   const getStatusColor = (status: HrScholarshipStatus) => {
@@ -47,6 +48,18 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate,
         }
       }}
     >
+      {scholarship.imageUrl && (
+        <CardMedia
+          component="img"
+          image={scholarship.imageUrl}
+          alt={scholarship.title}
+          sx={{
+            width: '100%',
+            height: 220,
+            objectFit: 'cover'
+          }}
+        />
+      )}
       <CardContent>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
           <Box sx={{ flex: 1 }}>
@@ -141,6 +154,15 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate,
           <Button
             variant="outlined"
             size="small"
+            onClick={() => onViewDetails(scholarship.id)}
+            startIcon={<Visibility />}
+            sx={{ flex: '1 1 auto', minWidth: 120 }}
+          >
+            Xem chi tiết
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
             onClick={() => onEdit(scholarship.id)}
             startIcon={<Edit />}
             sx={{ flex: '1 1 auto', minWidth: 120 }}
@@ -173,4 +195,3 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate,
 };
 
 export default ScholarshipCard;
-

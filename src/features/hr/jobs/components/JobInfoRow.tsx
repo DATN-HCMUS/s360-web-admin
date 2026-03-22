@@ -22,4 +22,3 @@ export default function JobInfoRow({ icon, label, value }: JobInfoRowProps) {
     </Stack>
   );
 }
-

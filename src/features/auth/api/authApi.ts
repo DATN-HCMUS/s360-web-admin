@@ -75,4 +75,3 @@ export const authApi = {
     authTokenStorage.clear();
   }
 };
-

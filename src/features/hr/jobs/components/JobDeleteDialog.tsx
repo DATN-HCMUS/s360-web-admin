@@ -29,4 +29,3 @@ export default function JobDeleteDialog({ open, jobTitle, onCancel, onConfirm }:
     </Dialog>
   );
 }
-

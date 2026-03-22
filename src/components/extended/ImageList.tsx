@@ -62,4 +62,3 @@ export default function ImageList({ itemData }) {
 }
 
 ImageList.propTypes = { itemData: PropTypes.array };
-

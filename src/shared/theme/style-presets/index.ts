@@ -13,4 +13,3 @@ export const STYLE_PRESETS: Record<StylePreset, object> = {
   apple: applePreset,
   prose: prosePreset
 };
-

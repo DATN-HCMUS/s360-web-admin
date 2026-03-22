@@ -47,4 +47,3 @@ export const getRelativeTime = (date: string | Date, locale = 'en-US'): string =
   if (Math.abs(minutes) >= 1) return rtf.format(minutes, 'minute');
   return rtf.format(seconds, 'second');
 };
-

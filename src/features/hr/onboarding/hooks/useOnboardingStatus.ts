@@ -8,4 +8,3 @@ export const useOnboardingStatus = () => {
     queryFn: onboardingApi.getStatus
   });
 };
-

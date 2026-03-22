@@ -80,4 +80,3 @@ export const useAdminAuthController = () => {
     role: store.getState().adminAuth.role
   };
 };
-
