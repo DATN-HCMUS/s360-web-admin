@@ -88,4 +88,3 @@ FormControlSelect.propTypes = {
   textPrimary: PropTypes.string,
   textSecondary: PropTypes.string
 };
-

@@ -9,4 +9,3 @@ export const useLayoutStore = create<LayoutStoreState>((set) => ({
   isDashboardDrawerOpened: false,
   setDashboardDrawerOpen: (isDashboardDrawerOpened) => set({ isDashboardDrawerOpened })
 }));
-

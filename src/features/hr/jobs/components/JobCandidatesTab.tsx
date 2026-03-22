@@ -16,19 +16,10 @@ import {
   Alert,
   Tooltip,
   IconButton,
-  Divider,
+  Divider
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
-import {
-  Search,
-  Email,
-  Phone,
-  ExpandMore,
-  PersonOff,
-  CalendarMonth,
-  ChevronRight,
-  Edit as EditIcon,
-} from '@mui/icons-material';
+import { Search, Email, Phone, ExpandMore, PersonOff, CalendarMonth, ChevronRight, Edit as EditIcon } from '@mui/icons-material';
 import { useJobCandidatesQuery, useUpdateCandidateStatusMutation } from '../hooks/useJobCandidates';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { CandidateProfileModal } from './CandidateProfileModal';
@@ -42,7 +33,7 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
   interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
   offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' }
 };
 
 const STATUS_ORDER: CandidateStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
@@ -59,8 +50,8 @@ const formatDate = (value: string | Date | null | undefined): string => {
       // PostgreSQL format: '2026-03-20 22:36:50.501172+07'
       // → normalize to ISO: '2026-03-20T22:36:50.501172+07:00'
       normalized = value
-        .replace(' ', 'T')                        // space → T
-        .replace(/([+-])(\d{2})$/, '$1$2:00');    // +07 → +07:00
+        .replace(' ', 'T') // space → T
+        .replace(/([+-])(\d{2})$/, '$1$2:00'); // +07 → +07:00
     }
     const d = new Date(normalized);
     if (isNaN(d.getTime())) return '—';
@@ -106,8 +97,8 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: Cand
         '&:hover': {
           borderColor: theme.palette.primary.light,
           boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.08)}`,
-          transform: 'translateY(-1px)',
-        },
+          transform: 'translateY(-1px)'
+        }
       }}
     >
       {/* Mobile-first: keep card concise; full details in modal on tap */}
@@ -122,7 +113,7 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: Cand
             color: theme.palette.primary.main,
             fontWeight: 700,
             fontSize: 18,
-            flexShrink: 0,
+            flexShrink: 0
           }}
         >
           {!candidate.avatarUrl && initials}
@@ -142,7 +133,7 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: Cand
                 fontWeight: 600,
                 fontSize: '0.7rem',
                 height: 22,
-                border: `1px solid ${alpha(cfg.color, 0.3)}`,
+                border: `1px solid ${alpha(cfg.color, 0.3)}`
               }}
             />
           </Stack>
@@ -189,7 +180,7 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: Cand
               }}
               disabled={isUpdating}
               sx={{
-                color: theme.palette.text.secondary,
+                color: theme.palette.text.secondary
               }}
             >
               <EditIcon fontSize="small" />
@@ -217,7 +208,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const [appliedFrom, setAppliedFrom] = useState('');
   const [appliedTo, setAppliedTo] = useState('');
   const [sortOrder, setSortOrder] = useState<CandidateSortOrder>('newest');
-  
+
   // Modal states
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [selectedCandidateForProfile, setSelectedCandidateForProfile] = useState<CandidateItem | null>(null);
@@ -237,18 +228,17 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
     search: search || undefined,
     status: statusFilter,
     page: 1,
-    limit: 100,
+    limit: 100
   });
 
-  const candidatesRaw: CandidateItem[] = data?.data?.candidates ?? [];
-
   const candidates = useMemo(() => {
-    if (!appliedFrom && !appliedTo) return candidatesRaw;
+    const raw: CandidateItem[] = data?.data?.candidates ?? [];
+    if (!appliedFrom && !appliedTo) return raw;
 
     const fromTime = appliedFrom ? new Date(`${appliedFrom}T00:00:00`).getTime() : null;
     const toTime = appliedTo ? new Date(`${appliedTo}T23:59:59`).getTime() : null;
 
-    const filtered = candidatesRaw.filter((item) => {
+    const filtered = raw.filter((item) => {
       const appliedTime = new Date(item.appliedAt).getTime();
       if (Number.isNaN(appliedTime)) return false;
       if (fromTime !== null && appliedTime < fromTime) return false;
@@ -262,7 +252,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
       if (Number.isNaN(aTime) || Number.isNaN(bTime)) return 0;
       return sortOrder === 'oldest' ? aTime - bTime : bTime - aTime;
     });
-  }, [candidatesRaw, appliedFrom, appliedTo, sortOrder]);
+  }, [data?.data?.candidates, appliedFrom, appliedTo, sortOrder]);
 
   const total = candidates.length;
 
@@ -284,7 +274,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           onSuccess: () => {
             setStatusDialogOpen(false);
             setSelectedCandidateForStatus(null);
-          },
+          }
         }
       );
     }
@@ -307,7 +297,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
                 color: theme.palette.primary.main,
                 fontWeight: 700,
                 height: 22,
-                fontSize: '0.72rem',
+                fontSize: '0.72rem'
               }}
             />
           )}
@@ -326,7 +316,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
               <InputAdornment position="start">
                 <Search sx={{ fontSize: 18, color: 'text.disabled' }} />
               </InputAdornment>
-            ),
+            )
           }}
           sx={{ flex: 1, maxWidth: 360 }}
         />
@@ -367,7 +357,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
                       height: 10,
                       borderRadius: '50%',
                       bgcolor: STATUS_CONFIG[s].color,
-                      ml: 0.5,
+                      ml: 0.5
                     }}
                   />
                   <Typography variant="body2" sx={{ pr: 0.5 }}>
@@ -410,7 +400,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             px: 3,
             bgcolor: alpha(theme.palette.grey[500], 0.04),
             borderRadius: 3,
-            border: `1.5px dashed ${alpha(theme.palette.divider, 0.8)}`,
+            border: `1.5px dashed ${alpha(theme.palette.divider, 0.8)}`
           }}
         >
           <PersonOff sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />

@@ -20,4 +20,3 @@ export const formatLocation = (job: HrJobDetail) => {
   if (job.location?.province?.name) parts.push(job.location.province.name);
   return parts.join(', ') || 'Không xác định';
 };
-

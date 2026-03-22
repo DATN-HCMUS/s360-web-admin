@@ -47,4 +47,3 @@ const ScholarshipStatsSidebar = ({ scholarship, onViewApplications }: Scholarshi
 };
 
 export default ScholarshipStatsSidebar;
-

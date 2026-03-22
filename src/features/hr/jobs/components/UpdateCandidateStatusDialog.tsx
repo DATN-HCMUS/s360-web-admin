@@ -11,7 +11,7 @@ import {
   IconButton,
   RadioGroup,
   FormControlLabel,
-  Radio,
+  Radio
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { Close as CloseIcon } from '@mui/icons-material';
@@ -32,18 +32,12 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
   interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
   offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' }
 };
 
 const STATUS_ORDER: CandidateStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
 
-export const UpdateCandidateStatusDialog = ({
-  open,
-  currentStatus,
-  onClose,
-  onConfirm,
-  isPending,
-}: UpdateCandidateStatusDialogProps) => {
+export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onConfirm, isPending }: UpdateCandidateStatusDialogProps) => {
   const theme = useTheme();
   const [selectedStatus, setSelectedStatus] = useState<CandidateStatus>(currentStatus);
 
@@ -65,20 +59,13 @@ export const UpdateCandidateStatusDialog = ({
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
       <DialogTitle sx={{ pb: 1.5, pr: 6, fontWeight: 700 }}>
         Cập nhật trạng thái
-        <IconButton
-          onClick={onClose}
-          disabled={isPending}
-          sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}
-        >
+        <IconButton onClick={onClose} disabled={isPending} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2 }}>
-        <RadioGroup
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value as CandidateStatus)}
-        >
+        <RadioGroup value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value as CandidateStatus)}>
           <Stack spacing={1}>
             {STATUS_ORDER.map((status) => {
               const cfg = STATUS_CONFIG[status];
@@ -105,8 +92,8 @@ export const UpdateCandidateStatusDialog = ({
                         opacity: isPending ? 0.6 : 1,
                         '&:hover': !isPending && {
                           bgcolor: isSelected ? cfg.bg : alpha(cfg.bg, 0.2),
-                          borderColor: cfg.color,
-                        },
+                          borderColor: cfg.color
+                        }
                       }}
                     >
                       <Box
@@ -114,7 +101,7 @@ export const UpdateCandidateStatusDialog = ({
                           width: 12,
                           height: 12,
                           borderRadius: '50%',
-                          bgcolor: cfg.color,
+                          bgcolor: cfg.color
                         }}
                       />
                       <Typography
@@ -130,8 +117,8 @@ export const UpdateCandidateStatusDialog = ({
                     m: 0,
                     '& .MuiFormControlLabel-label': {
                       flex: 1,
-                      m: 0,
-                    },
+                      m: 0
+                    }
                   }}
                   disabled={isPending}
                 />

@@ -10,4 +10,3 @@ export const useScholarshipsQuery = (params: HrScholarshipListParams = {}) => {
     staleTime: 60 * 1000
   });
 };
-

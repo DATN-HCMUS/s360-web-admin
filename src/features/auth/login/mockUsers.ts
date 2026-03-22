@@ -200,4 +200,3 @@ export const mockLogout = async (): Promise<void> => {
   await delay(200);
   // Just simulate logout, no actual action needed for mock
 };
-

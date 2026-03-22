@@ -21,7 +21,7 @@ export type {
   CandidateInfo,
   CandidateItem,
   GetCandidatesParams,
-  CandidatesResponse,
+  CandidatesResponse
 } from './model/types';
 
 export { useJobsQuery } from './hooks/useJobsQuery';

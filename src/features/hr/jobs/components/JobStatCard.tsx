@@ -48,4 +48,3 @@ export default function JobStatCard({ icon, label, value, color }: JobStatCardPr
     </Paper>
   );
 }
-

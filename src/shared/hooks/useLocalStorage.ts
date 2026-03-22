@@ -37,4 +37,3 @@ export function useLocalStorage<T>(key: string, defaultValue: T) {
 
   return { state, setState, setField, resetState };
 }
-

@@ -1,34 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  Box,
-  Button,
-  Alert,
-  Grid,
-  Stack,
-  Tabs,
-  Tab,
-  Badge,
-  Skeleton,
-} from '@mui/material';
+import { Box, Button, Alert, Grid, Stack, Tabs, Tab, Badge, Skeleton } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
-import {
-  BusinessCenter,
-  CalendarToday,
-  CheckCircle,
-  PeopleAlt,
-  TrendingUp,
-  WorkOutline,
-  InfoOutlined,
-} from '@mui/icons-material';
+import { BusinessCenter, CalendarToday, CheckCircle, PeopleAlt, TrendingUp, WorkOutline, InfoOutlined } from '@mui/icons-material';
 import { useJob, useDeleteJob, useDuplicateJob } from 'features/hr/jobs';
-import {
-  JobDetailHeader,
-  JobDetailSidebar,
-  JobDetailSkeleton,
-  JobRichTextSection,
-  JobStatCard,
-} from '../components';
+import { JobDetailHeader, JobDetailSidebar, JobDetailSkeleton, JobRichTextSection, JobStatCard } from '../components';
 import JobCandidatesTab from '../components/JobCandidatesTab';
 import { formatDate } from '../utils/formatters';
 
@@ -126,7 +102,7 @@ const JobDetailPage = () => {
           borderRadius: 3,
           border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
           overflow: 'hidden',
-          bgcolor: 'background.paper',
+          bgcolor: 'background.paper'
         }}
       >
         <Tabs
@@ -137,15 +113,10 @@ const JobDetailPage = () => {
             borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
             '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, minHeight: 52 },
             '& .Mui-selected': { color: theme.palette.primary.main },
-            '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0' },
+            '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0' }
           }}
         >
-          <Tab
-            icon={<InfoOutlined sx={{ fontSize: 18 }} />}
-            iconPosition="start"
-            label="Thông tin"
-            id="tab-info"
-          />
+          <Tab icon={<InfoOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label="Thông tin" id="tab-info" />
           <Tab
             icon={
               <Badge
@@ -169,21 +140,9 @@ const JobDetailPage = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
-                  <JobRichTextSection
-                    title="Mô tả công việc"
-                    html={job.description}
-                    icon={<BusinessCenter sx={{ fontSize: 20 }} />}
-                  />
-                  <JobRichTextSection
-                    title="Yêu cầu ứng viên"
-                    html={job.requirements}
-                    icon={<WorkOutline sx={{ fontSize: 20 }} />}
-                  />
-                  <JobRichTextSection
-                    title="Quyền lợi"
-                    html={job.benefits}
-                    icon={<CheckCircle sx={{ fontSize: 20 }} />}
-                  />
+                  <JobRichTextSection title="Mô tả công việc" html={job.description} icon={<BusinessCenter sx={{ fontSize: 20 }} />} />
+                  <JobRichTextSection title="Yêu cầu ứng viên" html={job.requirements} icon={<WorkOutline sx={{ fontSize: 20 }} />} />
+                  <JobRichTextSection title="Quyền lợi" html={job.benefits} icon={<CheckCircle sx={{ fontSize: 20 }} />} />
                 </Stack>
               </Grid>
               <Grid size={{ xs: 12, md: 4 }}>
@@ -200,19 +159,21 @@ const JobDetailPage = () => {
       </Box>
 
       {/* ── AI Suggested Candidates — lazy loaded after main content ── */}
-      <Suspense fallback={
-        <Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>
-          {[...Array(3)].map((_, i) => (
-            <Stack key={i} direction="row" spacing={1.5} alignItems="center">
-              <Skeleton variant="circular" width={40} height={40} />
-              <Box sx={{ flex: 1 }}>
-                <Skeleton width="35%" height={20} />
-                <Skeleton width="55%" height={16} />
-              </Box>
-            </Stack>
-          ))}
-        </Stack>
-      }>
+      <Suspense
+        fallback={
+          <Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>
+            {[...Array(3)].map((_, i) => (
+              <Stack key={i} direction="row" spacing={1.5} alignItems="center">
+                <Skeleton variant="circular" width={40} height={40} />
+                <Box sx={{ flex: 1 }}>
+                  <Skeleton width="35%" height={20} />
+                  <Skeleton width="55%" height={16} />
+                </Box>
+              </Stack>
+            ))}
+          </Stack>
+        }
+      >
         <JobCandidatesSection jobId={id ?? ''} />
       </Suspense>
     </Box>

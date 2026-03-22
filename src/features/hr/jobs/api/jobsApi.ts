@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
 import type {
@@ -13,7 +14,7 @@ import type {
   GetCandidatesParams,
   CandidatesResponse,
   CandidateItem,
-  CandidateStatus,
+  CandidateStatus
 } from '../model/types';
 import { mapCandidateItem, mapCandidatesResponse } from '../model/mappers';
 
@@ -74,37 +75,28 @@ export const hrJobsApi = {
     return data.data;
   },
 
-  getCandidates: async (
-    jobId: string,
-    params?: GetCandidatesParams,
-  ): Promise<{ data: CandidatesResponse; meta: any }> => {
-    const { data } = await apiClient.get<ApiResponse<any>>(
-      `${HR_JOBS_BASE}/${jobId}/candidates`,
-      { params }
-    );
+  getCandidates: async (jobId: string, params?: GetCandidatesParams): Promise<{ data: CandidatesResponse; meta: any }> => {
+    const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates`, { params });
 
     const payload = ((data as any)?.data ?? {}) as Record<string, any>;
 
     return {
       data: mapCandidatesResponse(payload, jobId),
-      meta: (data as any).meta,
+      meta: (data as any).meta
     };
   },
 
   updateCandidateStatus: async ({
     jobId,
     applicationId,
-    status,
+    status
   }: {
     jobId: string;
     applicationId: string;
     status: CandidateStatus;
   }): Promise<CandidateItem> => {
-    const { data } = await apiClient.patch<ApiResponse<any>>(
-      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
-      { status }
-    );
+    const { data } = await apiClient.patch<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`, { status });
 
     return mapCandidateItem((data as any).data ?? {});
-  },
+  }
 };

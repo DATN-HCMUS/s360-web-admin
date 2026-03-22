@@ -3,4 +3,3 @@ export const companyKeys = {
   myCompany: () => [...companyKeys.all, 'my-company'] as const,
   industries: () => [...companyKeys.all, 'industries'] as const
 };
-

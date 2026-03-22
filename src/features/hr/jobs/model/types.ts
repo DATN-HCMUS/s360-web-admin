@@ -184,7 +184,7 @@ export interface CandidateInfo {
   skill: string[];
   portfolioUrl: string | null;
   linkedinUrl: string | null;
-  resumeUrl: string | null;  // from users_profiles.resume_url
+  resumeUrl: string | null; // from users_profiles.resume_url
   profileUpdatedAt: string | null;
 
   visibility: 'public' | 'private' | 'connections_only';

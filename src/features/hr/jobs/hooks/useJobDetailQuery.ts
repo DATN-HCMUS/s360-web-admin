@@ -9,4 +9,3 @@ export const useJobDetailQuery = (id: string) => {
     enabled: Boolean(id)
   });
 };
-

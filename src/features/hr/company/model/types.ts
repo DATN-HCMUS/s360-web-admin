@@ -65,4 +65,3 @@ export interface UploadCompanyImageParams {
  * Khớp với EmployeeCountEnum trong company.entity.ts
  */
 export const EMPLOYEE_COUNT_OPTIONS = ['1-10', '10-50', '50-200', '200-500', '500-1000', '1000-5000', '5000+'] as const;
-

@@ -19,4 +19,3 @@ const InterviewsPage = () => {
 };
 
 export default InterviewsPage;
-

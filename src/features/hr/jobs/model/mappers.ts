@@ -1,8 +1,5 @@
-import type {
-  CandidateItem,
-  CandidateStatus,
-  CandidatesResponse,
-} from './types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { CandidateItem, CandidateStatus, CandidatesResponse } from './types';
 
 type AnyRecord = Record<string, any>;
 
@@ -40,20 +37,17 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
       linkedinUrl: (candidateRaw.linkedin_url ?? candidateRaw.linkedinUrl ?? null) as string | null,
       resumeUrl: (candidateRaw.resume_url ?? candidateRaw.resumeUrl ?? null) as string | null,
       profileUpdatedAt: (candidateRaw.profile_updated_at ?? candidateRaw.profileUpdatedAt ?? null) as string | null,
-      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only',
-    },
+      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only'
+    }
   };
 };
 
-export const mapCandidatesResponse = (
-  payload: AnyRecord,
-  fallbackJobId: string,
-): CandidatesResponse => {
+export const mapCandidatesResponse = (payload: AnyRecord, fallbackJobId: string): CandidatesResponse => {
   const candidatesRaw = (payload.candidates ?? payload.candidate_list ?? []) as AnyRecord[];
 
   return {
     jobId: (payload.job_id ?? payload.jobId ?? fallbackJobId) as string,
     jobTitle: (payload.job_title ?? payload.jobTitle ?? '') as string,
-    candidates: candidatesRaw.map(mapCandidateItem),
+    candidates: candidatesRaw.map(mapCandidateItem)
   };
 };

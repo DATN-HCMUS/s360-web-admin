@@ -251,4 +251,3 @@ const RoleBasedRoutes: RouteObject = {
 };
 
 export default RoleBasedRoutes;
-

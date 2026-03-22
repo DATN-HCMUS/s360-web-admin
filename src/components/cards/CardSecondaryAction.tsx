@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 
 // material-ui
@@ -73,4 +74,3 @@ CardSecondaryAction.propTypes = {
   link: PropTypes.string,
   icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node])
 };
-

@@ -12,7 +12,7 @@ import {
   Link,
   Chip,
   Grid,
-  IconButton,
+  IconButton
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import {
@@ -21,7 +21,7 @@ import {
   Phone as PhoneIcon,
   LinkedIn as LinkedInIcon,
   Language as LanguageIcon,
-  CalendarMonth as CalendarIcon,
+  CalendarMonth as CalendarIcon
 } from '@mui/icons-material';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 
@@ -37,7 +37,7 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
   interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
   offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' }
 };
 
 const formatDate = (value: string | Date | null | undefined): string => {
@@ -52,9 +52,7 @@ const formatDate = (value: string | Date | null | undefined): string => {
     if (value instanceof Date) {
       normalized = value.toISOString();
     } else {
-      normalized = value
-        .replace(' ', 'T')
-        .replace(/([+-])(\d{2})$/, '$1$2:00');
+      normalized = value.replace(' ', 'T').replace(/([+-])(\d{2})$/, '$1$2:00');
     }
     const d = new Date(normalized);
     if (isNaN(d.getTime())) return '—';
@@ -69,12 +67,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
 
   if (!candidate) return null;
 
-  const {
-    candidate: profile,
-    status,
-    appliedAt,
-    resumeUrl,
-  } = candidate;
+  const { candidate: profile, status, appliedAt, resumeUrl } = candidate;
 
   const displayName = profile.fullName?.trim() || profile.email || 'Ứng viên';
   const cfg = STATUS_CONFIG[status as CandidateStatus] ?? STATUS_CONFIG.applied;
@@ -93,10 +86,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
       <DialogTitle sx={{ pb: 0, pr: 6, fontWeight: 700 }}>
         Hồ sơ ứng viên
-        <IconButton
-          onClick={onClose}
-          sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}
-        >
+        <IconButton onClick={onClose} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -113,7 +103,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                 bgcolor: alpha(theme.palette.primary.main, profile.avatarUrl ? 0 : 0.2),
                 color: theme.palette.primary.main,
                 fontWeight: 700,
-                fontSize: '1.5rem',
+                fontSize: '1.5rem'
               }}
             >
               {!profile.avatarUrl && initials}
@@ -133,7 +123,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                   bgcolor: cfg.bg,
                   color: cfg.color,
                   fontWeight: 600,
-                  width: 'fit-content',
+                  width: 'fit-content'
                 }}
               />
 
@@ -202,7 +192,9 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
                 Province ID
               </Typography>
-              <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>{profile.provinceId}</Typography>
+              <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>
+                {profile.provinceId}
+              </Typography>
             </Box>
           )}
 
@@ -211,9 +203,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
               <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5, display: 'block' }}>
                 Địa chỉ
               </Typography>
-              <Typography variant="body2">
-                {[profile.address, profile.city, profile.country].filter(Boolean).join(', ')}
-              </Typography>
+              <Typography variant="body2">{[profile.address, profile.city, profile.country].filter(Boolean).join(', ')}</Typography>
             </Box>
           )}
 
@@ -273,7 +263,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
 
             {showExtended && profile.linkedinUrl && (
               <Stack direction="row" spacing={1} alignItems="center">
-                <LinkedInIcon sx={{ fontSize: 18, color: '#0A66C2' }} />
+                <LinkedInIcon sx={{ fontSize: 18, color: 'primary.main' }} />
                 <Link
                   href={profile.linkedinUrl}
                   component="a"
@@ -345,7 +335,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                     textDecoration: 'none',
                     fontSize: '0.875rem',
                     color: 'primary.main',
-                    '&:hover': { textDecoration: 'underline' },
+                    '&:hover': { textDecoration: 'underline' }
                   }}
                 >
                   📄 Xem CV
@@ -360,7 +350,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose }: CandidatePro
                 p: 1.5,
                 borderRadius: 1.5,
                 bgcolor: alpha(theme.palette.warning.main, 0.08),
-                border: `1px solid ${alpha(theme.palette.warning.main, 0.25)}`,
+                border: `1px solid ${alpha(theme.palette.warning.main, 0.25)}`
               }}
             >
               <Typography variant="caption" color="text.secondary">

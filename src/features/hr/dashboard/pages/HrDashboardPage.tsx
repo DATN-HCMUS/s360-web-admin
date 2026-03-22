@@ -440,4 +440,3 @@ const HrDashboardPage = () => {
 };
 
 export default HrDashboardPage;
-

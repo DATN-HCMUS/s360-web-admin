@@ -122,7 +122,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
               position: 'relative',
               width: '100%',
               paddingBottom: '56.25%',
-              backgroundColor: '#f5f5f5',
+              backgroundColor: 'action.hover',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -148,13 +148,13 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
                   left: 0,
                   width: '100%',
                   height: '100%',
-                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                  backgroundColor: 'rgba(0,0,0,0.5)', // eslint-disable-line mui-theme-tokens/no-hardcoded-colors
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
               >
-                <CircularProgress sx={{ color: 'white' }} />
+                <CircularProgress sx={{ color: 'common.white' }} />
               </Box>
             )}
             {!isLoading && (

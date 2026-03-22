@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 // material-ui
 import { styled } from '@mui/material/styles';
@@ -20,4 +21,3 @@ export default function InputLabel({ children, horizontal = false, ...others }) 
 }
 
 InputLabel.propTypes = { children: PropTypes.any, horizontal: PropTypes.bool, others: PropTypes.any };
-

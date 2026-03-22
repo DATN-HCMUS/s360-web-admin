@@ -582,7 +582,9 @@ const CreateJobDialog = ({
           </IconButton>
         </Box>
         <Box sx={{ px: { xs: 2, md: 3 }, pt: 3 }}>{stepContent}</Box>
-        <Stack direction="row" alignItems="center" sx={{ px: { xs: 2, md: 3 }, pb: 2.5, pt: 2 }}>{footerActions}</Stack>
+        <Stack direction="row" alignItems="center" sx={{ px: { xs: 2, md: 3 }, pb: 2.5, pt: 2 }}>
+          {footerActions}
+        </Stack>
       </Paper>
     );
   }
@@ -603,4 +605,3 @@ const CreateJobDialog = ({
 };
 
 export default CreateJobDialog;
-

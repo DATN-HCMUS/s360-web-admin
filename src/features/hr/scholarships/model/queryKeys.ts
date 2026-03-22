@@ -11,4 +11,3 @@ export const hrScholarshipsKeys = {
   applicationsByScholarship: (id: string, params: HrScholarshipApplicationsParams) =>
     [...hrScholarshipsKeys.applications(), id, params] as const
 };
-

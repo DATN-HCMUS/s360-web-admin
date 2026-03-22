@@ -7,7 +7,7 @@ export const useJobCandidatesQuery = (jobId: string, params?: GetCandidatesParam
   return useQuery({
     queryKey: [...hrJobKeys.candidates(jobId), params ?? {}],
     queryFn: () => hrJobsApi.getCandidates(jobId, params),
-    enabled: Boolean(jobId),
+    enabled: Boolean(jobId)
   });
 };
 
@@ -19,6 +19,6 @@ export const useUpdateCandidateStatusMutation = (jobId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrJobKeys.candidates(jobId) });
       queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(jobId) });
-    },
+    }
   });
 };

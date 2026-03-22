@@ -58,4 +58,3 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
 export const getRoutePrefix = (role: UserRole): string => ROLE_CONFIGS[role]?.routePrefix || '/';
 
 export const getDefaultPermissions = (role: UserRole) => ROLE_CONFIGS[role]?.defaultPermissions || [];
-

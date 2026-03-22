@@ -33,4 +33,3 @@ export interface RawOnboardingCompany {
   is_verified?: boolean;
   isVerified?: boolean;
 }
-

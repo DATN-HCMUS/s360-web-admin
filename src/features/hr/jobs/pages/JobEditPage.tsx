@@ -46,8 +46,22 @@ const JobEditPage = () => {
     const rawProvince = (rawLocation.province as Record<string, unknown> | undefined) ?? {};
     const rawCurrency = (rawSalary.currency as Record<string, unknown> | undefined) ?? {};
 
-    const salaryMin = typeof rawSalary.min === 'number' ? rawSalary.min : typeof rawJob.salaryMin === 'number' ? rawJob.salaryMin : typeof rawJob.salary_min === 'number' ? rawJob.salary_min : '';
-    const salaryMax = typeof rawSalary.max === 'number' ? rawSalary.max : typeof rawJob.salaryMax === 'number' ? rawJob.salaryMax : typeof rawJob.salary_max === 'number' ? rawJob.salary_max : '';
+    const salaryMin =
+      typeof rawSalary.min === 'number'
+        ? rawSalary.min
+        : typeof rawJob.salaryMin === 'number'
+          ? rawJob.salaryMin
+          : typeof rawJob.salary_min === 'number'
+            ? rawJob.salary_min
+            : '';
+    const salaryMax =
+      typeof rawSalary.max === 'number'
+        ? rawSalary.max
+        : typeof rawJob.salaryMax === 'number'
+          ? rawJob.salaryMax
+          : typeof rawJob.salary_max === 'number'
+            ? rawJob.salary_max
+            : '';
 
     return {
       company: job.company?.name ?? '',

@@ -78,4 +78,3 @@ const StatusTab = ({ count, label, selected, onClick, color, icon }: StatusTabPr
 };
 
 export default StatusTab;
-

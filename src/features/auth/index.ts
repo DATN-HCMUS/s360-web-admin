@@ -8,4 +8,3 @@ export { loginSchema } from './login/validation/loginSchema';
 export type { LoginInput } from './login/validation/loginSchema';
 export { registerSchema } from './register/validation/registerSchema';
 export type { RegisterInput } from './register/validation/registerSchema';
-

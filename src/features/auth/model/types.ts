@@ -24,4 +24,3 @@ export interface AuthRegisterResponse {
 export const AUTH_ACCESS_TOKEN_KEY = 'admin_access_token';
 export const AUTH_REFRESH_TOKEN_KEY = 'admin_refresh_token';
 export const AUTH_ROLE_KEY = 'admin_role';
-

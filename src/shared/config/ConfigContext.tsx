@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createContext, useMemo, ReactNode } from 'react';
 
 // project imports
@@ -24,4 +25,3 @@ export function ConfigProvider({ children }: ConfigProviderProps) {
 
   return <ConfigContext.Provider value={memoizedValue}>{children}</ConfigContext.Provider>;
 }
-

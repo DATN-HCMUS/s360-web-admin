@@ -61,4 +61,3 @@ export default function ComponentsOverrides(theme, borderRadius, outlinedFilled)
     Typography(theme)
   );
 }
-
