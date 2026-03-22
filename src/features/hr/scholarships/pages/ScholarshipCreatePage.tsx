@@ -4,9 +4,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { Stack, Alert, Paper } from '@mui/material';
-import { useCreateScholarship } from 'features/hr/scholarships';
+import { useCreateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
 import { scholarshipFormSchema } from '../validation/scholarshipSchema';
-import { ScholarshipFormCoreSections, ScholarshipFormHeader, ScholarshipFormActions, TagInputSection } from '../components';
+import {
+  ScholarshipFormCoreSections,
+  ScholarshipFormHeader,
+  ScholarshipFormActions,
+  TagInputSection,
+  ImageUploadField
+} from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
 
 type ScholarshipFormData = z.input<typeof scholarshipFormSchema>;
@@ -16,6 +22,8 @@ export default function ScholarshipCreate() {
   const [benefitsInput, setBenefitsInput] = useState('');
   const [requirementsInput, setRequirementsInput] = useState('');
   const [majorsInput, setMajorsInput] = useState('');
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
 
   const {
     control,
@@ -43,6 +51,7 @@ export default function ScholarshipCreate() {
   });
 
   const createMutation = useCreateScholarship();
+  const uploadImageMutation = useUploadScholarshipImage();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const formValues = watch();
   const statusOptions = [
@@ -84,6 +93,11 @@ export default function ScholarshipCreate() {
     );
   };
 
+  const handleImageUpload = async (file: File) => {
+    setImageUploadError(null);
+    setPendingImageFile(file);
+  };
+
   const onSubmit = async (data: ScholarshipFormData) => {
     setSubmitError(null);
     try {
@@ -94,7 +108,21 @@ export default function ScholarshipCreate() {
         minGPA: data.minGPA === undefined ? undefined : Number(data.minGPA),
         requirements: data.requirements || []
       };
-      await createMutation.mutateAsync(submitData);
+      const createdScholarship = await createMutation.mutateAsync(submitData);
+
+      if (pendingImageFile && createdScholarship?.id) {
+        try {
+          await uploadImageMutation.mutateAsync({
+            id: createdScholarship.id,
+            file: pendingImageFile,
+            uploadType: 'public'
+          });
+        } catch (error) {
+          const err = error as { response?: { data?: { message?: string } } };
+          setImageUploadError(err.response?.data?.message || 'Failed to upload image');
+        }
+      }
+
       navigate('/hr/scholarships');
     } catch (error) {
       const parsed = parseApiError(error, 'Failed to create scholarship. Please try again.');
@@ -148,6 +176,16 @@ export default function ScholarshipCreate() {
           <Stack spacing={2.5}>
             <ScholarshipFormCoreSections control={control} errors={errors} statusOptions={statusOptions} />
 
+            <ImageUploadField
+              onUpload={handleImageUpload}
+              isLoading={uploadImageMutation.isPending}
+              error={imageUploadError || undefined}
+              onClear={() => {
+                setPendingImageFile(null);
+                setImageUploadError(null);
+              }}
+            />
+
             <TagInputSection
               title="Target Majors"
               inputLabel="Add major"
@@ -190,4 +228,3 @@ export default function ScholarshipCreate() {
     </Stack>
   );
 }
-

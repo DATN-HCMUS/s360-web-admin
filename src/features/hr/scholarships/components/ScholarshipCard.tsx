@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, CardMedia, Chip, Divider, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { AttachMoney, ContentCopy, Delete, Edit, PendingActions, School, Visibility } from '@mui/icons-material';
 import type { HrScholarshipListItem, HrScholarshipStatus } from '../model/types';
@@ -48,6 +48,18 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
         }
       }}
     >
+      {scholarship.imageUrl && (
+        <CardMedia
+          component="img"
+          image={scholarship.imageUrl}
+          alt={scholarship.title}
+          sx={{
+            width: '100%',
+            height: 220,
+            objectFit: 'cover'
+          }}
+        />
+      )}
       <CardContent>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
           <Box sx={{ flex: 1 }}>

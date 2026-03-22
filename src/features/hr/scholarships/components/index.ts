@@ -8,4 +8,4 @@ export { default as ScholarshipDetailContent } from './ScholarshipDetailContent'
 export { default as ScholarshipFormCoreSections } from './ScholarshipFormCoreSections';
 export { default as ScholarshipFormHeader } from './ScholarshipFormHeader';
 export { default as ScholarshipFormActions } from './ScholarshipFormActions';
-
+export { default as ImageUploadField } from './ImageUploadField';
