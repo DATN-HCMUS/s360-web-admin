@@ -49,8 +49,9 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   label="Company Name"
+                  disabled
                   error={Boolean(errors.company)}
-                  helperText={(errors.company?.message as string | undefined) || 'Optional - backend uses linked HR company'}
+                  helperText="Auto-filled with logged-in company"
                 />
               )}
             />
@@ -85,19 +86,33 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
               name={'amount' as Path<TForm>}
               control={control}
               rules={{ required: 'Amount is required' }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  type="number"
-                  label="Amount"
-                  error={Boolean(errors.amount)}
-                  helperText={errors.amount?.message as string | undefined}
-                  InputProps={{
-                    startAdornment: <InputAdornment position="start">$</InputAdornment>
-                  }}
-                />
-              )}
+              render={({ field: { onChange, value, ...field } }) => {
+                const displayValue = value ? Number(value).toLocaleString('en-US') : '';
+
+                const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                  const rawValue = e.target.value;
+
+                  const numericValue = rawValue.replace(/\D/g, '');
+
+                  onChange(numericValue ? Number(numericValue) : '');
+                };
+
+                return (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label="Amount"
+                    type="text"
+                    value={displayValue}
+                    onChange={handleInputChange}
+                    error={Boolean(errors.amount)}
+                    helperText={errors.amount?.message as string | undefined}
+                    InputProps={{
+                      startAdornment: <InputAdornment position="start">$</InputAdornment>
+                    }}
+                  />
+                );
+              }}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -202,4 +217,3 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 };
 
 export default ScholarshipFormCoreSections;
-
