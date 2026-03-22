@@ -174,13 +174,19 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
             </Box>
           </Stack>
           {job.company.description && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mb: 1.5, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-            >
-              {job.company.description}
-            </Typography>
+            <Box
+              sx={{
+                mb: 1.5,
+                fontSize: '0.875rem',
+                color: 'text.secondary',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                '& *': { margin: 0 }
+              }}
+              dangerouslySetInnerHTML={{ __html: job.company.description }}
+            />
           )}
           <Stack spacing={1}>
             {job.company.employeeCount && (
