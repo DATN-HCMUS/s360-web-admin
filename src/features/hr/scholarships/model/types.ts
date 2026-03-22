@@ -18,6 +18,7 @@ export interface HrScholarship {
   benefits?: string[];
   targetMajors?: string[];
   minGPA?: number;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,6 +50,7 @@ export interface HrScholarshipListItem {
   awardedCount: number;
   totalSlots: number;
   minGPA?: number;
+  imageUrl?: string;
   targetMajors?: string[];
   requirements?: string[];
   benefits?: string[];
@@ -85,4 +87,3 @@ export interface HrPaginatedResult<T> {
   currentPage: number;
   totalPages: number;
 }
-

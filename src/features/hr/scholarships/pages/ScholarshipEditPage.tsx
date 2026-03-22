@@ -1,10 +1,16 @@
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Box, Stack, CircularProgress, Alert, Paper } from '@mui/material';
-import { useScholarshipDetail, useUpdateScholarship } from 'features/hr/scholarships';
+import { useScholarshipDetail, useUpdateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
 import type { HrScholarship as Scholarship } from '../model/types';
 import { useState, useEffect } from 'react';
-import { ScholarshipFormCoreSections, ScholarshipFormHeader, ScholarshipFormActions, TagInputSection } from '../components';
+import {
+  ScholarshipFormCoreSections,
+  ScholarshipFormHeader,
+  ScholarshipFormActions,
+  TagInputSection,
+  ImageUploadField
+} from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
 
 interface ScholarshipEditFormData extends Omit<Scholarship, 'requirements'> {
@@ -60,11 +66,18 @@ export default function ScholarshipEdit() {
   const [benefitsInput, setBenefitsInput] = useState('');
   const [requirementsInput, setRequirementsInput] = useState('');
   const [majorsInput, setMajorsInput] = useState('');
+  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
 
-  const { data: scholarship, isLoading: isLoadingDetail, isError: isDetailError } = useScholarshipDetail(id || '', {
-    enabled: !routePrefill
+  const {
+    data: scholarship,
+    isLoading: isLoadingDetail,
+    isError: isDetailError
+  } = useScholarshipDetail(id || '', {
+    enabled: Boolean(id)
   });
   const updateMutation = useUpdateScholarship();
+  const uploadImageMutation = useUploadScholarshipImage();
 
   const {
     control,
@@ -107,7 +120,7 @@ export default function ScholarshipEdit() {
   ];
 
   useEffect(() => {
-    const source = routePrefill || scholarship;
+    const source = scholarship || routePrefill;
     if (source) {
       const raw = source as unknown as Record<string, unknown>;
 
@@ -130,6 +143,14 @@ export default function ScholarshipEdit() {
         createdAt: asString(raw.createdAt ?? raw.created_at) || new Date().toISOString(),
         updatedAt: asString(raw.updatedAt ?? raw.updated_at) || new Date().toISOString()
       });
+
+      // Set image URL from scholarship
+      const imageUrlValue = asString(raw.imageUrl ?? raw.image_url);
+      if (imageUrlValue) {
+        setImageUrl(imageUrlValue);
+      } else {
+        setImageUrl(undefined);
+      }
     }
   }, [routePrefill, scholarship, reset]);
 
@@ -162,6 +183,28 @@ export default function ScholarshipEdit() {
       field,
       array.filter((_, i) => i !== index)
     );
+  };
+
+  const handleImageUpload = async (file: File) => {
+    if (!id) return;
+
+    setImageUploadError(null);
+    try {
+      const result = await uploadImageMutation.mutateAsync({
+        id,
+        file,
+        uploadType: 'public'
+      });
+
+      if (result.imageUrl) {
+        setImageUrl(result.imageUrl);
+      }
+    } catch (error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      const errorMessage = err.response?.data?.message || 'Failed to upload image';
+      setImageUploadError(errorMessage);
+      throw new Error(errorMessage);
+    }
   };
 
   const onSubmit = async (data: ScholarshipEditFormData) => {
@@ -262,6 +305,17 @@ export default function ScholarshipEdit() {
           <Stack spacing={2.5}>
             <ScholarshipFormCoreSections control={control} errors={errors} statusOptions={statusOptions} />
 
+            <ImageUploadField
+              imageUrl={imageUrl}
+              onUpload={handleImageUpload}
+              isLoading={uploadImageMutation.isPending}
+              error={imageUploadError || undefined}
+              onClear={() => {
+                setImageUrl(undefined);
+                setImageUploadError(null);
+              }}
+            />
+
             <TagInputSection
               title="Target Majors"
               inputLabel="Add major"
@@ -304,4 +358,3 @@ export default function ScholarshipEdit() {
     </Stack>
   );
 }
-

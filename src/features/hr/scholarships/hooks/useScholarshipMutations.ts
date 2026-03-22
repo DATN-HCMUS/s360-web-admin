@@ -81,3 +81,20 @@ export const useDuplicateScholarshipMutation = () => {
   });
 };
 
+export const useUploadScholarshipImageMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, file, uploadType = 'public' }: { id: string; file: File; uploadType?: 'public' | 'private' | 'user' }) =>
+      hrScholarshipsApi.uploadImage(id, file, uploadType),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
+      notifySuccess('Image uploaded successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to upload image');
+    }
+  });
+};

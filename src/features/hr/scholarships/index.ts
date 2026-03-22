@@ -8,7 +8,8 @@ export {
   useCreateScholarshipMutation,
   useUpdateScholarshipMutation,
   useDeleteScholarshipMutation,
-  useDuplicateScholarshipMutation
+  useDuplicateScholarshipMutation,
+  useUploadScholarshipImageMutation
 } from './hooks/useScholarshipMutations';
 
 export { hrScholarshipsKeys } from './model/queryKeys';
@@ -40,4 +41,4 @@ export { useCreateScholarshipMutation as useCreateScholarship } from './hooks/us
 export { useUpdateScholarshipMutation as useUpdateScholarship } from './hooks/useScholarshipMutations';
 export { useDeleteScholarshipMutation as useDeleteScholarship } from './hooks/useScholarshipMutations';
 export { useDuplicateScholarshipMutation as useDuplicateScholarship } from './hooks/useScholarshipMutations';
-
+export { useUploadScholarshipImageMutation as useUploadScholarshipImage } from './hooks/useScholarshipMutations';

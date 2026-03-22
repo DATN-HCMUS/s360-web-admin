@@ -1,4 +1,4 @@
-import { Box, Chip, Divider, Grid, Stack, Typography } from '@mui/material';
+import { Box, Chip, Divider, Grid, Stack, Typography, Card, CardMedia } from '@mui/material';
 import type { HrScholarship, HrScholarshipStatus } from '../model/types';
 import DetailItem from './DetailItem';
 
@@ -21,6 +21,22 @@ const getStatusColor = (status: HrScholarshipStatus) => {
 const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps) => {
   return (
     <Stack spacing={3}>
+      {scholarship.imageUrl && (
+        <Card sx={{ mb: 2 }}>
+          <CardMedia
+            component="img"
+            image={scholarship.imageUrl}
+            alt={scholarship.title}
+            sx={{
+              width: '100%',
+              height: 'auto',
+              maxHeight: 400,
+              objectFit: 'cover'
+            }}
+          />
+        </Card>
+      )}
+
       <Stack>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
           <Box>
@@ -142,4 +158,3 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
 };
 
 export default ScholarshipDetailContent;
-
