@@ -64,6 +64,13 @@ const Scholarships = () => {
     [navigate]
   );
 
+  const handleViewDetails = useCallback(
+    (id: string) => {
+      navigate(`/hr/scholarships/${id}`);
+    },
+    [navigate]
+  );
+
   const handleEdit = useCallback(
     (id: string) => {
       const matched = scholarships.find((item) => item.id === id);
@@ -254,6 +261,7 @@ const Scholarships = () => {
                 key={scholarship.id}
                 scholarship={scholarship}
                 onViewApplications={handleViewApplications}
+                onViewDetails={handleViewDetails}
                 onEdit={handleEdit}
                 onDuplicate={handleDuplicate}
                 onDelete={handleDeleteClick}
@@ -289,8 +297,7 @@ const Scholarships = () => {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setDeleteDialogOpen(false)}>Hủy</Button>
-          <Button onClick
-          ={handleDeleteConfirm} color="error" variant="contained" loading={deleteScholarship.isPending}>
+          <Button onClick={handleDeleteConfirm} color="error" variant="contained" loading={deleteScholarship.isPending}>
             Xóa
           </Button>
         </DialogActions>
@@ -358,4 +365,3 @@ const Scholarships = () => {
 };
 
 export default Scholarships;
-

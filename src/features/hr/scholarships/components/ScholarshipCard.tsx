@@ -6,12 +6,13 @@ import type { HrScholarshipListItem, HrScholarshipStatus } from '../model/types'
 interface ScholarshipCardProps {
   scholarship: HrScholarshipListItem;
   onViewApplications: (id: string) => void;
+  onViewDetails: (id: string) => void;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (scholarship: HrScholarshipListItem) => void;
 }
 
-const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
+const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
   const theme = useTheme();
 
   const getStatusColor = (status: HrScholarshipStatus) => {
@@ -141,6 +142,15 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate,
           <Button
             variant="outlined"
             size="small"
+            onClick={() => onViewDetails(scholarship.id)}
+            startIcon={<Visibility />}
+            sx={{ flex: '1 1 auto', minWidth: 120 }}
+          >
+            Xem chi tiết
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
             onClick={() => onEdit(scholarship.id)}
             startIcon={<Edit />}
             sx={{ flex: '1 1 auto', minWidth: 120 }}
@@ -173,4 +183,3 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onEdit, onDuplicate,
 };
 
 export default ScholarshipCard;
-
