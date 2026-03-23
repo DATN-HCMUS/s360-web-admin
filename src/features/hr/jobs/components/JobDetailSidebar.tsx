@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material';
 import type { HrJobDetail } from '../model/types';
 import JobInfoRow from './JobInfoRow';
+import JobPublishStatusBadge from './JobPublishStatusBadge';
 import { formatDate, formatLocation, formatSalary } from '../utils/formatters';
 
 const JOB_TYPE_LABELS: Record<string, string> = {
@@ -59,6 +60,13 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
           <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label="Mức lương" value={formatSalary(job)} />
           <Divider />
           <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label="Hạn nộp hồ sơ" value={formatDate(job.deadline)} />
+          <Divider />
+          <Box sx={{ py: 0.5 }}>
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+              Trạng thái công khai
+            </Typography>
+            <JobPublishStatusBadge publishDate={job.publishDate} size="small" />
+          </Box>
           {job.jobExperienceLevel && (
             <>
               <Divider />

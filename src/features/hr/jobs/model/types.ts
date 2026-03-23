@@ -48,6 +48,7 @@ export interface HrJobListItem {
   deadline: string;
   isActive: boolean;
   createdAt: string;
+  publishDate?: string;
 }
 
 export interface HrJobDetail {
@@ -73,6 +74,7 @@ export interface HrJobDetail {
   isApplied?: boolean;
   createdAt: string;
   updatedAt: string;
+  publishDate?: string;
 }
 
 export interface HrJob {
@@ -97,6 +99,7 @@ export interface HrJob {
   deadline: string;
   isActive?: boolean;
   createdAt?: string;
+  publishDate?: string;
   updatedAt?: string;
 }
 
@@ -121,6 +124,7 @@ export interface HrJobCreateInput {
   applicationUrl?: string;
   applicationEmail?: string;
   deadline: string;
+  publishDate?: string;
   isActive?: boolean;
 }
 
