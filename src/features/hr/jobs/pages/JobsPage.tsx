@@ -21,6 +21,7 @@ import type { HrJobFilterParams, HrJobListItem, HrJobStatus } from '../model/typ
 import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'features/hr/jobs';
 import { useTranslation } from 'shared/hooks';
 import { parseApiError } from 'shared/api/error';
+import { datetimeLocalToISO } from '../utils/publishDateUtils';
 
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
 import JobCard, { JobCardSkeleton } from '../components/JobCard';
@@ -143,7 +144,8 @@ const Jobs = () => {
         applicationMethod: formData.applicationMethod,
         applicationUrl: formData.applicationUrl || undefined,
         applicationEmail: formData.applicationEmail || undefined,
-        deadline: formData.deadline
+        deadline: formData.deadline,
+        publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
       };
       setCreateFormErrors({});
       createJobMutation.mutate(payload as Parameters<typeof createJobMutation.mutate>[0], {
@@ -174,7 +176,8 @@ const Jobs = () => {
             'applicationMethod',
             'applicationUrl',
             'applicationEmail',
-            'deadline'
+            'deadline',
+            'publishDate'
           ];
 
           formKeys.forEach((key) => {

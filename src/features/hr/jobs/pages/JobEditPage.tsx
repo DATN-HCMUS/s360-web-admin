@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Alert, Box, CircularProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useJob, useUpdateJob } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
+import { datetimeLocalToISO, isoToDatetimeLocal } from '../utils/publishDateUtils';
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -99,7 +100,8 @@ const JobEditPage = () => {
       applicationMethod: normalizeApplicationMethod(asString(rawJob.applicationMethod) || asString(rawJob.application_method)),
       applicationUrl: asString(rawJob.applicationUrl) || asString(rawJob.application_url),
       applicationEmail: asString(rawJob.applicationEmail) || asString(rawJob.application_email),
-      deadline: asString(rawJob.deadline) ? asString(rawJob.deadline).slice(0, 10) : ''
+      deadline: asString(rawJob.deadline) ? asString(rawJob.deadline).slice(0, 10) : '',
+      publishDate: isoToDatetimeLocal(asString(rawJob.publishDate) || asString(rawJob.publish_date))
     };
   }, [job]);
 
@@ -122,7 +124,8 @@ const JobEditPage = () => {
       applicationMethod: formData.applicationMethod,
       applicationUrl: formData.applicationUrl || undefined,
       applicationEmail: formData.applicationEmail || undefined,
-      deadline: formData.deadline
+      deadline: formData.deadline,
+      publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
     };
 
     setServerErrors({});
@@ -153,7 +156,8 @@ const JobEditPage = () => {
             ['applicationMethod', ['applicationMethod', 'application_method']],
             ['applicationUrl', ['applicationUrl', 'application_url']],
             ['applicationEmail', ['applicationEmail', 'application_email']],
-            ['deadline', ['deadline']]
+            ['deadline', ['deadline']],
+            ['publishDate', ['publishDate', 'publish_date']]
           ];
 
           fieldAliases.forEach(([field, aliases]) => {

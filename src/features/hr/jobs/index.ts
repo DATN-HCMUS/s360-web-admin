@@ -1,5 +1,14 @@
 export { hrJobsApi } from './api/jobsApi';
 export { hrJobKeys } from './model/queryKeys';
+export {
+  isJobPublished,
+  getPublishStatusText,
+  datetimeLocalToISO,
+  isoToDatetimeLocal,
+  formatPublishDateForDisplay,
+  getPublishStatusColor,
+  getPublishStatusIcon
+} from './utils/publishDateUtils';
 
 export type {
   HrJob,

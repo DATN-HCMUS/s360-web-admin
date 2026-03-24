@@ -16,3 +16,4 @@ export { default as JobDetailHeader } from './JobDetailHeader';
 export { default as JobDetailSidebar } from './JobDetailSidebar';
 export { default as JobCandidatesTab } from './JobCandidatesTab';
 export { default as JobCandidatesSection } from './JobCandidatesSection';
+export { default as JobPublishStatusBadge } from './JobPublishStatusBadge';
