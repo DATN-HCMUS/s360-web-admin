@@ -19,6 +19,7 @@ import type {
 import { mapCandidateItem, mapCandidatesResponse } from '../model/mappers';
 
 const HR_JOBS_BASE = '/admin/hr/jobs';
+const HR_JOBS_MAX_LIMIT = 50;
 
 type AnyRecord = Record<string, any>;
 
@@ -122,10 +123,15 @@ const mapJobPayload = <T extends HrJob | HrJobDetail | HrJobListItem>(raw: AnyRe
 
 export const hrJobsApi = {
   getList: async (params: HrJobFilterParams): Promise<{ jobs: HrJobListItem[] }> => {
+    const normalizedLimit =
+      typeof params.limit === 'number' && Number.isFinite(params.limit)
+        ? Math.min(Math.max(1, params.limit), HR_JOBS_MAX_LIMIT)
+        : params.limit;
+
     const { data } = await apiClient.get<ApiResponse<{ jobs: HrJobListItem[] }>>(HR_JOBS_BASE, {
       params: {
         page: params.page,
-        limit: params.limit,
+        limit: normalizedLimit,
         search: params.search,
         status: params.status,
         sort_by: params.sortBy,
