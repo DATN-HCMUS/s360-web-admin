@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { hrScholarshipsApi } from '../api/scholarshipsApi';
 import { hrScholarshipsKeys } from '../model/queryKeys';
-import type { HrScholarshipCreateInput, HrScholarshipUpdateInput } from '../model/types';
+import type { HrApplicationActionStatus, HrScholarshipCreateInput, HrScholarshipUpdateInput } from '../model/types';
 
 export const useCreateScholarshipMutation = () => {
   const queryClient = useQueryClient();
@@ -95,6 +95,35 @@ export const useUploadScholarshipImageMutation = () => {
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
       notifyError(err.response?.data?.message || 'Failed to upload image');
+    }
+  });
+};
+
+export const useUpdateScholarshipApplicationStatusMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      scholarshipId,
+      applicationId,
+      status,
+      feedback
+    }: {
+      scholarshipId: string;
+      applicationId: string;
+      status: HrApplicationActionStatus;
+      feedback?: string;
+    }) => hrScholarshipsApi.updateApplicationStatus(scholarshipId, applicationId, { status, feedback }),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.applications() });
+      queryClient.invalidateQueries({
+        queryKey: hrScholarshipsKeys.applicationDetail(variables.scholarshipId, variables.applicationId)
+      });
+      notifySuccess('Application status updated successfully');
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      notifyError(err.response?.data?.message || 'Failed to update application status');
     }
   });
 };
