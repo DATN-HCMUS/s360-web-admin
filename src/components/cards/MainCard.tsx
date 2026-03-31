@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 // material-ui
@@ -49,14 +50,16 @@ const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
       <Card
         ref={ref}
         {...others}
-        sx={[
-          {
-            border: border ? '1px solid' : 'none',
-            borderColor: 'divider',
-            boxShadow: 'none'
-          },
-          ...(Array.isArray(sx) ? sx : [sx])
-        ] as any}
+        sx={
+          [
+            {
+              border: border ? '1px solid' : 'none',
+              borderColor: 'divider',
+              boxShadow: 'none'
+            },
+            ...(Array.isArray(sx) ? sx : [sx])
+          ] as any
+        }
       >
         {/* card header and action */}
         {!darkTitle && title && <CardHeader sx={{ ...headerStyle, ...headerSX }} title={title} action={secondary} />}
@@ -80,4 +83,3 @@ const MainCard = React.forwardRef<HTMLDivElement, MainCardProps>(
 );
 
 export default MainCard;
-

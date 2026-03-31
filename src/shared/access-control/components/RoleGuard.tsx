@@ -26,4 +26,3 @@ export default function RoleGuard({ children, allowedRoles, redirectTo }: RoleGu
 
   return <>{children}</>;
 }
-

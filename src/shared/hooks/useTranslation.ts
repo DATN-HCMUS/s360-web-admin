@@ -15,4 +15,3 @@ export const useTranslation = () => {
     currentLanguage: i18n.language
   };
 };
-

@@ -9,4 +9,3 @@ export const useJobsQuery = (params: HrJobFilterParams) => {
     queryFn: () => hrJobsApi.getList(params)
   });
 };
-

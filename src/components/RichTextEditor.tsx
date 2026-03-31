@@ -475,9 +475,7 @@ export default function RichTextEditor({
           },
           '& mark': {
             backgroundColor:
-              theme.palette.mode === 'dark'
-                ? alpha(theme.palette.warning.main, 0.35)
-                : alpha(theme.palette.warning.light, 0.5),
+              theme.palette.mode === 'dark' ? alpha(theme.palette.warning.main, 0.35) : alpha(theme.palette.warning.light, 0.5),
             borderRadius: 2,
             padding: '1px 4px'
           },
@@ -498,4 +496,3 @@ export default function RichTextEditor({
     </Box>
   );
 }
-

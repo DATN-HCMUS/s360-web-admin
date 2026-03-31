@@ -24,4 +24,3 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
 
   return <>{children}</>;
 }
-

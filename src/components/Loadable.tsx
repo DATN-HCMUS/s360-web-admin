@@ -12,4 +12,3 @@ export default function Loadable(Component) {
 
   return WrappedComponent;
 }
-

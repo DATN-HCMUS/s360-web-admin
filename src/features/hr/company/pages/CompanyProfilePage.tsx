@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box,
@@ -137,33 +138,30 @@ const CompanyProfilePage = () => {
     []
   );
 
-  const validateImageFile = useCallback(async (file: File, target: 'logo' | 'cover' | 'editor'): Promise<string | null> => {
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      return t('companyProfile.invalidImageType', 'Only JPG, JPEG, PNG, GIF, and WebP are allowed.');
-    }
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      return t('companyProfile.invalidImageSize', 'Image size must be smaller than 5MB.');
-    }
+  const validateImageFile = useCallback(
+    async (file: File, target: 'logo' | 'cover' | 'editor'): Promise<string | null> => {
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        return t('companyProfile.invalidImageType', 'Only JPG, JPEG, PNG, GIF, and WebP are allowed.');
+      }
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        return t('companyProfile.invalidImageSize', 'Image size must be smaller than 5MB.');
+      }
 
-    const { width, height } = await getImageDimensions(file);
+      const { width, height } = await getImageDimensions(file);
 
-    if (target === 'cover' && (width < MIN_COVER_WIDTH || height < MIN_COVER_HEIGHT)) {
-      return t(
-        'companyProfile.invalidCoverResolution',
-        'Cover image should be at least 1200x400 to avoid blur on large displays.'
-      );
-    }
+      if (target === 'cover' && (width < MIN_COVER_WIDTH || height < MIN_COVER_HEIGHT)) {
+        return t('companyProfile.invalidCoverResolution', 'Cover image should be at least 1200x400 to avoid blur on large displays.');
+      }
 
-    if (target === 'logo' && (width < MIN_LOGO_DIMENSION || height < MIN_LOGO_DIMENSION)) {
-      return t(
-        'companyProfile.invalidLogoResolution',
-        'Logo should be at least 256x256 for crisp rendering.'
-      );
-    }
+      if (target === 'logo' && (width < MIN_LOGO_DIMENSION || height < MIN_LOGO_DIMENSION)) {
+        return t('companyProfile.invalidLogoResolution', 'Logo should be at least 256x256 for crisp rendering.');
+      }
 
-    return null;
-  }, [getImageDimensions, t]);
+      return null;
+    },
+    [getImageDimensions, t]
+  );
 
   const uploadImageAndGetUrl = useCallback(
     async (file: File, target: 'logo' | 'cover' | 'editor', subfolder: string) => {
@@ -205,10 +203,11 @@ const CompanyProfilePage = () => {
 
         setSnackbar({
           open: true,
-          message: target === 'logo'
-            ? t('companyProfile.logoUploaded', 'Logo uploaded successfully.')
-            : t('companyProfile.coverUploaded', 'Cover image uploaded successfully.'),
-          severity: 'success',
+          message:
+            target === 'logo'
+              ? t('companyProfile.logoUploaded', 'Logo uploaded successfully.')
+              : t('companyProfile.coverUploaded', 'Cover image uploaded successfully.'),
+          severity: 'success'
         });
       } catch {
         // uploadImageAndGetUrl already handles snackbar error state.
@@ -845,4 +844,3 @@ const CompanyProfilePage = () => {
 };
 
 export default CompanyProfilePage;
-

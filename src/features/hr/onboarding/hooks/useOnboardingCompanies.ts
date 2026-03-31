@@ -10,4 +10,3 @@ export const useOnboardingCompanies = (search: string) => {
     placeholderData: (prev) => prev
   });
 };
-

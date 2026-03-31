@@ -16,4 +16,3 @@ export const useScholarshipDetailQuery = (id: string, options: UseScholarshipDet
     staleTime: 5 * 60 * 1000
   });
 };
-

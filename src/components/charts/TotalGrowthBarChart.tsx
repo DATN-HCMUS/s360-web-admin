@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 
@@ -108,4 +109,3 @@ export default function TotalGrowthBarChart({ isLoading }) {
 }
 
 TotalGrowthBarChart.propTypes = { isLoading: PropTypes.bool };
-

@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material';
 import type { HrJobDetail } from '../model/types';
 import JobInfoRow from './JobInfoRow';
+import JobPublishStatusBadge from './JobPublishStatusBadge';
 import { formatDate, formatLocation, formatSalary } from '../utils/formatters';
 
 const JOB_TYPE_LABELS: Record<string, string> = {
@@ -59,6 +60,13 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
           <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label="Mức lương" value={formatSalary(job)} />
           <Divider />
           <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label="Hạn nộp hồ sơ" value={formatDate(job.deadline)} />
+          <Divider />
+          <Box sx={{ py: 0.5 }}>
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+              Trạng thái công khai
+            </Typography>
+            <JobPublishStatusBadge publishDate={job.publishDate} size="small" />
+          </Box>
           {job.jobExperienceLevel && (
             <>
               <Divider />
@@ -174,13 +182,19 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
             </Box>
           </Stack>
           {job.company.description && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mb: 1.5, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-            >
-              {job.company.description}
-            </Typography>
+            <Box
+              sx={{
+                mb: 1.5,
+                fontSize: '0.875rem',
+                color: 'text.secondary',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                '& *': { margin: 0 }
+              }}
+              dangerouslySetInnerHTML={{ __html: job.company.description }}
+            />
           )}
           <Stack spacing={1}>
             {job.company.employeeCount && (
@@ -228,4 +242,3 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
     </Stack>
   );
 }
-

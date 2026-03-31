@@ -35,4 +35,3 @@ export const strengthIndicator = (input: string): number => {
   if (hasMixed(input)) strengths += 1;
   return strengths;
 };
-

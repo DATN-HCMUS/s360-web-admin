@@ -7,21 +7,13 @@ import {
   CheckCircle,
   ContentCopy,
   Delete,
-  DraftsOutlined,
   Edit,
   HourglassEmpty,
-  Block,
   LocationOn
 } from '@mui/icons-material';
 import type { HrJobDetail } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
-
-const STATUS_MAP: Record<string, { label: string; icon: React.ReactNode }> = {
-  active: { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 14 }} /> },
-  pending: { label: 'Chờ duyệt', icon: <HourglassEmpty sx={{ fontSize: 14 }} /> },
-  expired: { label: 'Hết hạn', icon: <Block sx={{ fontSize: 14 }} /> },
-  draft: { label: 'Nháp', icon: <DraftsOutlined sx={{ fontSize: 14 }} /> }
-};
+import { getPublishStatusState } from '../utils/publishDateUtils';
 
 interface JobDetailHeaderProps {
   job: HrJobDetail;
@@ -46,15 +38,14 @@ export default function JobDetailHeader({
 }: JobDetailHeaderProps) {
   const theme = useTheme();
 
-  const statusKey = job.isActive ? 'active' : 'draft';
-  const statusConfig = STATUS_MAP[statusKey] ?? STATUS_MAP['draft'];
   const statusStyleMap = {
-    active: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
-    pending: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
-    expired: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
-    draft: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
+    success: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
+    warning: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
+    error: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
+    text: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
   } as const;
-  const statusStyle = statusStyleMap[statusKey as keyof typeof statusStyleMap] ?? statusStyleMap.draft;
+  const publishStatus = getPublishStatusState(job.publishDate);
+  const statusStyle = statusStyleMap[publishStatus.color] ?? statusStyleMap.text;
 
   return (
     <>
@@ -89,8 +80,8 @@ export default function JobDetailHeader({
                 {job.title}
               </Typography>
               <Chip
-                icon={statusConfig.icon as React.ReactElement}
-                label={statusConfig.label}
+                icon={publishStatus.published ? <CheckCircle sx={{ fontSize: 14 }} /> : <HourglassEmpty sx={{ fontSize: 14 }} />}
+                label={publishStatus.label}
                 size="small"
                 sx={{
                   color: statusStyle.color,
@@ -178,4 +169,3 @@ export default function JobDetailHeader({
     </>
   );
 }
-

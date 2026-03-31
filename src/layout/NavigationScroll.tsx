@@ -16,4 +16,3 @@ export default function NavigationScroll({ children }) {
 }
 
 NavigationScroll.propTypes = { children: PropTypes.oneOfType([PropTypes.node, PropTypes.any]) };
-

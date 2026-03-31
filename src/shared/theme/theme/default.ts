@@ -80,4 +80,3 @@ const defaultColor = {
 };
 
 export default defaultColor;
-

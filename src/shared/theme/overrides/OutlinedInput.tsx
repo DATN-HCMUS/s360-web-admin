@@ -7,11 +7,7 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          background: outlinedFilled
-            ? isDark
-              ? 'rgba(255,255,255,0.04)'
-              : theme.vars.palette.background.paper
-            : 'transparent',
+          background: outlinedFilled ? (isDark ? 'rgba(255,255,255,0.04)' : theme.vars.palette.background.paper) : 'transparent',
           borderRadius: `${borderRadius}px`,
           minHeight: 40,
 
@@ -37,11 +33,7 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
           fontSize: '0.9375rem',
           fontWeight: 400,
           color: theme.vars.palette.text.primary,
-          background: outlinedFilled
-            ? isDark
-              ? 'rgba(255,255,255,0.04)'
-              : theme.vars.palette.background.paper
-            : 'transparent',
+          background: outlinedFilled ? (isDark ? 'rgba(255,255,255,0.04)' : theme.vars.palette.background.paper) : 'transparent',
           padding: '10px 14px',
           borderRadius: `${borderRadius}px`,
           '&::placeholder': {
@@ -67,4 +59,3 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
     }
   };
 }
-

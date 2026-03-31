@@ -7,4 +7,3 @@ export const mapApplicationStatusToUi = (status: string): HrScholarshipApplicati
 
   return status as HrScholarshipApplicationItem['status'];
 };
-

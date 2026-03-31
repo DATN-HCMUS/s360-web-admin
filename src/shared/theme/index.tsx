@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, ReactNode, useEffect } from 'react';
 
 // material-ui
@@ -78,7 +79,7 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
   // ── Merge style preset on top of base options ─────────────────────────────
   // To add a new theme: create src/themes/style-presets/mytheme.ts and register
   // it in src/themes/style-presets/index.ts — that's all.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   const preset = useMemo<Record<string, any>>(() => (stylePreset && STYLE_PRESETS[stylePreset]) ?? {}, [stylePreset]);
   const mergedOptions = useMemo(() => merge({}, themeOptions, preset), [themeOptions, preset]);
 
@@ -129,4 +130,3 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
     </StyledEngineProvider>
   );
 }
-

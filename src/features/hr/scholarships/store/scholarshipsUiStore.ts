@@ -36,4 +36,3 @@ export const useScholarshipsUiStore = create<ScholarshipsUiState>((set) => ({
   setAdvancedFilterOpen: (advancedFilterOpen) => set({ advancedFilterOpen }),
   resetFilters: () => set(defaultState)
 }));
-

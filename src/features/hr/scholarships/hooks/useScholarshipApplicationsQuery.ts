@@ -11,4 +11,3 @@ export const useScholarshipApplicationsQuery = (id: string, params: HrScholarshi
     staleTime: 60 * 1000
   });
 };
-

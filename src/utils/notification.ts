@@ -52,4 +52,3 @@ export const notifyWarning = (message: string, duration?: number) => {
 export const notifyInfo = (message: string, duration?: number) => {
   showNotification(message, 'info', duration);
 };
-

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 // material-ui
 import { styled, useTheme, alpha } from '@mui/material/styles';
@@ -96,4 +97,3 @@ export default function TotalIncomeDarkCard({ isLoading }) {
 }
 
 TotalIncomeDarkCard.propTypes = { isLoading: PropTypes.bool };
-

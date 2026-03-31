@@ -23,4 +23,3 @@ function createCustomShadow() {
 export default function CustomShadows(palette, mode) {
   return createCustomShadow();
 }
-

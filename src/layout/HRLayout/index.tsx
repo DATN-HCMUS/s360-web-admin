@@ -33,7 +33,6 @@ import {
   Tune,
   Work,
   School,
-  PeopleAlt,
   Event,
   VideoCall,
   RateReview
@@ -61,8 +60,7 @@ export default function HRLayout() {
       items: [
         { title: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
         { title: 'Việc làm', icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
-        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
-        { title: 'Ứng viên', icon: <PeopleAlt />, path: '/hr/candidates', color: '#10b981' }
+        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' }
       ]
     },
     {
@@ -504,4 +502,3 @@ export default function HRLayout() {
     </Box>
   );
 }
-

@@ -26,4 +26,3 @@ export function mapCompanyProfile(d: any): CompanyProfile {
     updatedAt: d.updated_at ?? d.updatedAt
   };
 }
-

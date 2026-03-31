@@ -1,6 +1,12 @@
 import apiClient from 'shared/api/client';
 import { mapCompanyProfile } from '../model/mappers';
-import type { CompanyJobIndustry, CompanyProfile, UpdateCompanyProfileDto, UploadImageResult, UploadCompanyImageParams } from '../model/types';
+import type {
+  CompanyJobIndustry,
+  CompanyProfile,
+  UpdateCompanyProfileDto,
+  UploadImageResult,
+  UploadCompanyImageParams
+} from '../model/types';
 
 export const companyApi = {
   getMyCompany: async (): Promise<CompanyProfile> => {
@@ -41,13 +47,10 @@ export const companyApi = {
   uploadCompanyImage: async ({ file, subfolder = 'companies' }: UploadCompanyImageParams): Promise<UploadImageResult> => {
     const formData = new FormData();
     formData.append('file', file);
-    const { data } = await apiClient.post(
-      `/admin/hr/upload/image?type=public&subfolder=${encodeURIComponent(subfolder)}`,
-      formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
-    );
+    const { data } = await apiClient.post(`/admin/hr/upload/image?type=public&subfolder=${encodeURIComponent(subfolder)}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
     const payload = (data?.data ?? data) as UploadImageResult;
     return payload;
   }
 };
-

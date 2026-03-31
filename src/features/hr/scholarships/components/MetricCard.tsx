@@ -38,4 +38,3 @@ const MetricCard = ({ icon, label, value, color, bgColor }: MetricCardProps) => 
 );
 
 export default MetricCard;
-

@@ -18,11 +18,13 @@ import {
   FormHelperText,
   type SelectChangeEvent
 } from '@mui/material';
+import { alpha, useTheme } from '@mui/material/styles';
 import { Close, ArrowBack, ArrowForward } from '@mui/icons-material';
 
 import { useJobFilterOptions } from 'features/hr/jobs';
 import { useAppSelector } from 'app/store/hooks';
 import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
+import { isoToDatetimeLocal, formatPublishDateForDisplay } from '../utils/publishDateUtils';
 import { useTranslation } from 'shared/hooks';
 
 // ==============================|| UTILS ||============================== //
@@ -60,6 +62,7 @@ export interface CreateJobFormData {
   applicationUrl: string;
   applicationEmail: string;
   deadline: string;
+  publishDate: string;
 }
 
 export const INITIAL_FORM_DATA: CreateJobFormData = {
@@ -80,7 +83,8 @@ export const INITIAL_FORM_DATA: CreateJobFormData = {
   applicationMethod: 'internal',
   applicationUrl: '',
   applicationEmail: '',
-  deadline: ''
+  deadline: '',
+  publishDate: ''
 };
 
 // ==============================|| CREATE JOB DIALOG ||============================== //
@@ -106,6 +110,7 @@ const CreateJobDialog = ({
   submitLabel,
   mode = 'dialog'
 }: CreateJobDialogProps) => {
+  const theme = useTheme();
   const { t } = useTranslation();
   const accessToken = useAppSelector((state) => state.adminAuth.accessToken);
   const [activeStep, setActiveStep] = useState(0);
@@ -161,7 +166,13 @@ const CreateJobDialog = ({
     if (!open) return;
     if (!initialData) return;
 
-    setFormData((prev) => ({ ...prev, ...initialData }));
+    // Convert publishDate from ISO format to datetime-local format
+    const dataToSet = { ...initialData };
+    if (initialData.publishDate) {
+      dataToSet.publishDate = isoToDatetimeLocal(initialData.publishDate);
+    }
+
+    setFormData((prev) => ({ ...prev, ...dataToSet }));
   }, [initialData, open]);
 
   const handleChange = (field: keyof CreateJobFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -443,6 +454,37 @@ const CreateJobDialog = ({
             />
           </Stack>
 
+          <TextField
+            label="Publish Date & Time (Optional)"
+            type="datetime-local"
+            value={formData.publishDate}
+            onChange={handleChange('publishDate')}
+            error={!!errors.publishDate}
+            helperText={errors.publishDate || 'Leave empty to publish immediately. Job will be hidden until the specified date and time.'}
+            fullWidth
+            size="small"
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: 1.5,
+              bgcolor: 'info.lighter',
+              border: '1px solid',
+              borderColor: 'info.light'
+            }}
+          >
+            <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: 'info.dark', mb: 0.75 }}>
+              💡 How Publish Date Works
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
+              • Job is <strong>created immediately</strong> in HR dashboard
+              <br />• Job <strong>remains hidden</strong> from students until publish date/time is reached
+              <br />• Leave empty to make job <strong>visible immediately</strong> on public job board
+            </Typography>
+          </Box>
+
           {formData.applicationMethod === 'external' && (
             <TextField
               label={t('createJob.applicationUrl')}
@@ -477,6 +519,28 @@ const CreateJobDialog = ({
           <Typography variant="subtitle1" fontWeight={600}>
             {t('createJob.reviewBeforeSubmit')}
           </Typography>
+
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: 1.5,
+              bgcolor: formData.publishDate ? alpha(theme.palette.info.main, 0.1) : alpha(theme.palette.success.main, 0.1),
+              border: '1px solid',
+              borderColor: formData.publishDate ? theme.palette.info.light : theme.palette.success.light
+            }}
+          >
+            {formData.publishDate ? (
+              <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
+                <strong>📅 Create & Schedule Job:</strong> Job will be created and saved to HR dashboard. It will remain hidden and only
+                visible on the public job board starting from the scheduled publish date.
+              </Typography>
+            ) : (
+              <Typography variant="caption" sx={{ color: 'success.dark', lineHeight: 1.6, display: 'block' }}>
+                <strong>✓ Publish Job Immediately:</strong> Job will be created and published to the public job board instantly for students
+                to see.
+              </Typography>
+            )}
+          </Box>
 
           <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
             <Stack spacing={1.5}>
@@ -527,6 +591,14 @@ const CreateJobDialog = ({
                   <Typography variant="body2">{formData.deadline}</Typography>
                 </Box>
               </Stack>
+              <Stack direction="row" spacing={4}>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Publish Date & Time
+                  </Typography>
+                  <Typography variant="body2">{formatPublishDateForDisplay(formData.publishDate)}</Typography>
+                </Box>
+              </Stack>
               <Box>
                 <Typography variant="caption" color="text.secondary">
                   {t('createJob.description')}
@@ -565,8 +637,8 @@ const CreateJobDialog = ({
           {t('createJob.next')}
         </Button>
       ) : (
-        <Button variant="contained" onClick={handleSubmit}>
-          {submitLabel || t('createJob.submit')}
+        <Button variant="contained" onClick={handleSubmit} color={formData.publishDate ? 'primary' : 'success'}>
+          {submitLabel || (formData.publishDate ? 'Create Job' : 'Publish Job')}
         </Button>
       )}
     </>
@@ -582,7 +654,9 @@ const CreateJobDialog = ({
           </IconButton>
         </Box>
         <Box sx={{ px: { xs: 2, md: 3 }, pt: 3 }}>{stepContent}</Box>
-        <Stack direction="row" alignItems="center" sx={{ px: { xs: 2, md: 3 }, pb: 2.5, pt: 2 }}>{footerActions}</Stack>
+        <Stack direction="row" alignItems="center" sx={{ px: { xs: 2, md: 3 }, pb: 2.5, pt: 2 }}>
+          {footerActions}
+        </Stack>
       </Paper>
     );
   }
@@ -603,4 +677,3 @@ const CreateJobDialog = ({
 };
 
 export default CreateJobDialog;
-

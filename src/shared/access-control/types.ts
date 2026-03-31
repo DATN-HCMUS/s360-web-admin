@@ -12,4 +12,3 @@ export interface RoleConfig {
   routePrefix: string;
   displayName: string;
 }
-

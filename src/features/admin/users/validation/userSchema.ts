@@ -13,4 +13,3 @@ export type UserInput = z.infer<typeof userSchema>;
 export const updateUserSchema = userSchema.partial();
 
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
-

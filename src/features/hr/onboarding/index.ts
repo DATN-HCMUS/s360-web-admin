@@ -7,4 +7,3 @@ export { OnboardingPage } from './pages';
 
 export { onboardingKeys } from './model/queryKeys';
 export type { OnboardingCompany, OnboardingStatus } from './model/types';
-

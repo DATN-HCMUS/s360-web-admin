@@ -33,4 +33,3 @@ const AuthenticationRoutes: RouteObject = {
 };
 
 export default AuthenticationRoutes;
-

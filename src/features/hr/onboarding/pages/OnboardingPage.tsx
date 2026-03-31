@@ -338,4 +338,3 @@ export default function OnboardingPage() {
     </Stack>
   );
 }
-

@@ -19,6 +19,7 @@ import {
 
 import type { HrJobListItem, HrJobStatus } from '../model/types';
 import { useTranslation } from 'shared/hooks';
+import { getPublishStatusState } from '../utils/publishDateUtils';
 
 // ==============================|| STATUS CONFIG ||============================== //
 
@@ -64,21 +65,14 @@ interface JobCardProps {
 const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  // Derive display status from isActive + deadline
-  const deriveStatus = (): HrJobStatus => {
-    if (!job.isActive) return 'draft';
-    if (new Date(job.deadline) < new Date()) return 'expired';
-    return 'active';
-  };
-  const statusKey = deriveStatus();
-  const statusConfig = STATUS_MAP[statusKey];
+  const publishStatus = getPublishStatusState(job.publishDate);
   const statusColorMap = {
     success: theme.palette.success.main,
     warning: theme.palette.warning.main,
     error: theme.palette.error.main,
     text: theme.palette.text.secondary
   } as const;
-  const statusColor = statusColorMap[statusConfig.semanticColor];
+  const statusColor = statusColorMap[publishStatus.color];
   const statusBgColor = alpha(statusColor, 0.14);
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -167,8 +161,8 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
             </Box>
             <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
               <Chip
-                icon={statusConfig.icon as React.ReactElement}
-                label={t(statusConfig.labelKey)}
+                icon={publishStatus.published ? <CheckCircle sx={{ fontSize: 16 }} /> : <HourglassEmpty sx={{ fontSize: 16 }} />}
+                label={publishStatus.label}
                 size="small"
                 sx={{
                   color: statusColor,
@@ -305,4 +299,3 @@ export const JobCardSkeleton = () => (
     </Stack>
   </Paper>
 );
-

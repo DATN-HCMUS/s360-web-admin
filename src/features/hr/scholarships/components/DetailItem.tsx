@@ -18,4 +18,3 @@ const DetailItem = ({ label, value }: DetailItemProps) => (
 );
 
 export default DetailItem;
-
