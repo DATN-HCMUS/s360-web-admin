@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 export const registerSchema = z
   .object({
-    fullName: z.string().min(2, 'Ho ten phai co it nhat 2 ky tu').max(100, 'Ho ten qua dai'),
-    email: z.string().email('Email khong hop le').min(1, 'Email la bat buoc'),
-    password: z.string().min(8, 'Mat khau phai co it nhat 8 ky tu').max(100, 'Mat khau qua dai'),
+    fullName: z.string().min(2, 'Họ tên phải có ít nhất 2 ký tự').max(100, 'Họ tên quá dài'),
+    email: z.string().email('Email không hợp lệ').min(1, 'Email là bắt buộc'),
+    password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự').max(100, 'Mật khẩu quá dài'),
     confirmPassword: z.string()
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Mat khau xac nhan khong khop',
+    message: 'Mật khẩu xác nhận không khớp',
     path: ['confirmPassword']
   });
 

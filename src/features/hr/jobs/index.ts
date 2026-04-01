@@ -13,15 +13,24 @@ export {
 export type {
   HrJob,
   HrJobDetail,
+  HrJobLifecycleStatus,
   HrJobListItem,
+  HrJobModerationLog,
+  HrJobModerationLogsResponse,
+  HrJobQuestionsResponse,
+  HrJobQuestionsUpsertInput,
   HrJobStatus,
   HrJobFilterParams,
+  HrJobStatusUpdate,
   HrJobStatusCounts,
   HrJobCreateInput,
   HrJobUpdateInput,
   FilterOption,
   FilterField,
   FilterOptionsResponseData,
+  HrScreeningQuestion,
+  HrScreeningQuestionOption,
+  HrScreeningQuestionType,
   JobCompanyDetail,
   JobLocationDetail,
   JobSalaryDetail,
@@ -38,12 +47,15 @@ export { useJobDetailQuery } from './hooks/useJobDetailQuery';
 export { useJobStatusCountsQuery } from './hooks/useJobStatusCountsQuery';
 export { useJobFilterOptionsQuery } from './hooks/useJobFilterOptionsQuery';
 export { useJobCandidatesQuery, useUpdateCandidateStatusMutation } from './hooks/useJobCandidates';
+export { useJobQuestionsQuery, useUpsertJobQuestionsMutation } from './hooks/useJobQuestions';
+export { useJobModerationLogsQuery } from './hooks/useJobModerationLogsQuery';
 export {
   useCreateJobMutation,
   useUpdateJobMutation,
   useDeleteJobMutation,
   useDuplicateJobMutation,
-  useUpdateJobStatusMutation
+  useUpdateJobStatusMutation,
+  usePublishJobNowMutation
 } from './hooks/useJobMutations';
 
 // Compatibility aliases for current pages/components.
@@ -57,3 +69,7 @@ export { useUpdateJobMutation as useUpdateJob } from './hooks/useJobMutations';
 export { useDeleteJobMutation as useDeleteJob } from './hooks/useJobMutations';
 export { useDuplicateJobMutation as useDuplicateJob } from './hooks/useJobMutations';
 export { useUpdateJobStatusMutation as useUpdateJobStatus } from './hooks/useJobMutations';
+export { usePublishJobNowMutation as usePublishJobNow } from './hooks/useJobMutations';
+export { useJobQuestionsQuery as useJobQuestions } from './hooks/useJobQuestions';
+export { useUpsertJobQuestionsMutation as useUpsertJobQuestions } from './hooks/useJobQuestions';
+export { useJobModerationLogsQuery as useJobModerationLogs } from './hooks/useJobModerationLogsQuery';

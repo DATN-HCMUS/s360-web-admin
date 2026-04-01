@@ -84,6 +84,20 @@ const CompanyProfilePage = () => {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
+  const verificationStatusLabel = company?.verificationStatus
+    ? company.verificationStatus.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+    : t('companyProfile.verificationUnknown', 'Unknown');
+
+  const verificationStatusColor = company?.verificationStatus === 'APPROVED'
+    ? 'success'
+    : company?.verificationStatus === 'PENDING_REVIEW'
+      ? 'warning'
+      : company?.verificationStatus === 'REJECTED'
+        ? 'error'
+        : company?.verificationStatus === 'NEED_RESUBMISSION'
+          ? 'warning'
+          : 'default';
+
   const [isEditing, setIsEditing] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'cover' | 'editor' | null>(null);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
@@ -92,6 +106,8 @@ const CompanyProfilePage = () => {
     message: '',
     severity: 'success'
   });
+
+  const legalDocs = (formData.legalDocs ?? {}) as Record<string, string>;
 
   // Populate form when data loaded
   useEffect(() => {
@@ -108,6 +124,8 @@ const CompanyProfilePage = () => {
         jobIndustryId: company.jobIndustry?.id || '',
         employeeCount: company.employeeCount || '',
         workingDays: company.workingDays || '',
+        primaryDomain: company.primaryDomain || '',
+        legalDocs: company.legalDocs || {},
         socialLinks: company.socialLinks || {}
       });
     }
@@ -243,6 +261,8 @@ const CompanyProfilePage = () => {
         jobIndustryId: company.jobIndustry?.id || '',
         employeeCount: company.employeeCount || '',
         workingDays: company.workingDays || '',
+        primaryDomain: company.primaryDomain || '',
+        legalDocs: company.legalDocs || {},
         socialLinks: company.socialLinks || {}
       });
     }
@@ -427,20 +447,28 @@ const CompanyProfilePage = () => {
                   {company.name}
                 </Typography>
               </Stack>
-              {company.jobIndustry && (
+              <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+                {company.jobIndustry && (
+                  <Chip
+                    label={company.jobIndustry.name}
+                    size="small"
+                    sx={{
+                      fontWeight: 600,
+                      bgcolor: alpha(theme.palette.primary.main, 0.1),
+                      color: 'primary.main',
+                      borderRadius: 2,
+                      height: 28
+                    }}
+                  />
+                )}
                 <Chip
-                  label={company.jobIndustry.name}
+                  label={verificationStatusLabel}
                   size="small"
-                  sx={{
-                    mt: 1,
-                    fontWeight: 600,
-                    bgcolor: alpha(theme.palette.primary.main, 0.1),
-                    color: 'primary.main',
-                    borderRadius: 2,
-                    height: 28
-                  }}
+                  color={verificationStatusColor}
+                  variant="outlined"
+                  sx={{ fontWeight: 600, borderRadius: 2, height: 28 }}
                 />
-              )}
+              </Stack>
             </Box>
 
             {/* Action Buttons */}
@@ -791,6 +819,13 @@ const CompanyProfilePage = () => {
                   </FormControl>
                   <TextField
                     fullWidth
+                    label={t('companyProfile.primaryDomain', 'Primary email domain')}
+                    value={formData.primaryDomain || ''}
+                    onChange={(e) => handleFieldChange('primaryDomain', e.target.value)}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                  />
+                  <TextField
+                    fullWidth
                     label={t('companyProfile.workingDays')}
                     value={formData.workingDays || ''}
                     onChange={(e) => handleFieldChange('workingDays', e.target.value)}
@@ -807,6 +842,16 @@ const CompanyProfilePage = () => {
                     value={company.jobIndustry?.name}
                   />
                   <InfoRow
+                    icon={<VerifiedIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.verificationStatus', 'Verification status')}
+                    value={verificationStatusLabel}
+                  />
+                  <InfoRow
+                    icon={<LinkIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.primaryDomain', 'Primary email domain')}
+                    value={company.primaryDomain}
+                  />
+                  <InfoRow
                     icon={<PeopleIcon sx={{ fontSize: 20 }} />}
                     label={t('companyProfile.companySize')}
                     value={company.employeeCount ? `${company.employeeCount} ${t('companyProfile.employees')}` : null}
@@ -815,6 +860,55 @@ const CompanyProfilePage = () => {
                     icon={<CalendarIcon sx={{ fontSize: 20 }} />}
                     label={t('companyProfile.workingDays')}
                     value={company.workingDays}
+                  />
+                </Stack>
+              )}
+            </SectionCard>
+
+            <SectionCard
+              icon={<DescriptionIcon fontSize="small" />}
+              title={t('companyProfile.legalDocs', 'Legal documents')}
+              subtitle={t('companyProfile.legalDocsDesc', 'Provide business license and tax code for verification.')}
+            >
+              {isEditing ? (
+                <Stack spacing={2.5}>
+                  <TextField
+                    fullWidth
+                    label={t('companyProfile.taxCode', 'Tax code')}
+                    value={legalDocs.tax_code || ''}
+                    onChange={(e) =>
+                      handleFieldChange('legalDocs', {
+                        ...legalDocs,
+                        tax_code: e.target.value
+                      })
+                    }
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                  />
+                  <TextField
+                    fullWidth
+                    label={t('companyProfile.businessLicense', 'Business license URL')}
+                    value={legalDocs.business_license_url || ''}
+                    onChange={(e) =>
+                      handleFieldChange('legalDocs', {
+                        ...legalDocs,
+                        business_license_url: e.target.value
+                      })
+                    }
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+                  />
+                </Stack>
+              ) : (
+                <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
+                  <InfoRow
+                    icon={<DescriptionIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.taxCode', 'Tax code')}
+                    value={(company.legalDocs as Record<string, string> | undefined)?.tax_code}
+                  />
+                  <InfoRow
+                    icon={<LinkIcon sx={{ fontSize: 20 }} />}
+                    label={t('companyProfile.businessLicense', 'Business license URL')}
+                    value={(company.legalDocs as Record<string, string> | undefined)?.business_license_url}
+                    link
                   />
                 </Stack>
               )}

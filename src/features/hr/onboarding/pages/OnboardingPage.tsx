@@ -8,153 +8,152 @@ import {
   Typography,
   Stack,
   TextField,
-  InputAdornment,
-  Avatar,
   Chip,
   Button,
   Skeleton,
   Alert,
   CircularProgress,
   Divider,
-  Tooltip
+  MenuItem
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  BusinessRounded,
-  SearchRounded,
-  CheckCircleRounded,
-  VerifiedRounded,
-  PeopleAltOutlined,
-  WorkOutline,
-  ArrowForwardRounded
-} from '@mui/icons-material';
+import { BusinessRounded, ArrowForwardRounded } from '@mui/icons-material';
 import type { AxiosError } from 'axios';
-import { useOnboardingCompanies, useLinkCompany, useOnboardingStatus } from '../index';
+import {
+  useOnboardingStatus,
+  useCreateCompany,
+  useSubmitCompanyReview,
+  useReviewHistory
+} from '../index';
 import { notifySuccess, notifyError } from 'utils/notification';
 import { useAppSelector } from 'app/store/hooks';
 import { getRoleDashboardRoute } from 'shared/access-control/rbac/routeAccess';
-import type { OnboardingCompany } from '../index';
-
-function useDebounce<T>(value: T, delay = 400): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
-
-interface CompanyCardProps {
-  company: OnboardingCompany;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-function CompanyCard({ company, selected, onSelect }: CompanyCardProps) {
-  const { organization, jobIndustry, employeeCount, isVerified } = company;
-
-  return (
-    <Card
-      elevation={0}
-      onClick={onSelect}
-      sx={(theme) => ({
-        p: 2,
-        border: '2px solid',
-        borderColor: selected ? 'primary.main' : 'divider',
-        borderRadius: 2.5,
-        cursor: 'pointer',
-        transition: 'all 0.15s ease',
-        bgcolor: selected ? alpha(theme.palette.primary.main, 0.05) : 'background.paper',
-        '&:hover': {
-          borderColor: 'primary.main',
-          bgcolor: alpha(theme.palette.primary.main, 0.04)
-        }
-      })}
-    >
-      <Stack direction="row" spacing={1.5} alignItems="flex-start">
-        <Avatar
-          src={organization.logoUrl ?? undefined}
-          variant="rounded"
-          sx={{
-            width: 48,
-            height: 48,
-            bgcolor: 'background.default',
-            border: '1px solid',
-            borderColor: 'divider'
-          }}
-        >
-          <BusinessRounded sx={{ color: 'text.disabled', fontSize: 24 }} />
-        </Avatar>
-
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack direction="row" alignItems="center" spacing={0.75}>
-            <Typography variant="subtitle2" fontWeight={700} noWrap>
-              {organization.name}
-            </Typography>
-            {isVerified && (
-              <Tooltip title="Verified">
-                <VerifiedRounded sx={{ fontSize: 16, color: 'primary.main', flexShrink: 0 }} />
-              </Tooltip>
-            )}
-          </Stack>
-
-          <Stack direction="row" spacing={1.5} sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
-            {jobIndustry && (
-              <Stack direction="row" alignItems="center" spacing={0.5}>
-                <WorkOutline sx={{ fontSize: 13, color: 'text.disabled' }} />
-                <Typography variant="caption" color="text.secondary" noWrap>
-                  {jobIndustry.name}
-                </Typography>
-              </Stack>
-            )}
-            {employeeCount && (
-              <Stack direction="row" alignItems="center" spacing={0.5}>
-                <PeopleAltOutlined sx={{ fontSize: 13, color: 'text.disabled' }} />
-                <Typography variant="caption" color="text.secondary">
-                  {employeeCount}
-                </Typography>
-              </Stack>
-            )}
-          </Stack>
-
-          {organization.address && (
-            <Typography variant="caption" color="text.disabled" noWrap display="block" sx={{ mt: 0.25 }}>
-              {organization.address}
-            </Typography>
-          )}
-        </Box>
-
-        {selected && <CheckCircleRounded sx={{ color: 'primary.main', fontSize: 22, flexShrink: 0, mt: 0.25 }} />}
-      </Stack>
-    </Card>
-  );
-}
+import { useJobIndustriesQuery } from 'features/hr/company';
+import type { CreateOnboardingCompanyInput } from '../index';
 
 export default function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const role = useAppSelector((state) => state.adminAuth.role);
 
-  const [search, setSearch] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const debouncedSearch = useDebounce(search, 400);
+  const [createForm, setCreateForm] = useState<CreateOnboardingCompanyInput>({
+    name: '',
+    jobIndustryId: '',
+    contactEmail: '',
+    contactPhone: '',
+    websiteUrl: '',
+    address: '',
+    taxCode: '',
+    businessLicenseUrl: ''
+  });
+  const [reviewReason, setReviewReason] = useState('');
+
+  const { data: industries = [] } = useJobIndustriesQuery();
 
   const { data: onboardingStatus, isLoading: isCheckingStatus } = useOnboardingStatus();
+  const portalStatus = onboardingStatus?.portalStatus?.toLowerCase() ?? null;
+  const companyStatus = onboardingStatus?.companyStatus?.toLowerCase() ?? null;
+  const isApproved = onboardingStatus?.isLinked && portalStatus === 'active' && companyStatus === 'approved';
+
   useEffect(() => {
-    if (onboardingStatus?.isLinked) {
+    if (isApproved) {
       navigate(getRoleDashboardRoute(role ?? 'HR'), { replace: true });
     }
-  }, [onboardingStatus, navigate, role]);
+  }, [isApproved, navigate, role]);
 
-  const { data: companies = [], isLoading, isError } = useOnboardingCompanies(debouncedSearch);
-  const linkMutation = useLinkCompany();
+  const reviewHistoryQuery = useReviewHistory(Boolean(onboardingStatus?.isLinked));
+  const reviewHistory = reviewHistoryQuery.data ?? [];
 
-  const handleConfirm = () => {
-    if (!selectedId) return;
-    linkMutation.mutate(selectedId, {
+  const createMutation = useCreateCompany();
+  const submitReviewMutation = useSubmitCompanyReview();
+
+  const canSubmitReview =
+    onboardingStatus?.isLinked &&
+    portalStatus === 'onboarding_only' &&
+    (companyStatus === 'unverified' || companyStatus === 'need_resubmission');
+
+  const formatStatus = (value?: string | null) =>
+    value ? value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : 'Unknown';
+
+  const getCompanyStatusColor = (value?: string | null) => {
+    if (value === 'approved') return 'success';
+    if (value === 'pending_review') return 'warning';
+    if (value === 'rejected') return 'error';
+    if (value === 'need_resubmission') return 'warning';
+    return 'default';
+  };
+
+  const getPortalStatusColor = (value?: string | null) => {
+    if (value === 'active') return 'success';
+    if (value === 'onboarding_only') return 'warning';
+    if (value === 'suspended') return 'error';
+    return 'default';
+  };
+
+  const statusMessage = (() => {
+    if (portalStatus === 'pending_approval') {
+      return t('onboarding.status.pendingApproval', 'Your account is waiting for company owner approval.');
+    }
+    if (!companyStatus) return t('onboarding.status.unknown', 'Your company status is not available yet.');
+    if (companyStatus === 'unverified') return t('onboarding.status.unverified', 'Complete your company profile and submit for review.');
+    if (companyStatus === 'pending_review') return t('onboarding.status.pending', 'Your company is under review.');
+    if (companyStatus === 'approved') return t('onboarding.status.approved', 'Your company has been approved.');
+    if (companyStatus === 'need_resubmission') return t('onboarding.status.resubmit', 'Please update your profile and resubmit for review.');
+    if (companyStatus === 'rejected') return t('onboarding.status.rejected', 'Your company was rejected. Please contact support.');
+    return t('onboarding.status.unknown', 'Your company status is not available yet.');
+  })();
+
+  const statusSeverity =
+    portalStatus === 'pending_approval'
+      ? 'warning'
+      : companyStatus === 'rejected'
+        ? 'error'
+        : companyStatus === 'need_resubmission'
+          ? 'warning'
+          : companyStatus === 'pending_review'
+            ? 'info'
+            : companyStatus === 'approved'
+              ? 'success'
+              : 'info';
+
+  const handleCreateField = (field: keyof CreateOnboardingCompanyInput, value: string) => {
+    setCreateForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleCreateCompany = () => {
+    if (!createForm.name.trim() || !createForm.jobIndustryId) {
+      notifyError(t('onboarding.createRequired', 'Please enter company name and industry.'));
+      return;
+    }
+
+    const payload: CreateOnboardingCompanyInput = {
+      name: createForm.name.trim(),
+      jobIndustryId: createForm.jobIndustryId,
+      contactEmail: createForm.contactEmail?.trim() || undefined,
+      contactPhone: createForm.contactPhone?.trim() || undefined,
+      websiteUrl: createForm.websiteUrl?.trim() || undefined,
+      address: createForm.address?.trim() || undefined,
+      taxCode: createForm.taxCode?.trim() || undefined,
+      businessLicenseUrl: createForm.businessLicenseUrl?.trim() || undefined
+    };
+
+    createMutation.mutate(payload, {
       onSuccess: () => {
-        notifySuccess(t('onboarding.notify.success'));
-        navigate(getRoleDashboardRoute(role ?? 'HR'));
+        notifySuccess(t('onboarding.createSuccess', 'Company created. Complete your profile and submit for review.'));
+      },
+      onError: (err: unknown) => {
+        const axiosErr = err as AxiosError<{ message?: string }>;
+        const msg = axiosErr?.response?.data?.message ?? axiosErr?.message ?? t('onboarding.notify.error');
+        notifyError(msg);
+      }
+    });
+  };
+
+  const handleSubmitReview = () => {
+    submitReviewMutation.mutate(reviewReason.trim() || undefined, {
+      onSuccess: () => {
+        notifySuccess(t('onboarding.submitSuccess', 'Submitted for review. We will notify you soon.'));
+        setReviewReason('');
       },
       onError: (err: unknown) => {
         const axiosErr = err as AxiosError<{ message?: string }>;
@@ -247,87 +246,206 @@ export default function OnboardingPage() {
             </Stack>
           </Paper>
 
-          <Stack sx={{ p: 3 }}>
-            <TextField
-              fullWidth
-              placeholder={t('onboarding.searchPlaceholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              size="small"
-              sx={{ mb: 2 }}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRounded sx={{ color: 'text.secondary', fontSize: 20 }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: isLoading ? (
-                    <InputAdornment position="end">
-                      <CircularProgress size={16} />
-                    </InputAdornment>
-                  ) : null
-                }
-              }}
-            />
-
-            <Box sx={{ maxHeight: 380, overflowY: 'auto', pr: 0.5 }}>
-              {isError && (
-                <Alert severity="error" sx={{ borderRadius: 2 }}>
-                  {t('onboarding.loadError')}
+          <Stack sx={{ p: 3 }} spacing={2.5}>
+            {onboardingStatus?.isLinked ? (
+              <>
+                <Alert severity={statusSeverity} sx={{ borderRadius: 2 }}>
+                  {statusMessage}
                 </Alert>
-              )}
 
-              {isLoading && !companies.length ? (
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  <Chip
+                    label={`Portal: ${formatStatus(portalStatus)}`}
+                    color={getPortalStatusColor(portalStatus)}
+                    variant="outlined"
+                  />
+                  <Chip
+                    label={`Company: ${formatStatus(companyStatus)}`}
+                    color={getCompanyStatusColor(companyStatus)}
+                    variant="outlined"
+                  />
+                </Stack>
+
                 <Stack spacing={1.5}>
-                  {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} variant="rounded" height={80} sx={{ borderRadius: 2.5 }} />
-                  ))}
+                  <TextField
+                    fullWidth
+                    label={t('onboarding.reviewReason', 'Review note (optional)')}
+                    value={reviewReason}
+                    onChange={(e) => setReviewReason(e.target.value)}
+                    multiline
+                    rows={2}
+                  />
+
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+                    {portalStatus === 'onboarding_only' && (
+                      <Button variant="outlined" onClick={() => navigate('/hr/company')}>
+                        {t('onboarding.openProfile', 'Open company profile')}
+                      </Button>
+                    )}
+                    <Button
+                      variant="contained"
+                      disabled={!canSubmitReview || submitReviewMutation.isPending}
+                      endIcon={
+                        submitReviewMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />
+                      }
+                      onClick={handleSubmitReview}
+                    >
+                      {submitReviewMutation.isPending
+                        ? t('onboarding.submitting', 'Submitting')
+                        : t('onboarding.submit', 'Submit for review')}
+                    </Button>
+                  </Stack>
                 </Stack>
-              ) : companies.length === 0 ? (
-                <Stack alignItems="center" sx={{ py: 5 }}>
-                  <BusinessRounded sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
-                  <Typography variant="body2" color="text.secondary">
-                    {t('onboarding.noResults')}
-                  </Typography>
-                </Stack>
-              ) : (
+
+                <Divider />
+
                 <Stack spacing={1.25}>
-                  {companies.map((company) => (
-                    <CompanyCard
-                      key={company.id}
-                      company={company}
-                      selected={selectedId === company.id}
-                      onSelect={() => setSelectedId(company.id)}
-                    />
-                  ))}
+                  <Typography variant="subtitle2" fontWeight={700}>
+                    {t('onboarding.reviewHistory', 'Review history')}
+                  </Typography>
+                  {reviewHistoryQuery.isLoading ? (
+                    <Skeleton variant="rounded" height={72} sx={{ borderRadius: 2 }} />
+                  ) : reviewHistory.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                      {t('onboarding.noHistory', 'No review updates yet.')}
+                    </Typography>
+                  ) : (
+                    <Stack spacing={1}>
+                      {reviewHistory.slice(0, 5).map((log) => (
+                        <Stack key={log.id} spacing={0.5} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'background.default' }}>
+                          <Typography variant="body2" fontWeight={600}>
+                            {formatStatus(log.fromStatus)} → {formatStatus(log.toStatus)}
+                          </Typography>
+                          {log.reason && (
+                            <Typography variant="caption" color="text.secondary">
+                              {log.reason}
+                            </Typography>
+                          )}
+                          <Typography variant="caption" color="text.disabled">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </Typography>
+                        </Stack>
+                      ))}
+                    </Stack>
+                  )}
                 </Stack>
-              )}
-            </Box>
-
-            <Divider sx={{ my: 2.5 }} />
-
-            {selectedId && (
-              <Alert severity="info" icon={<CheckCircleRounded fontSize="small" />} sx={{ mb: 2, borderRadius: 2, py: 0.5 }}>
-                <Typography variant="caption">
-                  {t('onboarding.selectedInfo', {
-                    name: companies.find((c) => c.id === selectedId)?.organization.name ?? ''
-                  })}
-                </Typography>
-              </Alert>
+              </>
+            ) : (
+              <>
+                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                  {t(
+                    'onboarding.noLinkFlow',
+                    'Register with your company email and create a company profile below. Public email domains require admin provisioning.'
+                  )}
+                </Alert>
+              </>
             )}
-
-            <Button
-              variant="contained"
-              fullWidth
-              disabled={!selectedId || linkMutation.isPending}
-              endIcon={linkMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />}
-              onClick={handleConfirm}
-            >
-              {linkMutation.isPending ? t('onboarding.linking') : t('onboarding.confirm')}
-            </Button>
           </Stack>
         </Card>
+
+        {!onboardingStatus?.isLinked && (
+          <Card elevation={2} sx={{ mt: 3, overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Paper
+              square
+              elevation={0}
+              sx={(theme) => ({
+                background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.primary.main} 100%)`,
+                py: 2.5,
+                px: 3,
+                color: 'common.white'
+              })}
+            >
+              <Typography variant="subtitle1" fontWeight={700}>
+                {t('onboarding.createTitle', 'Create a new company')}
+              </Typography>
+              <Typography variant="caption" sx={{ color: alpha('#fff', 0.8) }}>
+                {t('onboarding.createSubtitle', 'If your company is new, provide the basics to get started.')}
+              </Typography>
+            </Paper>
+
+            <Stack sx={{ p: 3 }} spacing={2}>
+              <TextField
+                label={t('onboarding.companyName', 'Company name')}
+                value={createForm.name}
+                onChange={(e) => handleCreateField('name', e.target.value)}
+                fullWidth
+                required
+              />
+
+              <TextField
+                select
+                label={t('onboarding.jobIndustry', 'Job industry')}
+                value={createForm.jobIndustryId}
+                onChange={(e) => handleCreateField('jobIndustryId', e.target.value)}
+                fullWidth
+                required
+              >
+                {industries.map((industry) => (
+                  <MenuItem key={industry.id} value={industry.id}>
+                    {industry.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                label={t('onboarding.contactEmail', 'Contact email')}
+                value={createForm.contactEmail ?? ''}
+                onChange={(e) => handleCreateField('contactEmail', e.target.value)}
+                fullWidth
+              />
+
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <TextField
+                  label={t('onboarding.contactPhone', 'Contact phone')}
+                  value={createForm.contactPhone ?? ''}
+                  onChange={(e) => handleCreateField('contactPhone', e.target.value)}
+                  fullWidth
+                />
+                <TextField
+                  label={t('onboarding.website', 'Website')}
+                  value={createForm.websiteUrl ?? ''}
+                  onChange={(e) => handleCreateField('websiteUrl', e.target.value)}
+                  fullWidth
+                />
+              </Stack>
+
+              <TextField
+                label={t('onboarding.address', 'Address')}
+                value={createForm.address ?? ''}
+                onChange={(e) => handleCreateField('address', e.target.value)}
+                fullWidth
+              />
+
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <TextField
+                  label={t('onboarding.taxCode', 'Tax code')}
+                  value={createForm.taxCode ?? ''}
+                  onChange={(e) => handleCreateField('taxCode', e.target.value)}
+                  fullWidth
+                  helperText={t('onboarding.taxCodeHelp', 'Required before submitting for review.')}
+                />
+                <TextField
+                  label={t('onboarding.businessLicense', 'Business license URL')}
+                  value={createForm.businessLicenseUrl ?? ''}
+                  onChange={(e) => handleCreateField('businessLicenseUrl', e.target.value)}
+                  fullWidth
+                  helperText={t('onboarding.businessLicenseHelp', 'Required before submitting for review.')}
+                />
+              </Stack>
+
+              <Button
+                variant="contained"
+                disabled={createMutation.isPending}
+                endIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />}
+                onClick={handleCreateCompany}
+              >
+                {createMutation.isPending
+                  ? t('onboarding.creating', 'Creating')
+                  : t('onboarding.createAction', 'Create company')}
+              </Button>
+            </Stack>
+          </Card>
+        )}
 
         <Stack alignItems="center" sx={{ mt: 3 }}>
           <Typography variant="caption" color="text.disabled">

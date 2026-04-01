@@ -8,15 +8,19 @@ import type {
   HrJobDetail,
   HrJobFilterParams,
   HrJobListItem,
+  HrJobModerationLogsResponse,
+  HrJobQuestionsResponse,
+  HrJobQuestionsUpsertInput,
   HrJobStatus,
   HrJobStatusCounts,
+  HrJobStatusUpdate,
   HrJobUpdateInput,
   GetCandidatesParams,
   CandidatesResponse,
   CandidateItem,
   CandidateStatus
 } from '../model/types';
-import { mapCandidateItem, mapCandidatesResponse } from '../model/mappers';
+import { mapCandidateItem, mapCandidatesResponse, mapJobQuestionsResponse, mapModerationLogsResponse } from '../model/mappers';
 
 const HR_JOBS_BASE = '/admin/hr/jobs';
 const HR_JOBS_MAX_LIMIT = 50;
@@ -90,6 +94,7 @@ const mapJobSkill = (raw: AnyRecord): HrJobListItem['skills'][number] => ({
 const mapJobCommon = (raw: AnyRecord) => ({
   id: asString(raw.id ?? raw._id),
   title: asString(raw.title),
+  status: asString(raw.status) as HrJobListItem['status'],
   company: mapJobCompany((raw.company ?? {}) as AnyRecord),
   jobType: asString(raw.jobType ?? raw.job_type),
   location: mapJobLocation((raw.location ?? {}) as AnyRecord),
@@ -176,9 +181,29 @@ export const hrJobsApi = {
     return mapJobPayload<HrJob>(data.data as AnyRecord);
   },
 
-  updateStatus: async ({ id, status }: { id: string; status: HrJobStatus }): Promise<HrJob> => {
-    const { data } = await apiClient.patch<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/status`, { status });
+  updateStatus: async ({ id, status, reason }: { id: string; status: HrJobStatusUpdate; reason?: string }): Promise<HrJob> => {
+    const { data } = await apiClient.patch<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/status`, { status, reason });
     return data.data;
+  },
+
+  publishNow: async (id: string): Promise<HrJob> => {
+    const { data } = await apiClient.post<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/publish-now`);
+    return mapJobPayload<HrJob>(data.data as AnyRecord);
+  },
+
+  getQuestions: async (jobId: string): Promise<HrJobQuestionsResponse> => {
+    const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/questions`);
+    return mapJobQuestionsResponse((data as any).data ?? {}, jobId);
+  },
+
+  upsertQuestions: async ({ jobId, payload }: { jobId: string; payload: HrJobQuestionsUpsertInput }): Promise<HrJobQuestionsResponse> => {
+    const { data } = await apiClient.put<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/questions`, payload);
+    return mapJobQuestionsResponse((data as any).data ?? {}, jobId);
+  },
+
+  getModerationLogs: async (jobId: string): Promise<HrJobModerationLogsResponse> => {
+    const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/moderation-logs`);
+    return mapModerationLogsResponse((data as any).data ?? {}, jobId);
   },
 
   getCandidates: async (jobId: string, params?: GetCandidatesParams): Promise<{ data: CandidatesResponse; meta: any }> => {

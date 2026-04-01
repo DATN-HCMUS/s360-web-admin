@@ -35,7 +35,9 @@ import {
   School,
   Event,
   VideoCall,
-  RateReview
+  RateReview,
+  Business,
+  Group
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
@@ -70,6 +72,14 @@ export default function HRLayout() {
         { title: 'Sự kiện', icon: <Event />, path: '/hr/events', color: '#ec4899' },
         { title: 'Phỏng vấn', icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
         { title: 'Đánh giá', icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
+      ]
+    },
+    {
+      id: 'management',
+      title: 'Quản trị',
+      items: [
+        { title: 'Hồ sơ công ty', icon: <Business />, path: '/hr/company', color: '#22c55e' },
+        { title: 'Thành viên', icon: <Group />, path: '/hr/team', color: '#06b6d4' }
       ]
     }
   ];

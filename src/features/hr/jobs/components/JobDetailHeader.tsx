@@ -9,7 +9,9 @@ import {
   Delete,
   Edit,
   HourglassEmpty,
-  LocationOn
+  LocationOn,
+  Publish,
+  SyncAlt
 } from '@mui/icons-material';
 import type { HrJobDetail } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
@@ -22,8 +24,16 @@ interface JobDetailHeaderProps {
   onEdit: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  onOpenLifecycleDialog: () => void;
+  onPublishNow?: () => void;
   isDuplicating: boolean;
   isDeleting: boolean;
+  isUpdatingStatus: boolean;
+  isPublishingNow?: boolean;
+  canUpdateLifecycle: boolean;
+  canPublishNow?: boolean;
+  lifecycleStatusLabel: string;
+  lifecycleStatusColor: 'default' | 'success' | 'warning' | 'error';
 }
 
 export default function JobDetailHeader({
@@ -33,8 +43,16 @@ export default function JobDetailHeader({
   onEdit,
   onDuplicate,
   onDelete,
+  onOpenLifecycleDialog,
+  onPublishNow,
   isDuplicating,
-  isDeleting
+  isDeleting,
+  isUpdatingStatus,
+  isPublishingNow = false,
+  canUpdateLifecycle,
+  canPublishNow = false,
+  lifecycleStatusLabel,
+  lifecycleStatusColor
 }: JobDetailHeaderProps) {
   const theme = useTheme();
 
@@ -91,6 +109,7 @@ export default function JobDetailHeader({
                   '& .MuiChip-icon': { color: statusStyle.color }
                 }}
               />
+              <Chip label={`Trạng thái: ${lifecycleStatusLabel}`} size="small" color={lifecycleStatusColor} variant="outlined" />
             </Stack>
             <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
               {job.company?.name}
@@ -136,6 +155,24 @@ export default function JobDetailHeader({
           </Box>
 
           <Stack direction="row" spacing={1} flexShrink={0} flexWrap="wrap">
+            <Button
+              variant="outlined"
+              startIcon={<Publish />}
+              onClick={onPublishNow}
+              disabled={!canPublishNow || isPublishingNow}
+              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+            >
+              {isPublishingNow ? 'Đang publish...' : 'Publish ngay'}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<SyncAlt />}
+              onClick={onOpenLifecycleDialog}
+              disabled={isUpdatingStatus || !canUpdateLifecycle}
+              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+            >
+              {isUpdatingStatus ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
+            </Button>
             <Button
               variant="outlined"
               startIcon={<Edit />}

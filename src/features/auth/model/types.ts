@@ -9,6 +9,11 @@ export interface AuthRegisterRequest {
   full_name: string;
 }
 
+export interface AcceptInviteRequest {
+  token: string;
+  password: string;
+}
+
 export interface AuthTokenResponse {
   access_token: string;
   refresh_token: string;

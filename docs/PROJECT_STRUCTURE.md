@@ -1,229 +1,151 @@
 # Project Structure
 
-## Folder Structure
+## Source of Truth
 
-```
+- This document follows the architecture rules in `architecture.md`.
+- If there is a conflict, `architecture.md` is the authoritative reference.
+
+## Current Folder Structure
+
+```text
 src/
-├── assets/              # Static assets (images, SCSS styles)
-├── components/          # Reusable UI components
-│   ├── cards/           # MainCard, SubCard, income cards, skeletons
-│   ├── charts/          # Dashboard chart cards (EarningCard, TotalGrowthBarChart, etc.)
-│   ├── extended/        # AnimateButton, Avatar, Transitions, AppBar, Accordion
-│   ├── third-party/     # SimpleBar
-│   ├── ErrorBoundary.tsx
-│   ├── Loadable.tsx
-│   ├── Loader.tsx
-│   ├── Logo.tsx
-│   ├── DarkModeToggle.tsx
-│   └── Surface.tsx
-├── config/              # App-wide configuration
-│   ├── constants.ts     # gridSpacing and other shared constants
-│   ├── roles.ts         # Role definitions and default permissions
-│   └── ConfigContext.tsx # Theme/config React context
-├── hoc/                 # Higher Order Components
-│   ├── withRole.tsx     # Role-based component guard
-│   ├── withPermission.tsx # Permission-based component guard
-│   ├── ProtectedRoute.tsx
-│   └── index.ts
-├── hooks/               # Custom React hooks
-│   ├── useAuth.ts
-│   ├── useConfig.ts
-│   ├── useLocalStorage.ts
-│   ├── useMenuCollapse.ts
-│   ├── usePermissions.ts
-│   ├── useScriptRef.ts
-│   └── useTranslation.ts
-├── i18n/                # Internationalization
-│   ├── index.ts
-│   └── locales/         # en.json, vi.json
-├── layout/              # Role-specific layout shells
-│   ├── AdminLayout/     # Full admin dashboard layout
-│   ├── ManagerLayout/   # Manager layout
-│   ├── ModLayout/       # Moderator 3-pane layout
-│   ├── MinimalLayout/   # Auth pages layout
-│   ├── Customization/   # Theme customization panel (hidden by default)
-│   └── NavigationScroll.tsx
-├── pages/               # Route-level page components
-│   ├── admin/           # Dashboard, PermissionDemo
-│   ├── auth/            # Login
-│   ├── manager/         # Dashboard, Team, Analytics
-│   └── mod/             # Dashboard, Queue
-├── redux/               # Redux Toolkit state
-│   ├── store.ts
-│   ├── hooks.ts         # Typed useAppDispatch, useAppSelector
-│   └── slices/          # authSlice, uiSlice
-├── routes/              # React Router configuration
-│   ├── index.tsx
-│   ├── AuthenticationRoutes.tsx
-│   ├── RoleBasedRoutes.tsx
-│   └── ErrorBoundary.tsx
-├── services/            # API layer
-│   ├── api.ts           # Axios instance with interceptors
-│   ├── authService.ts
-│   ├── mockAuth.ts      # Mock credentials for development
-│   ├── menu.ts          # SWR-based drawer state
-│   ├── queryClient.ts
-│   └── userService.ts
-├── themes/              # MUI theme configuration
-│   ├── index.tsx        # ThemeCustomization provider
-│   ├── palette.tsx
-│   ├── typography.tsx
-│   ├── custom-shadows.tsx
-│   ├── overrides/       # MUI component overrides
-│   ├── style-presets/   # apple, default, glass, neo, prose
-│   └── theme/           # default.ts color tokens
-├── types/               # TypeScript definitions
-├── utils/               # Utility functions
-│   ├── helpers.ts
-│   ├── dateUtils.ts
-│   ├── colorUtils.ts
-│   ├── getImageUrl.ts
-│   ├── notification.ts
-│   └── password-strength.ts
-├── validations/         # Zod schemas
-│   ├── authSchema.ts
-│   ├── userSchema.ts
-│   └── index.ts
-└── App.tsx
+|-- app/                        # App runtime wiring (Redux store)
+|   |-- store/
+|
+|-- assets/                     # Static assets (images, scss)
+|
+|-- components/                 # Shared UI widgets used across features
+|   |-- cards/
+|   |-- charts/
+|   |-- extended/
+|   |-- third-party/
+|
+|-- features/                   # Feature-first domain modules
+|   |-- auth/
+|   |   |-- accept-invite/
+|   |   |-- api/
+|   |   |-- hooks/
+|   |   |-- login/
+|   |   |-- model/
+|   |   |-- register/
+|   |
+|   |-- admin/
+|   |   |-- companies/
+|   |   |-- dashboard/
+|   |   |-- master-data/
+|   |   |-- permission-demo/
+|   |   |-- users/
+|   |
+|   |-- hr/
+|   |   |-- candidates/
+|   |   |-- company/
+|   |   |-- dashboard/
+|   |   |-- events/
+|   |   |-- interviews/
+|   |   |-- jobs/
+|   |   |-- onboarding/
+|   |   |-- reviews/
+|   |   |-- scholarships/
+|   |   |-- team/
+|   |
+|   |-- manager/
+|   |   |-- analytics/
+|   |   |-- dashboard/
+|   |   |-- team/
+|   |
+|   |-- mod/
+|       |-- dashboard/
+|       |-- queue/
+|
+|-- i18n/                       # I18n setup + locale files
+|   |-- locales/
+|
+|-- layout/                     # Role/layout shells
+|   |-- AdminLayout/
+|   |-- HRLayout/
+|   |-- ManagerLayout/
+|   |-- MinimalLayout/
+|   |-- ModLayout/
+|
+|-- routes/                     # Route trees + route-level error boundary
+|
+|-- shared/                     # Cross-cutting modules
+|   |-- access-control/
+|   |-- api/
+|   |-- config/
+|   |-- constants/
+|   |-- hooks/
+|   |-- theme/
+|   |-- types/
+|   |-- ui/
+|
+|-- utils/                      # Framework-agnostic helpers
+|
+|-- App.tsx
+|-- index.tsx
 ```
 
-## Key Technologies
+## Feature Module Convention
 
-### State Management
-- **Redux Toolkit**: Global state (auth, UI)
-- **React Query**: Server state and API caching
-- **SWR**: Lightweight key-based state (drawer open/close)
+Each feature module should follow this shape when relevant:
 
-### Form & Validation
-- **React Hook Form**: Form management
-- **Zod**: Schema validation
-
-### API
-- **Axios**: HTTP client with auth interceptors
-- **React Query**: Data fetching, caching, mutations
-
-### Styling
-- **MUI v7**: Component library with theme customization
-- **Active theme preset**: `apple` (brand `#00A9A9`, secondary `#0A7EB9`, Inter font)
-- **SCSS**: Global styles in `assets/scss/`
-
-### i18n
-- **react-i18next**: English and Vietnamese support
-
-### Routing
-- **React Router v7**: Navigation
-- **HOCs**: `withRole`, `withPermission` for access control
-
-## Usage Examples
-
-### Protected Routes with Roles
-
-```tsx
-import { WithRole } from 'hoc';
-
-<WithRole allowedRoles={['admin', 'mod']}>
-  <AdminPage />
-</WithRole>
+```text
+features/<domain>/<module>/
+|-- api/            # raw HTTP calls + transport DTOs
+|-- hooks/          # React Query orchestration
+|-- model/          # feature types, mappers, query keys
+|-- components/     # feature-scoped UI blocks
+|-- pages/          # route-level page containers
+|-- validation/     # zod schemas co-located by feature
+|-- store/          # UI-only local store (e.g., Zustand) when needed
+|-- utils/          # feature-local helpers
+|-- index.ts        # public export surface
 ```
 
-### Authentication
+Notes:
 
-```tsx
-import { useAuth } from 'hooks/useAuth';
+- Not every module must include every folder.
+- Prefer importing from `index.ts` (public API) when available.
+- Avoid importing deeply into another feature's private internals.
 
-function LoginForm() {
-  const { login, isLoginLoading } = useAuth();
+## Dependency Direction
 
-  const handleSubmit = (data) => {
-    login(data); // auto-redirects on success
-  };
-}
-```
+- Allowed:
+  - `app -> features -> shared`
+  - `layout/routes/components -> features/shared`
+- Avoid:
+  - `shared -> features`
+  - cross-feature private imports when public exports exist
 
-### API Calls with React Query
+## State Ownership
 
-```tsx
-import { useUsers, useCreateUser } from 'services/userService';
+- Redux (`src/app/store`): business/session-global state.
+- React Query: server state.
+- Zustand (`src/shared/ui` or feature-local store): UI interaction state.
 
-function UserList() {
-  const { data, isLoading } = useUsers({ page: 1, limit: 10 });
-  const createUser = useCreateUser();
-}
-```
+## Naming Rules
 
-### Form with Validation
+- Internal frontend code: `camelCase` / `PascalCase`.
+- Snake case is allowed only at API boundary DTOs and mapped before UI usage.
 
-```tsx
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema } from 'validations';
+## Validation Rules
 
-const { register, handleSubmit, formState: { errors } } = useForm({
-  resolver: zodResolver(loginSchema)
-});
-```
+- Keep schemas in feature-local `validation/` folders.
+- Avoid global validation roots for feature-specific rules.
 
-### Internationalization
+## Legacy Paths (Do Not Reintroduce)
 
-```tsx
-import { useTranslation } from 'hooks/useTranslation';
+The following roots are considered legacy and should not be used for new code:
 
-function Component() {
-  const { t, changeLanguage } = useTranslation();
+- `src/pages`
+- `src/services`
+- `src/redux`
+- `src/themes` (use `src/shared/theme`)
+- `src/validations`
 
-  return (
-    <>
-      <h1>{t('app.title')}</h1>
-      <button onClick={() => changeLanguage('vi')}>Vietnamese</button>
-    </>
-  );
-}
-```
+## Validation Checklist
 
-### Permission Checks
-
-```tsx
-import { usePermissions } from 'hooks/usePermissions';
-
-function UserActions() {
-  const { canEdit, canDelete, isAdmin } = usePermissions();
-
-  return (
-    <>
-      {canEdit() && <EditButton />}
-      {canDelete() && <DeleteButton />}
-      {isAdmin() && <AdminPanel />}
-    </>
-  );
-}
-```
-
-### Notifications
-
-```tsx
-import { notifySuccess, notifyError } from 'utils/notification';
-
-try {
-  notifySuccess('Saved successfully');
-} catch {
-  notifyError('Failed to save');
-}
-```
-
-## Environment Variables
-
-Copy `.env.example` to `.env`:
-
-```
-VITE_API_URL=http://localhost:3000/api
-VITE_APP_BASE_NAME=/free
-VITE_APP_TITLE=Berry Admin Dashboard
-```
-
-## Best Practices
-
-- Use TypeScript for all new code
-- Use React Query for server state; Redux only for global UI/auth state
-- Use Zod for all form validation
-- Use HOCs for route protection
-- Never hardcode permissions inside components
+- TypeScript check passes.
+- ESLint check passes.
+- No new legacy-root imports.
+- New feature code exposes a clear public API (`index.ts`) when appropriate.

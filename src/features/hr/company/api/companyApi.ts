@@ -15,6 +15,20 @@ export const companyApi = {
   },
 
   updateMyCompany: async (dto: UpdateCompanyProfileDto): Promise<CompanyProfile> => {
+    const legalDocsInput = (dto.legalDocs ?? {}) as Record<string, unknown>;
+    const taxCode = legalDocsInput.tax_code ?? legalDocsInput.taxCode;
+    const businessLicenseUrl =
+      legalDocsInput.business_license_url ?? legalDocsInput.businessLicenseUrl;
+    const legalDocsPayload: Record<string, string> = {};
+
+    if (taxCode !== undefined) {
+      legalDocsPayload.tax_code = String(taxCode).trim();
+    }
+
+    if (businessLicenseUrl !== undefined) {
+      legalDocsPayload.business_license_url = String(businessLicenseUrl).trim();
+    }
+
     const payload: Record<string, unknown> = {
       name: dto.name,
       description: dto.description,
@@ -29,7 +43,9 @@ export const companyApi = {
       job_industry_id: dto.jobIndustryId,
       employee_count: dto.employeeCount,
       working_days: dto.workingDays,
-      social_links: dto.socialLinks
+      social_links: dto.socialLinks,
+      primary_domain: dto.primaryDomain,
+      legal_docs: Object.keys(legalDocsPayload).length ? legalDocsPayload : dto.legalDocs
     };
 
     // Drop undefined keys so the PATCH payload stays minimal

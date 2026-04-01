@@ -10,10 +10,32 @@ export interface OnboardingCompany {
   jobIndustry: { id: string; name: string } | null;
   employeeCount: string | null;
   isVerified: boolean;
+  verificationStatus?: string | null;
 }
 
 export interface OnboardingStatus {
   isLinked: boolean;
+  portalStatus?: string | null;
+  companyStatus?: string | null;
+}
+
+export interface CreateOnboardingCompanyInput {
+  name: string;
+  jobIndustryId: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  websiteUrl?: string;
+  address?: string;
+  taxCode?: string;
+  businessLicenseUrl?: string;
+}
+
+export interface OnboardingReviewLog {
+  id: string;
+  fromStatus: string;
+  toStatus: string;
+  reason?: string | null;
+  createdAt: string;
 }
 
 export interface RawOnboardingCompany {
@@ -32,4 +54,6 @@ export interface RawOnboardingCompany {
   employeeCount?: string | null;
   is_verified?: boolean;
   isVerified?: boolean;
+  verification_status?: string;
+  verificationStatus?: string;
 }

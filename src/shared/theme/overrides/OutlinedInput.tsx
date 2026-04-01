@@ -31,6 +31,7 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
         },
         input: {
           fontSize: '0.9375rem',
+          lineHeight: '1.3125',
           fontWeight: 400,
           color: theme.vars.palette.text.primary,
           background: outlinedFilled ? (isDark ? 'rgba(255,255,255,0.04)' : theme.vars.palette.background.paper) : 'transparent',

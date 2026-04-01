@@ -7,7 +7,7 @@ import { useAiStats, useBackfill, useQueueStats, type QueueStats } from 'shared/
 
 /**
  * Widget cho phép HR trigger backfill AI index và theo dõi tiến trình.
- * Progress dựa trên Bull queue counts (completed/total) — không phụ thuộc Qdrant delta.
+ * Progress dựa trên Bull queue counts (completed/total) và không phụ thuộc Qdrant delta.
  */
 const AiBackfillWidget = () => {
   const [polling, setPolling] = useState(false);
@@ -92,12 +92,12 @@ const AiBackfillWidget = () => {
         )}
       </Stack>
 
-      {/* Progress bar while indexing — driven by Bull queue completed count */}
+      {/* Progress bar while indexing - driven by Bull queue completed count */}
       {polling && totalQueued && (
         <Box sx={{ mb: 1.5 }}>
           <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Đang cập nhật… {completedDelta} / {totalQueued}
+              Đang cập nhật... {completedDelta} / {totalQueued}
               {failedDelta > 0 ? ` (${failedDelta} thất bại)` : ''}
             </Typography>
             <Typography variant="caption" color="text.secondary">
