@@ -76,6 +76,7 @@ export default function AdminLayout() {
       items: [
         { title: 'Users', icon: <People />, path: '/admin/users' },
         { title: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
+        { title: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
         { title: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
         { title: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
         { title: 'Products', icon: <LocalOffer />, path: '/admin/products' },

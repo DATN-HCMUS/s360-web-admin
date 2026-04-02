@@ -15,6 +15,7 @@ import ModLayout from 'layout/ModLayout';
 const AdminDashboard = Loadable(lazy(() => import('features/admin/dashboard/pages/AdminDashboardPage')));
 const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-demo/pages/PermissionDemoPage')));
 const AdminCompanyReview = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyReviewPage')));
+const AdminCompanyProvision = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyProvisionPage')));
 const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-data/pages/AdminJobIndustriesPage')));
 
 // HR Pages
@@ -76,6 +77,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'companies/review',
           element: <AdminCompanyReview />
+        },
+        {
+          path: 'companies/provision',
+          element: <AdminCompanyProvision />
         },
         {
           path: 'master-data/job-industries',
