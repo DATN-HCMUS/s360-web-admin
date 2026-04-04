@@ -1,10 +1,4 @@
-export type CompanyVerificationStatus =
-  | 'UNVERIFIED'
-  | 'PENDING_REVIEW'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'NEED_RESUBMISSION'
-  | string;
+export type CompanyVerificationStatus = 'UNVERIFIED' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REQUIRES_RESUBMISSION' | string;
 
 export interface AdminCompanyItem {
   id: string;
@@ -18,6 +12,9 @@ export interface AdminCompanyItem {
   verificationStatus: CompanyVerificationStatus | null;
   primaryDomain: string | null;
   isVerified: boolean;
+  reviewReason: string | null;
+  reviewEvidenceNote: string | null;
+  reviewedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -46,6 +43,12 @@ export interface RawAdminCompany {
   primaryDomain?: string | null;
   is_verified?: boolean;
   isVerified?: boolean;
+  review_reason?: string | null;
+  reviewReason?: string | null;
+  review_evidence_note?: string | null;
+  reviewEvidenceNote?: string | null;
+  reviewed_at?: string | null;
+  reviewedAt?: string | null;
   created_at?: string;
   createdAt?: string;
   updated_at?: string;

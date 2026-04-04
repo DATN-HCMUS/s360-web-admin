@@ -14,18 +14,18 @@ import {
   Alert,
   CircularProgress,
   Divider,
-  MenuItem
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { BusinessRounded, ArrowForwardRounded } from '@mui/icons-material';
-import type { AxiosError } from 'axios';
-import {
-  useOnboardingStatus,
-  useCreateCompany,
-  useSubmitCompanyReview,
-  useReviewHistory
-} from '../index';
+import { useOnboardingStatus, useCreateCompany, useSubmitCompanyReview, useWithdrawCompanySubmission, useReviewHistory } from '../index';
 import { notifySuccess, notifyError } from 'utils/notification';
+import { parseApiError } from 'shared/api/error';
 import { useAppSelector } from 'app/store/hooks';
 import { getRoleDashboardRoute } from 'shared/access-control/rbac/routeAccess';
 import { useJobIndustriesQuery } from 'features/hr/company';
@@ -46,7 +46,7 @@ export default function OnboardingPage() {
     taxCode: '',
     businessLicenseUrl: ''
   });
-  const [reviewReason, setReviewReason] = useState('');
+  const [actionDialog, setActionDialog] = useState<{ type: 'submit' | 'withdraw' } | null>(null);
 
   const { data: industries = [] } = useJobIndustriesQuery();
 
@@ -64,31 +64,34 @@ export default function OnboardingPage() {
   const reviewHistoryQuery = useReviewHistory(Boolean(onboardingStatus?.isLinked));
   const reviewHistory = reviewHistoryQuery.data ?? [];
 
+  const latestAdminReviewLog =
+    reviewHistory.find((log) => {
+      const toStatus = log.toStatus?.toLowerCase();
+      const fromStatus = log.fromStatus?.toLowerCase();
+      const isHrAction =
+        (toStatus === 'pending_review' && ['unverified', 'requires_resubmission'].includes(fromStatus)) ||
+        (toStatus === 'unverified' && fromStatus === 'pending_review');
+      return !isHrAction;
+    }) ?? null;
+
   const createMutation = useCreateCompany();
   const submitReviewMutation = useSubmitCompanyReview();
+  const withdrawMutation = useWithdrawCompanySubmission();
 
   const canSubmitReview =
     onboardingStatus?.isLinked &&
     portalStatus === 'onboarding_only' &&
-    (companyStatus === 'unverified' || companyStatus === 'need_resubmission');
+    (companyStatus === 'unverified' || companyStatus === 'requires_resubmission');
+
+  const canWithdrawSubmission = onboardingStatus?.isLinked && portalStatus === 'onboarding_only' && companyStatus === 'pending_review';
 
   const formatStatus = (value?: string | null) =>
-    value ? value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : 'Unknown';
-
-  const getCompanyStatusColor = (value?: string | null) => {
-    if (value === 'approved') return 'success';
-    if (value === 'pending_review') return 'warning';
-    if (value === 'rejected') return 'error';
-    if (value === 'need_resubmission') return 'warning';
-    return 'default';
-  };
-
-  const getPortalStatusColor = (value?: string | null) => {
-    if (value === 'active') return 'success';
-    if (value === 'onboarding_only') return 'warning';
-    if (value === 'suspended') return 'error';
-    return 'default';
-  };
+    value
+      ? value
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Unknown';
 
   const statusMessage = (() => {
     if (portalStatus === 'pending_approval') {
@@ -98,7 +101,8 @@ export default function OnboardingPage() {
     if (companyStatus === 'unverified') return t('onboarding.status.unverified', 'Complete your company profile and submit for review.');
     if (companyStatus === 'pending_review') return t('onboarding.status.pending', 'Your company is under review.');
     if (companyStatus === 'approved') return t('onboarding.status.approved', 'Your company has been approved.');
-    if (companyStatus === 'need_resubmission') return t('onboarding.status.resubmit', 'Please update your profile and resubmit for review.');
+    if (companyStatus === 'requires_resubmission')
+      return t('onboarding.status.resubmit', 'Please update your profile and resubmit for review.');
     if (companyStatus === 'rejected') return t('onboarding.status.rejected', 'Your company was rejected. Please contact support.');
     return t('onboarding.status.unknown', 'Your company status is not available yet.');
   })();
@@ -108,7 +112,7 @@ export default function OnboardingPage() {
       ? 'warning'
       : companyStatus === 'rejected'
         ? 'error'
-        : companyStatus === 'need_resubmission'
+        : companyStatus === 'requires_resubmission'
           ? 'warning'
           : companyStatus === 'pending_review'
             ? 'info'
@@ -142,23 +146,32 @@ export default function OnboardingPage() {
         notifySuccess(t('onboarding.createSuccess', 'Company created. Complete your profile and submit for review.'));
       },
       onError: (err: unknown) => {
-        const axiosErr = err as AxiosError<{ message?: string }>;
-        const msg = axiosErr?.response?.data?.message ?? axiosErr?.message ?? t('onboarding.notify.error');
-        notifyError(msg);
+        const parsed = parseApiError(err, t('onboarding.notify.error'));
+        notifyError(parsed.message);
       }
     });
   };
 
   const handleSubmitReview = () => {
-    submitReviewMutation.mutate(reviewReason.trim() || undefined, {
+    submitReviewMutation.mutate(undefined, {
       onSuccess: () => {
-        notifySuccess(t('onboarding.submitSuccess', 'Submitted for review. We will notify you soon.'));
-        setReviewReason('');
+        notifySuccess(t('onboarding.submitSuccess', 'Company profile submitted for review.'));
       },
       onError: (err: unknown) => {
-        const axiosErr = err as AxiosError<{ message?: string }>;
-        const msg = axiosErr?.response?.data?.message ?? axiosErr?.message ?? t('onboarding.notify.error');
-        notifyError(msg);
+        const parsed = parseApiError(err, t('onboarding.notify.error'));
+        notifyError(parsed.message);
+      }
+    });
+  };
+
+  const handleWithdraw = () => {
+    withdrawMutation.mutate(undefined, {
+      onSuccess: () => {
+        notifySuccess(t('onboarding.withdrawSuccess', 'Submission withdrawn. You can edit and submit again.'));
+      },
+      onError: (err: unknown) => {
+        const parsed = parseApiError(err, t('onboarding.notify.error'));
+        notifyError(parsed.message);
       }
     });
   };
@@ -250,51 +263,52 @@ export default function OnboardingPage() {
             {onboardingStatus?.isLinked ? (
               <>
                 <Alert severity={statusSeverity} sx={{ borderRadius: 2 }}>
-                  {statusMessage}
+                  <Stack spacing={0.75}>
+                    <Typography variant="body2" fontWeight={700}>
+                      {statusMessage}
+                    </Typography>
+                    {companyStatus !== 'pending_review' && latestAdminReviewLog?.reason && (
+                      <Typography variant="body2">
+                        {t('onboarding.reviewReason', 'Latest admin note')}: {latestAdminReviewLog.reason}
+                      </Typography>
+                    )}
+                  </Stack>
                 </Alert>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    label={`Portal: ${formatStatus(portalStatus)}`}
-                    color={getPortalStatusColor(portalStatus)}
-                    variant="outlined"
-                  />
-                  <Chip
-                    label={`Company: ${formatStatus(companyStatus)}`}
-                    color={getCompanyStatusColor(companyStatus)}
-                    variant="outlined"
-                  />
-                </Stack>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+                  {portalStatus === 'onboarding_only' && (
+                    <Button variant="outlined" onClick={() => navigate('/hr/company')}>
+                      {t('onboarding.openProfile', 'Open company profile')}
+                    </Button>
+                  )}
 
-                <Stack spacing={1.5}>
-                  <TextField
-                    fullWidth
-                    label={t('onboarding.reviewReason', 'Review note (optional)')}
-                    value={reviewReason}
-                    onChange={(e) => setReviewReason(e.target.value)}
-                    multiline
-                    rows={2}
-                  />
-
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                    {portalStatus === 'onboarding_only' && (
-                      <Button variant="outlined" onClick={() => navigate('/hr/company')}>
-                        {t('onboarding.openProfile', 'Open company profile')}
-                      </Button>
-                    )}
+                  {canSubmitReview && (
                     <Button
                       variant="contained"
-                      disabled={!canSubmitReview || submitReviewMutation.isPending}
-                      endIcon={
-                        submitReviewMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />
-                      }
-                      onClick={handleSubmitReview}
+                      disabled={submitReviewMutation.isPending}
+                      endIcon={submitReviewMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />}
+                      onClick={() => setActionDialog({ type: 'submit' })}
                     >
                       {submitReviewMutation.isPending
                         ? t('onboarding.submitting', 'Submitting')
-                        : t('onboarding.submit', 'Submit for review')}
+                        : companyStatus === 'requires_resubmission'
+                          ? t('onboarding.resubmit', 'Resubmit for review')
+                          : t('onboarding.submit', 'Submit for review')}
                     </Button>
-                  </Stack>
+                  )}
+
+                  {canWithdrawSubmission && (
+                    <Button
+                      color="warning"
+                      variant="outlined"
+                      disabled={withdrawMutation.isPending}
+                      onClick={() => setActionDialog({ type: 'withdraw' })}
+                    >
+                      {withdrawMutation.isPending
+                        ? t('onboarding.withdrawing', 'Withdrawing')
+                        : t('onboarding.withdraw', 'Withdraw submission')}
+                    </Button>
+                  )}
                 </Stack>
 
                 <Divider />
@@ -311,34 +325,40 @@ export default function OnboardingPage() {
                     </Typography>
                   ) : (
                     <Stack spacing={1}>
-                      {reviewHistory.slice(0, 5).map((log) => (
-                        <Stack key={log.id} spacing={0.5} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'background.default' }}>
-                          <Typography variant="body2" fontWeight={600}>
-                            {formatStatus(log.fromStatus)} → {formatStatus(log.toStatus)}
-                          </Typography>
-                          {log.reason && (
-                            <Typography variant="caption" color="text.secondary">
-                              {log.reason}
+                      {reviewHistory.slice(0, 5).map((log) => {
+                        const toStatus = log.toStatus?.toLowerCase();
+                        const fromStatus = log.fromStatus?.toLowerCase();
+                        const isHrAction =
+                          (toStatus === 'pending_review' && ['unverified', 'requires_resubmission'].includes(fromStatus)) ||
+                          (toStatus === 'unverified' && fromStatus === 'pending_review');
+
+                        return (
+                          <Stack key={log.id} spacing={0.5} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'background.default' }}>
+                            <Typography variant="body2" fontWeight={600}>
+                              {formatStatus(log.fromStatus)} → {formatStatus(log.toStatus)}
                             </Typography>
-                          )}
-                          <Typography variant="caption" color="text.disabled">
-                            {new Date(log.createdAt).toLocaleString()}
-                          </Typography>
-                        </Stack>
-                      ))}
+                            {log.reason && (
+                              <Typography variant="caption" color="text.secondary">
+                                {isHrAction ? t('onboarding.historyYou', 'You') : t('onboarding.historyAdmin', 'Admin')}: {log.reason}
+                              </Typography>
+                            )}
+                            <Typography variant="caption" color="text.disabled">
+                              {new Date(log.createdAt).toLocaleString()}
+                            </Typography>
+                          </Stack>
+                        );
+                      })}
                     </Stack>
                   )}
                 </Stack>
               </>
             ) : (
-              <>
-                <Alert severity="info" sx={{ borderRadius: 2 }}>
-                  {t(
-                    'onboarding.noLinkFlow',
-                    'Register with your company email and create a company profile below. Public email domains require admin provisioning.'
-                  )}
-                </Alert>
-              </>
+              <Alert severity="info" sx={{ borderRadius: 2 }}>
+                {t(
+                  'onboarding.noLinkFlow',
+                  'Register with your company email and create a company profile below. Public email domains require admin provisioning.'
+                )}
+              </Alert>
             )}
           </Stack>
         </Card>
@@ -439,9 +459,7 @@ export default function OnboardingPage() {
                 endIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <ArrowForwardRounded />}
                 onClick={handleCreateCompany}
               >
-                {createMutation.isPending
-                  ? t('onboarding.creating', 'Creating')
-                  : t('onboarding.createAction', 'Create company')}
+                {createMutation.isPending ? t('onboarding.creating', 'Creating') : t('onboarding.createAction', 'Create company')}
               </Button>
             </Stack>
           </Card>
@@ -453,6 +471,51 @@ export default function OnboardingPage() {
           </Typography>
         </Stack>
       </Stack>
+
+      <Dialog open={Boolean(actionDialog)} onClose={() => setActionDialog(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>
+          {actionDialog?.type === 'withdraw'
+            ? t('onboarding.withdrawTitle', 'Withdraw current submission?')
+            : companyStatus === 'requires_resubmission'
+              ? t('onboarding.resubmitTitle', 'Resubmit company profile?')
+              : t('onboarding.submitTitle', 'Submit company profile for review?')}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {actionDialog?.type === 'withdraw'
+              ? t(
+                  'onboarding.withdrawConfirm',
+                  'Your company will return to draft state so you can edit information. You can submit again anytime.'
+                )
+              : t(
+                  'onboarding.submitConfirm',
+                  'After submitting, profile fields are locked during review. You can withdraw later if updates are needed.'
+                )}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setActionDialog(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button
+            variant="contained"
+            color={actionDialog?.type === 'withdraw' ? 'warning' : 'primary'}
+            disabled={submitReviewMutation.isPending || withdrawMutation.isPending}
+            onClick={() => {
+              if (actionDialog?.type === 'withdraw') {
+                handleWithdraw();
+              } else {
+                handleSubmitReview();
+              }
+              setActionDialog(null);
+            }}
+          >
+            {actionDialog?.type === 'withdraw'
+              ? t('onboarding.withdraw', 'Withdraw submission')
+              : companyStatus === 'requires_resubmission'
+                ? t('onboarding.resubmit', 'Resubmit for review')
+                : t('onboarding.submit', 'Submit for review')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

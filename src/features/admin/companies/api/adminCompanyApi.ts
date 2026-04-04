@@ -28,6 +28,9 @@ const mapAdminCompany = (company: RawAdminCompany): AdminCompanyItem => {
     verificationStatus: company.verification_status ?? company.verificationStatus ?? null,
     primaryDomain: company.primary_domain ?? company.primaryDomain ?? null,
     isVerified: company.is_verified ?? company.isVerified ?? false,
+    reviewReason: company.review_reason ?? company.reviewReason ?? null,
+    reviewEvidenceNote: company.review_evidence_note ?? company.reviewEvidenceNote ?? null,
+    reviewedAt: company.reviewed_at ?? company.reviewedAt ?? null,
     createdAt: company.created_at ?? company.createdAt ?? '',
     updatedAt: company.updated_at ?? company.updatedAt ?? ''
   };
@@ -62,15 +65,12 @@ export const adminCompanyApi = {
         temporaryPassword: input.password?.trim() || undefined,
         reason: input.reason
       };
-      const { data } = await apiClient.post<ApiResponse<AdminProvisionModeratorResult>>(
-        '/admin/companies/provision-moderator',
-        payload,
-      );
+      const { data } = await apiClient.post<ApiResponse<AdminProvisionModeratorResult>>('/admin/companies/provision-moderator', payload);
       return {
         role: 'MOD',
         accountId: data.data.accountId,
         email: data.data.email,
-        temporaryPassword: data.data.temporaryPassword,
+        temporaryPassword: data.data.temporaryPassword
       };
     }
 

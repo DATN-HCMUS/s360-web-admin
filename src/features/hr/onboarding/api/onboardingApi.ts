@@ -68,15 +68,33 @@ export const onboardingApi = {
     await apiClient.post('/admin/hr/onboarding/submit', reason ? { reason } : {});
   },
 
+  withdrawSubmission: async (reason?: string): Promise<void> => {
+    await apiClient.post('/admin/hr/onboarding/withdraw', reason ? { reason } : {});
+  },
+
   getReviewHistory: async (): Promise<OnboardingReviewLog[]> => {
-    const { data } = await apiClient.get<ApiResponse<Array<{ id: string; from_status?: string; fromStatus?: string; to_status?: string; toStatus?: string; reason?: string | null; created_at?: string; createdAt?: string }>>>(
-      '/admin/hr/onboarding/review-history'
-    );
+    const { data } = await apiClient.get<
+      ApiResponse<
+        Array<{
+          id: string;
+          from_status?: string;
+          fromStatus?: string;
+          to_status?: string;
+          toStatus?: string;
+          reason?: string | null;
+          actor_account_id?: string | null;
+          actorAccountId?: string | null;
+          created_at?: string;
+          createdAt?: string;
+        }>
+      >
+    >('/admin/hr/onboarding/review-history');
     return data.data.map((item) => ({
       id: item.id,
       fromStatus: item.from_status ?? item.fromStatus ?? '',
       toStatus: item.to_status ?? item.toStatus ?? '',
       reason: item.reason ?? null,
+      actorAccountId: item.actor_account_id ?? item.actorAccountId ?? null,
       createdAt: item.created_at ?? item.createdAt ?? ''
     }));
   }

@@ -35,6 +35,7 @@ export interface OnboardingReviewLog {
   fromStatus: string;
   toStatus: string;
   reason?: string | null;
+  actorAccountId?: string | null;
   createdAt: string;
 }
 

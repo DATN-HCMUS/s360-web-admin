@@ -19,7 +19,12 @@ import {
   Paper,
   Snackbar,
   Tooltip,
-  InputAdornment
+  InputAdornment,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -35,6 +40,7 @@ import {
   LocationOn as LocationIcon,
   People as PeopleIcon,
   CalendarMonth as CalendarIcon,
+  Send as SendIcon,
   Facebook as FacebookIcon,
   LinkedIn as LinkedInIcon,
   Instagram as InstagramIcon,
@@ -53,6 +59,7 @@ import {
   EMPLOYEE_COUNT_OPTIONS
 } from 'features/hr/company';
 import type { UpdateCompanyProfileDto } from 'features/hr/company';
+import { useSubmitCompanyReview, useWithdrawCompanySubmission } from 'features/hr/onboarding';
 import RichTextEditor from 'components/RichTextEditor';
 import { parseApiError } from 'shared/api/error';
 
@@ -79,26 +86,40 @@ const CompanyProfilePage = () => {
   const { t } = useTranslation();
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
+  const submitReviewMutation = useSubmitCompanyReview();
+  const withdrawSubmissionMutation = useWithdrawCompanySubmission();
   const uploadImageMutation = useUploadCompanyImage();
   const { data: industries = [] } = useJobIndustries();
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
   const verificationStatusLabel = company?.verificationStatus
-    ? company.verificationStatus.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+    ? company.verificationStatus
+        .replace(/_/g, ' ')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase())
     : t('companyProfile.verificationUnknown', 'Unknown');
 
-  const verificationStatusColor = company?.verificationStatus === 'APPROVED'
-    ? 'success'
-    : company?.verificationStatus === 'PENDING_REVIEW'
-      ? 'warning'
-      : company?.verificationStatus === 'REJECTED'
-        ? 'error'
-        : company?.verificationStatus === 'NEED_RESUBMISSION'
-          ? 'warning'
-          : 'default';
+  const normalizedVerificationStatus = company?.verificationStatus?.toLowerCase();
+
+  const verificationStatusColor =
+    normalizedVerificationStatus === 'approved'
+      ? 'success'
+      : normalizedVerificationStatus === 'pending_review'
+        ? 'warning'
+        : normalizedVerificationStatus === 'rejected'
+          ? 'error'
+          : normalizedVerificationStatus === 'requires_resubmission'
+            ? 'warning'
+            : 'default';
+
+  const canSubmitForReview = normalizedVerificationStatus === 'unverified' || normalizedVerificationStatus === 'requires_resubmission';
+
+  const canWithdrawSubmission = normalizedVerificationStatus === 'pending_review';
+  const canEditProfile = normalizedVerificationStatus !== 'pending_review' && normalizedVerificationStatus !== 'rejected';
 
   const [isEditing, setIsEditing] = useState(false);
+  const [reviewDialog, setReviewDialog] = useState<{ type: 'submit' | 'withdraw' } | null>(null);
   const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'cover' | 'editor' | null>(null);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -241,6 +262,34 @@ const CompanyProfilePage = () => {
       await updateMutation.mutateAsync(formData);
       setIsEditing(false);
       setSnackbar({ open: true, message: t('companyProfile.notify.success'), severity: 'success' });
+    } catch (error) {
+      const parsed = parseApiError(error, t('companyProfile.notify.error'));
+      setSnackbar({ open: true, message: parsed.message, severity: 'error' });
+    }
+  };
+
+  const handleSubmitForReview = async () => {
+    try {
+      await submitReviewMutation.mutateAsync(undefined);
+      setSnackbar({
+        open: true,
+        message: t('onboarding.submitSuccess', 'Company profile submitted for review.'),
+        severity: 'success'
+      });
+    } catch (error) {
+      const parsed = parseApiError(error, t('companyProfile.notify.error'));
+      setSnackbar({ open: true, message: parsed.message, severity: 'error' });
+    }
+  };
+
+  const handleWithdrawSubmission = async () => {
+    try {
+      await withdrawSubmissionMutation.mutateAsync(undefined);
+      setSnackbar({
+        open: true,
+        message: t('onboarding.withdrawSuccess', 'Submission withdrawn. You can edit and submit again.'),
+        severity: 'success'
+      });
     } catch (error) {
       const parsed = parseApiError(error, t('companyProfile.notify.error'));
       setSnackbar({ open: true, message: parsed.message, severity: 'error' });
@@ -483,12 +532,85 @@ const CompanyProfilePage = () => {
                   </Button>
                 </>
               ) : (
-                <Button variant="contained" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
-                  {t('companyProfile.editProfile')}
-                </Button>
+                <>
+                  {canSubmitForReview && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<SendIcon />}
+                      onClick={() => setReviewDialog({ type: 'submit' })}
+                      disabled={submitReviewMutation.isPending}
+                    >
+                      {submitReviewMutation.isPending
+                        ? t('onboarding.submitting', 'Submitting')
+                        : normalizedVerificationStatus === 'requires_resubmission'
+                          ? t('onboarding.resubmit', 'Resubmit for review')
+                          : t('onboarding.submit', 'Submit for review')}
+                    </Button>
+                  )}
+                  {canWithdrawSubmission && (
+                    <Button
+                      color="warning"
+                      variant="outlined"
+                      startIcon={<CloseIcon />}
+                      onClick={() => setReviewDialog({ type: 'withdraw' })}
+                      disabled={withdrawSubmissionMutation.isPending}
+                    >
+                      {withdrawSubmissionMutation.isPending
+                        ? t('onboarding.withdrawing', 'Withdrawing')
+                        : t('onboarding.withdraw', 'Withdraw submission')}
+                    </Button>
+                  )}
+                  <Button variant="contained" startIcon={<EditIcon />} onClick={() => setIsEditing(true)} disabled={!canEditProfile}>
+                    {t('companyProfile.editProfile')}
+                  </Button>
+                </>
               )}
             </Stack>
           </Stack>
+
+          {!isEditing && normalizedVerificationStatus === 'requires_resubmission' && (
+            <Alert severity="warning" sx={{ mt: 2.5, borderRadius: 3 }}>
+              <Stack spacing={0.75}>
+                <Typography variant="body2" fontWeight={700}>
+                  {t('onboarding.status.resubmit', 'Please update your profile and resubmit for review.')}
+                </Typography>
+                {company.reviewReason && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewReason', 'Review note (optional)')}: {company.reviewReason}
+                  </Typography>
+                )}
+                {company.reviewEvidenceNote && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewEvidence', 'Evidence note')}: {company.reviewEvidenceNote}
+                  </Typography>
+                )}
+              </Stack>
+            </Alert>
+          )}
+
+          {!isEditing && normalizedVerificationStatus === 'pending_review' && (
+            <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
+              {t(
+                'onboarding.pendingWithdrawHint',
+                'Your profile is being reviewed. If you need to edit information, withdraw this submission first.'
+              )}
+            </Alert>
+          )}
+
+          {!isEditing && normalizedVerificationStatus === 'rejected' && (
+            <Alert severity="error" sx={{ mt: 2.5, borderRadius: 3 }}>
+              <Stack spacing={0.75}>
+                <Typography variant="body2" fontWeight={700}>
+                  {t('onboarding.status.rejected', 'Your company was rejected. Please contact support.')}
+                </Typography>
+                {company.reviewReason && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewReason', 'Review note (optional)')}: {company.reviewReason}
+                  </Typography>
+                )}
+              </Stack>
+            </Alert>
+          )}
 
           <input
             ref={coverInputRef}
@@ -916,6 +1038,51 @@ const CompanyProfilePage = () => {
           </Stack>
         </Grid>
       </Grid>
+
+      <Dialog open={Boolean(reviewDialog)} onClose={() => setReviewDialog(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>
+          {reviewDialog?.type === 'withdraw'
+            ? t('onboarding.withdrawTitle', 'Withdraw current submission?')
+            : normalizedVerificationStatus === 'requires_resubmission'
+              ? t('onboarding.resubmitTitle', 'Resubmit company profile?')
+              : t('onboarding.submitTitle', 'Submit company profile for review?')}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {reviewDialog?.type === 'withdraw'
+              ? t(
+                  'onboarding.withdrawConfirm',
+                  'Your company will return to draft state so you can edit information. You can submit again anytime.'
+                )
+              : t(
+                  'onboarding.submitConfirm',
+                  'After submitting, profile fields are locked during review. You can withdraw later if updates are needed.'
+                )}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setReviewDialog(null)}>{t('common.cancel')}</Button>
+          <Button
+            variant="contained"
+            color={reviewDialog?.type === 'withdraw' ? 'warning' : 'primary'}
+            disabled={submitReviewMutation.isPending || withdrawSubmissionMutation.isPending}
+            onClick={() => {
+              if (reviewDialog?.type === 'withdraw') {
+                void handleWithdrawSubmission();
+              } else {
+                void handleSubmitForReview();
+              }
+              setReviewDialog(null);
+            }}
+          >
+            {reviewDialog?.type === 'withdraw'
+              ? t('onboarding.withdraw', 'Withdraw submission')
+              : normalizedVerificationStatus === 'requires_resubmission'
+                ? t('onboarding.resubmit', 'Resubmit for review')
+                : t('onboarding.submit', 'Submit for review')}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Snackbar Notifications */}
       <Snackbar
