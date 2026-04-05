@@ -14,6 +14,9 @@ import ModLayout from 'layout/ModLayout';
 // Admin Pages
 const AdminDashboard = Loadable(lazy(() => import('features/admin/dashboard/pages/AdminDashboardPage')));
 const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-demo/pages/PermissionDemoPage')));
+const AdminCompanyReview = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyReviewPage')));
+const AdminCompanyProvision = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyProvisionPage')));
+const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-data/pages/AdminJobIndustriesPage')));
 
 // HR Pages
 const HRDashboard = Loadable(lazy(() => import('features/hr/dashboard/pages/HrDashboardPage')));
@@ -30,6 +33,7 @@ const HRInterviews = Loadable(lazy(() => import('features/hr/interviews/pages/In
 const HRReviews = Loadable(lazy(() => import('features/hr/reviews/pages/ReviewsPage')));
 const HRCompanyProfile = Loadable(lazy(() => import('features/hr/company/pages/CompanyProfilePage')));
 const HRSourcing = Loadable(lazy(() => import('features/hr/sourcing/pages/HRSourcingPage')));
+const HRTeam = Loadable(lazy(() => import('features/hr/team/pages/HrTeamPage')));
 
 // Manager Pages
 const ManagerDashboard = Loadable(lazy(() => import('features/manager/dashboard/pages/ManagerDashboardPage')));
@@ -39,6 +43,7 @@ const ManagerAnalytics = Loadable(lazy(() => import('features/manager/analytics/
 // Mod Pages
 const ModDashboard = Loadable(lazy(() => import('features/mod/dashboard/pages/ModDashboardPage')));
 const ModQueue = Loadable(lazy(() => import('features/mod/queue/pages/QueuePage')));
+const ModJobsQueue = Loadable(lazy(() => import('features/mod/queue/pages/JobsQueuePage')));
 
 // Fallback for unimplemented routes
 const ComingSoon = Loadable(lazy(() => import('shared/ui/components/ComingSoon')));
@@ -69,6 +74,22 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'permission-demo',
           element: <PermissionDemo />
+        },
+        {
+          path: 'companies/review',
+          element: <AdminCompanyReview />
+        },
+        {
+          path: 'companies/provision',
+          element: <AdminCompanyProvision />
+        },
+        {
+          path: 'master-data/job-industries',
+          element: <AdminJobIndustries />
+        },
+        {
+          path: 'moderation/jobs',
+          element: <ModJobsQueue />
         },
         {
           path: '*',
@@ -149,6 +170,10 @@ const RoleBasedRoutes: RouteObject = {
           element: <HRReviews />
         },
         {
+          path: 'team',
+          element: <HRTeam />
+        },
+        {
           path: 'profile',
           element: <HRCompanyProfile />
         },
@@ -219,6 +244,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'dashboard',
           element: <ModDashboard />
+        },
+        {
+          path: 'jobs',
+          element: <ModJobsQueue />
         },
         {
           path: 'posts', // The "Queue" of posts

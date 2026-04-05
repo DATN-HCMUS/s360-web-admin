@@ -17,6 +17,7 @@ import DateTimePickerToolbar from './DateTimePickerToolbar';
 import Dialog from './Dialog';
 import DialogTitle from './DialogTitle';
 import InputBase from './InputBase';
+import InputLabel from './InputLabel';
 import ListItemButton from './ListItemButton';
 import ListItemIcon from './ListItemIcon';
 import ListItemText from './ListItemText';
@@ -48,6 +49,7 @@ export default function ComponentsOverrides(theme, borderRadius, outlinedFilled)
     DialogTitle(),
     Divider(theme),
     InputBase(theme),
+    InputLabel(),
     ListItemButton(theme),
     ListItemIcon(theme),
     ListItemText(theme),

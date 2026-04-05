@@ -7,21 +7,15 @@ import {
   CheckCircle,
   ContentCopy,
   Delete,
-  DraftsOutlined,
   Edit,
   HourglassEmpty,
-  Block,
-  LocationOn
+  LocationOn,
+  Publish,
+  SyncAlt
 } from '@mui/icons-material';
 import type { HrJobDetail } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
-
-const STATUS_MAP: Record<string, { label: string; icon: React.ReactNode }> = {
-  active: { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 14 }} /> },
-  pending: { label: 'Chờ duyệt', icon: <HourglassEmpty sx={{ fontSize: 14 }} /> },
-  expired: { label: 'Hết hạn', icon: <Block sx={{ fontSize: 14 }} /> },
-  draft: { label: 'Nháp', icon: <DraftsOutlined sx={{ fontSize: 14 }} /> }
-};
+import { getPublishStatusState } from '../utils/publishDateUtils';
 
 interface JobDetailHeaderProps {
   job: HrJobDetail;
@@ -30,8 +24,16 @@ interface JobDetailHeaderProps {
   onEdit: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  onOpenLifecycleDialog: () => void;
+  onPublishNow?: () => void;
   isDuplicating: boolean;
   isDeleting: boolean;
+  isUpdatingStatus: boolean;
+  isPublishingNow?: boolean;
+  canUpdateLifecycle: boolean;
+  canPublishNow?: boolean;
+  lifecycleStatusLabel: string;
+  lifecycleStatusColor: 'default' | 'success' | 'warning' | 'error';
 }
 
 export default function JobDetailHeader({
@@ -41,20 +43,27 @@ export default function JobDetailHeader({
   onEdit,
   onDuplicate,
   onDelete,
+  onOpenLifecycleDialog,
+  onPublishNow,
   isDuplicating,
-  isDeleting
+  isDeleting,
+  isUpdatingStatus,
+  isPublishingNow = false,
+  canUpdateLifecycle,
+  canPublishNow = false,
+  lifecycleStatusLabel,
+  lifecycleStatusColor
 }: JobDetailHeaderProps) {
   const theme = useTheme();
 
-  const statusKey = job.isActive ? 'active' : 'draft';
-  const statusConfig = STATUS_MAP[statusKey] ?? STATUS_MAP['draft'];
   const statusStyleMap = {
-    active: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
-    pending: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
-    expired: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
-    draft: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
+    success: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
+    warning: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
+    error: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
+    text: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
   } as const;
-  const statusStyle = statusStyleMap[statusKey as keyof typeof statusStyleMap] ?? statusStyleMap.draft;
+  const publishStatus = getPublishStatusState(job.publishDate);
+  const statusStyle = statusStyleMap[publishStatus.color] ?? statusStyleMap.text;
 
   return (
     <>
@@ -89,8 +98,8 @@ export default function JobDetailHeader({
                 {job.title}
               </Typography>
               <Chip
-                icon={statusConfig.icon as React.ReactElement}
-                label={statusConfig.label}
+                icon={publishStatus.published ? <CheckCircle sx={{ fontSize: 14 }} /> : <HourglassEmpty sx={{ fontSize: 14 }} />}
+                label={publishStatus.label}
                 size="small"
                 sx={{
                   color: statusStyle.color,
@@ -100,6 +109,7 @@ export default function JobDetailHeader({
                   '& .MuiChip-icon': { color: statusStyle.color }
                 }}
               />
+              <Chip label={`Trạng thái: ${lifecycleStatusLabel}`} size="small" color={lifecycleStatusColor} variant="outlined" />
             </Stack>
             <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
               {job.company?.name}
@@ -145,6 +155,24 @@ export default function JobDetailHeader({
           </Box>
 
           <Stack direction="row" spacing={1} flexShrink={0} flexWrap="wrap">
+            <Button
+              variant="outlined"
+              startIcon={<Publish />}
+              onClick={onPublishNow}
+              disabled={!canPublishNow || isPublishingNow}
+              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+            >
+              {isPublishingNow ? 'Đang publish...' : 'Publish ngay'}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<SyncAlt />}
+              onClick={onOpenLifecycleDialog}
+              disabled={isUpdatingStatus || !canUpdateLifecycle}
+              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+            >
+              {isUpdatingStatus ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
+            </Button>
             <Button
               variant="outlined"
               startIcon={<Edit />}

@@ -270,6 +270,19 @@ export default function LoginPage() {
                   </Typography>
                 </Link>
               </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                Have an invite?{' '}
+                <Link to="/auth/accept-invite">
+                  <Typography
+                    component="span"
+                    variant="body2"
+                    color="primary.main"
+                    sx={{ fontWeight: 700, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                  >
+                    Accept it here
+                  </Typography>
+                </Link>
+              </Typography>
             </Stack>
 
             {IS_DEV && (

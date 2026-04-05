@@ -24,6 +24,14 @@ export interface CompanyProfile {
   followerCount: number;
   workingDays: string | null;
   isVerified: boolean;
+  verificationStatus: string | null;
+  primaryDomain: string | null;
+  verifiedAt: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  reviewReason: string | null;
+  reviewEvidenceNote: string | null;
+  legalDocs?: Record<string, unknown> | null;
   socialLinks: Record<string, string> | null;
   metadata: Record<string, unknown> | null;
   createdAt: string;
@@ -45,6 +53,8 @@ export interface UpdateCompanyProfileDto {
   employeeCount?: string;
   workingDays?: string;
   socialLinks?: Record<string, string>;
+  primaryDomain?: string;
+  legalDocs?: Record<string, unknown>;
 }
 
 export interface UploadImageResult {

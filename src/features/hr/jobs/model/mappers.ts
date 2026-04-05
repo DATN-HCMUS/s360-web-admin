@@ -1,7 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { CandidateItem, CandidateStatus, CandidatesResponse } from './types';
+import type {
+  CandidateItem,
+  CandidateStatus,
+  CandidatesResponse,
+  HrJobModerationLog,
+  HrJobModerationLogsResponse,
+  HrJobQuestionsResponse,
+  HrScreeningQuestion,
+  HrScreeningQuestionOption,
+  HrScreeningQuestionType
+} from './types';
 
 type AnyRecord = Record<string, any>;
+
+const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+const asNumber = (value: unknown, fallback = 0): number => {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+};
+
+const normalizeQuestionType = (value: unknown): HrScreeningQuestionType => {
+  const normalized = asString(value).trim().toLowerCase();
+  if (normalized === 'text') return 'text';
+  if (normalized === 'single_choice') return 'single_choice';
+  if (normalized === 'multiple_choice') return 'multiple_choice';
+  if (normalized === 'multi_choice') return 'multi_choice';
+  return 'text';
+};
 
 export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
   const candidateRaw = (raw.candidate ?? {}) as AnyRecord;
@@ -53,5 +83,48 @@ export const mapCandidatesResponse = (payload: AnyRecord, fallbackJobId: string)
     jobId: (payload.job_id ?? payload.jobId ?? fallbackJobId) as string,
     jobTitle: (payload.job_title ?? payload.jobTitle ?? '') as string,
     candidates: candidatesRaw.map(mapCandidateItem)
+  };
+};
+
+const mapQuestionOption = (raw: AnyRecord, index: number): HrScreeningQuestionOption => ({
+  id: asString(raw.id ?? raw._id) || undefined,
+  content: asString(raw.content),
+  displayOrder: asNumber(raw.displayOrder ?? raw.display_order, index + 1)
+});
+
+const mapScreeningQuestion = (raw: AnyRecord, index: number): HrScreeningQuestion => ({
+  id: asString(raw.id ?? raw._id) || undefined,
+  questionId: asString(raw.questionId ?? raw.question_id) || undefined,
+  content: asString(raw.content),
+  type: normalizeQuestionType(raw.type),
+  isRequired: Boolean(raw.isRequired ?? raw.is_required ?? true),
+  displayOrder: asNumber(raw.displayOrder ?? raw.display_order, index + 1),
+  options: Array.isArray(raw.options) ? raw.options.map((option, optionIndex) => mapQuestionOption(option, optionIndex)) : []
+});
+
+export const mapJobQuestionsResponse = (payload: AnyRecord, fallbackJobId: string): HrJobQuestionsResponse => {
+  const questionsRaw = (payload.questions ?? []) as AnyRecord[];
+
+  return {
+    jobId: asString(payload.jobId ?? payload.job_id) || fallbackJobId,
+    questions: questionsRaw.map((question, index) => mapScreeningQuestion(question, index))
+  };
+};
+
+const mapModerationLog = (raw: AnyRecord): HrJobModerationLog => ({
+  id: asString(raw.id ?? raw._id),
+  fromStatus: asString(raw.fromStatus ?? raw.from_status) as HrJobModerationLog['fromStatus'],
+  toStatus: asString(raw.toStatus ?? raw.to_status) as HrJobModerationLog['toStatus'],
+  reason: asString(raw.reason) || null,
+  actorAccountId: asString(raw.actorAccountId ?? raw.actor_account_id) || null,
+  createdAt: asString(raw.createdAt ?? raw.created_at)
+});
+
+export const mapModerationLogsResponse = (payload: AnyRecord, fallbackJobId: string): HrJobModerationLogsResponse => {
+  const logsRaw = (payload.logs ?? []) as AnyRecord[];
+
+  return {
+    jobId: asString(payload.jobId ?? payload.job_id) || fallbackJobId,
+    logs: logsRaw.map((log) => mapModerationLog(log))
   };
 };

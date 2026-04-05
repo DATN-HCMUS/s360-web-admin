@@ -69,15 +69,31 @@ export interface HrScholarshipListParams {
 export interface HrScholarshipApplicationsParams {
   page?: number;
   limit?: number;
-  status?: 'submitted' | 'under_review' | 'approved' | 'rejected';
+  status?: HrApplicationStatus;
 }
+
+export type HrApplicationStatus = 'submitted' | 'under_review' | 'approved' | 'rejected';
+
+export type HrApplicationActionStatus = 'under_review' | 'approved' | 'rejected';
 
 export interface HrScholarshipApplicationItem {
   id: string;
   scholarshipId: string;
   studentId: string;
-  status: 'submitted' | 'under_review' | 'approved' | 'rejected';
+  studentFullName: string | null;
+  studentEmail: string | null;
+  studentAvatarUrl: string | null;
+  status: HrApplicationStatus;
   submittedAt: string;
+}
+
+export interface HrScholarshipApplicationDetail extends HrScholarshipApplicationItem {
+  note: string | null;
+  feedback: string | null;
+  submittedFormUrl: string | null;
+  awardedAmount: number | null;
+  decisionDate: string | null;
+  updatedAt: string;
 }
 
 export interface HrPaginatedResult<T> {

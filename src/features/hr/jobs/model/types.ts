@@ -2,6 +2,64 @@
 
 export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
 
+export type HrJobLifecycleStatus =
+  | 'draft'
+  | 'pending_moderation'
+  | 'active'
+  | 'rejected'
+  | 'closed'
+  | 'deleted';
+
+export type HrJobStatusUpdate = HrJobStatus | HrJobLifecycleStatus;
+
+export type HrScreeningQuestionType = 'text' | 'single_choice' | 'multiple_choice' | 'multi_choice';
+
+export interface HrScreeningQuestionOption {
+  id?: string;
+  content: string;
+  displayOrder?: number;
+}
+
+export interface HrScreeningQuestion {
+  id?: string;
+  questionId?: string;
+  content: string;
+  type: HrScreeningQuestionType;
+  isRequired: boolean;
+  displayOrder: number;
+  options: HrScreeningQuestionOption[];
+}
+
+export interface HrJobQuestionsResponse {
+  jobId: string;
+  questions: HrScreeningQuestion[];
+}
+
+export interface HrJobQuestionsUpsertInput {
+  questions: Array<{
+    id?: string;
+    content: string;
+    type: HrScreeningQuestionType;
+    isRequired?: boolean;
+    displayOrder?: number;
+    options?: HrScreeningQuestionOption[];
+  }>;
+}
+
+export interface HrJobModerationLog {
+  id: string;
+  fromStatus: HrJobLifecycleStatus;
+  toStatus: HrJobLifecycleStatus;
+  reason: string | null;
+  actorAccountId: string | null;
+  createdAt: string;
+}
+
+export interface HrJobModerationLogsResponse {
+  jobId: string;
+  logs: HrJobModerationLog[];
+}
+
 export interface JobCompanyDetail {
   id: string;
   name: string;
@@ -36,6 +94,7 @@ export interface JobSkill {
 export interface HrJobListItem {
   id: string;
   title: string;
+  status?: HrJobLifecycleStatus;
   company: JobCompanyDetail;
   jobType: string;
   location: JobLocationDetail;
@@ -48,11 +107,13 @@ export interface HrJobListItem {
   deadline: string;
   isActive: boolean;
   createdAt: string;
+  publishDate?: string;
 }
 
 export interface HrJobDetail {
   id: string;
   title: string;
+  status?: HrJobLifecycleStatus;
   description: string;
   requirements: string;
   benefits: string;
@@ -73,11 +134,13 @@ export interface HrJobDetail {
   isApplied?: boolean;
   createdAt: string;
   updatedAt: string;
+  publishDate?: string;
 }
 
 export interface HrJob {
   id: string;
   title: string;
+  status?: HrJobLifecycleStatus;
   description: string;
   requirements: string;
   benefits: string;
@@ -97,6 +160,7 @@ export interface HrJob {
   deadline: string;
   isActive?: boolean;
   createdAt?: string;
+  publishDate?: string;
   updatedAt?: string;
 }
 
@@ -121,6 +185,7 @@ export interface HrJobCreateInput {
   applicationUrl?: string;
   applicationEmail?: string;
   deadline: string;
+  publishDate?: string;
   isActive?: boolean;
 }
 

@@ -1,21 +1,54 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
-import type { OnboardingCompany, OnboardingStatus, RawOnboardingCompany } from '../model/types';
+import type {
+  CreateOnboardingCompanyInput,
+  OnboardingCompany,
+  OnboardingReviewLog,
+  OnboardingStatus,
+  RawOnboardingCompany
+} from '../model/types';
 
 export const onboardingApi = {
   getStatus: async (): Promise<OnboardingStatus> => {
-    const { data } = await apiClient.get<ApiResponse<{ is_linked?: boolean; isLinked?: boolean }>>('/admin/hr/onboarding/status');
+    const { data } = await apiClient.get<
+      ApiResponse<{
+        is_linked?: boolean;
+        isLinked?: boolean;
+        portal_status?: string;
+        portalStatus?: string;
+        company_status?: string;
+        companyStatus?: string;
+      }>
+    >('/admin/hr/onboarding/status');
     return {
-      isLinked: data.data.is_linked ?? data.data.isLinked ?? false
+      isLinked: data.data.is_linked ?? data.data.isLinked ?? false,
+      portalStatus: data.data.portal_status ?? data.data.portalStatus ?? null,
+      companyStatus: data.data.company_status ?? data.data.companyStatus ?? null
     };
   },
 
-  getCompanies: async (search: string): Promise<OnboardingCompany[]> => {
-    const { data } = await apiClient.get<ApiResponse<RawOnboardingCompany[]>>('/admin/hr/onboarding/companies', {
-      params: search ? { search } : undefined
-    });
+  createCompany: async (input: CreateOnboardingCompanyInput): Promise<OnboardingCompany> => {
+    const taxCode = input.taxCode?.trim();
+    const businessLicenseUrl = input.businessLicenseUrl?.trim();
+    const legalDocsPayload: Record<string, string> = {};
+    if (taxCode) legalDocsPayload.tax_code = taxCode;
+    if (businessLicenseUrl) legalDocsPayload.business_license_url = businessLicenseUrl;
 
-    return data.data.map((company) => ({
+    const payload = {
+      name: input.name,
+      job_industry_id: input.jobIndustryId,
+      contact_email: input.contactEmail,
+      contact_phone: input.contactPhone,
+      website_url: input.websiteUrl,
+      address: input.address,
+      legal_docs: Object.keys(legalDocsPayload).length > 0 ? legalDocsPayload : undefined
+    } as Record<string, unknown>;
+
+    Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key]);
+
+    const { data } = await apiClient.post<ApiResponse<RawOnboardingCompany>>('/admin/hr/onboarding/create-company', payload);
+    const company = data.data;
+    return {
       id: company.id,
       organization: {
         id: company.organization?.id,
@@ -26,13 +59,43 @@ export const onboardingApi = {
       },
       jobIndustry: company.job_industry ?? company.jobIndustry ?? null,
       employeeCount: company.employee_count ?? company.employeeCount ?? null,
-      isVerified: company.is_verified ?? company.isVerified ?? false
-    }));
+      isVerified: company.is_verified ?? company.isVerified ?? false,
+      verificationStatus: company.verification_status ?? company.verificationStatus ?? null
+    };
   },
 
-  linkCompany: async (companyId: string): Promise<void> => {
-    await apiClient.post('/admin/hr/onboarding/link-company', {
-      company_id: companyId
-    });
+  submitForReview: async (reason?: string): Promise<void> => {
+    await apiClient.post('/admin/hr/onboarding/submit', reason ? { reason } : {});
+  },
+
+  withdrawSubmission: async (reason?: string): Promise<void> => {
+    await apiClient.post('/admin/hr/onboarding/withdraw', reason ? { reason } : {});
+  },
+
+  getReviewHistory: async (): Promise<OnboardingReviewLog[]> => {
+    const { data } = await apiClient.get<
+      ApiResponse<
+        Array<{
+          id: string;
+          from_status?: string;
+          fromStatus?: string;
+          to_status?: string;
+          toStatus?: string;
+          reason?: string | null;
+          actor_account_id?: string | null;
+          actorAccountId?: string | null;
+          created_at?: string;
+          createdAt?: string;
+        }>
+      >
+    >('/admin/hr/onboarding/review-history');
+    return data.data.map((item) => ({
+      id: item.id,
+      fromStatus: item.from_status ?? item.fromStatus ?? '',
+      toStatus: item.to_status ?? item.toStatus ?? '',
+      reason: item.reason ?? null,
+      actorAccountId: item.actor_account_id ?? item.actorAccountId ?? null,
+      createdAt: item.created_at ?? item.createdAt ?? ''
+    }));
   }
 };

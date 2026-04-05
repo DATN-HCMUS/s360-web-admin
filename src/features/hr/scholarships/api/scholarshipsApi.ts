@@ -1,8 +1,10 @@
 import apiClient from 'shared/api/client';
 import type {
+  HrApplicationActionStatus,
   HrScholarshipCreateInput,
   HrScholarship,
   HrScholarshipApplicationsParams,
+  HrScholarshipApplicationDetail,
   HrScholarshipListParams,
   HrPaginatedResult,
   HrScholarshipApplicationItem,
@@ -78,11 +80,27 @@ interface RawApplicationItem {
   scholarshipId?: string;
   student_id?: string;
   studentId?: string;
+  student_full_name?: string | null;
+  studentFullName?: string | null;
+  student_email?: string | null;
+  studentEmail?: string | null;
+  student_avatar_url?: string | null;
+  studentAvatarUrl?: string | null;
   status: string;
   submitted_at?: string;
   submittedAt?: string;
   created_at?: string;
   createdAt?: string;
+  note?: string | null;
+  feedback?: string | null;
+  submitted_form_url?: string | null;
+  submittedFormUrl?: string | null;
+  awarded_amount?: number | string | null;
+  awardedAmount?: number | string | null;
+  decision_date?: string | null;
+  decisionDate?: string | null;
+  updated_at?: string;
+  updatedAt?: string;
 }
 
 const normalizeApplicationStatus = (status: string): HrScholarshipApplicationItem['status'] => {
@@ -107,6 +125,18 @@ const toStringValue = (value: unknown): string => (typeof value === 'string' ? v
 const toNumberValue = (value: unknown, fallback = 0): number => {
   const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
   return Number.isFinite(normalized) ? normalized : fallback;
+};
+
+const toNullableStringValue = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+};
+
+const toNullableNumberValue = (value: unknown): number | null => {
+  if (value === null || value === undefined || value === '') return null;
+  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
+  return Number.isFinite(normalized) ? normalized : null;
 };
 
 const normalizeStringArray = (value: unknown): string[] => {
@@ -244,6 +274,27 @@ const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
   };
 };
 
+const mapApplicationListItem = (item: RawApplicationItem): HrScholarshipApplicationItem => ({
+  id: item.id,
+  scholarshipId: item.scholarship_id || item.scholarshipId || '',
+  studentId: item.student_id || item.studentId || '',
+  studentFullName: toNullableStringValue(item.student_full_name || item.studentFullName),
+  studentEmail: toNullableStringValue(item.student_email || item.studentEmail),
+  studentAvatarUrl: toNullableStringValue(item.student_avatar_url || item.studentAvatarUrl),
+  status: normalizeApplicationStatus(item.status),
+  submittedAt: item.submitted_at || item.submittedAt || item.created_at || item.createdAt || ''
+});
+
+const mapApplicationDetail = (item: RawApplicationItem): HrScholarshipApplicationDetail => ({
+  ...mapApplicationListItem(item),
+  note: toNullableStringValue(item.note),
+  feedback: toNullableStringValue(item.feedback),
+  submittedFormUrl: toNullableStringValue(item.submitted_form_url || item.submittedFormUrl),
+  awardedAmount: toNullableNumberValue(item.awarded_amount || item.awardedAmount),
+  decisionDate: toNullableStringValue(item.decision_date || item.decisionDate),
+  updatedAt: item.updated_at || item.updatedAt || item.submitted_at || item.submittedAt || item.created_at || item.createdAt || ''
+});
+
 export const hrScholarshipsApi = {
   getList: async (params: HrScholarshipListParams = {}): Promise<HrPaginatedResult<HrScholarshipListItem>> => {
     const { data } = await apiClient.get<RawContractResponse<RawScholarshipItem[]>>(HR_SCHOLARSHIPS_BASE, {
@@ -356,20 +407,41 @@ export const hrScholarshipsApi = {
     const applicationItems = Array.isArray(data?.data) ? data.data : [];
 
     return {
-      items: applicationItems.map(
-        (item: RawApplicationItem): HrScholarshipApplicationItem => ({
-          id: item.id,
-          scholarshipId: item.scholarship_id || item.scholarshipId,
-          studentId: item.student_id || item.studentId,
-          status: normalizeApplicationStatus(item.status),
-          submittedAt: item.submitted_at || item.submittedAt || item.created_at || item.createdAt
-        })
-      ),
+      items: applicationItems.map((item: RawApplicationItem): HrScholarshipApplicationItem => mapApplicationListItem(item)),
       total: data?.meta?.total || 0,
       perPage: data?.meta?.per_page || params.limit || 10,
       currentPage: data?.meta?.current_page || params.page || 1,
       totalPages: data?.meta?.total_pages || 1
     };
+  },
+
+  getApplicationDetail: async (scholarshipId: string, applicationId: string): Promise<HrScholarshipApplicationDetail> => {
+    const { data } = await apiClient.get<RawContractResponse<RawApplicationItem>>(
+      `${HR_SCHOLARSHIPS_BASE}/${scholarshipId}/applications/${applicationId}`
+    );
+
+    return mapApplicationDetail(data?.data || ({} as RawApplicationItem));
+  },
+
+  updateApplicationStatus: async (
+    scholarshipId: string,
+    applicationId: string,
+    payload: { status: HrApplicationActionStatus; feedback?: string }
+  ): Promise<HrScholarshipApplicationDetail> => {
+    const body: { status: HrApplicationActionStatus; feedback?: string } = {
+      status: payload.status
+    };
+
+    if (payload.feedback !== undefined) {
+      body.feedback = payload.feedback;
+    }
+
+    const { data } = await apiClient.patch<RawContractResponse<RawApplicationItem>>(
+      `${HR_SCHOLARSHIPS_BASE}/${scholarshipId}/applications/${applicationId}/status`,
+      body
+    );
+
+    return mapApplicationDetail(data?.data || ({} as RawApplicationItem));
   },
 
   uploadImage: async (id: string, file: File, uploadType: 'public' | 'private' | 'user' = 'public'): Promise<HrScholarship> => {

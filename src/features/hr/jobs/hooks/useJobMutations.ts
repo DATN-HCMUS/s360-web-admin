@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { hrJobsApi } from '../api/jobsApi';
 import { hrJobKeys } from '../model/queryKeys';
-import type { HrJobCreateInput, HrJobStatus, HrJobUpdateInput } from '../model/types';
+import type { HrJobCreateInput, HrJobStatusUpdate, HrJobUpdateInput } from '../model/types';
 
 export const useCreateJobMutation = () => {
   const queryClient = useQueryClient();
@@ -56,11 +56,27 @@ export const useUpdateJobStatusMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: HrJobStatus }) => hrJobsApi.updateStatus({ id, status }),
+    mutationFn: ({ id, status, reason }: { id: string; status: HrJobStatusUpdate; reason?: string }) =>
+      hrJobsApi.updateStatus({ id, status, reason }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
       queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.moderationLogs(variables.id) });
+    }
+  });
+};
+
+export const usePublishJobNowMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hrJobsApi.publishNow(id),
+    onSuccess: (_, jobId) => {
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(jobId) });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.moderationLogs(jobId) });
     }
   });
 };

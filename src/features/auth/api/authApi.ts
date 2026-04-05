@@ -1,7 +1,7 @@
 import { jwtDecode } from 'jwt-decode';
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
-import type { AuthLoginRequest, AuthRegisterRequest, AuthRegisterResponse, AuthTokenResponse } from '../model/types';
+import type { AcceptInviteRequest, AuthLoginRequest, AuthRegisterRequest, AuthRegisterResponse, AuthTokenResponse } from '../model/types';
 import { AUTH_ACCESS_TOKEN_KEY, AUTH_REFRESH_TOKEN_KEY, AUTH_ROLE_KEY } from '../model/types';
 
 export const authTokenStorage = {
@@ -20,6 +20,17 @@ export const authTokenStorage = {
   }
 };
 
+const resolveRole = (accessToken: string): string => {
+  let role = 'HR';
+  try {
+    const decoded = jwtDecode<{ role: string }>(accessToken);
+    if (decoded.role) role = decoded.role;
+  } catch {
+    // no-op: keep default role fallback
+  }
+  return role;
+};
+
 export const authApi = {
   login: async (email: string, password: string): Promise<AuthTokenResponse> => {
     const { data } = await apiClient.post<ApiResponse<AuthTokenResponse>>('/admin/auth/login', {
@@ -28,13 +39,7 @@ export const authApi = {
     } satisfies AuthLoginRequest);
 
     const tokens = data.data;
-    let role = 'HR';
-    try {
-      const decoded = jwtDecode<{ role: string }>(tokens.access_token);
-      if (decoded.role) role = decoded.role;
-    } catch {
-      // no-op: keep default role fallback
-    }
+    const role = resolveRole(tokens.access_token);
 
     authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
     return tokens;
@@ -59,16 +64,29 @@ export const authApi = {
     });
 
     const tokens = data.data;
-    let role = 'HR';
-    try {
-      const decoded = jwtDecode<{ role: string }>(tokens.access_token);
-      if (decoded.role) role = decoded.role;
-    } catch {
-      // no-op: keep default role fallback
-    }
+    const role = resolveRole(tokens.access_token);
 
     authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
     return tokens;
+  },
+
+  acceptInvite: async (token: string, password: string): Promise<AuthTokenResponse> => {
+    const { data } = await apiClient.post<ApiResponse<AuthTokenResponse>>('/admin/auth/accept-invite', {
+      token,
+      password
+    } satisfies AcceptInviteRequest);
+
+    const tokens = data.data;
+    const role = resolveRole(tokens.access_token);
+    authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
+    return tokens;
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {
+    await apiClient.patch('/admin/auth/change-password', {
+      currentPassword,
+      newPassword
+    });
   },
 
   logout: () => {

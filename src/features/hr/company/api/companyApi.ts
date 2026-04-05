@@ -15,21 +15,54 @@ export const companyApi = {
   },
 
   updateMyCompany: async (dto: UpdateCompanyProfileDto): Promise<CompanyProfile> => {
+    const normalizeOptionalString = (value: unknown): string | undefined => {
+      if (value === undefined || value === null) return undefined;
+      const normalized = String(value).trim();
+      return normalized.length > 0 ? normalized : undefined;
+    };
+
+    const normalizeNullableString = (value: unknown): string | null | undefined => {
+      if (value === undefined || value === null) return undefined;
+      const normalized = String(value).trim();
+      return normalized.length > 0 ? normalized : null;
+    };
+
+    const legalDocsInput = (dto.legalDocs ?? {}) as Record<string, unknown>;
+    const taxCode = legalDocsInput.tax_code ?? legalDocsInput.taxCode;
+    const businessLicenseUrl = legalDocsInput.business_license_url ?? legalDocsInput.businessLicenseUrl;
+    const legalDocsPayload: Record<string, string> = {};
+
+    if (taxCode !== undefined) {
+      const normalizedTaxCode = normalizeOptionalString(taxCode);
+      if (normalizedTaxCode) {
+        legalDocsPayload.tax_code = normalizedTaxCode;
+      }
+    }
+
+    if (businessLicenseUrl !== undefined) {
+      const normalizedBusinessLicenseUrl = normalizeOptionalString(businessLicenseUrl);
+      if (normalizedBusinessLicenseUrl) {
+        legalDocsPayload.business_license_url = normalizedBusinessLicenseUrl;
+      }
+    }
+
     const payload: Record<string, unknown> = {
-      name: dto.name,
-      description: dto.description,
-      logo_url: dto.logoUrl,
-      cover_url: dto.coverUrl,
-      contact_email: dto.contactEmail,
-      contact_phone: dto.contactPhone,
-      website_url: dto.websiteUrl,
-      address: dto.address,
+      name: normalizeOptionalString(dto.name) ?? dto.name,
+      description: normalizeNullableString(dto.description),
+      logo_url: normalizeOptionalString(dto.logoUrl),
+      cover_url: normalizeOptionalString(dto.coverUrl),
+      contact_email: normalizeNullableString(dto.contactEmail),
+      contact_phone: normalizeNullableString(dto.contactPhone),
+      website_url: normalizeNullableString(dto.websiteUrl),
+      address: normalizeNullableString(dto.address),
       province_id: dto.provinceId,
       ward_id: dto.wardId,
       job_industry_id: dto.jobIndustryId,
-      employee_count: dto.employeeCount,
-      working_days: dto.workingDays,
-      social_links: dto.socialLinks
+      employee_count: normalizeOptionalString(dto.employeeCount),
+      working_days: normalizeNullableString(dto.workingDays),
+      social_links: dto.socialLinks,
+      primary_domain: normalizeOptionalString(dto.primaryDomain),
+      legal_docs: Object.keys(legalDocsPayload).length ? legalDocsPayload : undefined
     };
 
     // Drop undefined keys so the PATCH payload stays minimal

@@ -1,9 +1,11 @@
 export { onboardingApi } from './api/onboardingApi';
 
 export { useOnboardingStatus } from './hooks/useOnboardingStatus';
-export { useOnboardingCompanies } from './hooks/useOnboardingCompanies';
-export { useLinkCompany } from './hooks/useLinkCompany';
+export { useCreateCompany } from './hooks/useCreateCompany';
+export { useSubmitCompanyReview } from './hooks/useSubmitCompanyReview';
+export { useWithdrawCompanySubmission } from './hooks/useWithdrawCompanySubmission';
+export { useReviewHistory } from './hooks/useReviewHistory';
 export { OnboardingPage } from './pages';
 
 export { onboardingKeys } from './model/queryKeys';
-export type { OnboardingCompany, OnboardingStatus } from './model/types';
+export type { CreateOnboardingCompanyInput, OnboardingCompany, OnboardingReviewLog, OnboardingStatus } from './model/types';
