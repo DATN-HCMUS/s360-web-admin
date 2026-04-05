@@ -142,6 +142,9 @@ export default function AdminCompanyReviewPage() {
     company: AdminCompanyItem | null;
   }>({ anchorEl: null, company: null });
   const [sortBy, setSortBy] = useState<SortOption>('updated_desc');
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isSocialLinksExpanded, setIsSocialLinksExpanded] = useState(false);
+  const [expandedReviewNotes, setExpandedReviewNotes] = useState<Record<string, boolean>>({});
 
   const filteredCompanies = useMemo(() => {
     if (statusFilter === 'all') return companies;
@@ -208,6 +211,13 @@ export default function AdminCompanyReviewPage() {
 
   const closeReviewMenu = () => {
     setReviewMenu({ anchorEl: null, company: null });
+  };
+
+  const closeDetailsDialog = () => {
+    setSelectedCompany(null);
+    setIsDescriptionExpanded(false);
+    setIsSocialLinksExpanded(false);
+    setExpandedReviewNotes({});
   };
 
   const handleApprove = async (company: AdminCompanyItem) => {
@@ -536,13 +546,20 @@ export default function AdminCompanyReviewPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(selectedCompany)} onClose={() => setSelectedCompany(null)} fullWidth maxWidth="sm">
+      <Dialog open={Boolean(selectedCompany)} onClose={closeDetailsDialog} fullWidth maxWidth="sm">
         <DialogTitle>Company details</DialogTitle>
         <DialogContent>
           {selectedCompany && (
             <Stack spacing={2.9} sx={{ pt: 1, pb: 0.75 }}>
               {(() => {
                 const highlightEnabled = shouldShowResubmissionHighlight(selectedCompany);
+                const descriptionHtml = String(selectedCompany.description ?? '').trim();
+                const descriptionText = stripHtmlTags(selectedCompany.description);
+                const hasDescription = descriptionText !== 'N/A';
+                const hasRichDescriptionStructure = /<(p|h[1-6]|ul|ol|li|blockquote|img|br)\b/i.test(descriptionHtml);
+                const shouldTruncateDescription = hasDescription && (descriptionText.length > 280 || hasRichDescriptionStructure);
+                const normalizedLogoUrl = normalizeHttpUrl(selectedCompany.logoUrl);
+                const normalizedCoverUrl = normalizeHttpUrl(selectedCompany.coverUrl);
                 const profileRows: Array<{ key: string; label: string; value: string }> = [
                   { key: 'company_name', label: 'Company name', value: formatValueForDisplay(selectedCompany.name) },
                   {
@@ -557,8 +574,7 @@ export default function AdminCompanyReviewPage() {
                   { key: 'contact_email', label: 'Contact email', value: formatValueForDisplay(selectedCompany.contactEmail) },
                   { key: 'contact_phone', label: 'Contact phone', value: formatValueForDisplay(selectedCompany.contactPhone) },
                   { key: 'website_url', label: 'Website', value: formatValueForDisplay(selectedCompany.websiteUrl) },
-                  { key: 'address', label: 'Address', value: formatValueForDisplay(selectedCompany.address) },
-                  { key: 'description', label: 'Description', value: stripHtmlTags(selectedCompany.description) }
+                  { key: 'address', label: 'Address', value: formatValueForDisplay(selectedCompany.address) }
                 ];
 
                 return (
@@ -566,6 +582,72 @@ export default function AdminCompanyReviewPage() {
                     <Typography variant="subtitle1" fontWeight={700} color="primary.main">
                       Profile information
                     </Typography>
+
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ mb: 0.35 }}>
+                      <Box sx={{ minWidth: { xs: '100%', sm: 160 }, maxWidth: { xs: '100%', sm: 220 } }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
+                          Cover image
+                        </Typography>
+                        {normalizedCoverUrl ? (
+                          <Box
+                            component="a"
+                            href={normalizedCoverUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: 'block',
+                              borderRadius: 1,
+                              overflow: 'hidden',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              lineHeight: 0,
+                              '&:hover': { opacity: 0.92 }
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={normalizedCoverUrl}
+                              alt="Company cover"
+                              sx={{ width: '100%', height: 76, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
+                            />
+                          </Box>
+                        ) : (
+                          <Typography variant="body2">N/A</Typography>
+                        )}
+                      </Box>
+
+                      <Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
+                          Logo
+                        </Typography>
+                        {normalizedLogoUrl ? (
+                          <Box
+                            component="a"
+                            href={normalizedLogoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: 'inline-flex',
+                              borderRadius: 1,
+                              overflow: 'hidden',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              lineHeight: 0,
+                              '&:hover': { opacity: 0.92 }
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={normalizedLogoUrl}
+                              alt="Company logo"
+                              sx={{ width: 72, height: 72, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
+                            />
+                          </Box>
+                        ) : (
+                          <Typography variant="body2">N/A</Typography>
+                        )}
+                      </Box>
+                    </Stack>
 
                     {profileRows.map((row) => {
                       const isChanged = highlightEnabled && selectedCompany.resubmissionChangedFields.includes(row.key);
@@ -613,6 +695,79 @@ export default function AdminCompanyReviewPage() {
                         </Box>
                       );
                     })}
+
+                    <Box
+                      sx={{
+                        py: 0.35,
+                        px: 0.65,
+                        borderRadius: 1,
+                        pl: highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description') ? 1.1 : 0.65,
+                        borderLeft:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description') ? '4px solid' : 'none',
+                        borderColor:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description')
+                            ? 'warning.main'
+                            : 'transparent',
+                        bgcolor:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description')
+                            ? 'warning.lighter'
+                            : 'transparent'
+                      }}
+                    >
+                      <Typography variant="body2" sx={{ mb: 0.6 }}>
+                        <strong>Description:</strong>
+                      </Typography>
+
+                      {!hasDescription ? (
+                        <Typography variant="body2">N/A</Typography>
+                      ) : (
+                        <Box
+                          sx={{
+                            position: 'relative',
+                            maxHeight: shouldTruncateDescription && !isDescriptionExpanded ? 220 : 'none',
+                            overflow: shouldTruncateDescription && !isDescriptionExpanded ? 'hidden' : 'visible',
+                            lineHeight: 1.8,
+                            color: 'text.secondary',
+                            '& p': { mb: 1.25 },
+                            '& h1': { fontSize: '1.15rem', fontWeight: 700, mt: 1.5, mb: 0.75, color: 'text.primary' },
+                            '& h2': { fontSize: '1.05rem', fontWeight: 700, mt: 1.25, mb: 0.65, color: 'text.primary' },
+                            '& h3': { fontSize: '1rem', fontWeight: 600, mt: 1, mb: 0.5, color: 'text.primary' },
+                            '& ul, & ol': { pl: 2.5, mb: 1.25 },
+                            '& li': { mb: 0.25 },
+                            '& a': { color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' },
+                            '& img': { maxWidth: '100%', borderRadius: 1, my: 0.75, border: '1px solid', borderColor: 'divider' },
+                            '& blockquote': {
+                              borderLeft: '3px solid',
+                              borderColor: 'primary.main',
+                              pl: 1.5,
+                              ml: 0,
+                              fontStyle: 'italic',
+                              color: 'text.disabled'
+                            },
+                            '&::after':
+                              shouldTruncateDescription && !isDescriptionExpanded
+                                ? {
+                                    content: '""',
+                                    position: 'absolute',
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    height: 44,
+                                    background:
+                                      'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.95) 80%, rgba(255,255,255,1))'
+                                  }
+                                : undefined
+                          }}
+                          dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                        />
+                      )}
+
+                      {shouldTruncateDescription && (
+                        <Button size="small" sx={{ mt: 0.5, px: 0, minWidth: 0 }} onClick={() => setIsDescriptionExpanded((prev) => !prev)}>
+                          {isDescriptionExpanded ? 'Show less' : 'Show more'}
+                        </Button>
+                      )}
+                    </Box>
                   </Stack>
                 );
               })()}
@@ -670,47 +825,68 @@ export default function AdminCompanyReviewPage() {
                   Social links
                 </Typography>
                 {selectedCompany.socialLinks && Object.keys(selectedCompany.socialLinks).length > 0 ? (
-                  Object.entries(selectedCompany.socialLinks).map(([key, value]) => {
-                    const normalizedKey = `${key}_url`;
-                    const isChanged =
-                      (shouldShowResubmissionHighlight(selectedCompany) &&
-                        selectedCompany.resubmissionChangedFields.includes(normalizedKey)) ||
-                      (shouldShowResubmissionHighlight(selectedCompany) && selectedCompany.resubmissionChangedFields.includes(key));
-                    const normalizedUrl = normalizeHttpUrl(value);
+                  (() => {
+                    const socialEntries = Object.entries(selectedCompany.socialLinks);
+                    const shouldCollapseSocialLinks = socialEntries.length > 3;
+                    const visibleSocialEntries =
+                      shouldCollapseSocialLinks && !isSocialLinksExpanded ? socialEntries.slice(0, 3) : socialEntries;
 
                     return (
-                      <Box
-                        key={key}
-                        sx={{
-                          py: 0.35,
-                          px: 0.65,
-                          borderRadius: 1,
-                          pl: isChanged ? 1.1 : 0.65,
-                          borderLeft: isChanged ? '4px solid' : 'none',
-                          borderColor: isChanged ? 'warning.main' : 'transparent',
-                          bgcolor: isChanged ? 'warning.lighter' : 'transparent'
-                        }}
-                      >
-                        <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
-                          <strong>{formatChangedField(key)}:</strong>{' '}
-                          {normalizedUrl ? (
-                            <Typography
-                              component="a"
-                              href={normalizedUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              variant="body2"
-                              sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                      <>
+                        {visibleSocialEntries.map(([key, value]) => {
+                          const normalizedKey = `${key}_url`;
+                          const isChanged =
+                            (shouldShowResubmissionHighlight(selectedCompany) &&
+                              selectedCompany.resubmissionChangedFields.includes(normalizedKey)) ||
+                            (shouldShowResubmissionHighlight(selectedCompany) && selectedCompany.resubmissionChangedFields.includes(key));
+                          const normalizedUrl = normalizeHttpUrl(value);
+
+                          return (
+                            <Box
+                              key={key}
+                              sx={{
+                                py: 0.35,
+                                px: 0.65,
+                                borderRadius: 1,
+                                pl: isChanged ? 1.1 : 0.65,
+                                borderLeft: isChanged ? '4px solid' : 'none',
+                                borderColor: isChanged ? 'warning.main' : 'transparent',
+                                bgcolor: isChanged ? 'warning.lighter' : 'transparent'
+                              }}
                             >
-                              {formatValueForDisplay(value)}
-                            </Typography>
-                          ) : (
-                            formatValueForDisplay(value)
-                          )}
-                        </Typography>
-                      </Box>
+                              <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                                <strong>{formatChangedField(key)}:</strong>{' '}
+                                {normalizedUrl ? (
+                                  <Typography
+                                    component="a"
+                                    href={normalizedUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    variant="body2"
+                                    sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                                  >
+                                    {formatValueForDisplay(value)}
+                                  </Typography>
+                                ) : (
+                                  formatValueForDisplay(value)
+                                )}
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+
+                        {shouldCollapseSocialLinks && (
+                          <Button
+                            size="small"
+                            sx={{ alignSelf: 'flex-start', px: 0, minWidth: 0 }}
+                            onClick={() => setIsSocialLinksExpanded((prev) => !prev)}
+                          >
+                            {isSocialLinksExpanded ? 'Show fewer links' : `Show all links (${socialEntries.length})`}
+                          </Button>
+                        )}
+                      </>
                     );
-                  })
+                  })()
                 ) : (
                   <Typography variant="body2">N/A</Typography>
                 )}
@@ -773,11 +949,34 @@ export default function AdminCompanyReviewPage() {
                     <Typography variant="subtitle1" fontWeight={700} color="primary.main">
                       Review notes
                     </Typography>
-                    {noteRows.map((item) => (
-                      <Typography key={item.label} variant="body2" sx={{ wordBreak: 'break-word' }}>
-                        <strong>{item.label}:</strong> {formatValueForDisplay(item.value)}
-                      </Typography>
-                    ))}
+                    {noteRows.map((item) => {
+                      const value = formatValueForDisplay(item.value);
+                      const canCollapse = value !== 'N/A' && value.length > 220;
+                      const isExpanded = expandedReviewNotes[item.label] ?? false;
+                      const displayedValue = canCollapse && !isExpanded ? `${value.slice(0, 220).trim()}...` : value;
+
+                      return (
+                        <Box key={item.label}>
+                          <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                            <strong>{item.label}:</strong> {displayedValue}
+                          </Typography>
+                          {canCollapse && (
+                            <Button
+                              size="small"
+                              sx={{ mt: 0.45, px: 0, minWidth: 0 }}
+                              onClick={() =>
+                                setExpandedReviewNotes((prev) => ({
+                                  ...prev,
+                                  [item.label]: !prev[item.label]
+                                }))
+                              }
+                            >
+                              {isExpanded ? 'Show less' : 'Show more'}
+                            </Button>
+                          )}
+                        </Box>
+                      );
+                    })}
                   </Stack>
                 );
               })()}
@@ -794,7 +993,7 @@ export default function AdminCompanyReviewPage() {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setSelectedCompany(null)}>Close</Button>
+          <Button onClick={closeDetailsDialog}>Close</Button>
         </DialogActions>
       </Dialog>
     </Stack>
