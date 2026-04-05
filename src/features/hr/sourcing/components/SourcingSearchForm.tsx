@@ -27,10 +27,15 @@ export const SourcingSearchForm = ({ onResult }: SourcingSearchFormProps) => {
   const [jobId, setJobId] = useState('');
   const [freeQuery, setFreeQuery] = useState('');
 
-  const { mutate: search, isPending, error } = useSourcingSearch();
+  const { mutate: search, isPending, error, reset } = useSourcingSearch();
   const { jobs, isLoading: loadingJobs } = useJobOptions();
 
   const canSubmit = searchType === 'JOB_BASED' ? Boolean(jobId) : Boolean(freeQuery.trim());
+
+  const handleSearchTypeChange = (type: SourcingSearchType) => {
+    setSearchType(type);
+    reset(); // clear previous error
+  };
 
   const handleSubmit = () => {
     search({ searchType, jobId: jobId || undefined, freeQuery: freeQuery.trim() || undefined }, { onSuccess: onResult });
@@ -50,7 +55,7 @@ export const SourcingSearchForm = ({ onResult }: SourcingSearchFormProps) => {
         Tìm kiếm ứng viên
       </Typography>
 
-      <RadioGroup row value={searchType} onChange={(e) => setSearchType(e.target.value as SourcingSearchType)} sx={{ mb: 2 }}>
+      <RadioGroup row value={searchType} onChange={(e) => handleSearchTypeChange(e.target.value as SourcingSearchType)} sx={{ mb: 2 }}>
         <FormControlLabel
           value="JOB_BASED"
           control={<Radio size="small" />}
@@ -68,14 +73,13 @@ export const SourcingSearchForm = ({ onResult }: SourcingSearchFormProps) => {
           <TextField
             select
             size="small"
-            label="Chọn vị trí tuyển dụng"
             value={jobId}
             onChange={(e) => setJobId(e.target.value)}
             disabled={loadingJobs}
             SelectProps={{ native: true }}
             sx={{ flex: 1, minWidth: 260 }}
           >
-            <option value="">-- Chọn job --</option>
+            <option value="">-- Chọn vị trí tuyển dụng --</option>
             {jobs.map((j) => (
               <option key={j.id} value={j.id}>
                 {j.title}
