@@ -36,7 +36,7 @@ import {
   Event,
   VideoCall,
   RateReview,
-  PersonSearch
+  PersonSearch,
   Business,
   Group
 } from '@mui/icons-material';
