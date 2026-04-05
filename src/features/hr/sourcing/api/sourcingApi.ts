@@ -20,9 +20,9 @@ const mapCandidate = (raw: AnyRecord): SourcingCandidate => ({
 export const sourcingApi = {
   search: async (params: SourcingSearchParams): Promise<SourcingSearchResult> => {
     const { data } = await apiClient.post<ApiResponse<any>>('/admin/hr/sourcing/search', {
-      searchType: params.searchType,
-      jobId: params.jobId,
-      freeQuery: params.freeQuery
+      search_context_type: params.searchType,
+      job_id: params.jobId,
+      query_text: params.freeQuery
     });
     const payload = (data?.data ?? {}) as AnyRecord;
     const raw = Array.isArray(payload.candidates) ? payload.candidates : Array.isArray(payload) ? payload : [];
