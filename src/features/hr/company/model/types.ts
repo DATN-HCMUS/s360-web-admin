@@ -27,6 +27,10 @@ export interface CompanyProfile {
   verificationStatus: string | null;
   primaryDomain: string | null;
   verifiedAt: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  reviewReason: string | null;
+  reviewEvidenceNote: string | null;
   legalDocs?: Record<string, unknown> | null;
   socialLinks: Record<string, string> | null;
   metadata: Record<string, unknown> | null;

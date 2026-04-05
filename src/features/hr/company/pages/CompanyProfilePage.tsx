@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -19,7 +19,12 @@ import {
   Paper,
   Snackbar,
   Tooltip,
-  InputAdornment
+  InputAdornment,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -35,6 +40,7 @@ import {
   LocationOn as LocationIcon,
   People as PeopleIcon,
   CalendarMonth as CalendarIcon,
+  Send as SendIcon,
   Facebook as FacebookIcon,
   LinkedIn as LinkedInIcon,
   Instagram as InstagramIcon,
@@ -53,8 +59,10 @@ import {
   EMPLOYEE_COUNT_OPTIONS
 } from 'features/hr/company';
 import type { UpdateCompanyProfileDto } from 'features/hr/company';
+import { useSubmitCompanyReview, useWithdrawCompanySubmission } from 'features/hr/onboarding';
 import RichTextEditor from 'components/RichTextEditor';
 import { parseApiError } from 'shared/api/error';
+import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
 
 import { SectionCard, InfoRow, StatChip } from '../components/ProfileComponents';
 import { useTranslation } from 'shared/hooks';
@@ -74,31 +82,50 @@ const SOCIAL_FIELDS = [
   { key: 'youtube', label: 'YouTube', color: '#FF0000', icon: YouTubeIcon, placeholder: 'https://youtube.com/@your-company' }
 ] as const;
 
+const normalizeHttpUrl = (value?: string | null): string | null => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+
+  try {
+    const parsed = new URL(raw);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+};
+
+const isValidEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+const isValidPhone = (value: string): boolean => /^[0-9+()\-\s]{8,20}$/.test(value);
+
+const isValidDomain = (value: string): boolean => /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(value);
+
 const CompanyProfilePage = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { data: company, isLoading, error } = useMyCompany();
   const updateMutation = useUpdateCompanyProfile();
+  const submitReviewMutation = useSubmitCompanyReview();
+  const withdrawSubmissionMutation = useWithdrawCompanySubmission();
   const uploadImageMutation = useUploadCompanyImage();
   const { data: industries = [] } = useJobIndustries();
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const verificationStatusLabel = company?.verificationStatus
-    ? company.verificationStatus.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
-    : t('companyProfile.verificationUnknown', 'Unknown');
+  const statusMeta = getCompanyVerificationStatusMeta(company?.verificationStatus ?? null);
+  const verificationStatusLabel = company?.verificationStatus ? statusMeta.label : t('companyProfile.verificationUnknown', 'Unknown');
 
-  const verificationStatusColor = company?.verificationStatus === 'APPROVED'
-    ? 'success'
-    : company?.verificationStatus === 'PENDING_REVIEW'
-      ? 'warning'
-      : company?.verificationStatus === 'REJECTED'
-        ? 'error'
-        : company?.verificationStatus === 'NEED_RESUBMISSION'
-          ? 'warning'
-          : 'default';
+  const normalizedVerificationStatus = normalizeCompanyVerificationStatus(company?.verificationStatus ?? null);
+  const verificationStatusColor = statusMeta.chipColor;
+
+  const canSubmitForReview = normalizedVerificationStatus === 'unverified' || normalizedVerificationStatus === 'requires_resubmission';
+
+  const canWithdrawSubmission = normalizedVerificationStatus === 'pending_review';
+  const canEditProfile = normalizedVerificationStatus !== 'pending_review' && normalizedVerificationStatus !== 'rejected';
 
   const [isEditing, setIsEditing] = useState(false);
+  const [reviewDialog, setReviewDialog] = useState<{ type: 'submit' | 'withdraw' } | null>(null);
   const [uploadingTarget, setUploadingTarget] = useState<'logo' | 'cover' | 'editor' | null>(null);
   const [formData, setFormData] = useState<UpdateCompanyProfileDto>({});
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -106,6 +133,61 @@ const CompanyProfilePage = () => {
     message: '',
     severity: 'success'
   });
+
+  const submitValidationErrors = useMemo(() => {
+    if (!company) return [] as string[];
+
+    const errors: string[] = [];
+    const legalDocs = (company.legalDocs ?? {}) as Record<string, unknown>;
+    const taxCode = String(legalDocs.tax_code ?? '').trim();
+    const businessLicenseUrl = String(legalDocs.business_license_url ?? '').trim();
+
+    if (!String(company.name ?? '').trim()) {
+      errors.push('Company name is required.');
+    }
+
+    if (!company.jobIndustry?.id) {
+      errors.push('Job industry is required.');
+    }
+
+    if (!String(company.primaryDomain ?? '').trim()) {
+      errors.push('Primary domain is required.');
+    }
+
+    if (!taxCode) {
+      errors.push('Tax code is required.');
+    } else if (!/^\d{10}(\d{3})?$/.test(taxCode)) {
+      errors.push('Tax code must contain exactly 10 or 13 digits.');
+    }
+
+    if (!businessLicenseUrl) {
+      errors.push('Business license URL is required.');
+    } else {
+      try {
+        const parsed = new URL(businessLicenseUrl);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          errors.push('Business license URL must start with http:// or https://.');
+        }
+      } catch {
+        errors.push('Business license URL is invalid.');
+      }
+    }
+
+    return errors;
+  }, [company]);
+
+  const openSubmitDialog = () => {
+    if (submitValidationErrors.length > 0) {
+      setSnackbar({
+        open: true,
+        message: `Please complete required fields before submit: ${submitValidationErrors.join(' ')}`,
+        severity: 'error'
+      });
+      return;
+    }
+
+    setReviewDialog({ type: 'submit' });
+  };
 
   const legalDocs = (formData.legalDocs ?? {}) as Record<string, string>;
 
@@ -237,10 +319,101 @@ const CompanyProfilePage = () => {
   );
 
   const handleSave = async () => {
+    const validationErrors: string[] = [];
+
+    const companyName = String(formData.name ?? '').trim();
+    if (!companyName) {
+      validationErrors.push('Company name is required.');
+    } else if (companyName.length > 255) {
+      validationErrors.push('Company name must be at most 255 characters.');
+    }
+
+    const contactEmail = String(formData.contactEmail ?? '').trim();
+    if (contactEmail && !isValidEmail(contactEmail)) {
+      validationErrors.push('Contact email is invalid.');
+    }
+
+    const contactPhone = String(formData.contactPhone ?? '').trim();
+    if (contactPhone && !isValidPhone(contactPhone)) {
+      validationErrors.push('Phone number is invalid. Use 8-20 characters and only digits or +()- spaces.');
+    }
+
+    const websiteUrl = String(formData.websiteUrl ?? '').trim();
+    if (websiteUrl && !normalizeHttpUrl(websiteUrl)) {
+      validationErrors.push('Website URL is invalid. Please use a full URL starting with http:// or https://.');
+    }
+
+    const address = String(formData.address ?? '').trim();
+    if (address.length > 500) {
+      validationErrors.push('Address must be at most 500 characters.');
+    }
+
+    const primaryDomain = String(formData.primaryDomain ?? '').trim();
+    if (primaryDomain && !isValidDomain(primaryDomain)) {
+      validationErrors.push('Primary domain is invalid. Example: company.com');
+    }
+
+    const workingDays = String(formData.workingDays ?? '').trim();
+    if (workingDays.length > 100) {
+      validationErrors.push('Working days must be at most 100 characters.');
+    }
+
+    if (validationErrors.length > 0) {
+      setSnackbar({
+        open: true,
+        message: validationErrors.join(' '),
+        severity: 'error'
+      });
+      return;
+    }
+
+    const socialLinksInput = (formData.socialLinks ?? {}) as Record<string, string>;
+    const invalidSocialField = SOCIAL_FIELDS.find((field) => {
+      const value = socialLinksInput[field.key];
+      return value && !normalizeHttpUrl(value);
+    });
+
+    if (invalidSocialField) {
+      setSnackbar({
+        open: true,
+        message: `${invalidSocialField.label} URL is invalid. Please use full URL starting with http:// or https://.`,
+        severity: 'error'
+      });
+      return;
+    }
+
     try {
       await updateMutation.mutateAsync(formData);
       setIsEditing(false);
       setSnackbar({ open: true, message: t('companyProfile.notify.success'), severity: 'success' });
+    } catch (error) {
+      const parsed = parseApiError(error, t('companyProfile.notify.error'));
+      setSnackbar({ open: true, message: parsed.message, severity: 'error' });
+    }
+  };
+
+  const handleSubmitForReview = async () => {
+    try {
+      await submitReviewMutation.mutateAsync(undefined);
+      setSnackbar({
+        open: true,
+        message: t('onboarding.submitSuccess', 'Company profile submitted for review.'),
+        severity: 'success'
+      });
+    } catch (error) {
+      const parsed = parseApiError(error, t('companyProfile.notify.error'));
+      setSnackbar({ open: true, message: parsed.message, severity: 'error' });
+    }
+  };
+
+  const handleWithdrawSubmission = async () => {
+    try {
+      await withdrawSubmissionMutation.mutateAsync(undefined);
+      setSnackbar({
+        open: true,
+        message: t('onboarding.withdrawSuccess', 'Submission withdrawn. You can edit and submit again.'),
+        severity: 'success'
+      });
     } catch (error) {
       const parsed = parseApiError(error, t('companyProfile.notify.error'));
       setSnackbar({ open: true, message: parsed.message, severity: 'error' });
@@ -483,12 +656,85 @@ const CompanyProfilePage = () => {
                   </Button>
                 </>
               ) : (
-                <Button variant="contained" startIcon={<EditIcon />} onClick={() => setIsEditing(true)}>
-                  {t('companyProfile.editProfile')}
-                </Button>
+                <>
+                  {canSubmitForReview && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<SendIcon />}
+                      onClick={openSubmitDialog}
+                      disabled={submitReviewMutation.isPending}
+                    >
+                      {submitReviewMutation.isPending
+                        ? t('onboarding.submitting', 'Submitting')
+                        : normalizedVerificationStatus === 'requires_resubmission'
+                          ? t('onboarding.resubmit', 'Resubmit for review')
+                          : t('onboarding.submit', 'Submit for review')}
+                    </Button>
+                  )}
+                  {canWithdrawSubmission && (
+                    <Button
+                      color="warning"
+                      variant="outlined"
+                      startIcon={<CloseIcon />}
+                      onClick={() => setReviewDialog({ type: 'withdraw' })}
+                      disabled={withdrawSubmissionMutation.isPending}
+                    >
+                      {withdrawSubmissionMutation.isPending
+                        ? t('onboarding.withdrawing', 'Withdrawing')
+                        : t('onboarding.withdraw', 'Withdraw submission')}
+                    </Button>
+                  )}
+                  <Button variant="contained" startIcon={<EditIcon />} onClick={() => setIsEditing(true)} disabled={!canEditProfile}>
+                    {t('companyProfile.editProfile')}
+                  </Button>
+                </>
               )}
             </Stack>
           </Stack>
+
+          {!isEditing && normalizedVerificationStatus === 'requires_resubmission' && (
+            <Alert severity="warning" sx={{ mt: 2.5, borderRadius: 3 }}>
+              <Stack spacing={0.75}>
+                <Typography variant="body2" fontWeight={700}>
+                  {t('onboarding.status.resubmit', 'Please update your profile and resubmit for review.')}
+                </Typography>
+                {company.reviewReason && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewReason', 'Review note (optional)')}: {company.reviewReason}
+                  </Typography>
+                )}
+                {company.reviewEvidenceNote && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewEvidence', 'Evidence note')}: {company.reviewEvidenceNote}
+                  </Typography>
+                )}
+              </Stack>
+            </Alert>
+          )}
+
+          {!isEditing && normalizedVerificationStatus === 'pending_review' && (
+            <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
+              {t(
+                'onboarding.pendingWithdrawHint',
+                'Your profile is being reviewed. If you need to edit information, withdraw this submission first.'
+              )}
+            </Alert>
+          )}
+
+          {!isEditing && normalizedVerificationStatus === 'rejected' && (
+            <Alert severity="error" sx={{ mt: 2.5, borderRadius: 3 }}>
+              <Stack spacing={0.75}>
+                <Typography variant="body2" fontWeight={700}>
+                  {t('onboarding.status.rejected', 'Your company was rejected. Please contact support.')}
+                </Typography>
+                {company.reviewReason && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewReason', 'Review note (optional)')}: {company.reviewReason}
+                  </Typography>
+                )}
+              </Stack>
+            </Alert>
+          )}
 
           <input
             ref={coverInputRef}
@@ -728,15 +974,18 @@ const CompanyProfilePage = () => {
                 </Grid>
               ) : (
                 <Stack direction="row" gap={1.5} flexWrap="wrap">
-                  {SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).length > 0 ? (
-                    SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).map((social) => {
+                  {SOCIAL_FIELDS.filter((social) => !!normalizeHttpUrl(company.socialLinks?.[social.key])).length > 0 ? (
+                    SOCIAL_FIELDS.filter((social) => !!normalizeHttpUrl(company.socialLinks?.[social.key])).map((social) => {
                       const SocialIcon = social.icon;
+                      const href = normalizeHttpUrl(company.socialLinks?.[social.key]);
+                      if (!href) return null;
+
                       return (
                         <Button
                           key={social.key}
                           variant="outlined"
                           startIcon={<SocialIcon />}
-                          href={company.socialLinks?.[social.key]}
+                          href={href}
                           target="_blank"
                           rel="noopener noreferrer"
                           sx={{
@@ -916,6 +1165,59 @@ const CompanyProfilePage = () => {
           </Stack>
         </Grid>
       </Grid>
+
+      <Dialog open={Boolean(reviewDialog)} onClose={() => setReviewDialog(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>
+          {reviewDialog?.type === 'withdraw'
+            ? t('onboarding.withdrawTitle', 'Withdraw current submission?')
+            : normalizedVerificationStatus === 'requires_resubmission'
+              ? t('onboarding.resubmitTitle', 'Resubmit company profile?')
+              : t('onboarding.submitTitle', 'Submit company profile for review?')}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {reviewDialog?.type === 'withdraw'
+              ? t(
+                  'onboarding.withdrawConfirm',
+                  'Your company will return to draft state so you can edit information. You can submit again anytime.'
+                )
+              : t(
+                  'onboarding.submitConfirm',
+                  'After submitting, profile fields are locked during review. You can withdraw later if updates are needed.'
+                )}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setReviewDialog(null)}>{t('common.cancel')}</Button>
+          <Button
+            variant="contained"
+            color={reviewDialog?.type === 'withdraw' ? 'warning' : 'primary'}
+            disabled={submitReviewMutation.isPending || withdrawSubmissionMutation.isPending}
+            onClick={() => {
+              if (reviewDialog?.type === 'withdraw') {
+                void handleWithdrawSubmission();
+              } else {
+                if (submitValidationErrors.length > 0) {
+                  setSnackbar({
+                    open: true,
+                    message: `Please complete required fields before submit: ${submitValidationErrors.join(' ')}`,
+                    severity: 'error'
+                  });
+                  return;
+                }
+                void handleSubmitForReview();
+              }
+              setReviewDialog(null);
+            }}
+          >
+            {reviewDialog?.type === 'withdraw'
+              ? t('onboarding.withdraw', 'Withdraw submission')
+              : normalizedVerificationStatus === 'requires_resubmission'
+                ? t('onboarding.resubmit', 'Resubmit for review')
+                : t('onboarding.submit', 'Submit for review')}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Snackbar Notifications */}
       <Snackbar

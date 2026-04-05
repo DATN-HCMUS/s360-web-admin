@@ -1,37 +1,127 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Card,
-  CardActions,
   CardContent,
   Chip,
   CircularProgress,
-  Divider,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  IconButton,
+  InputLabel,
+  Menu,
+  MenuItem,
+  Select,
   Stack,
   TextField,
-  Typography,
-  Alert
+  Tooltip,
+  Typography
 } from '@mui/material';
+import { InfoOutlined, MoreHoriz } from '@mui/icons-material';
 import { notifyError, notifySuccess } from 'utils/notification';
-import {
-  useAddCompanyDomain,
-  useApproveCompany,
-  usePendingCompanies,
-  useRejectCompany,
-  useRequestResubmission
-} from '../index';
+import { parseApiError } from 'shared/api/error';
+import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
+import { useApproveCompany, usePendingCompanies, useRejectCompany, useRequestResubmission } from '../index';
 import type { AdminCompanyItem } from '../model/types';
 
-const formatStatus = (value?: string | null) =>
-  value ? value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : 'Unknown';
+type StatusFilter = 'all' | 'pending_review' | 'requires_resubmission' | 'rejected' | 'approved';
 
-const statusColor = (value?: string | null) => {
-  if (value === 'APPROVED') return 'success';
-  if (value === 'PENDING_REVIEW') return 'warning';
-  if (value === 'REJECTED') return 'error';
-  if (value === 'NEED_RESUBMISSION') return 'warning';
-  return 'default';
+type ReasonActionType = 'reject' | 'resubmission';
+type SortOption = 'updated_desc' | 'status_priority' | 'name_asc';
+
+const formatChangedField = (field: string): string => {
+  const labelMap: Record<string, string> = {
+    company_name: 'Company name',
+    contact_email: 'Contact email',
+    website_url: 'Website URL',
+    address: 'Address',
+    description: 'Description',
+    job_industry_id: 'Job industry',
+    employee_count: 'Company size',
+    working_days: 'Working days',
+    primary_domain: 'Primary domain',
+    tax_code: 'Tax code',
+    business_license_url: 'Business license URL'
+  };
+
+  return labelMap[field] ?? field.replace(/_/g, ' ');
+};
+
+const formatDateTime = (value?: string | null): string => {
+  if (!value) return 'N/A';
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return 'N/A';
+  return new Date(value).toLocaleString();
+};
+
+const getLastAdminActionAt = (company: AdminCompanyItem): string | null => company.previousAdminReviewedAt ?? company.reviewedAt ?? null;
+
+const getCardAdminNote = (company: AdminCompanyItem): string | null => {
+  const status = normalizeCompanyVerificationStatus(company.verificationStatus);
+
+  if (status === 'requires_resubmission') {
+    return company.reviewReason ?? company.previousAdminNote ?? null;
+  }
+
+  if (status === 'pending_review' && company.submissionKind === 'resubmission') {
+    return company.previousAdminNote ?? null;
+  }
+
+  return null;
+};
+
+const shouldShowHrUpdatedOnCard = (company: AdminCompanyItem): boolean =>
+  normalizeCompanyVerificationStatus(company.verificationStatus) === 'pending_review' &&
+  company.submissionKind === 'resubmission' &&
+  company.resubmissionChangedFields.length > 0;
+
+const shouldShowResubmissionHighlight = (company: AdminCompanyItem): boolean =>
+  normalizeCompanyVerificationStatus(company.verificationStatus) === 'pending_review' &&
+  company.submissionKind === 'resubmission' &&
+  company.resubmissionChangedFields.length > 0;
+
+const formatValueForDisplay = (value?: string | null): string => {
+  const normalized = String(value ?? '').trim();
+  return normalized.length > 0 ? normalized : 'N/A';
+};
+
+const extractLegalDocValue = (docs: Record<string, unknown> | null, key: string): string => {
+  if (!docs) return 'N/A';
+  const raw = String(docs[key] ?? '').trim();
+  return raw.length > 0 ? raw : 'N/A';
+};
+
+const stripHtmlTags = (value?: string | null): string => {
+  const raw = String(value ?? '');
+  const normalized = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return normalized.length > 0 ? normalized : 'N/A';
+};
+
+const normalizeHttpUrl = (value?: string | null): string | null => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+
+  try {
+    const parsed = new URL(raw);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+};
+
+const normalizeEmail = (value?: string | null): string | null => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : null;
 };
 
 export default function AdminCompanyReviewPage() {
@@ -39,79 +129,220 @@ export default function AdminCompanyReviewPage() {
   const approveMutation = useApproveCompany();
   const rejectMutation = useRejectCompany();
   const resubmitMutation = useRequestResubmission();
-  const addDomainMutation = useAddCompanyDomain();
 
-  const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [domains, setDomains] = useState<Record<string, string>>({});
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [selectedCompany, setSelectedCompany] = useState<AdminCompanyItem | null>(null);
+  const [reasonDialog, setReasonDialog] = useState<{
+    company: AdminCompanyItem;
+    action: ReasonActionType;
+  } | null>(null);
+  const [reasonInput, setReasonInput] = useState('');
+  const [reviewMenu, setReviewMenu] = useState<{
+    anchorEl: HTMLElement | null;
+    company: AdminCompanyItem | null;
+  }>({ anchorEl: null, company: null });
+  const [sortBy, setSortBy] = useState<SortOption>('updated_desc');
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isSocialLinksExpanded, setIsSocialLinksExpanded] = useState(false);
+  const [expandedReviewNotes, setExpandedReviewNotes] = useState<Record<string, boolean>>({});
 
-  const handleReasonChange = (companyId: string, value: string) => {
-    setReasons((prev) => ({ ...prev, [companyId]: value }));
-  };
+  const filteredCompanies = useMemo(() => {
+    if (statusFilter === 'all') return companies;
+    return companies.filter((company) => normalizeCompanyVerificationStatus(company.verificationStatus) === statusFilter);
+  }, [companies, statusFilter]);
 
-  const handleDomainChange = (companyId: string, value: string) => {
-    setDomains((prev) => ({ ...prev, [companyId]: value }));
-  };
+  const sortedCompanies = useMemo(() => {
+    const list = [...filteredCompanies];
 
-  const requireReason = (companyId: string) => {
-    const reason = reasons[companyId]?.trim();
-    if (!reason) {
-      notifyError('Please provide a reason for this action.');
-      return false;
+    if (sortBy === 'name_asc') {
+      return list.sort((a, b) => a.name.localeCompare(b.name));
     }
-    return true;
+
+    if (sortBy === 'status_priority') {
+      const priority: Record<string, number> = {
+        pending_review: 0,
+        requires_resubmission: 1,
+        rejected: 2,
+        approved: 3
+      };
+
+      return list.sort((a, b) => {
+        const pa = priority[normalizeCompanyVerificationStatus(a.verificationStatus)] ?? 99;
+        const pb = priority[normalizeCompanyVerificationStatus(b.verificationStatus)] ?? 99;
+        if (pa !== pb) return pa - pb;
+
+        const da = new Date(a.updatedAt || 0).getTime();
+        const db = new Date(b.updatedAt || 0).getTime();
+        return db - da;
+      });
+    }
+
+    return list.sort((a, b) => {
+      const da = new Date(a.updatedAt || 0).getTime();
+      const db = new Date(b.updatedAt || 0).getTime();
+      return db - da;
+    });
+  }, [filteredCompanies, sortBy]);
+
+  const statusCounts = useMemo(
+    () => ({
+      pending: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'pending_review').length,
+      requiresResubmission: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'requires_resubmission')
+        .length,
+      rejected: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'rejected').length,
+      approved: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'approved').length
+    }),
+    [companies]
+  );
+
+  const openReasonDialog = (company: AdminCompanyItem, action: ReasonActionType) => {
+    setReasonDialog({ company, action });
+    setReasonInput('');
+  };
+
+  const closeReasonDialog = () => {
+    setReasonDialog(null);
+    setReasonInput('');
+  };
+
+  const openReviewMenu = (event: React.MouseEvent<HTMLElement>, company: AdminCompanyItem) => {
+    setReviewMenu({ anchorEl: event.currentTarget, company });
+  };
+
+  const closeReviewMenu = () => {
+    setReviewMenu({ anchorEl: null, company: null });
+  };
+
+  const closeDetailsDialog = () => {
+    setSelectedCompany(null);
+    setIsDescriptionExpanded(false);
+    setIsSocialLinksExpanded(false);
+    setExpandedReviewNotes({});
   };
 
   const handleApprove = async (company: AdminCompanyItem) => {
     try {
-      await approveMutation.mutateAsync({ companyId: company.id, reason: reasons[company.id]?.trim() || undefined });
+      await approveMutation.mutateAsync({
+        companyId: company.id
+      });
       notifySuccess('Company approved.');
     } catch (error) {
-      notifyError('Failed to approve company.');
+      notifyError(parseApiError(error, 'Failed to approve company.').message);
     }
   };
 
-  const handleReject = async (company: AdminCompanyItem) => {
-    if (!requireReason(company.id)) return;
-    try {
-      await rejectMutation.mutateAsync({ companyId: company.id, reason: reasons[company.id].trim() });
-      notifySuccess('Company rejected.');
-    } catch (error) {
-      notifyError('Failed to reject company.');
-    }
-  };
+  const handleConfirmReasonAction = async () => {
+    if (!reasonDialog) return;
 
-  const handleResubmit = async (company: AdminCompanyItem) => {
-    if (!requireReason(company.id)) return;
-    try {
-      await resubmitMutation.mutateAsync({ companyId: company.id, reason: reasons[company.id].trim() });
-      notifySuccess('Resubmission requested.');
-    } catch (error) {
-      notifyError('Failed to request resubmission.');
-    }
-  };
-
-  const handleAddDomain = async (company: AdminCompanyItem) => {
-    const domain = domains[company.id]?.trim();
-    if (!domain) {
-      notifyError('Please enter a domain to whitelist.');
+    const reason = reasonInput.trim();
+    if (reason.length < 5) {
+      notifyError('Reason must be at least 5 characters.');
       return;
     }
+
     try {
-      await addDomainMutation.mutateAsync({ companyId: company.id, domain });
-      notifySuccess('Domain added.');
-      handleDomainChange(company.id, '');
+      if (reasonDialog.action === 'reject') {
+        await rejectMutation.mutateAsync({
+          companyId: reasonDialog.company.id,
+          reason
+        });
+        notifySuccess('Company rejected.');
+      } else {
+        await resubmitMutation.mutateAsync({
+          companyId: reasonDialog.company.id,
+          reason
+        });
+        notifySuccess(
+          normalizeCompanyVerificationStatus(reasonDialog.company.verificationStatus) === 'rejected'
+            ? 'Company reopened to requires resubmission.'
+            : 'Resubmission requested.'
+        );
+      }
+      closeReasonDialog();
     } catch (error) {
-      notifyError('Failed to add domain.');
+      notifyError(
+        parseApiError(error, reasonDialog.action === 'reject' ? 'Failed to reject company.' : 'Failed to request resubmission.').message
+      );
     }
   };
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} sx={{ pt: 2 }}>
       <Stack>
         <Typography variant="h3" fontWeight={700}>
           Company Reviews
         </Typography>
-        <Typography color="text.secondary">Review pending companies and manage onboarding decisions.</Typography>
+        <Typography color="text.secondary">Review onboarding decisions with a clean moderation queue.</Typography>
+
+        <Box
+          sx={{
+            mt: 1.5,
+            display: 'flex',
+            flexDirection: { xs: 'column', lg: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'stretch', lg: 'center' },
+            gap: 1.25
+          }}
+        >
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            <Chip
+              label={`All (${companies.length})`}
+              color={statusFilter === 'all' ? 'primary' : 'default'}
+              variant="outlined"
+              onClick={() => setStatusFilter('all')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'all' ? 700 : 500 }}
+            />
+            <Chip
+              label={`Pending (${statusCounts.pending})`}
+              color={statusFilter === 'pending_review' ? getCompanyVerificationStatusMeta('pending_review').chipColor : 'default'}
+              variant="outlined"
+              onClick={() => setStatusFilter('pending_review')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'pending_review' ? 700 : 500 }}
+            />
+            <Chip
+              label={`Needs resubmission (${statusCounts.requiresResubmission})`}
+              color={
+                statusFilter === 'requires_resubmission' ? getCompanyVerificationStatusMeta('requires_resubmission').chipColor : 'default'
+              }
+              variant="outlined"
+              onClick={() => setStatusFilter('requires_resubmission')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'requires_resubmission' ? 700 : 500 }}
+            />
+            <Chip
+              label={`Rejected (${statusCounts.rejected})`}
+              color={statusFilter === 'rejected' ? getCompanyVerificationStatusMeta('rejected').chipColor : 'default'}
+              variant="outlined"
+              onClick={() => setStatusFilter('rejected')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'rejected' ? 700 : 500 }}
+            />
+            <Chip
+              label={`Approved (${statusCounts.approved})`}
+              color={statusFilter === 'approved' ? getCompanyVerificationStatusMeta('approved').chipColor : 'default'}
+              variant="outlined"
+              onClick={() => setStatusFilter('approved')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'approved' ? 700 : 500 }}
+            />
+          </Stack>
+
+          <FormControl size="small" sx={{ minWidth: 190, alignSelf: { xs: 'flex-end', lg: 'auto' } }}>
+            <InputLabel id="company-review-sort-label">Sort by</InputLabel>
+            <Select
+              labelId="company-review-sort-label"
+              label="Sort by"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as SortOption)}
+            >
+              <MenuItem value="updated_desc">Recently updated</MenuItem>
+              <MenuItem value="status_priority">Status priority</MenuItem>
+              <MenuItem value="name_asc">Company name (A-Z)</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Stack>
 
       {isLoading && (
@@ -120,105 +351,651 @@ export default function AdminCompanyReviewPage() {
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load pending companies.</Alert>}
+      {isError && <Alert severity="error">Failed to load company review queue.</Alert>}
 
-      {!isLoading && companies.length === 0 && <Alert severity="info">No pending companies right now.</Alert>}
+      {!isLoading && filteredCompanies.length === 0 && <Alert severity="info">No companies in this filter.</Alert>}
 
-      <Stack spacing={2}>
-        {companies.map((company) => (
-          <Card key={company.id} variant="outlined" sx={{ borderRadius: 3 }}>
-            <CardContent>
-              <Stack spacing={1.5}>
-                <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1.5}>
-                  <Box>
-                    <Typography variant="h5" fontWeight={700}>
-                      {company.name}
-                    </Typography>
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                      <Chip label={formatStatus(company.verificationStatus)} color={statusColor(company.verificationStatus)} size="small" />
-                      {company.primaryDomain && <Chip label={company.primaryDomain} size="small" variant="outlined" />}
+      <Stack spacing={1.5}>
+        {sortedCompanies.map((company) => {
+          const normalizedStatus = normalizeCompanyVerificationStatus(company.verificationStatus);
+          const statusMeta = getCompanyVerificationStatusMeta(company.verificationStatus);
+          const allowApprove = normalizedStatus !== 'approved';
+          const allowResubmission = normalizedStatus === 'pending_review' || normalizedStatus === 'rejected';
+          const allowReject = normalizedStatus === 'pending_review';
+
+          return (
+            <Card
+              key={company.id}
+              variant="outlined"
+              sx={{
+                borderRadius: 2,
+                borderColor: 'divider',
+                bgcolor: 'background.paper'
+              }}
+            >
+              <CardContent sx={{ pt: 1.95, pb: 1.35, px: 2.5 }}>
+                <Stack spacing={0.9}>
+                  <Stack
+                    direction={{ xs: 'column', md: 'row' }}
+                    alignItems={{ xs: 'flex-start', md: 'center' }}
+                    justifyContent="space-between"
+                    spacing={1}
+                  >
+                    <Stack spacing={0.6} sx={{ minWidth: 0 }}>
+                      <Typography variant="subtitle1" fontWeight={700} noWrap color="text.primary">
+                        {company.name}
+                      </Typography>
+                      <Stack direction="row" spacing={0.8} flexWrap="wrap" useFlexGap alignItems="center">
+                        <Chip
+                          size="small"
+                          label={statusMeta.label}
+                          color={statusMeta.chipColor}
+                          variant="outlined"
+                          sx={{ fontWeight: 700 }}
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {company.jobIndustry?.name || 'No industry'}
+                        </Typography>
+                      </Stack>
+                      {(getCardAdminNote(company) || shouldShowHrUpdatedOnCard(company)) && (
+                        <Stack spacing={0.35} sx={{ mt: 0.3 }}>
+                          {getCardAdminNote(company) && (
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                              Admin note: {getCardAdminNote(company)}
+                            </Typography>
+                          )}
+                          {shouldShowHrUpdatedOnCard(company) && (
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                              HR updated: {company.resubmissionChangedFields.map(formatChangedField).join(', ')}
+                            </Typography>
+                          )}
+                        </Stack>
+                      )}
                     </Stack>
-                  </Box>
-                  <Stack alignItems={{ xs: 'flex-start', sm: 'flex-end' }} spacing={0.5}>
-                    <Typography variant="body2" color="text.secondary">
-                      {company.jobIndustry?.name ?? 'No industry'}
-                    </Typography>
-                    <Typography variant="caption" color="text.disabled">
-                      Updated {company.updatedAt ? new Date(company.updatedAt).toLocaleString() : 'N/A'}
-                    </Typography>
+
+                    <Stack
+                      direction="row"
+                      spacing={0.6}
+                      flexWrap="wrap"
+                      useFlexGap
+                      justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
+                      sx={{ width: { xs: '100%', md: 'auto' } }}
+                    >
+                      <Tooltip title="Details">
+                        <IconButton
+                          size="small"
+                          onClick={() => setSelectedCompany(company)}
+                          sx={{
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: 1.5,
+                            width: 30,
+                            height: 30
+                          }}
+                        >
+                          <InfoOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+
+                      {(allowApprove || allowResubmission || allowReject) && (
+                        <Tooltip title="Review actions">
+                          <IconButton
+                            size="small"
+                            onClick={(event) => openReviewMenu(event, company)}
+                            sx={{
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              borderRadius: 1.5,
+                              width: 30,
+                              height: 30
+                            }}
+                          >
+                            <MoreHoriz fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                    </Stack>
                   </Stack>
                 </Stack>
-
-                <Divider />
-
-                <Stack spacing={1}>
-                  <Typography variant="body2">
-                    <strong>Contact:</strong> {company.contactEmail || 'N/A'}
-                  </Typography>
-                  <Typography variant="body2">
-                    <strong>Website:</strong> {company.websiteUrl || 'N/A'}
-                  </Typography>
-                  <Typography variant="body2">
-                    <strong>Address:</strong> {company.address || 'N/A'}
-                  </Typography>
-                </Stack>
-
-                <TextField
-                  fullWidth
-                  label="Reason (required for reject/resubmit)"
-                  value={reasons[company.id] ?? ''}
-                  onChange={(e) => handleReasonChange(company.id, e.target.value)}
-                  multiline
-                  rows={2}
-                />
-
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Whitelist domain"
-                    value={domains[company.id] ?? ''}
-                    onChange={(e) => handleDomainChange(company.id, e.target.value)}
-                    fullWidth
-                  />
-                  <Button
-                    variant="outlined"
-                    onClick={() => handleAddDomain(company)}
-                    disabled={addDomainMutation.isPending}
-                  >
-                    Add domain
-                  </Button>
-                </Stack>
-              </Stack>
-            </CardContent>
-            <CardActions sx={{ px: 2, pb: 2 }}>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                <Button
-                  variant="contained"
-                  onClick={() => handleApprove(company)}
-                  disabled={approveMutation.isPending}
-                >
-                  Approve
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => handleResubmit(company)}
-                  disabled={resubmitMutation.isPending}
-                >
-                  Request resubmission
-                </Button>
-                <Button
-                  color="error"
-                  variant="outlined"
-                  onClick={() => handleReject(company)}
-                  disabled={rejectMutation.isPending}
-                >
-                  Reject
-                </Button>
-              </Stack>
-            </CardActions>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </Stack>
 
+      <Menu
+        anchorEl={reviewMenu.anchorEl}
+        open={Boolean(reviewMenu.anchorEl && reviewMenu.company)}
+        onClose={closeReviewMenu}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        {reviewMenu.company && normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) !== 'approved' && (
+          <MenuItem
+            onClick={() => {
+              if (reviewMenu.company) {
+                void handleApprove(reviewMenu.company);
+              }
+              closeReviewMenu();
+            }}
+          >
+            Approve
+          </MenuItem>
+        )}
+
+        {reviewMenu.company &&
+          (normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' ||
+            normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'rejected') && (
+            <MenuItem
+              onClick={() => {
+                if (reviewMenu.company) {
+                  openReasonDialog(reviewMenu.company, 'resubmission');
+                }
+                closeReviewMenu();
+              }}
+            >
+              {normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'rejected'
+                ? 'Reopen to resubmission'
+                : 'Request resubmission'}
+            </MenuItem>
+          )}
+
+        {reviewMenu.company && normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' && (
+          <MenuItem
+            sx={{ color: 'error.main' }}
+            onClick={() => {
+              if (reviewMenu.company) {
+                openReasonDialog(reviewMenu.company, 'reject');
+              }
+              closeReviewMenu();
+            }}
+          >
+            Reject
+          </MenuItem>
+        )}
+      </Menu>
+
+      <Dialog open={Boolean(reasonDialog)} onClose={closeReasonDialog} fullWidth maxWidth="sm">
+        <DialogTitle>{reasonDialog?.action === 'reject' ? 'Reject company' : 'Request resubmission'}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={1.25} sx={{ pt: 0.5 }}>
+            <Typography variant="body2" color="text.secondary">
+              {reasonDialog?.company.name}
+            </Typography>
+            <TextField
+              label="Reason"
+              value={reasonInput}
+              onChange={(e) => setReasonInput(e.target.value)}
+              multiline
+              minRows={3}
+              required
+              helperText="Minimum 5 characters. This note will be shown to HR."
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeReasonDialog}>Cancel</Button>
+          <Button
+            variant="contained"
+            color={reasonDialog?.action === 'reject' ? 'error' : 'primary'}
+            onClick={handleConfirmReasonAction}
+            disabled={rejectMutation.isPending || resubmitMutation.isPending}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(selectedCompany)} onClose={closeDetailsDialog} fullWidth maxWidth="sm">
+        <DialogTitle>Company details</DialogTitle>
+        <DialogContent>
+          {selectedCompany && (
+            <Stack spacing={2.9} sx={{ pt: 1, pb: 0.75 }}>
+              {(() => {
+                const highlightEnabled = shouldShowResubmissionHighlight(selectedCompany);
+                const descriptionHtml = String(selectedCompany.description ?? '').trim();
+                const descriptionText = stripHtmlTags(selectedCompany.description);
+                const hasDescription = descriptionText !== 'N/A';
+                const hasRichDescriptionStructure = /<(p|h[1-6]|ul|ol|li|blockquote|img|br)\b/i.test(descriptionHtml);
+                const shouldTruncateDescription = hasDescription && (descriptionText.length > 280 || hasRichDescriptionStructure);
+                const normalizedLogoUrl = normalizeHttpUrl(selectedCompany.logoUrl);
+                const normalizedCoverUrl = normalizeHttpUrl(selectedCompany.coverUrl);
+                const profileRows: Array<{ key: string; label: string; value: string }> = [
+                  { key: 'company_name', label: 'Company name', value: formatValueForDisplay(selectedCompany.name) },
+                  {
+                    key: 'verification_status',
+                    label: 'Status',
+                    value: getCompanyVerificationStatusMeta(selectedCompany.verificationStatus).label
+                  },
+                  { key: 'job_industry_id', label: 'Industry', value: formatValueForDisplay(selectedCompany.jobIndustry?.name) },
+                  { key: 'employee_count', label: 'Company size', value: formatValueForDisplay(selectedCompany.employeeCount) },
+                  { key: 'working_days', label: 'Working days', value: formatValueForDisplay(selectedCompany.workingDays) },
+                  { key: 'primary_domain', label: 'Primary domain', value: formatValueForDisplay(selectedCompany.primaryDomain) },
+                  { key: 'contact_email', label: 'Contact email', value: formatValueForDisplay(selectedCompany.contactEmail) },
+                  { key: 'contact_phone', label: 'Contact phone', value: formatValueForDisplay(selectedCompany.contactPhone) },
+                  { key: 'website_url', label: 'Website', value: formatValueForDisplay(selectedCompany.websiteUrl) },
+                  { key: 'address', label: 'Address', value: formatValueForDisplay(selectedCompany.address) }
+                ];
+
+                return (
+                  <Stack spacing={1.15}>
+                    <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+                      Profile information
+                    </Typography>
+
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ mb: 0.35 }}>
+                      <Box sx={{ minWidth: { xs: '100%', sm: 160 }, maxWidth: { xs: '100%', sm: 220 } }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
+                          Cover image
+                        </Typography>
+                        {normalizedCoverUrl ? (
+                          <Box
+                            component="a"
+                            href={normalizedCoverUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: 'block',
+                              borderRadius: 1,
+                              overflow: 'hidden',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              lineHeight: 0,
+                              '&:hover': { opacity: 0.92 }
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={normalizedCoverUrl}
+                              alt="Company cover"
+                              sx={{ width: '100%', height: 76, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
+                            />
+                          </Box>
+                        ) : (
+                          <Typography variant="body2">N/A</Typography>
+                        )}
+                      </Box>
+
+                      <Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
+                          Logo
+                        </Typography>
+                        {normalizedLogoUrl ? (
+                          <Box
+                            component="a"
+                            href={normalizedLogoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: 'inline-flex',
+                              borderRadius: 1,
+                              overflow: 'hidden',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              lineHeight: 0,
+                              '&:hover': { opacity: 0.92 }
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={normalizedLogoUrl}
+                              alt="Company logo"
+                              sx={{ width: 72, height: 72, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
+                            />
+                          </Box>
+                        ) : (
+                          <Typography variant="body2">N/A</Typography>
+                        )}
+                      </Box>
+                    </Stack>
+
+                    {profileRows.map((row) => {
+                      const isChanged = highlightEnabled && selectedCompany.resubmissionChangedFields.includes(row.key);
+                      const normalizedUrl = row.key === 'website_url' ? normalizeHttpUrl(row.value) : null;
+                      const normalizedEmail = row.key === 'contact_email' ? normalizeEmail(row.value) : null;
+                      return (
+                        <Box
+                          key={row.key}
+                          sx={{
+                            py: 0.35,
+                            px: 0.65,
+                            borderRadius: 1,
+                            pl: isChanged ? 1.1 : 0.65,
+                            borderLeft: isChanged ? '4px solid' : 'none',
+                            borderColor: isChanged ? 'warning.main' : 'transparent',
+                            bgcolor: isChanged ? 'warning.lighter' : 'transparent'
+                          }}
+                        >
+                          <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                            <strong>{row.label}:</strong>{' '}
+                            {normalizedUrl ? (
+                              <Typography
+                                component="a"
+                                href={normalizedUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                variant="body2"
+                                sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                              >
+                                {row.value}
+                              </Typography>
+                            ) : normalizedEmail ? (
+                              <Typography
+                                component="a"
+                                href={`mailto:${normalizedEmail}`}
+                                variant="body2"
+                                sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                              >
+                                {normalizedEmail}
+                              </Typography>
+                            ) : (
+                              row.value
+                            )}
+                          </Typography>
+                        </Box>
+                      );
+                    })}
+
+                    <Box
+                      sx={{
+                        py: 0.35,
+                        px: 0.65,
+                        borderRadius: 1,
+                        pl: highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description') ? 1.1 : 0.65,
+                        borderLeft:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description') ? '4px solid' : 'none',
+                        borderColor:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description')
+                            ? 'warning.main'
+                            : 'transparent',
+                        bgcolor:
+                          highlightEnabled && selectedCompany.resubmissionChangedFields.includes('description')
+                            ? 'warning.lighter'
+                            : 'transparent'
+                      }}
+                    >
+                      <Typography variant="body2" sx={{ mb: 0.6 }}>
+                        <strong>Description:</strong>
+                      </Typography>
+
+                      {!hasDescription ? (
+                        <Typography variant="body2">N/A</Typography>
+                      ) : (
+                        <Box
+                          sx={{
+                            position: 'relative',
+                            maxHeight: shouldTruncateDescription && !isDescriptionExpanded ? 220 : 'none',
+                            overflow: shouldTruncateDescription && !isDescriptionExpanded ? 'hidden' : 'visible',
+                            lineHeight: 1.8,
+                            color: 'text.secondary',
+                            '& p': { mb: 1.25 },
+                            '& h1': { fontSize: '1.15rem', fontWeight: 700, mt: 1.5, mb: 0.75, color: 'text.primary' },
+                            '& h2': { fontSize: '1.05rem', fontWeight: 700, mt: 1.25, mb: 0.65, color: 'text.primary' },
+                            '& h3': { fontSize: '1rem', fontWeight: 600, mt: 1, mb: 0.5, color: 'text.primary' },
+                            '& ul, & ol': { pl: 2.5, mb: 1.25 },
+                            '& li': { mb: 0.25 },
+                            '& a': { color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' },
+                            '& img': { maxWidth: '100%', borderRadius: 1, my: 0.75, border: '1px solid', borderColor: 'divider' },
+                            '& blockquote': {
+                              borderLeft: '3px solid',
+                              borderColor: 'primary.main',
+                              pl: 1.5,
+                              ml: 0,
+                              fontStyle: 'italic',
+                              color: 'text.disabled'
+                            },
+                            '&::after':
+                              shouldTruncateDescription && !isDescriptionExpanded
+                                ? {
+                                    content: '""',
+                                    position: 'absolute',
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    height: 44,
+                                    background:
+                                      'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.95) 80%, rgba(255,255,255,1))'
+                                  }
+                                : undefined
+                          }}
+                          dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                        />
+                      )}
+
+                      {shouldTruncateDescription && (
+                        <Button size="small" sx={{ mt: 0.5, px: 0, minWidth: 0 }} onClick={() => setIsDescriptionExpanded((prev) => !prev)}>
+                          {isDescriptionExpanded ? 'Show less' : 'Show more'}
+                        </Button>
+                      )}
+                    </Box>
+                  </Stack>
+                );
+              })()}
+
+              <Stack spacing={1.15}>
+                <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+                  Legal documents
+                </Typography>
+                {[
+                  { key: 'tax_code', label: 'Tax code' },
+                  { key: 'business_license_url', label: 'Business license URL' }
+                ].map((item) => {
+                  const value = extractLegalDocValue(selectedCompany.legalDocs, item.key);
+                  const isChanged =
+                    shouldShowResubmissionHighlight(selectedCompany) && selectedCompany.resubmissionChangedFields.includes(item.key);
+                  const normalizedUrl = item.key === 'business_license_url' ? normalizeHttpUrl(value) : null;
+
+                  return (
+                    <Box
+                      key={item.key}
+                      sx={{
+                        py: 0.35,
+                        px: 0.65,
+                        borderRadius: 1,
+                        pl: isChanged ? 1.1 : 0.65,
+                        borderLeft: isChanged ? '4px solid' : 'none',
+                        borderColor: isChanged ? 'warning.main' : 'transparent',
+                        bgcolor: isChanged ? 'warning.lighter' : 'transparent'
+                      }}
+                    >
+                      <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                        <strong>{item.label}:</strong>{' '}
+                        {normalizedUrl ? (
+                          <Typography
+                            component="a"
+                            href={normalizedUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="body2"
+                            sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                          >
+                            {value}
+                          </Typography>
+                        ) : (
+                          value
+                        )}
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Stack>
+
+              <Stack spacing={1.15}>
+                <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+                  Social links
+                </Typography>
+                {selectedCompany.socialLinks && Object.keys(selectedCompany.socialLinks).length > 0 ? (
+                  (() => {
+                    const socialEntries = Object.entries(selectedCompany.socialLinks);
+                    const shouldCollapseSocialLinks = socialEntries.length > 3;
+                    const visibleSocialEntries =
+                      shouldCollapseSocialLinks && !isSocialLinksExpanded ? socialEntries.slice(0, 3) : socialEntries;
+
+                    return (
+                      <>
+                        {visibleSocialEntries.map(([key, value]) => {
+                          const normalizedKey = `${key}_url`;
+                          const isChanged =
+                            (shouldShowResubmissionHighlight(selectedCompany) &&
+                              selectedCompany.resubmissionChangedFields.includes(normalizedKey)) ||
+                            (shouldShowResubmissionHighlight(selectedCompany) && selectedCompany.resubmissionChangedFields.includes(key));
+                          const normalizedUrl = normalizeHttpUrl(value);
+
+                          return (
+                            <Box
+                              key={key}
+                              sx={{
+                                py: 0.35,
+                                px: 0.65,
+                                borderRadius: 1,
+                                pl: isChanged ? 1.1 : 0.65,
+                                borderLeft: isChanged ? '4px solid' : 'none',
+                                borderColor: isChanged ? 'warning.main' : 'transparent',
+                                bgcolor: isChanged ? 'warning.lighter' : 'transparent'
+                              }}
+                            >
+                              <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                                <strong>{formatChangedField(key)}:</strong>{' '}
+                                {normalizedUrl ? (
+                                  <Typography
+                                    component="a"
+                                    href={normalizedUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    variant="body2"
+                                    sx={{ color: 'primary.main', textDecoration: 'underline', wordBreak: 'break-word' }}
+                                  >
+                                    {formatValueForDisplay(value)}
+                                  </Typography>
+                                ) : (
+                                  formatValueForDisplay(value)
+                                )}
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+
+                        {shouldCollapseSocialLinks && (
+                          <Button
+                            size="small"
+                            sx={{ alignSelf: 'flex-start', px: 0, minWidth: 0 }}
+                            onClick={() => setIsSocialLinksExpanded((prev) => !prev)}
+                          >
+                            {isSocialLinksExpanded ? 'Show fewer links' : `Show all links (${socialEntries.length})`}
+                          </Button>
+                        )}
+                      </>
+                    );
+                  })()
+                ) : (
+                  <Typography variant="body2">N/A</Typography>
+                )}
+              </Stack>
+
+              <Stack spacing={1.15}>
+                <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+                  Review timeline
+                </Typography>
+                {[
+                  { label: 'Submitted at', value: formatDateTime(selectedCompany.submittedAt) },
+                  { label: 'Last admin action at', value: formatDateTime(getLastAdminActionAt(selectedCompany)) },
+                  { label: 'Verified at', value: formatDateTime(selectedCompany.verifiedAt) }
+                ].map((item) => (
+                  <Typography key={item.label} variant="body2" sx={{ wordBreak: 'break-word' }}>
+                    <strong>{item.label}:</strong> {item.value}
+                  </Typography>
+                ))}
+              </Stack>
+
+              {(() => {
+                const noteRows: Array<{ label: string; value: string | null }> = [];
+
+                if (
+                  normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'requires_resubmission' &&
+                  selectedCompany.reviewReason
+                ) {
+                  noteRows.push({ label: 'Admin note', value: selectedCompany.reviewReason });
+                }
+
+                if (
+                  normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
+                  selectedCompany.submissionKind === 'resubmission' &&
+                  selectedCompany.previousAdminNote
+                ) {
+                  noteRows.push({ label: 'Admin note (previous request)', value: selectedCompany.previousAdminNote });
+                }
+
+                if (
+                  normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'requires_resubmission' &&
+                  selectedCompany.reviewEvidenceNote
+                ) {
+                  noteRows.push({ label: 'Evidence note', value: selectedCompany.reviewEvidenceNote });
+                }
+
+                if (
+                  normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
+                  selectedCompany.submissionKind === 'resubmission' &&
+                  selectedCompany.previousAdminEvidenceNote
+                ) {
+                  noteRows.push({ label: 'Evidence note (previous request)', value: selectedCompany.previousAdminEvidenceNote });
+                }
+
+                if (noteRows.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <Stack spacing={1.15}>
+                    <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+                      Review notes
+                    </Typography>
+                    {noteRows.map((item) => {
+                      const value = formatValueForDisplay(item.value);
+                      const canCollapse = value !== 'N/A' && value.length > 220;
+                      const isExpanded = expandedReviewNotes[item.label] ?? false;
+                      const displayedValue = canCollapse && !isExpanded ? `${value.slice(0, 220).trim()}...` : value;
+
+                      return (
+                        <Box key={item.label}>
+                          <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                            <strong>{item.label}:</strong> {displayedValue}
+                          </Typography>
+                          {canCollapse && (
+                            <Button
+                              size="small"
+                              sx={{ mt: 0.45, px: 0, minWidth: 0 }}
+                              onClick={() =>
+                                setExpandedReviewNotes((prev) => ({
+                                  ...prev,
+                                  [item.label]: !prev[item.label]
+                                }))
+                              }
+                            >
+                              {isExpanded ? 'Show less' : 'Show more'}
+                            </Button>
+                          )}
+                        </Box>
+                      );
+                    })}
+                  </Stack>
+                );
+              })()}
+
+              {normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
+                selectedCompany.submissionKind === 'resubmission' &&
+                !!selectedCompany.resubmissionChangedFields?.length &&
+                shouldShowResubmissionHighlight(selectedCompany) && (
+                  <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
+                    * Highlighted rows were updated by HR in this resubmission.
+                  </Typography>
+                )}
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeDetailsDialog}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

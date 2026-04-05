@@ -12,6 +12,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import type { LoginInput, RegisterInput } from '../index';
 import { authApi } from '../api/authApi';
 import { onboardingKeys } from 'features/hr/onboarding';
+import { companyKeys } from 'features/hr/company';
 
 const extractErrorMessage = (error: unknown, fallback: string): string => parseApiError(error, fallback).message;
 
@@ -24,6 +25,12 @@ export const useAdminAuthController = () => {
   const loginMutation = useMutation({
     mutationFn: (credentials: LoginInput) => authApi.login(credentials.email, credentials.password),
     onSuccess: (data) => {
+      // Clear user-scoped caches first to avoid showing stale company data
+      // when switching between accounts in the same browser session.
+      queryClient.removeQueries({ queryKey: onboardingKeys.status() });
+      queryClient.removeQueries({ queryKey: onboardingKeys.reviewHistory() });
+      queryClient.removeQueries({ queryKey: companyKeys.myCompany() });
+
       const decoded = jwtDecode<{ role: string }>(data.access_token);
       const role = decoded.role || 'HR';
 
@@ -57,6 +64,8 @@ export const useAdminAuthController = () => {
     authApi.logout();
     dispatch(logoutAdmin());
     queryClient.removeQueries({ queryKey: onboardingKeys.status() });
+    queryClient.removeQueries({ queryKey: onboardingKeys.reviewHistory() });
+    queryClient.removeQueries({ queryKey: companyKeys.myCompany() });
     notifySuccess(i18n.t('auth.notify.logoutSuccess'));
     navigate('/auth/login');
   };
