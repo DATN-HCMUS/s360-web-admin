@@ -20,10 +20,11 @@ import {
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { Search, Email, Phone, ExpandMore, PersonOff, CalendarMonth, ChevronRight, Edit as EditIcon } from '@mui/icons-material';
-import { useJobCandidatesQuery, useUpdateCandidateStatusMutation } from '../hooks/useJobCandidates';
+import { useJobCandidatesQuery, useUpdateCandidateStatusMutation, useRetryAiScoringMutation } from '../hooks/useJobCandidates';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { CandidateProfileModal } from './CandidateProfileModal';
 import { UpdateCandidateStatusDialog } from './UpdateCandidateStatusDialog';
+import { AiScoreChip } from './AiScoreChip';
 
 // ─── Status config ──────────────────────────────────────────────────────────
 
@@ -67,10 +68,12 @@ interface CandidateCardProps {
   item: CandidateItem;
   onViewProfile: () => void;
   onUpdateStatus: () => void;
+  onRetryAi: () => void;
   isUpdating: boolean;
+  isRetryingAi: boolean;
 }
 
-const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: CandidateCardProps) => {
+const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating, isRetryingAi }: CandidateCardProps) => {
   const theme = useTheme();
   const { candidate, status, appliedAt } = item;
   const cfg = STATUS_CONFIG[status as CandidateStatus] ?? STATUS_CONFIG.applied;
@@ -135,6 +138,15 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, isUpdating }: Cand
                 height: 22,
                 border: `1px solid ${alpha(cfg.color, 0.3)}`
               }}
+            />
+          </Stack>
+
+          <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center" mb={0.5}>
+            <AiScoreChip
+              score={item.aiMatchScore}
+              aiStatus={item.aiStatus}
+              onRetry={item.aiStatus === 'FAILED' ? onRetryAi : undefined}
+              retrying={isRetryingAi}
             />
           </Stack>
 
@@ -215,6 +227,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [selectedCandidateForStatus, setSelectedCandidateForStatus] = useState<CandidateItem | null>(null);
   const updateMutation = useUpdateCandidateStatusMutation(jobId);
+  const retryAiMutation = useRetryAiScoringMutation(jobId);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -233,19 +246,22 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
 
   const candidates = useMemo(() => {
     const raw: CandidateItem[] = data?.data?.candidates ?? [];
-    if (!appliedFrom && !appliedTo) return raw;
 
     const fromTime = appliedFrom ? new Date(`${appliedFrom}T00:00:00`).getTime() : null;
     const toTime = appliedTo ? new Date(`${appliedTo}T23:59:59`).getTime() : null;
 
-    const filtered = raw.filter((item) => {
-      const appliedTime = new Date(item.appliedAt).getTime();
-      if (Number.isNaN(appliedTime)) return false;
-      if (fromTime !== null && appliedTime < fromTime) return false;
-      if (toTime !== null && appliedTime > toTime) return false;
-      return true;
-    });
+    const filtered =
+      fromTime || toTime
+        ? raw.filter((item) => {
+            const appliedTime = new Date(item.appliedAt).getTime();
+            if (Number.isNaN(appliedTime)) return false;
+            if (fromTime !== null && appliedTime < fromTime) return false;
+            if (toTime !== null && appliedTime > toTime) return false;
+            return true;
+          })
+        : raw;
 
+    // Always sort — dropdown must always take effect
     return [...filtered].sort((a, b) => {
       const aTime = new Date(a.appliedAt).getTime();
       const bTime = new Date(b.appliedAt).getTime();
@@ -421,7 +437,9 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
               item={item}
               onViewProfile={() => handleViewProfile(item)}
               onUpdateStatus={() => handleUpdateStatus(item)}
+              onRetryAi={() => retryAiMutation.mutate(item.applicationId)}
               isUpdating={updateMutation.isPending}
+              isRetryingAi={retryAiMutation.isPending && retryAiMutation.variables === item.applicationId}
             />
           ))}
         </Stack>
@@ -435,6 +453,8 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           setProfileModalOpen(false);
           setSelectedCandidateForProfile(null);
         }}
+        onRetryAi={(applicationId) => retryAiMutation.mutate(applicationId)}
+        isRetryingAi={retryAiMutation.isPending}
       />
 
       <UpdateCandidateStatusDialog

@@ -11,6 +11,16 @@ export const useJobCandidatesQuery = (jobId: string, params?: GetCandidatesParam
   });
 };
 
+export const useRetryAiScoringMutation = (jobId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (applicationId: string) => hrJobsApi.retryAiScoring(applicationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.candidates(jobId) });
+    }
+  });
+};
+
 export const useUpdateCandidateStatusMutation = (jobId: string) => {
   const queryClient = useQueryClient();
   return useMutation({

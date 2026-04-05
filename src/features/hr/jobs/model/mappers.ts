@@ -14,6 +14,10 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
     note: (raw.note ?? null) as string | null,
     appliedAt: (raw.applied_at ?? raw.appliedAt ?? '') as string,
     updatedAt: (raw.updated_at ?? raw.updatedAt ?? '') as string,
+    aiMatchScore: raw.ai_match_score != null ? Number(raw.ai_match_score) : null,
+    aiFeedback: (raw.ai_feedback ?? null) as import('./types').AiFeedback | null,
+    aiStatus: (raw.ai_status ?? null) as import('./types').AiScoringStatus | null,
+    retryCount: typeof raw.retry_count === 'number' ? raw.retry_count : 0,
     candidate: {
       userId: (candidateRaw.user_id ?? candidateRaw.userId ?? null) as string | null,
       fullName: (candidateRaw.full_name ?? candidateRaw.fullName ?? null) as string | null,
