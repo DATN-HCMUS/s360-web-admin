@@ -254,6 +254,15 @@ export interface CandidateInfo {
 
   visibility: 'public' | 'private' | 'connections_only';
 }
+export type AiScoringStatus = 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED';
+
+export interface AiFeedback {
+  overall_score?: number;
+  matched_skills?: string[];
+  missing_skills?: string[];
+  recommendation?: string;
+}
+
 export interface CandidateItem {
   applicationId: string;
   status: CandidateStatus;
@@ -263,6 +272,11 @@ export interface CandidateItem {
   appliedAt: string;
   updatedAt: string;
   candidate: CandidateInfo;
+  // AI scoring fields
+  aiMatchScore: number | null;
+  aiFeedback: AiFeedback | null;
+  aiStatus: AiScoringStatus | null;
+  retryCount: number;
 }
 
 export interface GetCandidatesParams {

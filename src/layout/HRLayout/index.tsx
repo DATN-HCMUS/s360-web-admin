@@ -36,6 +36,7 @@ import {
   Event,
   VideoCall,
   RateReview,
+  PersonSearch
   Business,
   Group
 } from '@mui/icons-material';
@@ -62,7 +63,8 @@ export default function HRLayout() {
       items: [
         { title: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
         { title: 'Việc làm', icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
-        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' }
+        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
+        { title: 'Tìm ứng viên', icon: <PersonSearch />, path: '/hr/sourcing', color: '#6366f1' }
       ]
     },
     {

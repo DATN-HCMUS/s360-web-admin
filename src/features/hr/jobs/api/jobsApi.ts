@@ -217,6 +217,10 @@ export const hrJobsApi = {
     };
   },
 
+  retryAiScoring: async (applicationId: string): Promise<void> => {
+    await apiClient.post(`/admin/applications/${applicationId}/retry-ai`);
+  },
+
   updateCandidateStatus: async ({
     jobId,
     applicationId,
