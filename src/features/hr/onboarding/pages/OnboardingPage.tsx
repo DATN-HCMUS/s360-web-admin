@@ -28,7 +28,8 @@ import { notifySuccess, notifyError } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useAppSelector } from 'app/store/hooks';
 import { getRoleDashboardRoute } from 'shared/access-control/rbac/routeAccess';
-import { useJobIndustriesQuery } from 'features/hr/company';
+import { useJobIndustriesQuery, useMyCompanyQuery } from 'features/hr/company';
+import { getCompanyVerificationStatusMeta } from 'shared/status/companyVerificationStatus';
 import type { CreateOnboardingCompanyInput } from '../index';
 
 export default function OnboardingPage() {
@@ -51,6 +52,7 @@ export default function OnboardingPage() {
   const { data: industries = [] } = useJobIndustriesQuery();
 
   const { data: onboardingStatus, isLoading: isCheckingStatus } = useOnboardingStatus();
+  const { data: linkedCompany } = useMyCompanyQuery(Boolean(onboardingStatus?.isLinked));
   const portalStatus = onboardingStatus?.portalStatus?.toLowerCase() ?? null;
   const companyStatus = onboardingStatus?.companyStatus?.toLowerCase() ?? null;
   const isApproved = onboardingStatus?.isLinked && portalStatus === 'active' && companyStatus === 'approved';
@@ -107,18 +109,7 @@ export default function OnboardingPage() {
     return t('onboarding.status.unknown', 'Your company status is not available yet.');
   })();
 
-  const statusSeverity =
-    portalStatus === 'pending_approval'
-      ? 'warning'
-      : companyStatus === 'rejected'
-        ? 'error'
-        : companyStatus === 'requires_resubmission'
-          ? 'warning'
-          : companyStatus === 'pending_review'
-            ? 'info'
-            : companyStatus === 'approved'
-              ? 'success'
-              : 'info';
+  const statusSeverity = portalStatus === 'pending_approval' ? 'warning' : getCompanyVerificationStatusMeta(companyStatus).alertSeverity;
 
   const handleCreateField = (field: keyof CreateOnboardingCompanyInput, value: string) => {
     setCreateForm((prev) => ({ ...prev, [field]: value }));
@@ -264,6 +255,11 @@ export default function OnboardingPage() {
               <>
                 <Alert severity={statusSeverity} sx={{ borderRadius: 2 }}>
                   <Stack spacing={0.75}>
+                    {linkedCompany?.name && (
+                      <Typography variant="body2" fontWeight={700}>
+                        {t('onboarding.linkedCompany', 'Linked company')}: {linkedCompany.name}
+                      </Typography>
+                    )}
                     <Typography variant="body2" fontWeight={700}>
                       {statusMessage}
                     </Typography>

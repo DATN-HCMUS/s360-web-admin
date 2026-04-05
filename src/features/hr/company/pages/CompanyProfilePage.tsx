@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -62,6 +62,7 @@ import type { UpdateCompanyProfileDto } from 'features/hr/company';
 import { useSubmitCompanyReview, useWithdrawCompanySubmission } from 'features/hr/onboarding';
 import RichTextEditor from 'components/RichTextEditor';
 import { parseApiError } from 'shared/api/error';
+import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
 
 import { SectionCard, InfoRow, StatChip } from '../components/ProfileComponents';
 import { useTranslation } from 'shared/hooks';
@@ -81,6 +82,25 @@ const SOCIAL_FIELDS = [
   { key: 'youtube', label: 'YouTube', color: '#FF0000', icon: YouTubeIcon, placeholder: 'https://youtube.com/@your-company' }
 ] as const;
 
+const normalizeHttpUrl = (value?: string | null): string | null => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+
+  try {
+    const parsed = new URL(raw);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+};
+
+const isValidEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+const isValidPhone = (value: string): boolean => /^[0-9+()\-\s]{8,20}$/.test(value);
+
+const isValidDomain = (value: string): boolean => /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(value);
+
 const CompanyProfilePage = () => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -93,25 +113,11 @@ const CompanyProfilePage = () => {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  const verificationStatusLabel = company?.verificationStatus
-    ? company.verificationStatus
-        .replace(/_/g, ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (c) => c.toUpperCase())
-    : t('companyProfile.verificationUnknown', 'Unknown');
+  const statusMeta = getCompanyVerificationStatusMeta(company?.verificationStatus ?? null);
+  const verificationStatusLabel = company?.verificationStatus ? statusMeta.label : t('companyProfile.verificationUnknown', 'Unknown');
 
-  const normalizedVerificationStatus = company?.verificationStatus?.toLowerCase();
-
-  const verificationStatusColor =
-    normalizedVerificationStatus === 'approved'
-      ? 'success'
-      : normalizedVerificationStatus === 'pending_review'
-        ? 'warning'
-        : normalizedVerificationStatus === 'rejected'
-          ? 'error'
-          : normalizedVerificationStatus === 'requires_resubmission'
-            ? 'warning'
-            : 'default';
+  const normalizedVerificationStatus = normalizeCompanyVerificationStatus(company?.verificationStatus ?? null);
+  const verificationStatusColor = statusMeta.chipColor;
 
   const canSubmitForReview = normalizedVerificationStatus === 'unverified' || normalizedVerificationStatus === 'requires_resubmission';
 
@@ -127,6 +133,61 @@ const CompanyProfilePage = () => {
     message: '',
     severity: 'success'
   });
+
+  const submitValidationErrors = useMemo(() => {
+    if (!company) return [] as string[];
+
+    const errors: string[] = [];
+    const legalDocs = (company.legalDocs ?? {}) as Record<string, unknown>;
+    const taxCode = String(legalDocs.tax_code ?? '').trim();
+    const businessLicenseUrl = String(legalDocs.business_license_url ?? '').trim();
+
+    if (!String(company.name ?? '').trim()) {
+      errors.push('Company name is required.');
+    }
+
+    if (!company.jobIndustry?.id) {
+      errors.push('Job industry is required.');
+    }
+
+    if (!String(company.primaryDomain ?? '').trim()) {
+      errors.push('Primary domain is required.');
+    }
+
+    if (!taxCode) {
+      errors.push('Tax code is required.');
+    } else if (!/^\d{10}(\d{3})?$/.test(taxCode)) {
+      errors.push('Tax code must contain exactly 10 or 13 digits.');
+    }
+
+    if (!businessLicenseUrl) {
+      errors.push('Business license URL is required.');
+    } else {
+      try {
+        const parsed = new URL(businessLicenseUrl);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          errors.push('Business license URL must start with http:// or https://.');
+        }
+      } catch {
+        errors.push('Business license URL is invalid.');
+      }
+    }
+
+    return errors;
+  }, [company]);
+
+  const openSubmitDialog = () => {
+    if (submitValidationErrors.length > 0) {
+      setSnackbar({
+        open: true,
+        message: `Please complete required fields before submit: ${submitValidationErrors.join(' ')}`,
+        severity: 'error'
+      });
+      return;
+    }
+
+    setReviewDialog({ type: 'submit' });
+  };
 
   const legalDocs = (formData.legalDocs ?? {}) as Record<string, string>;
 
@@ -258,6 +319,69 @@ const CompanyProfilePage = () => {
   );
 
   const handleSave = async () => {
+    const validationErrors: string[] = [];
+
+    const companyName = String(formData.name ?? '').trim();
+    if (!companyName) {
+      validationErrors.push('Company name is required.');
+    } else if (companyName.length > 255) {
+      validationErrors.push('Company name must be at most 255 characters.');
+    }
+
+    const contactEmail = String(formData.contactEmail ?? '').trim();
+    if (contactEmail && !isValidEmail(contactEmail)) {
+      validationErrors.push('Contact email is invalid.');
+    }
+
+    const contactPhone = String(formData.contactPhone ?? '').trim();
+    if (contactPhone && !isValidPhone(contactPhone)) {
+      validationErrors.push('Phone number is invalid. Use 8-20 characters and only digits or +()- spaces.');
+    }
+
+    const websiteUrl = String(formData.websiteUrl ?? '').trim();
+    if (websiteUrl && !normalizeHttpUrl(websiteUrl)) {
+      validationErrors.push('Website URL is invalid. Please use a full URL starting with http:// or https://.');
+    }
+
+    const address = String(formData.address ?? '').trim();
+    if (address.length > 500) {
+      validationErrors.push('Address must be at most 500 characters.');
+    }
+
+    const primaryDomain = String(formData.primaryDomain ?? '').trim();
+    if (primaryDomain && !isValidDomain(primaryDomain)) {
+      validationErrors.push('Primary domain is invalid. Example: company.com');
+    }
+
+    const workingDays = String(formData.workingDays ?? '').trim();
+    if (workingDays.length > 100) {
+      validationErrors.push('Working days must be at most 100 characters.');
+    }
+
+    if (validationErrors.length > 0) {
+      setSnackbar({
+        open: true,
+        message: validationErrors.join(' '),
+        severity: 'error'
+      });
+      return;
+    }
+
+    const socialLinksInput = (formData.socialLinks ?? {}) as Record<string, string>;
+    const invalidSocialField = SOCIAL_FIELDS.find((field) => {
+      const value = socialLinksInput[field.key];
+      return value && !normalizeHttpUrl(value);
+    });
+
+    if (invalidSocialField) {
+      setSnackbar({
+        open: true,
+        message: `${invalidSocialField.label} URL is invalid. Please use full URL starting with http:// or https://.`,
+        severity: 'error'
+      });
+      return;
+    }
+
     try {
       await updateMutation.mutateAsync(formData);
       setIsEditing(false);
@@ -537,7 +661,7 @@ const CompanyProfilePage = () => {
                     <Button
                       variant="outlined"
                       startIcon={<SendIcon />}
-                      onClick={() => setReviewDialog({ type: 'submit' })}
+                      onClick={openSubmitDialog}
                       disabled={submitReviewMutation.isPending}
                     >
                       {submitReviewMutation.isPending
@@ -850,15 +974,18 @@ const CompanyProfilePage = () => {
                 </Grid>
               ) : (
                 <Stack direction="row" gap={1.5} flexWrap="wrap">
-                  {SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).length > 0 ? (
-                    SOCIAL_FIELDS.filter((social) => !!company.socialLinks?.[social.key]).map((social) => {
+                  {SOCIAL_FIELDS.filter((social) => !!normalizeHttpUrl(company.socialLinks?.[social.key])).length > 0 ? (
+                    SOCIAL_FIELDS.filter((social) => !!normalizeHttpUrl(company.socialLinks?.[social.key])).map((social) => {
                       const SocialIcon = social.icon;
+                      const href = normalizeHttpUrl(company.socialLinks?.[social.key]);
+                      if (!href) return null;
+
                       return (
                         <Button
                           key={social.key}
                           variant="outlined"
                           startIcon={<SocialIcon />}
-                          href={company.socialLinks?.[social.key]}
+                          href={href}
                           target="_blank"
                           rel="noopener noreferrer"
                           sx={{
@@ -1070,6 +1197,14 @@ const CompanyProfilePage = () => {
               if (reviewDialog?.type === 'withdraw') {
                 void handleWithdrawSubmission();
               } else {
+                if (submitValidationErrors.length > 0) {
+                  setSnackbar({
+                    open: true,
+                    message: `Please complete required fields before submit: ${submitValidationErrors.join(' ')}`,
+                    severity: 'error'
+                  });
+                  return;
+                }
                 void handleSubmitForReview();
               }
               setReviewDialog(null);

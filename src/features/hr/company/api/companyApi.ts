@@ -21,6 +21,12 @@ export const companyApi = {
       return normalized.length > 0 ? normalized : undefined;
     };
 
+    const normalizeNullableString = (value: unknown): string | null | undefined => {
+      if (value === undefined || value === null) return undefined;
+      const normalized = String(value).trim();
+      return normalized.length > 0 ? normalized : null;
+    };
+
     const legalDocsInput = (dto.legalDocs ?? {}) as Record<string, unknown>;
     const taxCode = legalDocsInput.tax_code ?? legalDocsInput.taxCode;
     const businessLicenseUrl = legalDocsInput.business_license_url ?? legalDocsInput.businessLicenseUrl;
@@ -42,18 +48,18 @@ export const companyApi = {
 
     const payload: Record<string, unknown> = {
       name: normalizeOptionalString(dto.name) ?? dto.name,
-      description: normalizeOptionalString(dto.description),
+      description: normalizeNullableString(dto.description),
       logo_url: normalizeOptionalString(dto.logoUrl),
       cover_url: normalizeOptionalString(dto.coverUrl),
-      contact_email: normalizeOptionalString(dto.contactEmail),
-      contact_phone: normalizeOptionalString(dto.contactPhone),
-      website_url: normalizeOptionalString(dto.websiteUrl),
-      address: normalizeOptionalString(dto.address),
+      contact_email: normalizeNullableString(dto.contactEmail),
+      contact_phone: normalizeNullableString(dto.contactPhone),
+      website_url: normalizeNullableString(dto.websiteUrl),
+      address: normalizeNullableString(dto.address),
       province_id: dto.provinceId,
       ward_id: dto.wardId,
       job_industry_id: dto.jobIndustryId,
       employee_count: normalizeOptionalString(dto.employeeCount),
-      working_days: normalizeOptionalString(dto.workingDays),
+      working_days: normalizeNullableString(dto.workingDays),
       social_links: dto.socialLinks,
       primary_domain: normalizeOptionalString(dto.primaryDomain),
       legal_docs: Object.keys(legalDocsPayload).length ? legalDocsPayload : undefined
