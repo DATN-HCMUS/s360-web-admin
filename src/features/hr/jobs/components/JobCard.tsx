@@ -85,9 +85,11 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
     setMenuAnchorEl(null);
   };
 
-  const formatSalary = (min: number, max: number) => {
-    if (!min && !max) return t('jobInfo.negotiable');
-    return `${min.toLocaleString()}–${max.toLocaleString()} ${t('job.salary')}`;
+  const formatSalary = (min: number | null, max: number | null, type?: string) => {
+    if (type === 'negotiable' || (!min && !max)) return t('jobInfo.negotiable');
+    const symbol = job.salary?.currency?.symbol || '';
+    if (type === 'fixed' && min) return `${symbol}${min.toLocaleString()}`;
+    return `${symbol}${(min ?? 0).toLocaleString()}–${symbol}${(max ?? 0).toLocaleString()}`;
   };
 
   const formatDate = (dateStr: string) => {
@@ -240,7 +242,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
             <Stack direction="row" spacing={0.5} alignItems="center">
               <AttachMoney sx={{ fontSize: 15, color: 'text.secondary' }} />
               <Typography variant="body2" color="text.secondary">
-                {formatSalary(job.salary?.min ?? 0, job.salary?.max ?? 0)}
+                {formatSalary(job.salary?.min ?? null, job.salary?.max ?? null, job.salary?.type)}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
