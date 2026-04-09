@@ -10,6 +10,7 @@ import {
   Divider,
   ListItemIcon,
   Badge,
+  Chip,
   Stack,
   Container,
   Drawer,
@@ -22,6 +23,8 @@ import {
 } from '@mui/material';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { jwtDecode } from 'jwt-decode';
 import {
   Logout,
   Settings,
@@ -36,7 +39,7 @@ import {
   Event,
   VideoCall,
   RateReview,
-  PersonSearch
+  PersonSearch,
   Business,
   Group
 } from '@mui/icons-material';
@@ -44,6 +47,7 @@ import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
+import apiClient from 'shared/api/client';
 
 const DRAWER_WIDTH = 280;
 
@@ -51,9 +55,40 @@ export default function HRLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { adminLogout } = useAdminAuth();
-  const { role } = useAppSelector((state) => state.adminAuth);
+  const { role, isAuthenticated, accessToken } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { data: memberContext } = useQuery({
+    queryKey: ['hr-member-context'],
+    queryFn: async () => {
+      const response = await apiClient.get('/admin/hr/members/me-role');
+      return response.data?.data as { role: string; status: string };
+    },
+    enabled: isAuthenticated && role === 'HR',
+    retry: false,
+    staleTime: 1000 * 60
+  });
+
+  const formatCompanyRole = (memberRole?: string): string => {
+    if (!memberRole) return 'Unknown';
+    if (memberRole === 'owner') return 'Owner';
+    if (memberRole === 'admin') return 'Admin HR';
+    if (memberRole === 'member') return 'Member HR';
+    return memberRole;
+  };
+
+  const companyRoleLabel = formatCompanyRole(memberContext?.role);
+
+  const currentEmail = (() => {
+    if (!accessToken) return 'HR account';
+    try {
+      const decoded = jwtDecode<{ email?: string }>(accessToken);
+      return decoded.email ?? 'HR account';
+    } catch {
+      return 'HR account';
+    }
+  })();
 
   // HR Menu - tabs theo yêu cầu
   const menuGroups = [
@@ -265,11 +300,15 @@ export default function HRLayout() {
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="subtitle2" noWrap fontWeight={700}>
-              HR Admin
+              {currentEmail}
             </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ textTransform: 'capitalize' }}>
-              Nhà tuyển dụng
-            </Typography>
+            <Chip
+              size="small"
+              label={companyRoleLabel}
+              color={memberContext?.role === 'owner' ? 'primary' : 'default'}
+              variant="outlined"
+              sx={{ mt: 0.75, maxWidth: '100%' }}
+            />
           </Box>
           <IconButton size="small" onClick={handleLogout}>
             <Logout fontSize="small" />

@@ -1,37 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { jwtDecode } from 'jwt-decode';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  Chip,
-  IconButton,
-  InputAdornment,
-  Paper,
-  Stack,
-  TextField,
-  Typography
-} from '@mui/material';
+import { Alert, Box, Button, Card, Chip, IconButton, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  AdminPanelSettingsRounded,
-  LockOutlined,
-  Visibility,
-  VisibilityOff
-} from '@mui/icons-material';
+import { AdminPanelSettingsRounded, LockOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useMutation } from '@tanstack/react-query';
-import { useAppDispatch } from 'app/store/hooks';
-import { setAdminCredentials } from 'app/store/slices/adminAuthSlice';
 import { authApi } from 'features/auth';
-import { getRoleDashboardRoute } from 'shared/access-control/rbac/routeAccess';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
 
 export default function AcceptInvitePage() {
   const [searchParams] = useSearchParams();
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const [token, setToken] = useState('');
@@ -47,23 +25,9 @@ export default function AcceptInvitePage() {
 
   const acceptMutation = useMutation({
     mutationFn: () => authApi.acceptInvite(token, password),
-    onSuccess: (data) => {
-      let role = 'HR';
-      try {
-        const decoded = jwtDecode<{ role?: string }>(data.access_token);
-        role = decoded.role || 'HR';
-      } catch {
-        // fallback to default role
-      }
-      dispatch(
-        setAdminCredentials({
-          accessToken: data.access_token,
-          refreshToken: data.refresh_token,
-          role
-        })
-      );
-      notifySuccess('Invite accepted.');
-      navigate(getRoleDashboardRoute(role));
+    onSuccess: () => {
+      notifySuccess('Invite accepted. You can sign in and use HR workspace now.');
+      navigate('/auth/login');
     },
     onError: (error) => {
       const parsed = parseApiError(error, 'Failed to accept invite.');
@@ -166,13 +130,7 @@ export default function AcceptInvitePage() {
           <Stack sx={{ p: 4 }}>
             <Box component="form" onSubmit={handleSubmit}>
               <Stack spacing={2.5}>
-                <TextField
-                  label="Invite token"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  fullWidth
-                  required
-                />
+                <TextField label="Invite token" value={token} onChange={(e) => setToken(e.target.value)} fullWidth required />
                 <TextField
                   label="Password"
                   type={showPassword ? 'text' : 'password'}
@@ -222,17 +180,13 @@ export default function AcceptInvitePage() {
                   }}
                 />
 
-                <Button
-                  type="submit"
-                  variant="contained"
-                  fullWidth
-                  disabled={acceptMutation.isPending}
-                >
+                <Button type="submit" variant="contained" fullWidth disabled={acceptMutation.isPending}>
                   {acceptMutation.isPending ? 'Accepting...' : 'Accept invite'}
                 </Button>
 
                 <Alert severity="info" sx={{ borderRadius: 2 }}>
-                  Already have an account? <Link to="/auth/login">Sign in</Link>
+                  If this email already has an account, enter your current password to accept invite. If no account exists, this password
+                  will be used to create one. Already have an account? <Link to="/auth/login">Sign in</Link>
                 </Alert>
               </Stack>
             </Box>

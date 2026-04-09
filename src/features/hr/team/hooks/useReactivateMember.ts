@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { hrTeamApi } from '../api/hrTeamApi';
 
-export const useApproveMember = () => {
+export const useReactivateMember = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: hrTeamApi.approveMember,
+    mutationFn: hrTeamApi.reactivateMember,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['hr-members', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['hr-members', 'active'] });
     }
   });
 };
