@@ -1,18 +1,27 @@
 export { hrTeamApi } from './api/hrTeamApi';
 export type {
-	ApproveMemberInput,
-	CompanyInvite,
-	CompanyInviteRole,
-	CreateInviteInput,
-	PendingMember,
-	UpdateMemberRoleInput
+  ActiveMember,
+  AddInviteDomainInput,
+  CompanyInvite,
+  CompanyInviteRole,
+  CreateInviteInput,
+  DeactivateMemberInput,
+  InviteDomainItem,
+  InviteDomainPolicy,
+  ReactivateMemberInput,
+  TeamInviteItem,
+  UpdateMemberRoleInput
 } from './model/types';
 
-export { usePendingMembers } from './hooks/usePendingMembers';
-export { useApproveMember } from './hooks/useApproveMember';
+export { useAddInviteDomain } from './hooks/useAddInviteDomain';
+export { useActiveMembers } from './hooks/useActiveMembers';
+export { useInviteDomainPolicy } from './hooks/useInviteDomainPolicy';
+export { useInvites } from './hooks/useInvites';
+export { useRemoveInviteDomain } from './hooks/useRemoveInviteDomain';
 export { useCreateInvite } from './hooks/useCreateInvite';
 export { useRevokeInvite } from './hooks/useRevokeInvite';
 export { useUpdateMemberRole } from './hooks/useUpdateMemberRole';
-export { useRemoveMember } from './hooks/useRemoveMember';
+export { useDeactivateMember } from './hooks/useDeactivateMember';
+export { useReactivateMember } from './hooks/useReactivateMember';
 
 export { default as HrTeamPage } from './pages/HrTeamPage';

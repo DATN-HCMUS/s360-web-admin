@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { hrTeamApi } from '../api/hrTeamApi';
 
-export const usePendingMembers = () => {
+export const useActiveMembers = () => {
   return useQuery({
-    queryKey: ['hr-members', 'pending'],
-    queryFn: hrTeamApi.listPendingMembers
+    queryKey: ['hr-members', 'active'],
+    queryFn: hrTeamApi.listActiveMembers
   });
 };
