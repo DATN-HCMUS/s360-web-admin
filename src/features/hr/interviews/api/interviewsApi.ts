@@ -6,6 +6,7 @@ import type {
   InterviewItem,
   InterviewListParams,
   InterviewStats,
+  UpdateInterviewPayload,
 } from '../model/types';
 
 const HR_INTERVIEWS_BASE = '/admin/hr/interviews';
@@ -32,6 +33,14 @@ const asNumber = (value: unknown): number => {
   return 0;
 };
 
+const asStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map((item) => (typeof item === 'string' ? item : item == null ? '' : String(item)))
+    .filter((item) => item.length > 0);
+};
+
 const mapInterviewCandidate = (raw: AnyRecord | null | undefined): InterviewItem['candidate'] => {
   if (!raw) return null;
 
@@ -55,6 +64,7 @@ const mapInterviewJob = (raw: AnyRecord | null | undefined): InterviewItem['job'
 };
 
 const mapInterviewItem = (raw: AnyRecord): InterviewItem => ({
+  locationType: (raw.locationType ?? raw.location_type ?? raw.mode ?? 'online') as InterviewItem['locationType'],
   id: asString(raw.id),
   companyId: asString(raw.companyId ?? raw.company_id),
   jobId: asStringOrNull(raw.jobId ?? raw.job_id),
@@ -63,10 +73,15 @@ const mapInterviewItem = (raw: AnyRecord): InterviewItem => ({
   startAt: asString(raw.startAt ?? raw.start_at),
   endAt: asString(raw.endAt ?? raw.end_at),
   durationMinutes: asNumber(raw.durationMinutes ?? raw.duration_minutes),
-  mode: (raw.mode ?? 'online') as InterviewItem['mode'],
-  status: (raw.status ?? 'scheduled') as InterviewItem['status'],
+  interviewerIds: asStringArray(raw.interviewerIds ?? raw.interviewer_ids),
+  mode: (raw.locationType ?? raw.location_type ?? raw.mode ?? 'online') as InterviewItem['mode'],
+  status: (raw.status ?? 'pending_confirmation') as InterviewItem['status'],
+  locationDetail: asStringOrNull(raw.locationDetail ?? raw.location_detail),
   location: asStringOrNull(raw.location),
   meetingUrl: asStringOrNull(raw.meetingUrl ?? raw.meeting_url),
+  rescheduleCount: asNumber(raw.rescheduleCount ?? raw.reschedule_count),
+  responseDeadline: asStringOrNull(raw.responseDeadline ?? raw.response_deadline),
+  cancelReason: asStringOrNull(raw.cancelReason ?? raw.cancel_reason),
   interviewerName: asStringOrNull(raw.interviewerName ?? raw.interviewer_name),
   interviewerEmail: asStringOrNull(raw.interviewerEmail ?? raw.interviewer_email),
   note: asStringOrNull(raw.note),
@@ -138,7 +153,7 @@ export const hrInterviewsApi = {
 
   update: async (
     id: string,
-    payload: Partial<CreateInterviewPayload>,
+    payload: UpdateInterviewPayload,
   ): Promise<InterviewItem> => {
     const { data } = await apiClient.patch<ApiResponse<InterviewItem>>(
       `${HR_INTERVIEWS_BASE}/${id}`,

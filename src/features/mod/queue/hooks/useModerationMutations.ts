@@ -23,3 +23,15 @@ export const useModerateJobMutation = () => {
     },
   });
 };
+
+export const useReviewModerationAppealMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: moderationApi.reviewAppeal,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: moderationQueueKeys.appeals() });
+      queryClient.invalidateQueries({ queryKey: moderationQueueKeys.jobs() });
+    },
+  });
+};

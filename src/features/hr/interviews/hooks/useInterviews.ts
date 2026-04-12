@@ -6,6 +6,7 @@ import type {
   GenerateSlotsPayload,
   InterviewListParams,
   InterviewStatus,
+  UpdateInterviewPayload,
 } from '../model/types';
 
 export const useInterviewStats = () => {
@@ -70,7 +71,7 @@ export const useUpdateInterviewMutation = () => {
       payload,
     }: {
       id: string;
-      payload: Partial<CreateInterviewPayload>;
+      payload: UpdateInterviewPayload;
     }) => hrInterviewsApi.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrInterviewKeys.all });

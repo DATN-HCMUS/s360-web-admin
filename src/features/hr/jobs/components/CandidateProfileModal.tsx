@@ -44,7 +44,11 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
   interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
   offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' }
+  offer_accepted: { label: 'Đã nhận offer', color: '#2E7D32', bg: '#E8F5E9' },
+  offer_declined: { label: 'Đã từ chối offer', color: '#F57C00', bg: '#FFF3E0' },
+  withdrawn: { label: 'Đã rút hồ sơ', color: '#5C6BC0', bg: '#E8EAF6' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
 };
 
 const formatDate = (value: string | Date | null | undefined): string => {

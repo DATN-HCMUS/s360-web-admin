@@ -11,6 +11,7 @@ interface JobModerationLogsPanelProps {
 const STATUS_LABEL_MAP: Record<HrJobLifecycleStatus, string> = {
   draft: 'Nháp',
   pending_moderation: 'Chờ duyệt',
+  hidden_by_report: 'Ẩn do báo cáo',
   active: 'Đang tuyển',
   rejected: 'Từ chối',
   closed: 'Đã đóng',
@@ -20,6 +21,7 @@ const STATUS_LABEL_MAP: Record<HrJobLifecycleStatus, string> = {
 const STATUS_COLOR_MAP: Record<HrJobLifecycleStatus, 'default' | 'success' | 'warning' | 'error'> = {
   draft: 'default',
   pending_moderation: 'warning',
+  hidden_by_report: 'warning',
   active: 'success',
   rejected: 'error',
   closed: 'default',

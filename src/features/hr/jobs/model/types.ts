@@ -5,6 +5,7 @@ export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
 export type HrJobLifecycleStatus =
   | 'draft'
   | 'pending_moderation'
+  | 'hidden_by_report'
   | 'active'
   | 'rejected'
   | 'closed'
@@ -58,6 +59,17 @@ export interface HrJobModerationLog {
 export interface HrJobModerationLogsResponse {
   jobId: string;
   logs: HrJobModerationLog[];
+}
+
+export type HrJobModerationAppealStatus = 'pending' | 'approved' | 'rejected';
+
+export interface HrJobModerationAppeal {
+  id: string;
+  jobId: string;
+  companyId: string;
+  status: HrJobModerationAppealStatus;
+  reason: string;
+  createdAt: string;
 }
 
 export interface JobCompanyDetail {
@@ -220,13 +232,48 @@ export interface FilterField {
   options: FilterOption[];
 }
 
+export interface IndustryFunctionMapping {
+  industryId: string;
+  functionId: string;
+}
+
+export interface FunctionSkillMapping {
+  functionId: string;
+  skillId: string;
+  type: 'core' | 'support';
+}
+
+export interface FilterTaxonomy {
+  industryFunctions: IndustryFunctionMapping[];
+  functionSkills: FunctionSkillMapping[];
+}
+
 export interface FilterOptionsResponseData {
   filters: FilterField[];
+  taxonomy?: FilterTaxonomy;
 }
 
 // ─── Candidate (Job Application) domain types ──────────────────────────────
 
-export type CandidateStatus = 'applied' | 'waiting' | 'passedcv' | 'interview' | 'offer' | 'rejected';
+export type CandidateStatus =
+  | 'applied'
+  | 'waiting'
+  | 'passedcv'
+  | 'interview'
+  | 'offer'
+  | 'offer_accepted'
+  | 'offer_declined'
+  | 'withdrawn'
+  | 'rejected'
+  | 'closed_by_system';
+
+export type CandidateUpdatableStatus =
+  | 'applied'
+  | 'waiting'
+  | 'passedcv'
+  | 'interview'
+  | 'offer'
+  | 'rejected';
 
 export interface CandidateInfo {
   userId: string | null;

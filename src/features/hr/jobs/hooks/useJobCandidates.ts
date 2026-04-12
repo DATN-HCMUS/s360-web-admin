@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { hrJobsApi } from '../api/jobsApi';
 import { hrJobKeys } from '../model/queryKeys';
-import type { GetCandidatesParams, CandidateStatus } from '../model/types';
+import type { GetCandidatesParams, CandidateUpdatableStatus } from '../model/types';
 
 export const useJobCandidatesQuery = (jobId: string, params?: GetCandidatesParams) => {
   return useQuery({
@@ -24,8 +24,17 @@ export const useRetryAiScoringMutation = (jobId: string) => {
 export const useUpdateCandidateStatusMutation = (jobId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ applicationId, status }: { applicationId: string; status: CandidateStatus }) =>
-      hrJobsApi.updateCandidateStatus({ jobId, applicationId, status }),
+    mutationFn: ({
+      applicationId,
+      status,
+      offerExpiresAt,
+      note
+    }: {
+      applicationId: string;
+      status: CandidateUpdatableStatus;
+      offerExpiresAt?: string;
+      note?: string;
+    }) => hrJobsApi.updateCandidateStatus({ jobId, applicationId, status, offerExpiresAt, note }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrJobKeys.candidates(jobId) });
       queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(jobId) });

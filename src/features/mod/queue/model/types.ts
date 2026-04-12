@@ -2,7 +2,12 @@ export type ModerationStatus = 'pending' | 'approved' | 'rejected' | 'banned';
 
 export type ModerationStatusFilter = ModerationStatus | 'all';
 
-export type JobModerationStatus = 'pending_moderation' | 'active' | 'rejected';
+export type JobModerationStatus =
+  | 'pending_moderation'
+  | 'hidden_by_report'
+  | 'active'
+  | 'rejected'
+  | 'deleted';
 
 export type JobModerationStatusFilter = JobModerationStatus | 'all';
 
@@ -52,6 +57,7 @@ export interface ModerationJob {
   deadline: string | null;
   publishDate: string | null;
   applyCount: number;
+  submittedReportCount: number;
 }
 
 export interface ModerationJobsResponse {
@@ -60,6 +66,36 @@ export interface ModerationJobsResponse {
 
 export interface ModerateJobInput {
   jobId: string;
-  status: 'approved' | 'rejected';
+  status: 'approved' | 'rejected' | 'deleted' | 'restored';
+  reason?: string;
+}
+
+export type ModerationAppealStatus = 'pending' | 'approved' | 'rejected';
+
+export type ModerationAppealStatusFilter = ModerationAppealStatus | 'all';
+
+export interface ModerationAppeal {
+  id: string;
+  status: ModerationAppealStatus;
   reason: string;
+  jobId: string;
+  jobTitle: string | null;
+  companyId: string;
+  companyName: string | null;
+  requesterAccountId: string | null;
+  reviewerAccountId: string | null;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ModerationAppealsResponse {
+  appeals: ModerationAppeal[];
+}
+
+export interface ReviewModerationAppealInput {
+  appealId: string;
+  decision: 'approve' | 'reject';
+  note?: string;
 }

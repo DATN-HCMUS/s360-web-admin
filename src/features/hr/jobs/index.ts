@@ -17,6 +17,8 @@ export type {
   HrJobListItem,
   HrJobModerationLog,
   HrJobModerationLogsResponse,
+  HrJobModerationAppeal,
+  HrJobModerationAppealStatus,
   HrJobQuestionsResponse,
   HrJobQuestionsUpsertInput,
   HrJobStatus,
@@ -36,6 +38,7 @@ export type {
   JobSalaryDetail,
   JobSkill,
   CandidateStatus,
+  CandidateUpdatableStatus,
   CandidateInfo,
   CandidateItem,
   GetCandidatesParams,
@@ -55,7 +58,8 @@ export {
   useDeleteJobMutation,
   useDuplicateJobMutation,
   useUpdateJobStatusMutation,
-  usePublishJobNowMutation
+  usePublishJobNowMutation,
+  useCreateModerationAppealMutation
 } from './hooks/useJobMutations';
 
 // Compatibility aliases for current pages/components.

@@ -44,6 +44,7 @@ const ManagerAnalytics = Loadable(lazy(() => import('features/manager/analytics/
 const ModDashboard = Loadable(lazy(() => import('features/mod/dashboard/pages/ModDashboardPage')));
 const ModQueue = Loadable(lazy(() => import('features/mod/queue/pages/QueuePage')));
 const ModJobsQueue = Loadable(lazy(() => import('features/mod/queue/pages/JobsQueuePage')));
+const ModAppealsQueue = Loadable(lazy(() => import('features/mod/queue/pages/AppealsQueuePage')));
 
 // Fallback for unimplemented routes
 const ComingSoon = Loadable(lazy(() => import('shared/ui/components/ComingSoon')));
@@ -90,6 +91,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'moderation/jobs',
           element: <ModJobsQueue />
+        },
+        {
+          path: 'moderation/appeals',
+          element: <ModAppealsQueue />
         },
         {
           path: '*',
@@ -248,6 +253,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'jobs',
           element: <ModJobsQueue />
+        },
+        {
+          path: 'appeals',
+          element: <ModAppealsQueue />
         },
         {
           path: 'posts', // The "Queue" of posts

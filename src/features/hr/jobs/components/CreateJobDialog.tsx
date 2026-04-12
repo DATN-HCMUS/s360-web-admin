@@ -119,7 +119,22 @@ const CreateJobDialog = ({
 
   const STEP_LABELS = [t('createJob.stepBasicInfo'), t('createJob.stepRequirements'), t('createJob.stepConfirm')];
 
-  const { data: filterFields = [] } = useJobFilterOptions();
+  const { data: filterOptionsData } = useJobFilterOptions();
+  const filterFields = filterOptionsData?.filters ?? [];
+  const industryFunctionMappings = filterOptionsData?.taxonomy?.industryFunctions ?? [];
+
+  const mappedFunctionIdsByIndustry = useMemo(() => {
+    const mapping = new Map<string, Set<string>>();
+
+    industryFunctionMappings.forEach((item) => {
+      if (!mapping.has(item.industryId)) {
+        mapping.set(item.industryId, new Set<string>());
+      }
+      mapping.get(item.industryId)?.add(item.functionId);
+    });
+
+    return mapping;
+  }, [industryFunctionMappings]);
 
   const industries = filterFields.find((f) => f.field === 'job_industry_id')?.options ?? [];
   const jobFunctions = filterFields.find((f) => f.field === 'job_function_id')?.options ?? [];
@@ -132,6 +147,30 @@ const CreateJobDialog = ({
         ?.options ?? [],
     [filterFields]
   );
+
+  const filteredJobFunctions = useMemo(() => {
+    if (!formData.jobIndustryId) {
+      return [];
+    }
+
+    const allowedFunctionIds = mappedFunctionIdsByIndustry.get(formData.jobIndustryId);
+
+    if (!allowedFunctionIds || allowedFunctionIds.size === 0) {
+      return [];
+    }
+
+    const mappedOptions = jobFunctions.filter((option) => allowedFunctionIds.has(option.value));
+
+    // Keep current value visible for legacy jobs that may not follow the new taxonomy yet.
+    if (formData.jobFunctionId && !allowedFunctionIds.has(formData.jobFunctionId)) {
+      const selectedOption = jobFunctions.find((option) => option.value === formData.jobFunctionId);
+      if (selectedOption) {
+        return [...mappedOptions, selectedOption];
+      }
+    }
+
+    return mappedOptions;
+  }, [formData.jobIndustryId, formData.jobFunctionId, jobFunctions, mappedFunctionIdsByIndustry]);
 
   // Auto-detect company from HR email and set first currency as default
   useEffect(() => {
@@ -187,8 +226,27 @@ const CreateJobDialog = ({
   };
 
   const handleSelectChange = (field: keyof CreateJobFormData) => (e: SelectChangeEvent<string>) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+    const nextValue = e.target.value;
+
+    if (field === 'jobIndustryId') {
+      setFormData((prev) => {
+        return {
+          ...prev,
+          jobIndustryId: nextValue,
+          jobFunctionId: prev.jobIndustryId === nextValue ? prev.jobFunctionId : ''
+        };
+      });
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: nextValue }));
+    }
+
+    if (errors[field] || (field === 'jobIndustryId' && errors.jobFunctionId)) {
+      setErrors((prev) => ({
+        ...prev,
+        [field]: undefined,
+        ...(field === 'jobIndustryId' ? { jobFunctionId: undefined } : {})
+      }));
+    }
   };
 
   const validateStep = (step: number): boolean => {
@@ -292,8 +350,13 @@ const CreateJobDialog = ({
 
             <FormControl fullWidth size="small" error={!!errors.jobFunctionId} required>
               <InputLabel>{t('createJob.function')}</InputLabel>
-              <Select value={formData.jobFunctionId} onChange={handleSelectChange('jobFunctionId')} label={t('createJob.function')}>
-                {jobFunctions.map((opt) => (
+              <Select
+                value={formData.jobFunctionId}
+                onChange={handleSelectChange('jobFunctionId')}
+                label={t('createJob.function')}
+                disabled={!formData.jobIndustryId}
+              >
+                {filteredJobFunctions.map((opt) => (
                   <MenuItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </MenuItem>

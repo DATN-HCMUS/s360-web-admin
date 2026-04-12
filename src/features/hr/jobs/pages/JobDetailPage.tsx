@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Box,
@@ -30,7 +30,15 @@ import {
   TrendingUp,
   WorkOutline
 } from '@mui/icons-material';
-import { useJob, useDeleteJob, useDuplicateJob, usePublishJobNow, useUpdateJobStatus } from 'features/hr/jobs';
+import {
+  useJob,
+  useDeleteJob,
+  useDuplicateJob,
+  usePublishJobNow,
+  useUpdateJobStatus,
+  useCreateModerationAppealMutation,
+  useJobModerationLogs,
+} from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
 import {
@@ -64,6 +72,7 @@ const TabPanel = ({ children, value, index }: TabPanelProps) => (
 const LIFECYCLE_STATUS_META: Record<HrJobLifecycleStatus, { label: string; color: 'default' | 'success' | 'warning' | 'error' }> = {
   draft: { label: 'Nháp', color: 'default' },
   pending_moderation: { label: 'Chờ duyệt', color: 'warning' },
+  hidden_by_report: { label: 'Ẩn do báo cáo', color: 'warning' },
   active: { label: 'Đang tuyển', color: 'success' },
   rejected: { label: 'Bị từ chối', color: 'error' },
   closed: { label: 'Đã đóng', color: 'default' },
@@ -73,6 +82,7 @@ const LIFECYCLE_STATUS_META: Record<HrJobLifecycleStatus, { label: string; color
 const LIFECYCLE_TRANSITIONS: Record<HrJobLifecycleStatus, HrJobLifecycleStatus[]> = {
   draft: ['pending_moderation', 'deleted'],
   pending_moderation: ['deleted'],
+  hidden_by_report: [],
   rejected: ['pending_moderation', 'deleted'],
   active: ['closed', 'deleted'],
   closed: ['deleted'],
@@ -84,6 +94,7 @@ const normalizeLifecycleStatus = (status?: string): HrJobLifecycleStatus => {
     case 'draft':
     case 'pending_moderation':
     case 'active':
+    case 'hidden_by_report':
     case 'rejected':
     case 'closed':
     case 'deleted':
@@ -123,12 +134,16 @@ const JobDetailPage = () => {
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [selectedNextStatus, setSelectedNextStatus] = useState<HrJobLifecycleStatus | ''>('');
   const [statusReason, setStatusReason] = useState('');
+  const [appealDialogOpen, setAppealDialogOpen] = useState(false);
+  const [appealReason, setAppealReason] = useState('');
 
   const { data: job, isLoading, isError } = useJob(id ?? '');
+  const { data: moderationLogsData } = useJobModerationLogs(id ?? '');
   const deleteJobMutation = useDeleteJob();
   const duplicateJobMutation = useDuplicateJob();
   const publishNowMutation = usePublishJobNow();
   const updateStatusMutation = useUpdateJobStatus();
+  const createAppealMutation = useCreateModerationAppealMutation();
 
   const handleBack = () => navigate('/hr/jobs');
   const handleEdit = () => navigate(`/hr/jobs/${id}/edit`);
@@ -154,6 +169,26 @@ const JobDetailPage = () => {
   const currentLifecycleStatus = normalizeLifecycleStatus(job?.status);
   const availableTransitions = LIFECYCLE_TRANSITIONS[currentLifecycleStatus] ?? [];
   const canUpdateLifecycle = Boolean(id && availableTransitions.length > 0);
+
+  const latestDeletionLog = useMemo(() => {
+    const logs = moderationLogsData?.logs ?? [];
+    const deletionLogs = logs.filter((log) => log.toStatus === 'deleted');
+    if (deletionLogs.length === 0) return null;
+
+    return [...deletionLogs].sort((a, b) => {
+      const timeA = new Date(a.createdAt).getTime();
+      const timeB = new Date(b.createdAt).getTime();
+      return timeB - timeA;
+    })[0];
+  }, [moderationLogsData?.logs]);
+
+  const isModerationDeleted =
+    !!latestDeletionLog &&
+    (latestDeletionLog.fromStatus === 'hidden_by_report' ||
+      latestDeletionLog.fromStatus === 'pending_moderation');
+
+  const canCreateAppeal =
+    Boolean(id) && currentLifecycleStatus === 'deleted' && isModerationDeleted;
 
   const publishDateMs = job?.publishDate ? new Date(job.publishDate).getTime() : NaN;
   const isApprovedForPublishNow = currentLifecycleStatus === 'active' || job?.isActive === true;
@@ -224,6 +259,45 @@ const JobDetailPage = () => {
     });
   };
 
+  const handleOpenAppealDialog = () => {
+    if (!canCreateAppeal) return;
+    setAppealReason('');
+    setAppealDialogOpen(true);
+  };
+
+  const handleCloseAppealDialog = () => {
+    if (createAppealMutation.isPending) return;
+    setAppealDialogOpen(false);
+  };
+
+  const handleSubmitAppeal = () => {
+    if (!id) return;
+
+    const reason = appealReason.trim();
+    if (reason.length < 10) {
+      notifyError('Lý do kháng nghị cần tối thiểu 10 ký tự.');
+      return;
+    }
+
+    createAppealMutation.mutate(
+      {
+        jobId: id,
+        reason,
+      },
+      {
+        onSuccess: () => {
+          notifySuccess('Đã gửi kháng nghị moderation thành công.');
+          setAppealDialogOpen(false);
+          setAppealReason('');
+        },
+        onError: (error) => {
+          const parsed = parseApiError(error, 'Không thể gửi kháng nghị lúc này.');
+          notifyError(parsed.message);
+        },
+      },
+    );
+  };
+
   if (isLoading) return <JobDetailSkeleton />;
 
   if (isError || !job) {
@@ -261,6 +335,30 @@ const JobDetailPage = () => {
         lifecycleStatusLabel={LIFECYCLE_STATUS_META[currentLifecycleStatus].label}
         lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus].color}
       />
+
+      {currentLifecycleStatus === 'deleted' && (
+        <Alert
+          severity={canCreateAppeal ? 'warning' : 'info'}
+          sx={{ mb: 3, borderRadius: 2.5 }}
+          action={
+            canCreateAppeal ? (
+              <Button
+                color="inherit"
+                size="small"
+                variant="outlined"
+                onClick={handleOpenAppealDialog}
+                disabled={createAppealMutation.isPending}
+              >
+                Gửi kháng nghị
+              </Button>
+            ) : undefined
+          }
+        >
+          {canCreateAppeal
+            ? 'Job đã bị moderation xóa. Bạn có thể gửi kháng nghị để moderator xem xét khôi phục.'
+            : 'Job đã ở trạng thái deleted. Chỉ các trường hợp xóa bởi moderation mới có thể gửi kháng nghị.'}
+        </Alert>
+      )}
 
       {/* ── Stats Row ─────────────────────────────────────────────────── */}
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
@@ -405,6 +503,39 @@ const JobDetailPage = () => {
             }
           >
             {updateStatusMutation.isPending ? 'Đang cập nhật...' : 'Xác nhận'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={appealDialogOpen} onClose={handleCloseAppealDialog} fullWidth maxWidth="sm">
+        <DialogTitle>Gửi kháng nghị moderation</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <Alert severity="info" sx={{ borderRadius: 2 }}>
+              Mô tả rõ lý do vì sao job này cần được xem xét khôi phục.
+            </Alert>
+            <TextField
+              fullWidth
+              multiline
+              minRows={4}
+              label="Lý do kháng nghị *"
+              value={appealReason}
+              onChange={(event) => setAppealReason(event.target.value)}
+              placeholder="Ví dụ: Job đã cập nhật lại nội dung, loại bỏ thông tin gây hiểu nhầm và tuân thủ guideline."
+              disabled={createAppealMutation.isPending}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={handleCloseAppealDialog} disabled={createAppealMutation.isPending}>
+            Hủy
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSubmitAppeal}
+            disabled={createAppealMutation.isPending || appealReason.trim().length < 10}
+          >
+            {createAppealMutation.isPending ? 'Đang gửi...' : 'Gửi kháng nghị'}
           </Button>
         </DialogActions>
       </Dialog>

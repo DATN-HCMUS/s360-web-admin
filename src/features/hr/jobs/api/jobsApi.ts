@@ -15,10 +15,11 @@ import type {
   HrJobStatusCounts,
   HrJobStatusUpdate,
   HrJobUpdateInput,
+  HrJobModerationAppeal,
   GetCandidatesParams,
   CandidatesResponse,
   CandidateItem,
-  CandidateStatus
+  CandidateUpdatableStatus
 } from '../model/types';
 import { mapCandidateItem, mapCandidatesResponse, mapJobQuestionsResponse, mapModerationLogsResponse } from '../model/mappers';
 
@@ -124,7 +125,56 @@ const mapJobDetail = (raw: AnyRecord): HrJobDetail => ({
   isApplied: typeof raw.isApplied === 'boolean' ? raw.isApplied : raw.is_applied
 });
 
+const mapModerationAppeal = (raw: AnyRecord): HrJobModerationAppeal => ({
+  id: asString(raw.id ?? raw._id),
+  jobId: asString(raw.jobId ?? raw.job_id),
+  companyId: asString(raw.companyId ?? raw.company_id),
+  status: asString(raw.status) as HrJobModerationAppeal['status'],
+  reason: asString(raw.reason),
+  createdAt: asString(raw.createdAt ?? raw.created_at)
+});
+
 const mapJobPayload = <T extends HrJob | HrJobDetail | HrJobListItem>(raw: AnyRecord): T => mapJobCommon(raw) as T;
+
+const mapIndustryFunctionMappings = (raw: unknown): NonNullable<FilterOptionsResponseData['taxonomy']>['industryFunctions'] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw
+    .map((item) => {
+      const row = (item ?? {}) as AnyRecord;
+      const industryId = asString(row.industryId ?? row.industry_id ?? row.industryid);
+      const functionId = asString(row.functionId ?? row.function_id ?? row.functionid);
+      return { industryId, functionId };
+    })
+    .filter((item) => item.industryId && item.functionId);
+};
+
+const mapFunctionSkillMappings = (raw: unknown): NonNullable<FilterOptionsResponseData['taxonomy']>['functionSkills'] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw
+    .map((item) => {
+      const row = (item ?? {}) as AnyRecord;
+      const functionId = asString(row.functionId ?? row.function_id ?? row.functionid);
+      const skillId = asString(row.skillId ?? row.skill_id ?? row.skillid);
+      const type: 'core' | 'support' = asString(row.type) === 'core' ? 'core' : 'support';
+      return { functionId, skillId, type };
+    })
+    .filter((item) => item.functionId && item.skillId);
+};
+
+const mapFilterTaxonomy = (raw: unknown): FilterOptionsResponseData['taxonomy'] => {
+  if (!raw || typeof raw !== 'object') {
+    return undefined;
+  }
+
+  const taxonomy = raw as AnyRecord;
+
+  return {
+    industryFunctions: mapIndustryFunctionMappings(taxonomy.industryFunctions ?? taxonomy.industry_functions),
+    functionSkills: mapFunctionSkillMappings(taxonomy.functionSkills ?? taxonomy.function_skills)
+  };
+};
 
 export const hrJobsApi = {
   getList: async (params: HrJobFilterParams): Promise<{ jobs: HrJobListItem[] }> => {
@@ -156,9 +206,14 @@ export const hrJobsApi = {
     return data.data;
   },
 
-  getFilterOptions: async () => {
+  getFilterOptions: async (): Promise<FilterOptionsResponseData> => {
     const { data } = await apiClient.get<ApiResponse<FilterOptionsResponseData>>('/jobs/filters/options');
-    return data.data?.filters ?? [];
+    const payload = (data.data ?? {}) as AnyRecord;
+
+    return {
+      filters: Array.isArray(payload.filters) ? payload.filters : [],
+      taxonomy: mapFilterTaxonomy(payload.taxonomy)
+    };
   },
 
   create: async (jobData: HrJobCreateInput): Promise<HrJob> => {
@@ -206,6 +261,14 @@ export const hrJobsApi = {
     return mapModerationLogsResponse((data as any).data ?? {}, jobId);
   },
 
+  createModerationAppeal: async ({ jobId, reason }: { jobId: string; reason: string }): Promise<HrJobModerationAppeal> => {
+    const { data } = await apiClient.post<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/appeals`, {
+      reason
+    });
+
+    return mapModerationAppeal((data as any).data ?? {});
+  },
+
   getCandidates: async (jobId: string, params?: GetCandidatesParams): Promise<{ data: CandidatesResponse; meta: any }> => {
     const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates`, { params });
 
@@ -224,13 +287,24 @@ export const hrJobsApi = {
   updateCandidateStatus: async ({
     jobId,
     applicationId,
-    status
+    status,
+    offerExpiresAt,
+    note
   }: {
     jobId: string;
     applicationId: string;
-    status: CandidateStatus;
+    status: CandidateUpdatableStatus;
+    offerExpiresAt?: string;
+    note?: string;
   }): Promise<CandidateItem> => {
-    const { data } = await apiClient.patch<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`, { status });
+    const payload: Record<string, unknown> = { status };
+    if (offerExpiresAt) payload.offerExpiresAt = offerExpiresAt;
+    if (note && note.trim()) payload.note = note.trim();
+
+    const { data } = await apiClient.patch<ApiResponse<any>>(
+      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
+      payload,
+    );
 
     return mapCandidateItem((data as any).data ?? {});
   }

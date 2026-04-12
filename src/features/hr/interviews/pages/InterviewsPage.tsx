@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  Checkbox,
   Chip,
   Dialog,
   DialogActions,
@@ -14,6 +15,7 @@ import {
   Grid,
   IconButton,
   InputLabel,
+  ListItemText,
   MenuItem,
   Select,
   Stack,
@@ -39,6 +41,7 @@ import viLocale from '@fullcalendar/core/locales/vi';
 import type { DatesSetArg, EventInput } from '@fullcalendar/core';
 import { useQuery } from '@tanstack/react-query';
 import { hrJobsApi } from 'features/hr/jobs/api/jobsApi';
+import { useActiveMembers } from 'features/hr/team';
 import {
   useCreateInterviewMutation,
   useDeleteInterviewMutation,
@@ -48,28 +51,40 @@ import {
   useUpdateInterviewMutation,
   useUpdateInterviewStatusMutation,
 } from '../hooks/useInterviews';
-import type { InterviewItem } from '../model/types';
+import type { InterviewItem, InterviewStatus } from '../model/types';
 
 type ViewMode = 'calendar' | 'list';
 type CreateMode = 'single' | 'slots';
-type InterviewStatusFilter = 'all' | 'scheduled' | 'completed' | 'canceled';
+type InterviewStatusFilter = 'all' | InterviewStatus;
 
-const statusColorMap: Record<string, 'default' | 'warning' | 'success' | 'error'> = {
-  scheduled: 'warning',
+const statusColorMap: Record<string, 'default' | 'warning' | 'info' | 'success' | 'error'> = {
+  pending_confirmation: 'warning',
+  confirmed: 'info',
+  reschedule_requested: 'default',
   completed: 'success',
   canceled: 'error',
 };
 
 const statusLabelMap: Record<string, string> = {
-  scheduled: 'Đã đặt',
+  pending_confirmation: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  reschedule_requested: 'Yêu cầu dời lịch',
   completed: 'Hoàn thành',
   canceled: 'Đã hủy',
 };
 
-const eventColorMap: Record<'scheduled' | 'completed' | 'canceled', { backgroundColor: string; borderColor: string }> = {
-  scheduled: {
+const eventColorMap: Record<InterviewStatus, { backgroundColor: string; borderColor: string }> = {
+  pending_confirmation: {
     backgroundColor: '#f59e0b',
     borderColor: '#d97706',
+  },
+  confirmed: {
+    backgroundColor: '#3b82f6',
+    borderColor: '#1d4ed8',
+  },
+  reschedule_requested: {
+    backgroundColor: '#8b5cf6',
+    borderColor: '#6d28d9',
   },
   completed: {
     backgroundColor: '#10b981',
@@ -90,15 +105,62 @@ function toDateInputValue(value: Date): string {
 }
 
 function toIsoDateTime(date: string, time: string): string {
-  return new Date(`${date}T${time}:00.000Z`).toISOString();
+  const [year, month, day] = date.split('-').map((part) => Number(part));
+  const [hour, minute] = time.split(':').map((part) => Number(part));
+
+  const localDateTime = new Date(year, month - 1, day, hour, minute, 0, 0);
+  return localDateTime.toISOString();
 }
 
-function normalizeApiDateForDisplay(value: string): string {
-  return typeof value === 'string' ? value.replace(/Z$/i, '') : value;
+function toUtcDateAndTime(date: string, time: string): { date: string; time: string } {
+  const iso = toIsoDateTime(date, time);
+  return {
+    date: iso.slice(0, 10),
+    time: iso.slice(11, 16),
+  };
 }
+
+function addMinutesToIso(isoDateTime: string, minutes: number): string {
+  const start = new Date(isoDateTime);
+  if (Number.isNaN(start.getTime())) {
+    return isoDateTime;
+  }
+
+  return new Date(start.getTime() + minutes * 60000).toISOString();
+}
+
+function isInterviewableCandidateStatus(status: string): boolean {
+  const normalized = String(status || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toLowerCase();
+
+  return normalized === 'passedcv' || normalized === 'interview';
+}
+
+const interviewStatusOptions: Array<{ value: InterviewStatus; label: string }> = [
+  { value: 'pending_confirmation', label: 'Chờ xác nhận' },
+  { value: 'confirmed', label: 'Đã xác nhận' },
+  { value: 'reschedule_requested', label: 'Yêu cầu dời lịch' },
+  { value: 'completed', label: 'Hoàn thành' },
+  { value: 'canceled', label: 'Đã hủy' },
+];
+
+const allowedStatusTransitions: Record<InterviewStatus, InterviewStatus[]> = {
+  pending_confirmation: [
+    'pending_confirmation',
+    'confirmed',
+    'reschedule_requested',
+    'canceled',
+  ],
+  confirmed: ['confirmed', 'completed', 'reschedule_requested', 'canceled'],
+  reschedule_requested: ['reschedule_requested', 'pending_confirmation', 'canceled'],
+  completed: ['completed'],
+  canceled: ['canceled'],
+};
 
 function toDisplayDate(value: string): Date {
-  return new Date(normalizeApiDateForDisplay(value));
+  return new Date(value);
 }
 
 function toTimeInputValue(value: string): string {
@@ -167,6 +229,7 @@ const InterviewsPage = () => {
 
   const [selectedJobId, setSelectedJobId] = useState('');
   const [selectedApplicationId, setSelectedApplicationId] = useState('');
+  const [selectedInterviewerIds, setSelectedInterviewerIds] = useState<string[]>([]);
   const [title, setTitle] = useState('Phỏng vấn ứng viên');
   const [interviewDate, setInterviewDate] = useState(toDateInputValue(now));
   const [interviewTime, setInterviewTime] = useState('09:00');
@@ -177,6 +240,7 @@ const InterviewsPage = () => {
   const [interviewerName, setInterviewerName] = useState('');
   const [interviewerEmail, setInterviewerEmail] = useState('');
   const [note, setNote] = useState('');
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const [slotStart, setSlotStart] = useState('09:00');
   const [slotEnd, setSlotEnd] = useState('17:00');
@@ -190,10 +254,13 @@ const InterviewsPage = () => {
   const [editMode, setEditMode] = useState<'online' | 'offline'>('online');
   const [editLocation, setEditLocation] = useState('');
   const [editMeetingUrl, setEditMeetingUrl] = useState('');
+  const [editInterviewerIds, setEditInterviewerIds] = useState<string[]>([]);
   const [editInterviewerName, setEditInterviewerName] = useState('');
   const [editInterviewerEmail, setEditInterviewerEmail] = useState('');
   const [editNote, setEditNote] = useState('');
-  const [editStatus, setEditStatus] = useState<'scheduled' | 'completed' | 'canceled'>('scheduled');
+  const [editStatus, setEditStatus] = useState<InterviewStatus>('pending_confirmation');
+  const [editSourceStatus, setEditSourceStatus] = useState<InterviewStatus>('pending_confirmation');
+  const [editError, setEditError] = useState<string | null>(null);
 
   const year = monthCursor.getFullYear();
   const month = monthCursor.getMonth() + 1;
@@ -210,13 +277,18 @@ const InterviewsPage = () => {
     queryFn: () => hrJobsApi.getList({ page: 1, limit: 50 }),
   });
 
-  const { data: candidatesResp } = useQuery({
+  const { data: activeMembersResp } = useActiveMembers();
+
+  const {
+    data: candidatesResp,
+    isLoading: isCandidatesLoading,
+    isError: isCandidatesError,
+  } = useQuery({
     queryKey: ['hr-job-candidates-for-interviews', selectedJobId],
     queryFn: () =>
       hrJobsApi.getCandidates(selectedJobId, {
         page: 1,
         limit: 100,
-        status: 'all',
       }),
     enabled: Boolean(selectedJobId),
   });
@@ -228,7 +300,23 @@ const InterviewsPage = () => {
   const deleteMutation = useDeleteInterviewMutation();
 
   const jobs = jobsResp?.jobs ?? [];
+  const activeMembers = activeMembersResp ?? [];
   const candidates = candidatesResp?.data?.candidates ?? [];
+  const interviewableCandidates = useMemo(
+    () => candidates.filter((candidate) => isInterviewableCandidateStatus(candidate.status)),
+    [candidates],
+  );
+  const candidateStatusesLabel = useMemo(() => {
+    const uniqueStatuses = Array.from(
+      new Set(
+        candidates
+          .map((candidate) => String(candidate.status || '').trim())
+          .filter((status) => status.length > 0),
+      ),
+    );
+
+    return uniqueStatuses.length > 0 ? uniqueStatuses.join(', ') : 'không xác định';
+  }, [candidates]);
 
   const monthInterviews = monthInterviewsResp?.data ?? [];
 
@@ -248,12 +336,12 @@ const InterviewsPage = () => {
   const calendarEvents = useMemo<EventInput[]>(
     () =>
       filteredMonthInterviews.map((item) => {
-        const colors = eventColorMap[item.status] ?? eventColorMap.scheduled;
+        const colors = eventColorMap[item.status] ?? eventColorMap.pending_confirmation;
         return {
           id: item.id,
           title: item.candidate?.fullName || item.title,
-          start: normalizeApiDateForDisplay(item.startAt),
-          end: normalizeApiDateForDisplay(item.endAt),
+          start: item.startAt,
+          end: item.endAt,
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
           extendedProps: {
@@ -283,38 +371,108 @@ const InterviewsPage = () => {
     return map;
   }, [monthInterviews]);
 
-  const handleCreate = async () => {
-    if (!title.trim()) return;
-
-    if (createMode === 'single') {
-      await createMutation.mutateAsync({
-        jobId: selectedJobId || undefined,
-        applicationId: selectedApplicationId || undefined,
-        title,
-        startAt: toIsoDateTime(interviewDate, interviewTime),
-        durationMinutes,
-        mode,
-        location: location || undefined,
-        meetingUrl: meetingUrl || undefined,
-        interviewerName: interviewerName || undefined,
-        interviewerEmail: interviewerEmail || undefined,
-        note: note || undefined,
-      });
-    } else {
-      await generateSlotsMutation.mutateAsync({
-        date: `${interviewDate}T00:00:00.000Z`,
-        startTime: slotStart,
-        endTime: slotEnd,
-        durationMinutes,
-        title,
-        mode,
-        location: location || undefined,
-        interviewerName: interviewerName || undefined,
-        interviewerEmail: interviewerEmail || undefined,
-      });
+  const selectedInterviewerLabel = useMemo(() => {
+    if (selectedInterviewerIds.length === 0) {
+      return 'Chọn người phỏng vấn';
     }
 
-    setOpenCreate(false);
+    const labels = activeMembers
+      .filter((member) => selectedInterviewerIds.includes(member.accountId))
+      .map((member) => member.email || member.accountId);
+
+    return labels.length > 0 ? labels.join(', ') : selectedInterviewerIds.join(', ');
+  }, [activeMembers, selectedInterviewerIds]);
+
+  const editInterviewerLabel = useMemo(() => {
+    if (editInterviewerIds.length === 0) {
+      return 'Chọn người phỏng vấn';
+    }
+
+    const labels = activeMembers
+      .filter((member) => editInterviewerIds.includes(member.accountId))
+      .map((member) => member.email || member.accountId);
+
+    return labels.length > 0 ? labels.join(', ') : editInterviewerIds.join(', ');
+  }, [activeMembers, editInterviewerIds]);
+
+  const handleCreate = async () => {
+    setCreateError(null);
+
+    if (!title.trim()) {
+      setCreateError('Vui lòng nhập tiêu đề lịch phỏng vấn.');
+      return;
+    }
+
+    const locationDetail = (mode === 'online' ? meetingUrl : location).trim();
+
+    try {
+      if (createMode === 'single') {
+        if (!selectedApplicationId) {
+          setCreateError('Vui lòng chọn ứng viên để tạo lịch phỏng vấn.');
+          return;
+        }
+
+        if (locationDetail.length < 3) {
+          setCreateError('Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.');
+          return;
+        }
+
+        if (selectedInterviewerIds.length === 0) {
+          setCreateError('Vui lòng chọn ít nhất một người phỏng vấn.');
+          return;
+        }
+
+        const startAt = toIsoDateTime(interviewDate, interviewTime);
+        const endAt = addMinutesToIso(startAt, durationMinutes);
+
+        await createMutation.mutateAsync({
+          jobId: selectedJobId || undefined,
+          applicationId: selectedApplicationId,
+          title: title.trim(),
+          startAt,
+          endAt,
+          durationMinutes,
+          locationType: mode,
+          locationDetail,
+          interviewerIds: selectedInterviewerIds,
+          location: mode === 'offline' ? locationDetail : undefined,
+          meetingUrl: mode === 'online' ? locationDetail : undefined,
+          interviewerName: interviewerName || undefined,
+          interviewerEmail: interviewerEmail || undefined,
+          note: note || undefined,
+        });
+      } else {
+        if (locationDetail && locationDetail.length < 3) {
+          setCreateError('Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.');
+          return;
+        }
+
+        const slotStartUtc = toUtcDateAndTime(interviewDate, slotStart);
+        const slotEndUtc = toUtcDateAndTime(interviewDate, slotEnd);
+
+        if (slotStartUtc.date !== slotEndUtc.date) {
+          setCreateError('Khung giờ slot hiện tại vượt qua mốc ngày UTC, vui lòng chọn khung giờ khác.');
+          return;
+        }
+
+        await generateSlotsMutation.mutateAsync({
+          date: slotStartUtc.date,
+          startTime: slotStartUtc.time,
+          endTime: slotEndUtc.time,
+          durationMinutes,
+          title,
+          mode,
+          location: locationDetail || undefined,
+          interviewerName: interviewerName || undefined,
+          interviewerEmail: interviewerEmail || undefined,
+          interviewerIds: selectedInterviewerIds,
+        });
+      }
+
+      setOpenCreate(false);
+    } catch {
+      // mutation error already handled globally; keep dialog open for quick retry
+    }
   };
 
   const handleCalendarDatesSet = (arg: DatesSetArg) => {
@@ -332,47 +490,94 @@ const InterviewsPage = () => {
     });
   };
 
+  const handleOpenCreate = () => {
+    setCreateError(null);
+    if (selectedInterviewerIds.length === 0 && activeMembers.length > 0) {
+      setSelectedInterviewerIds([activeMembers[0].accountId]);
+    }
+    setOpenCreate(true);
+  };
+
   const handleOpenEdit = (item: InterviewItem) => {
     setEditingInterviewId(item.id);
     setEditTitle(item.title);
     setEditInterviewDate(toDateInputValue(new Date(item.startAt)));
     setEditInterviewTime(toTimeInputValue(item.startAt));
     setEditDurationMinutes(item.durationMinutes);
-    setEditMode(item.mode);
-    setEditLocation(item.location || '');
-    setEditMeetingUrl(item.meetingUrl || '');
+    const locationType = item.locationType ?? item.mode;
+    setEditMode(locationType);
+    setEditLocation(locationType === 'offline' ? item.locationDetail || item.location || '' : '');
+    setEditMeetingUrl(locationType === 'online' ? item.locationDetail || item.meetingUrl || '' : '');
+    setEditInterviewerIds(item.interviewerIds ?? []);
     setEditInterviewerName(item.interviewerName || '');
     setEditInterviewerEmail(item.interviewerEmail || '');
     setEditNote(item.note || '');
     setEditStatus(item.status);
+    setEditSourceStatus(item.status);
+    setEditError(null);
     setOpenEdit(true);
   };
 
   const handleSaveEdit = async () => {
-    if (!editingInterviewId || !editTitle.trim()) return;
+    setEditError(null);
+    if (!editingInterviewId || !editTitle.trim()) {
+      setEditError('Vui lòng nhập tiêu đề hợp lệ.');
+      return;
+    }
 
-    await updateInterviewMutation.mutateAsync({
-      id: editingInterviewId,
-      payload: {
-        title: editTitle,
-        startAt: toIsoDateTime(editInterviewDate, editInterviewTime),
-        durationMinutes: editDurationMinutes,
-        mode: editMode,
-        status: editStatus,
-        location: editMode === 'offline' ? editLocation || undefined : undefined,
-        meetingUrl: editMode === 'online' ? editMeetingUrl || undefined : undefined,
-        interviewerName: editInterviewerName || undefined,
-        interviewerEmail: editInterviewerEmail || undefined,
-        note: editNote || undefined,
-      },
-    });
+    const startAt = toIsoDateTime(editInterviewDate, editInterviewTime);
+    const endAt = addMinutesToIso(startAt, editDurationMinutes);
+    const locationDetail = (editMode === 'online' ? editMeetingUrl : editLocation).trim();
+    const isTerminal = editStatus === 'completed' || editStatus === 'canceled';
 
-    setOpenEdit(false);
-    setEditingInterviewId(null);
+    if (!isTerminal && locationDetail.length < 3) {
+      setEditError('Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.');
+      return;
+    }
+
+    if (!isTerminal && editInterviewerIds.length === 0) {
+      setEditError('Vui lòng chọn ít nhất một người phỏng vấn.');
+      return;
+    }
+
+    const cancelReason = editStatus === 'canceled' ? editNote.trim() : '';
+    if (editStatus === 'canceled' && cancelReason.length < 3) {
+      setEditError('Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú.');
+      return;
+    }
+
+    try {
+      await updateInterviewMutation.mutateAsync({
+        id: editingInterviewId,
+        payload: {
+          title: editTitle.trim(),
+          startAt,
+          endAt,
+          durationMinutes: editDurationMinutes,
+          locationType: editMode,
+          locationDetail: locationDetail || undefined,
+          interviewerIds: editInterviewerIds.length > 0 ? editInterviewerIds : undefined,
+          status: editStatus,
+          location: editMode === 'offline' ? locationDetail || undefined : undefined,
+          meetingUrl: editMode === 'online' ? locationDetail || undefined : undefined,
+          interviewerName: editInterviewerName || undefined,
+          interviewerEmail: editInterviewerEmail || undefined,
+          note: editNote || undefined,
+          cancelReason: cancelReason || undefined,
+        },
+      });
+
+      setOpenEdit(false);
+      setEditingInterviewId(null);
+    } catch {
+      // mutation error already handled globally; keep dialog open for quick retry
+    }
   };
 
   const renderInterviewCard = (item: InterviewItem) => {
     const statusLabel = statusLabelMap[item.status] ?? item.status;
+    const locationType = item.locationType ?? item.mode;
+    const locationDetail = item.locationDetail || item.meetingUrl || item.location;
 
     return (
       <Card key={item.id} variant="outlined" sx={{ borderRadius: 3 }}>
@@ -387,7 +592,7 @@ const InterviewsPage = () => {
               <IconButton size="small" color="primary" onClick={() => handleOpenEdit(item)}>
                 <EditOutlined fontSize="small" />
               </IconButton>
-              {item.status === 'scheduled' && (
+              {item.status === 'confirmed' && (
                 <IconButton
                   size="small"
                   color="success"
@@ -422,18 +627,18 @@ const InterviewsPage = () => {
               <Chip label="Slot trống" size="small" variant="outlined" color="success" sx={{ width: 'fit-content' }} />
             )}
 
-            {item.mode === 'online' ? (
+            {locationType === 'online' ? (
               <Stack direction="row" spacing={1} alignItems="center">
                 <VideoCall sx={{ fontSize: 18, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
-                  {item.meetingUrl || 'Online meeting'}
+                  {locationDetail || 'Online meeting'}
                 </Typography>
               </Stack>
             ) : (
               <Stack direction="row" spacing={1} alignItems="center">
                 <Place sx={{ fontSize: 18, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
-                  {item.location || 'Chưa cập nhật địa điểm'}
+                  {locationDetail || 'Chưa cập nhật địa điểm'}
                 </Typography>
               </Stack>
             )}
@@ -461,7 +666,7 @@ const InterviewsPage = () => {
             <Tab value="calendar" label="Lịch" />
             <Tab value="list" label="Danh sách" />
           </Tabs>
-          <Button variant="contained" onClick={() => setOpenCreate(true)}>
+          <Button variant="contained" onClick={handleOpenCreate}>
             + Tạo lịch
           </Button>
         </Stack>
@@ -525,7 +730,9 @@ const InterviewsPage = () => {
                   onChange={(e) => setStatusFilter(e.target.value as InterviewStatusFilter)}
                 >
                   <MenuItem value="all">Tất cả</MenuItem>
-                  <MenuItem value="scheduled">Đã đặt</MenuItem>
+                  <MenuItem value="pending_confirmation">Chờ xác nhận</MenuItem>
+                  <MenuItem value="confirmed">Đã xác nhận</MenuItem>
+                  <MenuItem value="reschedule_requested">Yêu cầu dời lịch</MenuItem>
                   <MenuItem value="completed">Hoàn thành</MenuItem>
                   <MenuItem value="canceled">Đã hủy</MenuItem>
                 </Select>
@@ -606,9 +813,17 @@ const InterviewsPage = () => {
                   fontWeight: 600,
                   boxShadow: '0 1px 0 rgba(15, 23, 42, 0.08)',
                 },
-                '& .fc .fc-daygrid-event.fc-event-status-scheduled': {
+                '& .fc .fc-daygrid-event.fc-event-status-pending_confirmation': {
                   backgroundColor: '#fef3c7',
                   color: '#92400e',
+                },
+                '& .fc .fc-daygrid-event.fc-event-status-confirmed': {
+                  backgroundColor: '#dbeafe',
+                  color: '#1e3a8a',
+                },
+                '& .fc .fc-daygrid-event.fc-event-status-reschedule_requested': {
+                  backgroundColor: '#ede9fe',
+                  color: '#5b21b6',
                 },
                 '& .fc .fc-daygrid-event.fc-event-status-completed': {
                   backgroundColor: '#d1fae5',
@@ -700,6 +915,14 @@ const InterviewsPage = () => {
         <DialogTitle>Tạo lịch phỏng vấn mới</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
+            {createError && <Alert severity="error">{createError}</Alert>}
+
+            {createMode === 'single' && activeMembers.length === 0 && (
+              <Alert severity="warning">
+                Không có thành viên active trong công ty. Bạn cần thêm thành viên trước khi tạo lịch.
+              </Alert>
+            )}
+
             <Tabs value={createMode} onChange={(_, value) => setCreateMode(value)}>
               <Tab value="single" label="Một lịch" />
               <Tab value="slots" label="Tạo nhiều slot" />
@@ -728,21 +951,36 @@ const InterviewsPage = () => {
                   </Select>
                 </FormControl>
 
-                <FormControl fullWidth disabled={!selectedJobId}>
+                <FormControl fullWidth disabled={!selectedJobId || isCandidatesLoading || isCandidatesError}>
                   <InputLabel>Ứng viên</InputLabel>
                   <Select
                     value={selectedApplicationId}
                     label="Ứng viên"
                     onChange={(e) => setSelectedApplicationId(e.target.value)}
                   >
-                    <MenuItem value="">Slot trống</MenuItem>
-                    {candidates.map((item) => (
+                    {interviewableCandidates.map((item) => (
                       <MenuItem key={item.applicationId} value={item.applicationId}>
                         {item.candidate.fullName || item.candidate.email || 'Ứng viên'}
                       </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
+
+                {selectedJobId && isCandidatesLoading && (
+                  <Alert severity="info">Đang tải danh sách ứng viên...</Alert>
+                )}
+
+                {selectedJobId && isCandidatesError && (
+                  <Alert severity="error">
+                    Không tải được danh sách ứng viên cho vị trí này. Vui lòng kiểm tra lại API candidates.
+                  </Alert>
+                )}
+
+                {selectedJobId && !isCandidatesLoading && !isCandidatesError && interviewableCandidates.length === 0 && (
+                  <Alert severity="info">
+                    Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {candidateStatusesLabel}. Hệ thống chỉ cho chọn passedcv/interview.
+                  </Alert>
+                )}
 
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 6 }}>
@@ -834,6 +1072,29 @@ const InterviewsPage = () => {
             </Grid>
 
             <Grid container spacing={2}>
+              <Grid size={{ xs: 12 }}>
+                <FormControl fullWidth>
+                  <InputLabel>Danh sách người phỏng vấn</InputLabel>
+                  <Select
+                    multiple
+                    value={selectedInterviewerIds}
+                    label="Danh sách người phỏng vấn"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setSelectedInterviewerIds(typeof value === 'string' ? value.split(',') : value);
+                    }}
+                    renderValue={() => selectedInterviewerLabel}
+                  >
+                    {activeMembers.map((member) => (
+                      <MenuItem key={member.accountId} value={member.accountId}>
+                        <Checkbox checked={selectedInterviewerIds.includes(member.accountId)} />
+                        <ListItemText primary={member.email || member.accountId} secondary={member.role} />
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   label="Người phỏng vấn"
@@ -867,7 +1128,11 @@ const InterviewsPage = () => {
           <Button
             variant="contained"
             onClick={handleCreate}
-            disabled={createMutation.isPending || generateSlotsMutation.isPending}
+            disabled={
+              createMutation.isPending ||
+              generateSlotsMutation.isPending ||
+              (createMode === 'single' && activeMembers.length === 0)
+            }
           >
             Tạo lịch
           </Button>
@@ -878,6 +1143,8 @@ const InterviewsPage = () => {
         <DialogTitle>Chỉnh sửa lịch phỏng vấn</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
+            {editError && <Alert severity="error">{editError}</Alert>}
+
             <TextField label="Tiêu đề" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} fullWidth />
 
             <Grid container spacing={2}>
@@ -953,15 +1220,43 @@ const InterviewsPage = () => {
                   <Select
                     value={editStatus}
                     label="Trạng thái"
-                    onChange={(e) => setEditStatus(e.target.value as 'scheduled' | 'completed' | 'canceled')}
+                    onChange={(e) => setEditStatus(e.target.value as InterviewStatus)}
                   >
-                    <MenuItem value="scheduled">Đã đặt</MenuItem>
-                    <MenuItem value="completed">Hoàn thành</MenuItem>
-                    <MenuItem value="canceled">Đã hủy</MenuItem>
+                    {interviewStatusOptions
+                      .filter((option) => (allowedStatusTransitions[editSourceStatus] ?? []).includes(option.value))
+                      .map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
+
+              <Grid size={{ xs: 12, sm: 8 }}>
+                <FormControl fullWidth>
+                  <InputLabel>Danh sách người phỏng vấn</InputLabel>
+                  <Select
+                    multiple
+                    value={editInterviewerIds}
+                    label="Danh sách người phỏng vấn"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setEditInterviewerIds(typeof value === 'string' ? value.split(',') : value);
+                    }}
+                    renderValue={() => editInterviewerLabel}
+                  >
+                    {activeMembers.map((member) => (
+                      <MenuItem key={member.accountId} value={member.accountId}>
+                        <Checkbox checked={editInterviewerIds.includes(member.accountId)} />
+                        <ListItemText primary={member.email || member.accountId} secondary={member.role} />
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   label="Người phỏng vấn"
                   value={editInterviewerName}
@@ -969,6 +1264,7 @@ const InterviewsPage = () => {
                   fullWidth
                 />
               </Grid>
+
               <Grid size={{ xs: 12, sm: 4 }}>
                 <TextField
                   label="Email người phỏng vấn"
@@ -980,7 +1276,7 @@ const InterviewsPage = () => {
             </Grid>
 
             <TextField
-              label="Ghi chú"
+              label="Ghi chú (dùng làm lý do hủy nếu chọn trạng thái Đã hủy)"
               value={editNote}
               onChange={(e) => setEditNote(e.target.value)}
               fullWidth

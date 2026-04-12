@@ -75,6 +75,7 @@ export default function ModLayout() {
     { icon: <Dashboard />, label: 'Dashboard', path: '/mod/dashboard' },
     { type: 'header', title: 'Queues' },
     { icon: <WorkOutline />, label: 'Job Queue', path: '/mod/jobs', count: 0, color: 'primary.main' },
+    { icon: <CheckCircle />, label: 'Appeals Queue', path: '/mod/appeals', count: 0, color: 'warning.main' },
     { icon: <Article />, label: 'Post Queue', path: '/mod/posts', count: 24, color: 'info.main' },
     { icon: <Comment />, label: 'Comment Queue', path: '/mod/comments', count: 12, color: 'warning.main' },
     { icon: <Flag />, label: 'Reports', path: '/mod/reports', count: 8, color: 'error.main' },

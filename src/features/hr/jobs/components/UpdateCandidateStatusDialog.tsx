@@ -3,6 +3,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  Alert,
   Button,
   Stack,
   Box,
@@ -11,18 +12,19 @@ import {
   IconButton,
   RadioGroup,
   FormControlLabel,
-  Radio
+  Radio,
+  TextField
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
-import type { CandidateStatus } from '../model/types';
+import type { CandidateStatus, CandidateUpdatableStatus } from '../model/types';
 
 interface UpdateCandidateStatusDialogProps {
   open: boolean;
   currentStatus: CandidateStatus;
   onClose: () => void;
-  onConfirm: (status: CandidateStatus) => void;
+  onConfirm: (payload: { status: CandidateUpdatableStatus; offerExpiresAt?: string }) => void;
   isPending: boolean;
 }
 
@@ -32,24 +34,66 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
   interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
   offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' }
+  offer_accepted: { label: 'Đã nhận offer', color: '#2E7D32', bg: '#E8F5E9' },
+  offer_declined: { label: 'Đã từ chối offer', color: '#F57C00', bg: '#FFF3E0' },
+  withdrawn: { label: 'Đã rút hồ sơ', color: '#5C6BC0', bg: '#E8EAF6' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
 };
 
-const STATUS_ORDER: CandidateStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
+const UPDATABLE_STATUS_ORDER: CandidateUpdatableStatus[] = [
+  'applied',
+  'waiting',
+  'passedcv',
+  'interview',
+  'offer',
+  'rejected'
+];
+
+const isUpdatableStatus = (status: CandidateStatus): status is CandidateUpdatableStatus =>
+  UPDATABLE_STATUS_ORDER.includes(status as CandidateUpdatableStatus);
+
+const toDatetimeLocalValue = (value: Date): string => {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  const hour = String(value.getHours()).padStart(2, '0');
+  const minute = String(value.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hour}:${minute}`;
+};
 
 export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onConfirm, isPending }: UpdateCandidateStatusDialogProps) => {
   const theme = useTheme();
-  const [selectedStatus, setSelectedStatus] = useState<CandidateStatus>(currentStatus);
+  const [selectedStatus, setSelectedStatus] = useState<CandidateUpdatableStatus>('waiting');
+  const [offerExpiresAt, setOfferExpiresAt] = useState('');
 
   useEffect(() => {
     if (open) {
-      setSelectedStatus(currentStatus);
+      setSelectedStatus(isUpdatableStatus(currentStatus) ? currentStatus : 'waiting');
+      setOfferExpiresAt(toDatetimeLocalValue(new Date(Date.now() + 24 * 60 * 60 * 1000)));
     }
   }, [open, currentStatus]);
 
   const handleConfirm = () => {
+    if (selectedStatus === 'offer') {
+      if (!offerExpiresAt) {
+        return;
+      }
+
+      const expiresAt = new Date(offerExpiresAt);
+      if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
+        return;
+      }
+
+      onConfirm({
+        status: selectedStatus,
+        offerExpiresAt: expiresAt.toISOString()
+      });
+      return;
+    }
+
     if (selectedStatus !== currentStatus) {
-      onConfirm(selectedStatus);
+      onConfirm({ status: selectedStatus });
     } else {
       onClose();
     }
@@ -65,9 +109,9 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2 }}>
-        <RadioGroup value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value as CandidateStatus)}>
+        <RadioGroup value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value as CandidateUpdatableStatus)}>
           <Stack spacing={1}>
-            {STATUS_ORDER.map((status) => {
+            {UPDATABLE_STATUS_ORDER.map((status) => {
               const cfg = STATUS_CONFIG[status];
               const isSelected = status === selectedStatus;
 
@@ -126,6 +170,21 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
             })}
           </Stack>
         </RadioGroup>
+
+        {selectedStatus === 'offer' && (
+          <Stack spacing={1} mt={2}>
+            <Alert severity="info">Khi chọn Offer, bắt buộc nhập thời hạn phản hồi của ứng viên.</Alert>
+            <TextField
+              type="datetime-local"
+              label="Thời hạn phản hồi offer *"
+              value={offerExpiresAt}
+              onChange={(event) => setOfferExpiresAt(event.target.value)}
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ min: toDatetimeLocalValue(new Date()) }}
+              disabled={isPending}
+            />
+          </Stack>
+        )}
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 2.5, pt: 2 }}>
@@ -135,7 +194,11 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
         <Button
           onClick={handleConfirm}
           variant="contained"
-          disabled={isPending || selectedStatus === currentStatus}
+          disabled={
+            isPending ||
+            selectedStatus === currentStatus ||
+            (selectedStatus === 'offer' && !offerExpiresAt)
+          }
           startIcon={isPending ? <CircularProgress size={20} color="inherit" /> : undefined}
         >
           {isPending ? 'Đang cập nhật...' : 'Cập nhật'}

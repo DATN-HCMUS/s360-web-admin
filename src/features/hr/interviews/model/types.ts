@@ -1,5 +1,10 @@
 export type InterviewMode = 'online' | 'offline';
-export type InterviewStatus = 'scheduled' | 'completed' | 'canceled';
+export type InterviewStatus =
+  | 'pending_confirmation'
+  | 'confirmed'
+  | 'reschedule_requested'
+  | 'completed'
+  | 'canceled';
 
 export interface InterviewCandidate {
   applicationId: string;
@@ -24,10 +29,16 @@ export interface InterviewItem {
   startAt: string;
   endAt: string;
   durationMinutes: number;
+  interviewerIds: string[];
+  locationType: InterviewMode;
   mode: InterviewMode;
   status: InterviewStatus;
+  locationDetail: string | null;
   location: string | null;
   meetingUrl: string | null;
+  rescheduleCount: number;
+  responseDeadline: string | null;
+  cancelReason: string | null;
   interviewerName: string | null;
   interviewerEmail: string | null;
   note: string | null;
@@ -57,18 +68,25 @@ export interface InterviewStats {
 }
 
 export interface CreateInterviewPayload {
+  applicationId: string;
   jobId?: string;
-  applicationId?: string;
   title: string;
   startAt: string;
-  durationMinutes: number;
-  mode?: InterviewMode;
+  endAt: string;
+  durationMinutes?: number;
+  locationType: InterviewMode;
   status?: InterviewStatus;
+  locationDetail: string;
+  interviewerIds: string[];
   location?: string;
   meetingUrl?: string;
   interviewerName?: string;
   interviewerEmail?: string;
   note?: string;
+}
+
+export interface UpdateInterviewPayload extends Partial<CreateInterviewPayload> {
+  cancelReason?: string;
 }
 
 export interface GenerateSlotsPayload {
@@ -81,4 +99,5 @@ export interface GenerateSlotsPayload {
   location?: string;
   interviewerName?: string;
   interviewerEmail?: string;
+  interviewerIds?: string[];
 }

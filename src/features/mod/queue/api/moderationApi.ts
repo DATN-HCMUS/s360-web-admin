@@ -2,11 +2,15 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
 import type {
+  ModerationAppeal,
+  ModerationAppealsResponse,
+  ModerationAppealStatusFilter,
   JobModerationStatusFilter,
   ModerationJob,
   ModerationJobsResponse,
   ModerateJobInput,
   ModerateReportInput,
+  ReviewModerationAppealInput,
   ModerationReport,
   ModerationReportsResponse,
   ModerationStatusFilter,
@@ -56,6 +60,27 @@ const mapJob = (raw: AnyRecord): ModerationJob => ({
   deadline: asString(raw.deadline) || null,
   publishDate: asString(raw.publishDate ?? raw.publish_date) || null,
   applyCount: Number(raw.applyCount ?? raw.apply_count ?? 0),
+  submittedReportCount: Number(
+    raw.submittedReportCount ?? raw.submitted_report_count ?? 0,
+  ),
+});
+
+const mapAppeal = (raw: AnyRecord): ModerationAppeal => ({
+  id: asString(raw.id),
+  status: asString(raw.status) as ModerationAppeal['status'],
+  reason: asString(raw.reason),
+  jobId: asString(raw.jobId ?? raw.job_id),
+  jobTitle: asString(raw.jobTitle ?? raw.job_title) || null,
+  companyId: asString(raw.companyId ?? raw.company_id),
+  companyName: asString(raw.companyName ?? raw.company_name) || null,
+  requesterAccountId:
+    asString(raw.requesterAccountId ?? raw.requester_account_id) || null,
+  reviewerAccountId:
+    asString(raw.reviewerAccountId ?? raw.reviewer_account_id) || null,
+  reviewNote: asString(raw.reviewNote ?? raw.review_note) || null,
+  reviewedAt: asString(raw.reviewedAt ?? raw.reviewed_at) || null,
+  createdAt: asString(raw.createdAt ?? raw.created_at),
+  updatedAt: asString(raw.updatedAt ?? raw.updated_at),
 });
 
 export const moderationApi = {
@@ -98,6 +123,26 @@ export const moderationApi = {
     };
   },
 
+  getAppeals: async (
+    status: ModerationAppealStatusFilter,
+    keyword?: string,
+  ): Promise<ModerationAppealsResponse> => {
+    const { data } = await apiClient.get<ApiResponse<any>>('/admin/moderator/appeals', {
+      params: {
+        status: status === 'all' ? undefined : status,
+        keyword: keyword?.trim() || undefined,
+      },
+    });
+
+    const payload = (data.data ?? {}) as AnyRecord;
+
+    return {
+      appeals: Array.isArray(payload.appeals)
+        ? payload.appeals.map((appeal: AnyRecord) => mapAppeal(appeal))
+        : [],
+    };
+  },
+
   moderateReport: async ({
     reportId,
     status,
@@ -116,7 +161,18 @@ export const moderationApi = {
   }: ModerateJobInput): Promise<void> => {
     await apiClient.patch(`/admin/moderator/jobs/${jobId}/decision`, {
       status,
-      reason,
+      reason: reason?.trim() || undefined,
+    });
+  },
+
+  reviewAppeal: async ({
+    appealId,
+    decision,
+    note,
+  }: ReviewModerationAppealInput): Promise<void> => {
+    await apiClient.patch(`/admin/moderator/appeals/${appealId}/review`, {
+      decision,
+      note: note?.trim() || undefined,
     });
   },
 };

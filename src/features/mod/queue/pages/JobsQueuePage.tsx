@@ -26,32 +26,53 @@ import { useModerationJobsQuery } from '../hooks/useModerationJobsQuery';
 import type {
   JobModerationStatus,
   JobModerationStatusFilter,
+  ModerateJobInput,
   ModerationJob,
 } from '../model/types';
 
-type JobDecisionStatus = 'approved' | 'rejected';
+type JobDecisionStatus = ModerateJobInput['status'];
 
 const statusLabel = (status: JobModerationStatusFilter): string => {
   if (status === 'all') return 'Tất cả';
   if (status === 'pending_moderation') return 'Chờ duyệt';
+  if (status === 'hidden_by_report') return 'Ẩn do báo cáo';
   if (status === 'active') return 'Đã duyệt';
-  return 'Đã từ chối';
+  if (status === 'rejected') return 'Đã từ chối';
+  return 'Đã xóa';
 };
 
 const jobStatusLabel = (status: JobModerationStatus): string => {
   if (status === 'pending_moderation') return 'Chờ duyệt';
+  if (status === 'hidden_by_report') return 'Ẩn do báo cáo';
   if (status === 'active') return 'Đã duyệt';
-  return 'Đã từ chối';
+  if (status === 'rejected') return 'Đã từ chối';
+  return 'Đã xóa';
 };
 
 const statusColor = (status: JobModerationStatus): 'default' | 'success' | 'warning' | 'error' => {
   if (status === 'active') return 'success';
+  if (status === 'hidden_by_report') return 'warning';
+  if (status === 'deleted') return 'default';
   if (status === 'rejected') return 'error';
   return 'warning';
 };
 
-const decisionLabel = (status: JobDecisionStatus): string =>
-  status === 'approved' ? 'duyệt' : 'từ chối';
+const decisionLabel = (status: JobDecisionStatus): string => {
+  if (status === 'approved') return 'duyệt';
+  if (status === 'rejected') return 'từ chối';
+  if (status === 'restored') return 'khôi phục';
+  return 'xóa';
+};
+
+const decisionTitle = (status: JobDecisionStatus): string => {
+  if (status === 'approved') return 'Duyệt job';
+  if (status === 'rejected') return 'Từ chối job';
+  if (status === 'restored') return 'Khôi phục job';
+  return 'Xóa job';
+};
+
+const requiresReason = (status: JobDecisionStatus): boolean =>
+  status === 'rejected' || status === 'deleted' || status === 'restored';
 
 const formatDateTime = (value?: string | null): string => {
   if (!value) return 'N/A';
@@ -100,8 +121,8 @@ export default function JobsQueuePage() {
     if (!selectedJob) return;
 
     const reason = decisionReason.trim();
-    if (!reason) {
-      notifyError('Vui lòng nhập lý do cho quyết định duyệt.');
+    if (requiresReason(decisionStatus) && reason.length < 10) {
+      notifyError('Lý do bắt buộc và phải có tối thiểu 10 ký tự.');
       return;
     }
 
@@ -109,7 +130,7 @@ export default function JobsQueuePage() {
       {
         jobId: selectedJob.id,
         status: decisionStatus,
-        reason,
+        reason: reason || undefined,
       },
       {
         onSuccess: () => {
@@ -134,7 +155,9 @@ export default function JobsQueuePage() {
           onChange={(event) => setStatusFilter(event.target.value as JobModerationStatusFilter)}
           sx={{ minWidth: 220 }}
         >
-          {(['pending_moderation', 'active', 'rejected', 'all'] as const).map((status) => (
+          {(
+            ['pending_moderation', 'hidden_by_report', 'active', 'rejected', 'deleted', 'all'] as const
+          ).map((status) => (
             <MenuItem key={status} value={status}>
               {statusLabel(status)}
             </MenuItem>
@@ -170,6 +193,7 @@ export default function JobsQueuePage() {
       <Stack spacing={2}>
         {jobs.map((job) => {
           const isPendingModeration = job.status === 'pending_moderation';
+          const isHiddenByReport = job.status === 'hidden_by_report';
 
           return (
             <Card key={job.id} variant="outlined">
@@ -194,6 +218,11 @@ export default function JobsQueuePage() {
                   <Typography variant="body2" color="text.secondary">
                     Apply count: {job.applyCount}
                   </Typography>
+                  {job.submittedReportCount > 0 && (
+                    <Typography variant="body2" color="warning.main">
+                      Submitted reports: {job.submittedReportCount}
+                    </Typography>
+                  )}
                   <Typography variant="body2" color="text.secondary">
                     Deadline: {formatDateTime(job.deadline)}
                   </Typography>
@@ -209,6 +238,15 @@ export default function JobsQueuePage() {
                       Approve
                     </Button>
                     <Button
+                      variant="contained"
+                      color="info"
+                      startIcon={<ThumbUpIcon />}
+                      onClick={() => openDecisionDialog(job, 'restored')}
+                      disabled={moderateJobMutation.isPending || !isHiddenByReport}
+                    >
+                      Restore
+                    </Button>
+                    <Button
                       variant="outlined"
                       color="error"
                       startIcon={<ThumbDownIcon />}
@@ -216,6 +254,18 @@ export default function JobsQueuePage() {
                       disabled={moderateJobMutation.isPending || !isPendingModeration}
                     >
                       Reject
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      color="warning"
+                      startIcon={<ThumbDownIcon />}
+                      onClick={() => openDecisionDialog(job, 'deleted')}
+                      disabled={
+                        moderateJobMutation.isPending ||
+                        (!isPendingModeration && !isHiddenByReport)
+                      }
+                    >
+                      Delete
                     </Button>
                   </Stack>
                 </Stack>
@@ -226,22 +276,24 @@ export default function JobsQueuePage() {
       </Stack>
 
       <Dialog open={Boolean(selectedJob)} onClose={closeDecisionDialog} fullWidth maxWidth="sm">
-        <DialogTitle>
-          {decisionStatus === 'approved' ? 'Duyệt job' : 'Từ chối job'}
-        </DialogTitle>
+        <DialogTitle>{decisionTitle(decisionStatus)}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.25} sx={{ mt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
               Job: {selectedJob?.title || 'N/A'}
             </Typography>
             <TextField
-              label="Lý do"
+              label={
+                requiresReason(decisionStatus)
+                  ? 'Lý do (bắt buộc, tối thiểu 10 ký tự)'
+                  : 'Lý do (không bắt buộc)'
+              }
               value={decisionReason}
               onChange={(event) => setDecisionReason(event.target.value)}
-              required
+              required={requiresReason(decisionStatus)}
               multiline
               minRows={3}
-              autoFocus
+              autoFocus={requiresReason(decisionStatus)}
               placeholder="Nhập lý do để lưu moderation log"
             />
           </Stack>
@@ -253,7 +305,10 @@ export default function JobsQueuePage() {
           <Button
             variant="contained"
             onClick={submitDecision}
-            disabled={moderateJobMutation.isPending || !decisionReason.trim()}
+            disabled={
+              moderateJobMutation.isPending ||
+              (requiresReason(decisionStatus) && decisionReason.trim().length < 10)
+            }
           >
             {moderateJobMutation.isPending ? 'Đang lưu...' : 'Xác nhận'}
           </Button>
