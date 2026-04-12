@@ -1,5 +1,16 @@
 export type CompanyVerificationStatus = 'UNVERIFIED' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REQUIRES_RESUBMISSION' | string;
 
+export type CompanyReviewContextType = 'first_submission' | 'profile_update_after_approved' | 'admin_requested_resubmission' | 'unknown';
+
+export interface AdminCompanyReviewContext {
+  type: CompanyReviewContextType;
+  baselineStatusBeforeSubmit: string | null;
+  hasPreviousApproval: boolean;
+  changedFields: string[];
+  changedFieldCount: number;
+  submittedAt: string | null;
+}
+
 export interface AdminCompanyItem {
   id: string;
   name: string;
@@ -24,7 +35,8 @@ export interface AdminCompanyItem {
   reviewEvidenceNote: string | null;
   reviewedAt: string | null;
   resubmissionChangedFields: string[];
-  submissionKind: 'first_submission' | 'resubmission' | 'unknown';
+  submissionKind: 'first_submission' | 'resubmission' | 'profile_update_after_approved' | 'unknown';
+  reviewContext: AdminCompanyReviewContext;
   previousAdminNote: string | null;
   previousAdminEvidenceNote: string | null;
   previousAdminReviewedAt: string | null;
@@ -77,6 +89,32 @@ export interface RawAdminCompany {
   reviewed_at?: string | null;
   reviewedAt?: string | null;
   metadata?: Record<string, unknown> | null;
+  reviewContext?: {
+    type?: string | null;
+    baselineStatusBeforeSubmit?: string | null;
+    baseline_status_before_submit?: string | null;
+    hasPreviousApproval?: boolean;
+    has_previous_approval?: boolean;
+    changedFields?: unknown;
+    changed_fields?: unknown;
+    changedFieldCount?: number;
+    changed_field_count?: number;
+    submittedAt?: string | null;
+    submitted_at?: string | null;
+  } | null;
+  review_context?: {
+    type?: string | null;
+    baselineStatusBeforeSubmit?: string | null;
+    baseline_status_before_submit?: string | null;
+    hasPreviousApproval?: boolean;
+    has_previous_approval?: boolean;
+    changedFields?: unknown;
+    changed_fields?: unknown;
+    changedFieldCount?: number;
+    changed_field_count?: number;
+    submittedAt?: string | null;
+    submitted_at?: string | null;
+  } | null;
   created_at?: string;
   createdAt?: string;
   updated_at?: string;

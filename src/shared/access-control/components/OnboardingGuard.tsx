@@ -13,6 +13,8 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   const isCompanyProfileRoute = location.pathname.startsWith('/hr/company') || location.pathname.startsWith('/hr/profile');
   const portalStatus = onboardingStatus?.portalStatus?.toLowerCase() ?? null;
   const companyStatus = onboardingStatus?.companyStatus?.toLowerCase() ?? null;
+  const workflowType = onboardingStatus?.workflowType ?? null;
+  const hasEverBeenApproved = Boolean(onboardingStatus?.hasEverBeenApproved);
   const isApproved = companyStatus === 'approved' && portalStatus === 'active';
   const isOwnerOnboarding = portalStatus === 'onboarding_only';
 
@@ -26,6 +28,14 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
 
   if (onboardingStatus?.isLinked === false) {
     return <Navigate to="/onboarding" replace />;
+  }
+
+  if (workflowType === 'profile_update' || hasEverBeenApproved) {
+    if (!isApproved && !isCompanyProfileRoute) {
+      return <Navigate to="/hr/company" replace />;
+    }
+
+    return <>{children}</>;
   }
 
   if (!isApproved && !(isCompanyProfileRoute && isOwnerOnboarding)) {

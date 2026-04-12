@@ -11,7 +11,6 @@ import type {
   HrJobModerationLogsResponse,
   HrJobQuestionsResponse,
   HrJobQuestionsUpsertInput,
-  HrJobStatus,
   HrJobStatusCounts,
   HrJobStatusUpdate,
   HrJobUpdateInput,

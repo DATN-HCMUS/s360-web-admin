@@ -17,6 +17,9 @@ export interface OnboardingStatus {
   isLinked: boolean;
   portalStatus?: string | null;
   companyStatus?: string | null;
+  workflowType?: 'onboarding' | 'profile_update' | null;
+  hasEverBeenApproved?: boolean;
+  allowedActions?: string[];
 }
 
 export interface CreateOnboardingCompanyInput {

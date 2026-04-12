@@ -26,10 +26,18 @@ import { InfoOutlined, MoreHoriz } from '@mui/icons-material';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
-import { useApproveCompany, usePendingCompanies, useRejectCompany, useRequestResubmission } from '../index';
+import {
+  useApproveCompany,
+  usePendingCompanies,
+  useRejectCompany,
+  useRejectProfileUpdate,
+  useRequestProfileUpdateChanges,
+  useRequestResubmission
+} from '../index';
 import type { AdminCompanyItem } from '../model/types';
 
 type StatusFilter = 'all' | 'pending_review' | 'requires_resubmission' | 'rejected' | 'approved';
+type ContextFilter = 'all' | 'first_submission' | 'profile_update_after_approved' | 'admin_requested_resubmission';
 
 type ReasonActionType = 'reject' | 'resubmission';
 type SortOption = 'updated_desc' | 'status_priority' | 'name_asc';
@@ -63,26 +71,47 @@ const getLastAdminActionAt = (company: AdminCompanyItem): string | null => compa
 
 const getCardAdminNote = (company: AdminCompanyItem): string | null => {
   const status = normalizeCompanyVerificationStatus(company.verificationStatus);
+  const contextType = company.reviewContext?.type;
 
   if (status === 'requires_resubmission') {
     return company.reviewReason ?? company.previousAdminNote ?? null;
   }
 
-  if (status === 'pending_review' && company.submissionKind === 'resubmission') {
+  if (status === 'pending_review' && contextType === 'admin_requested_resubmission') {
     return company.previousAdminNote ?? null;
   }
 
   return null;
 };
 
+const getReviewContextMeta = (
+  company: AdminCompanyItem
+): { label: string; color: 'default' | 'primary' | 'info' | 'warning' | 'success' } => {
+  const contextType = company.reviewContext?.type ?? 'unknown';
+
+  if (contextType === 'first_submission') {
+    return { label: 'New onboarding', color: 'primary' };
+  }
+
+  if (contextType === 'admin_requested_resubmission') {
+    return { label: 'Admin resubmission', color: 'warning' };
+  }
+
+  if (contextType === 'profile_update_after_approved') {
+    return { label: 'Profile update', color: 'success' };
+  }
+
+  return { label: 'Unclassified', color: 'default' };
+};
+
 const shouldShowHrUpdatedOnCard = (company: AdminCompanyItem): boolean =>
   normalizeCompanyVerificationStatus(company.verificationStatus) === 'pending_review' &&
-  company.submissionKind === 'resubmission' &&
+  (company.reviewContext?.type === 'admin_requested_resubmission' || company.reviewContext?.type === 'profile_update_after_approved') &&
   company.resubmissionChangedFields.length > 0;
 
 const shouldShowResubmissionHighlight = (company: AdminCompanyItem): boolean =>
   normalizeCompanyVerificationStatus(company.verificationStatus) === 'pending_review' &&
-  company.submissionKind === 'resubmission' &&
+  (company.reviewContext?.type === 'admin_requested_resubmission' || company.reviewContext?.type === 'profile_update_after_approved') &&
   company.resubmissionChangedFields.length > 0;
 
 const formatValueForDisplay = (value?: string | null): string => {
@@ -129,8 +158,11 @@ export default function AdminCompanyReviewPage() {
   const approveMutation = useApproveCompany();
   const rejectMutation = useRejectCompany();
   const resubmitMutation = useRequestResubmission();
+  const rejectProfileUpdateMutation = useRejectProfileUpdate();
+  const requestProfileUpdateChangesMutation = useRequestProfileUpdateChanges();
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [contextFilter, setContextFilter] = useState<ContextFilter>('all');
   const [selectedCompany, setSelectedCompany] = useState<AdminCompanyItem | null>(null);
   const [reasonDialog, setReasonDialog] = useState<{
     company: AdminCompanyItem;
@@ -147,9 +179,13 @@ export default function AdminCompanyReviewPage() {
   const [expandedReviewNotes, setExpandedReviewNotes] = useState<Record<string, boolean>>({});
 
   const filteredCompanies = useMemo(() => {
-    if (statusFilter === 'all') return companies;
-    return companies.filter((company) => normalizeCompanyVerificationStatus(company.verificationStatus) === statusFilter);
-  }, [companies, statusFilter]);
+    return companies.filter((company) => {
+      const statusMatched = statusFilter === 'all' || normalizeCompanyVerificationStatus(company.verificationStatus) === statusFilter;
+      const contextMatched = contextFilter === 'all' || company.reviewContext?.type === contextFilter;
+
+      return statusMatched && contextMatched;
+    });
+  }, [companies, statusFilter, contextFilter]);
 
   const sortedCompanies = useMemo(() => {
     const list = [...filteredCompanies];
@@ -166,10 +202,21 @@ export default function AdminCompanyReviewPage() {
         approved: 3
       };
 
+      const contextPriority: Record<string, number> = {
+        first_submission: 0,
+        admin_requested_resubmission: 1,
+        profile_update_after_approved: 2,
+        unknown: 9
+      };
+
       return list.sort((a, b) => {
         const pa = priority[normalizeCompanyVerificationStatus(a.verificationStatus)] ?? 99;
         const pb = priority[normalizeCompanyVerificationStatus(b.verificationStatus)] ?? 99;
         if (pa !== pb) return pa - pb;
+
+        const ca = contextPriority[a.reviewContext?.type ?? 'unknown'] ?? 99;
+        const cb = contextPriority[b.reviewContext?.type ?? 'unknown'] ?? 99;
+        if (ca !== cb) return ca - cb;
 
         const da = new Date(a.updatedAt || 0).getTime();
         const db = new Date(b.updatedAt || 0).getTime();
@@ -191,6 +238,15 @@ export default function AdminCompanyReviewPage() {
         .length,
       rejected: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'rejected').length,
       approved: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'approved').length
+    }),
+    [companies]
+  );
+
+  const contextCounts = useMemo(
+    () => ({
+      firstSubmission: companies.filter((c) => c.reviewContext?.type === 'first_submission').length,
+      profileUpdate: companies.filter((c) => c.reviewContext?.type === 'profile_update_after_approved').length,
+      adminResubmission: companies.filter((c) => c.reviewContext?.type === 'admin_requested_resubmission').length
     }),
     [companies]
   );
@@ -241,22 +297,43 @@ export default function AdminCompanyReviewPage() {
     }
 
     try {
+      const contextType = reasonDialog.company.reviewContext?.type ?? 'unknown';
+      const isProfileUpdateContext = contextType === 'profile_update_after_approved';
+
       if (reasonDialog.action === 'reject') {
-        await rejectMutation.mutateAsync({
-          companyId: reasonDialog.company.id,
-          reason
-        });
-        notifySuccess('Company rejected.');
+        if (isProfileUpdateContext) {
+          await rejectProfileUpdateMutation.mutateAsync({
+            companyId: reasonDialog.company.id,
+            reason
+          });
+        } else {
+          await rejectMutation.mutateAsync({
+            companyId: reasonDialog.company.id,
+            reason
+          });
+        }
+        notifySuccess(isProfileUpdateContext ? 'Profile update rejected. Company remains approved.' : 'Company rejected.');
       } else {
-        await resubmitMutation.mutateAsync({
-          companyId: reasonDialog.company.id,
-          reason
-        });
-        notifySuccess(
-          normalizeCompanyVerificationStatus(reasonDialog.company.verificationStatus) === 'rejected'
-            ? 'Company reopened to requires resubmission.'
-            : 'Resubmission requested.'
-        );
+        if (isProfileUpdateContext) {
+          await requestProfileUpdateChangesMutation.mutateAsync({
+            companyId: reasonDialog.company.id,
+            reason
+          });
+        } else {
+          await resubmitMutation.mutateAsync({
+            companyId: reasonDialog.company.id,
+            reason
+          });
+        }
+        if (isProfileUpdateContext) {
+          notifySuccess('Changes requested for profile update. Company remains approved.');
+        } else {
+          notifySuccess(
+            normalizeCompanyVerificationStatus(reasonDialog.company.verificationStatus) === 'rejected'
+              ? 'Company reopened to requires resubmission.'
+              : 'Resubmission requested.'
+          );
+        }
       }
       closeReasonDialog();
     } catch (error) {
@@ -277,11 +354,8 @@ export default function AdminCompanyReviewPage() {
         <Box
           sx={{
             mt: 1.5,
-            display: 'flex',
-            flexDirection: { xs: 'column', lg: 'row' },
-            justifyContent: 'space-between',
-            alignItems: { xs: 'stretch', lg: 'center' },
-            gap: 1.25
+            display: 'grid',
+            gap: 1.15
           }}
         >
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -312,14 +386,6 @@ export default function AdminCompanyReviewPage() {
               sx={{ fontWeight: statusFilter === 'requires_resubmission' ? 700 : 500 }}
             />
             <Chip
-              label={`Rejected (${statusCounts.rejected})`}
-              color={statusFilter === 'rejected' ? getCompanyVerificationStatusMeta('rejected').chipColor : 'default'}
-              variant="outlined"
-              onClick={() => setStatusFilter('rejected')}
-              clickable
-              sx={{ fontWeight: statusFilter === 'rejected' ? 700 : 500 }}
-            />
-            <Chip
               label={`Approved (${statusCounts.approved})`}
               color={statusFilter === 'approved' ? getCompanyVerificationStatusMeta('approved').chipColor : 'default'}
               variant="outlined"
@@ -327,21 +393,74 @@ export default function AdminCompanyReviewPage() {
               clickable
               sx={{ fontWeight: statusFilter === 'approved' ? 700 : 500 }}
             />
+            <Chip
+              label={`Rejected (${statusCounts.rejected})`}
+              color={statusFilter === 'rejected' ? getCompanyVerificationStatusMeta('rejected').chipColor : 'default'}
+              variant="outlined"
+              onClick={() => setStatusFilter('rejected')}
+              clickable
+              sx={{ fontWeight: statusFilter === 'rejected' ? 700 : 500 }}
+            />
           </Stack>
 
-          <FormControl size="small" sx={{ minWidth: 190, alignSelf: { xs: 'flex-end', lg: 'auto' } }}>
-            <InputLabel id="company-review-sort-label">Sort by</InputLabel>
-            <Select
-              labelId="company-review-sort-label"
-              label="Sort by"
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value as SortOption)}
-            >
-              <MenuItem value="updated_desc">Recently updated</MenuItem>
-              <MenuItem value="status_priority">Status priority</MenuItem>
-              <MenuItem value="name_asc">Company name (A-Z)</MenuItem>
-            </Select>
-          </FormControl>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', lg: 'row' },
+              alignItems: { xs: 'stretch', lg: 'center' },
+              justifyContent: 'space-between',
+              gap: 1
+            }}
+          >
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Chip
+                label={`All contexts (${companies.length})`}
+                color={contextFilter === 'all' ? 'primary' : 'default'}
+                variant="outlined"
+                onClick={() => setContextFilter('all')}
+                clickable
+                sx={{ fontWeight: contextFilter === 'all' ? 700 : 500 }}
+              />
+              <Chip
+                label={`New onboarding (${contextCounts.firstSubmission})`}
+                color={contextFilter === 'first_submission' ? 'primary' : 'default'}
+                variant="outlined"
+                onClick={() => setContextFilter('first_submission')}
+                clickable
+                sx={{ fontWeight: contextFilter === 'first_submission' ? 700 : 500 }}
+              />
+              <Chip
+                label={`Admin resubmissions (${contextCounts.adminResubmission})`}
+                color={contextFilter === 'admin_requested_resubmission' ? 'warning' : 'default'}
+                variant="outlined"
+                onClick={() => setContextFilter('admin_requested_resubmission')}
+                clickable
+                sx={{ fontWeight: contextFilter === 'admin_requested_resubmission' ? 700 : 500 }}
+              />
+              <Chip
+                label={`Profile updates (${contextCounts.profileUpdate})`}
+                color={contextFilter === 'profile_update_after_approved' ? 'success' : 'default'}
+                variant="outlined"
+                onClick={() => setContextFilter('profile_update_after_approved')}
+                clickable
+                sx={{ fontWeight: contextFilter === 'profile_update_after_approved' ? 700 : 500 }}
+              />
+            </Stack>
+
+            <FormControl size="small" sx={{ minWidth: 190, alignSelf: { xs: 'flex-end', lg: 'auto' } }}>
+              <InputLabel id="company-review-sort-label">Sort by</InputLabel>
+              <Select
+                labelId="company-review-sort-label"
+                label="Sort by"
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value as SortOption)}
+              >
+                <MenuItem value="updated_desc">Recently updated</MenuItem>
+                <MenuItem value="status_priority">Status priority</MenuItem>
+                <MenuItem value="name_asc">Company name (A-Z)</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
         </Box>
       </Stack>
 
@@ -382,6 +501,20 @@ export default function AdminCompanyReviewPage() {
                     spacing={1}
                   >
                     <Stack spacing={0.6} sx={{ minWidth: 0 }}>
+                      {(() => {
+                        const contextMeta = getReviewContextMeta(company);
+                        return (
+                          <Stack direction="row" spacing={0.8} flexWrap="wrap" useFlexGap alignItems="center">
+                            <Chip
+                              size="small"
+                              label={contextMeta.label}
+                              color={contextMeta.color}
+                              variant="filled"
+                              sx={{ fontWeight: 700 }}
+                            />
+                          </Stack>
+                        );
+                      })()}
                       <Typography variant="subtitle1" fontWeight={700} noWrap color="text.primary">
                         {company.name}
                       </Typography>
@@ -393,10 +526,10 @@ export default function AdminCompanyReviewPage() {
                           variant="outlined"
                           sx={{ fontWeight: 700 }}
                         />
-                        <Typography variant="caption" color="text.secondary">
-                          {company.jobIndustry?.name || 'No industry'}
-                        </Typography>
                       </Stack>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        Industry: {company.jobIndustry?.name || 'N/A'}
+                      </Typography>
                       {(getCardAdminNote(company) || shouldShowHrUpdatedOnCard(company)) && (
                         <Stack spacing={0.35} sx={{ mt: 0.3 }}>
                           {getCardAdminNote(company) && (
@@ -484,6 +617,22 @@ export default function AdminCompanyReviewPage() {
         )}
 
         {reviewMenu.company &&
+          reviewMenu.company.reviewContext?.type === 'profile_update_after_approved' &&
+          normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) !== 'approved' && (
+            <MenuItem
+              onClick={() => {
+                if (reviewMenu.company) {
+                  openReasonDialog(reviewMenu.company, 'resubmission');
+                }
+                closeReviewMenu();
+              }}
+            >
+              Request changes (update)
+            </MenuItem>
+          )}
+
+        {reviewMenu.company &&
+          reviewMenu.company.reviewContext?.type !== 'profile_update_after_approved' &&
           (normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' ||
             normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'rejected') && (
             <MenuItem
@@ -500,23 +649,52 @@ export default function AdminCompanyReviewPage() {
             </MenuItem>
           )}
 
-        {reviewMenu.company && normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' && (
-          <MenuItem
-            sx={{ color: 'error.main' }}
-            onClick={() => {
-              if (reviewMenu.company) {
-                openReasonDialog(reviewMenu.company, 'reject');
-              }
-              closeReviewMenu();
-            }}
-          >
-            Reject
-          </MenuItem>
-        )}
+        {reviewMenu.company &&
+          reviewMenu.company.reviewContext?.type !== 'profile_update_after_approved' &&
+          normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' && (
+            <MenuItem
+              sx={{ color: 'error.main' }}
+              onClick={() => {
+                if (reviewMenu.company) {
+                  openReasonDialog(reviewMenu.company, 'reject');
+                }
+                closeReviewMenu();
+              }}
+            >
+              Reject
+            </MenuItem>
+          )}
+
+        {reviewMenu.company &&
+          reviewMenu.company.reviewContext?.type === 'profile_update_after_approved' &&
+          normalizeCompanyVerificationStatus(reviewMenu.company.verificationStatus) === 'pending_review' && (
+            <MenuItem
+              sx={{ color: 'error.main' }}
+              onClick={() => {
+                if (reviewMenu.company) {
+                  openReasonDialog(reviewMenu.company, 'reject');
+                }
+                closeReviewMenu();
+              }}
+            >
+              Reject update
+            </MenuItem>
+          )}
       </Menu>
 
       <Dialog open={Boolean(reasonDialog)} onClose={closeReasonDialog} fullWidth maxWidth="sm">
-        <DialogTitle>{reasonDialog?.action === 'reject' ? 'Reject company' : 'Request resubmission'}</DialogTitle>
+        <DialogTitle>
+          {(() => {
+            if (!reasonDialog) return 'Review action';
+            const isProfileUpdate = reasonDialog.company.reviewContext?.type === 'profile_update_after_approved';
+
+            if (reasonDialog.action === 'reject') {
+              return isProfileUpdate ? 'Reject profile update' : 'Reject company';
+            }
+
+            return isProfileUpdate ? 'Request changes for profile update' : 'Request resubmission';
+          })()}
+        </DialogTitle>
         <DialogContent>
           <Stack spacing={1.25} sx={{ pt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
@@ -539,7 +717,12 @@ export default function AdminCompanyReviewPage() {
             variant="contained"
             color={reasonDialog?.action === 'reject' ? 'error' : 'primary'}
             onClick={handleConfirmReasonAction}
-            disabled={rejectMutation.isPending || resubmitMutation.isPending}
+            disabled={
+              rejectMutation.isPending ||
+              resubmitMutation.isPending ||
+              rejectProfileUpdateMutation.isPending ||
+              requestProfileUpdateChangesMutation.isPending
+            }
           >
             Confirm
           </Button>
@@ -896,11 +1079,22 @@ export default function AdminCompanyReviewPage() {
                 <Typography variant="subtitle1" fontWeight={700} color="primary.main">
                   Review timeline
                 </Typography>
-                {[
-                  { label: 'Submitted at', value: formatDateTime(selectedCompany.submittedAt) },
-                  { label: 'Last admin action at', value: formatDateTime(getLastAdminActionAt(selectedCompany)) },
-                  { label: 'Verified at', value: formatDateTime(selectedCompany.verifiedAt) }
-                ].map((item) => (
+                {(() => {
+                  const contextMeta = getReviewContextMeta(selectedCompany);
+                  return [
+                    { label: 'Review type', value: contextMeta.label },
+                    {
+                      label: 'Baseline before submit',
+                      value: formatValueForDisplay(selectedCompany.reviewContext?.baselineStatusBeforeSubmit)
+                    },
+                    {
+                      label: 'Submitted at',
+                      value: formatDateTime(selectedCompany.reviewContext?.submittedAt ?? selectedCompany.submittedAt)
+                    },
+                    { label: 'Last admin action at', value: formatDateTime(getLastAdminActionAt(selectedCompany)) },
+                    { label: 'Verified at', value: formatDateTime(selectedCompany.verifiedAt) }
+                  ];
+                })().map((item) => (
                   <Typography key={item.label} variant="body2" sx={{ wordBreak: 'break-word' }}>
                     <strong>{item.label}:</strong> {item.value}
                   </Typography>
@@ -919,7 +1113,7 @@ export default function AdminCompanyReviewPage() {
 
                 if (
                   normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
-                  selectedCompany.submissionKind === 'resubmission' &&
+                  selectedCompany.reviewContext?.type === 'admin_requested_resubmission' &&
                   selectedCompany.previousAdminNote
                 ) {
                   noteRows.push({ label: 'Admin note (previous request)', value: selectedCompany.previousAdminNote });
@@ -934,7 +1128,7 @@ export default function AdminCompanyReviewPage() {
 
                 if (
                   normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
-                  selectedCompany.submissionKind === 'resubmission' &&
+                  selectedCompany.reviewContext?.type === 'admin_requested_resubmission' &&
                   selectedCompany.previousAdminEvidenceNote
                 ) {
                   noteRows.push({ label: 'Evidence note (previous request)', value: selectedCompany.previousAdminEvidenceNote });
@@ -982,11 +1176,12 @@ export default function AdminCompanyReviewPage() {
               })()}
 
               {normalizeCompanyVerificationStatus(selectedCompany.verificationStatus) === 'pending_review' &&
-                selectedCompany.submissionKind === 'resubmission' &&
+                (selectedCompany.reviewContext?.type === 'admin_requested_resubmission' ||
+                  selectedCompany.reviewContext?.type === 'profile_update_after_approved') &&
                 !!selectedCompany.resubmissionChangedFields?.length &&
                 shouldShowResubmissionHighlight(selectedCompany) && (
                   <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
-                    * Highlighted rows were updated by HR in this resubmission.
+                    * Highlighted rows were updated by HR in this submission.
                   </Typography>
                 )}
             </Stack>

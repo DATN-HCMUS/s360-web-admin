@@ -55,13 +55,21 @@ export default function OnboardingPage() {
   const { data: linkedCompany } = useMyCompanyQuery(Boolean(onboardingStatus?.isLinked));
   const portalStatus = onboardingStatus?.portalStatus?.toLowerCase() ?? null;
   const companyStatus = onboardingStatus?.companyStatus?.toLowerCase() ?? null;
+  const workflowType = onboardingStatus?.workflowType ?? null;
+  const hasEverBeenApproved = Boolean(onboardingStatus?.hasEverBeenApproved);
+  const allowedActions = onboardingStatus?.allowedActions ?? [];
   const isApproved = onboardingStatus?.isLinked && portalStatus === 'active' && companyStatus === 'approved';
 
   useEffect(() => {
     if (isApproved) {
       navigate(getRoleDashboardRoute(role ?? 'HR'), { replace: true });
+      return;
     }
-  }, [isApproved, navigate, role]);
+
+    if (workflowType === 'profile_update' || hasEverBeenApproved) {
+      navigate('/hr/company', { replace: true });
+    }
+  }, [isApproved, workflowType, hasEverBeenApproved, navigate, role]);
 
   const reviewHistoryQuery = useReviewHistory(Boolean(onboardingStatus?.isLinked));
   const reviewHistory = reviewHistoryQuery.data ?? [];
@@ -80,12 +88,9 @@ export default function OnboardingPage() {
   const submitReviewMutation = useSubmitCompanyReview();
   const withdrawMutation = useWithdrawCompanySubmission();
 
-  const canSubmitReview =
-    onboardingStatus?.isLinked &&
-    portalStatus === 'onboarding_only' &&
-    (companyStatus === 'unverified' || companyStatus === 'requires_resubmission');
+  const canSubmitReview = onboardingStatus?.isLinked && allowedActions.includes('submit_for_review');
 
-  const canWithdrawSubmission = onboardingStatus?.isLinked && portalStatus === 'onboarding_only' && companyStatus === 'pending_review';
+  const canWithdrawSubmission = onboardingStatus?.isLinked && allowedActions.includes('withdraw_submission');
 
   const formatStatus = (value?: string | null) =>
     value
