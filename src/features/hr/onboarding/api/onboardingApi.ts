@@ -18,12 +18,21 @@ export const onboardingApi = {
         portalStatus?: string;
         company_status?: string;
         companyStatus?: string;
+        workflow_type?: 'onboarding' | 'profile_update' | null;
+        workflowType?: 'onboarding' | 'profile_update' | null;
+        has_ever_been_approved?: boolean;
+        hasEverBeenApproved?: boolean;
+        allowed_actions?: string[];
+        allowedActions?: string[];
       }>
     >('/admin/hr/onboarding/status');
     return {
       isLinked: data.data.is_linked ?? data.data.isLinked ?? false,
       portalStatus: data.data.portal_status ?? data.data.portalStatus ?? null,
-      companyStatus: data.data.company_status ?? data.data.companyStatus ?? null
+      companyStatus: data.data.company_status ?? data.data.companyStatus ?? null,
+      workflowType: data.data.workflow_type ?? data.data.workflowType ?? null,
+      hasEverBeenApproved: data.data.has_ever_been_approved ?? data.data.hasEverBeenApproved ?? false,
+      allowedActions: data.data.allowed_actions ?? data.data.allowedActions ?? []
     };
   },
 

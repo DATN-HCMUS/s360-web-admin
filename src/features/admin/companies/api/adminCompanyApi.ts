@@ -1,6 +1,7 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
 import type {
+  AdminCompanyReviewContext,
   AdminCompanyDomainInput,
   AdminCompanyItem,
   AdminCompanyRejectInput,
@@ -43,6 +44,67 @@ const resolveSubmissionKind = (metadata?: Record<string, unknown> | null): 'firs
   return 'unknown';
 };
 
+const resolveLegacyContextTypeFromMetadata = (metadata?: Record<string, unknown> | null): AdminCompanyReviewContext['type'] => {
+  const tracking = resolveOnboardingTracking(metadata);
+  const kind = String(tracking?.last_submission_kind ?? '')
+    .trim()
+    .toLowerCase();
+
+  if (kind === 'profile_change_resubmission') return 'profile_update_after_approved';
+  if (kind === 'resubmission') return 'admin_requested_resubmission';
+  if (kind === 'first_submission') return 'first_submission';
+  return 'unknown';
+};
+
+const normalizeReviewContextType = (value: unknown): AdminCompanyReviewContext['type'] => {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase();
+
+  if (normalized === 'first_submission') return 'first_submission';
+  if (normalized === 'profile_update_after_approved') return 'profile_update_after_approved';
+  if (normalized === 'admin_requested_resubmission') return 'admin_requested_resubmission';
+  return 'unknown';
+};
+
+const toStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.map((item) => String(item ?? '').trim()).filter((item) => item.length > 0);
+};
+
+const resolveReviewContext = (raw: RawAdminCompany, metadata?: Record<string, unknown> | null): AdminCompanyReviewContext => {
+  const rawContext = raw.reviewContext ?? raw.review_context ?? null;
+  const type = normalizeReviewContextType(rawContext?.type);
+  const changedFields = toStringArray(rawContext?.changedFields ?? rawContext?.changed_fields);
+  const fallbackChangedFields = resolveResubmissionChangedFields(metadata);
+  const submissionKind = resolveSubmissionKind(metadata);
+  const legacyType = resolveLegacyContextTypeFromMetadata(metadata);
+
+  return {
+    type:
+      type !== 'unknown'
+        ? type
+        : legacyType !== 'unknown'
+          ? legacyType
+          : submissionKind === 'resubmission'
+            ? 'admin_requested_resubmission'
+            : submissionKind === 'first_submission'
+              ? 'first_submission'
+              : 'unknown',
+    baselineStatusBeforeSubmit:
+      resolveTrackingString(rawContext?.baselineStatusBeforeSubmit ?? rawContext?.baseline_status_before_submit) ?? null,
+    hasPreviousApproval: Boolean(rawContext?.hasPreviousApproval ?? rawContext?.has_previous_approval),
+    changedFields: changedFields.length > 0 ? changedFields : fallbackChangedFields,
+    changedFieldCount:
+      Number(rawContext?.changedFieldCount ?? rawContext?.changed_field_count) ||
+      (changedFields.length > 0 ? changedFields.length : fallbackChangedFields.length),
+    submittedAt: resolveTrackingString(rawContext?.submittedAt ?? rawContext?.submitted_at)
+  };
+};
+
 const resolveTrackingString = (value: unknown): string | null => {
   const normalized = String(value ?? '').trim();
   return normalized.length > 0 ? normalized : null;
@@ -53,6 +115,16 @@ const mapAdminCompany = (company: RawAdminCompany): AdminCompanyItem => {
   const jobIndustry = company.job_industry ?? company.jobIndustry ?? null;
   const tracking = resolveOnboardingTracking(company.metadata ?? null);
   const legalDocsRaw = ((company.metadata as { legal_docs?: unknown } | null)?.legal_docs ?? null) as Record<string, unknown> | null;
+  const reviewContext = resolveReviewContext(company, company.metadata ?? null);
+
+  const resolvedSubmissionKind: AdminCompanyItem['submissionKind'] =
+    reviewContext.type === 'profile_update_after_approved'
+      ? 'profile_update_after_approved'
+      : reviewContext.type === 'admin_requested_resubmission'
+        ? 'resubmission'
+        : reviewContext.type === 'first_submission'
+          ? 'first_submission'
+          : resolveSubmissionKind(company.metadata ?? null);
 
   return {
     id: company.id,
@@ -77,8 +149,9 @@ const mapAdminCompany = (company: RawAdminCompany): AdminCompanyItem => {
     reviewReason: company.review_reason ?? company.reviewReason ?? null,
     reviewEvidenceNote: company.review_evidence_note ?? company.reviewEvidenceNote ?? null,
     reviewedAt: company.reviewed_at ?? company.reviewedAt ?? null,
-    resubmissionChangedFields: resolveResubmissionChangedFields(company.metadata ?? null),
-    submissionKind: resolveSubmissionKind(company.metadata ?? null),
+    resubmissionChangedFields: reviewContext.changedFields,
+    submissionKind: resolvedSubmissionKind,
+    reviewContext,
     previousAdminNote: resolveTrackingString(tracking?.last_admin_feedback_reason),
     previousAdminEvidenceNote: resolveTrackingString(tracking?.last_admin_feedback_evidence_note),
     previousAdminReviewedAt: resolveTrackingString(tracking?.last_admin_feedback_at),
@@ -104,6 +177,14 @@ export const adminCompanyApi = {
 
   requestResubmission: async ({ companyId, reason }: AdminCompanyResubmitInput): Promise<void> => {
     await apiClient.post(`/admin/companies/${companyId}/request-resubmission`, { reason });
+  },
+
+  requestUpdateChanges: async ({ companyId, reason }: AdminCompanyResubmitInput): Promise<void> => {
+    await apiClient.post(`/admin/companies/${companyId}/request-update-changes`, { reason });
+  },
+
+  rejectUpdate: async ({ companyId, reason }: AdminCompanyRejectInput): Promise<void> => {
+    await apiClient.post(`/admin/companies/${companyId}/reject-update`, { reason });
   },
 
   addDomain: async ({ companyId, domain }: AdminCompanyDomainInput): Promise<void> => {

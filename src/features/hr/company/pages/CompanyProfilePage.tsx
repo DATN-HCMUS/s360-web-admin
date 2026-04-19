@@ -59,7 +59,7 @@ import {
   EMPLOYEE_COUNT_OPTIONS
 } from 'features/hr/company';
 import type { UpdateCompanyProfileDto } from 'features/hr/company';
-import { useSubmitCompanyReview, useWithdrawCompanySubmission } from 'features/hr/onboarding';
+import { useOnboardingStatus, useSubmitCompanyReview, useWithdrawCompanySubmission } from 'features/hr/onboarding';
 import RichTextEditor from 'components/RichTextEditor';
 import { parseApiError } from 'shared/api/error';
 import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
@@ -105,6 +105,7 @@ const CompanyProfilePage = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { data: company, isLoading, error } = useMyCompany();
+  const { data: onboardingStatus } = useOnboardingStatus();
   const updateMutation = useUpdateCompanyProfile();
   const submitReviewMutation = useSubmitCompanyReview();
   const withdrawSubmissionMutation = useWithdrawCompanySubmission();
@@ -118,11 +119,55 @@ const CompanyProfilePage = () => {
 
   const normalizedVerificationStatus = normalizeCompanyVerificationStatus(company?.verificationStatus ?? null);
   const verificationStatusColor = statusMeta.chipColor;
+  const allowedActions = onboardingStatus?.allowedActions ?? [];
 
-  const canSubmitForReview = normalizedVerificationStatus === 'unverified' || normalizedVerificationStatus === 'requires_resubmission';
+  const canSubmitForReview =
+    allowedActions.includes('submit_for_review') ||
+    normalizedVerificationStatus === 'unverified' ||
+    normalizedVerificationStatus === 'requires_resubmission';
 
-  const canWithdrawSubmission = normalizedVerificationStatus === 'pending_review';
-  const canEditProfile = normalizedVerificationStatus !== 'pending_review' && normalizedVerificationStatus !== 'rejected';
+  const canWithdrawSubmission = allowedActions.includes('withdraw_submission') || normalizedVerificationStatus === 'pending_review';
+  const canEditProfile =
+    allowedActions.includes('edit_profile') ||
+    (normalizedVerificationStatus !== 'pending_review' && normalizedVerificationStatus !== 'rejected');
+
+  const profileUpdateFeedback = useMemo(() => {
+    if (!company) return null;
+
+    const tracking =
+      ((company.metadata as Record<string, unknown> | null)?.onboarding_tracking as Record<string, unknown> | undefined) ?? {};
+    const feedbackScope = String(tracking.last_admin_feedback_scope ?? '')
+      .trim()
+      .toLowerCase();
+    const feedbackStatus = String(tracking.last_admin_feedback_status ?? '')
+      .trim()
+      .toLowerCase();
+
+    if (
+      normalizedVerificationStatus !== 'approved' ||
+      feedbackScope !== 'profile_update' ||
+      !['requires_resubmission', 'rejected'].includes(feedbackStatus)
+    ) {
+      return null;
+    }
+
+    const feedbackReason = company.reviewReason ?? (String(tracking.last_admin_feedback_reason ?? '').trim() || null);
+    const feedbackEvidence = company.reviewEvidenceNote ?? (String(tracking.last_admin_feedback_evidence_note ?? '').trim() || null);
+    const feedbackAt = company.reviewedAt ?? (String(tracking.last_admin_feedback_at ?? '').trim() || null);
+
+    return {
+      status: feedbackStatus,
+      reason: feedbackReason,
+      evidence: feedbackEvidence,
+      reviewedAt: feedbackAt
+    };
+  }, [company, normalizedVerificationStatus]);
+
+  const [isProfileUpdateFeedbackDismissed, setIsProfileUpdateFeedbackDismissed] = useState(false);
+
+  useEffect(() => {
+    setIsProfileUpdateFeedbackDismissed(false);
+  }, [profileUpdateFeedback?.status, profileUpdateFeedback?.reason, profileUpdateFeedback?.reviewedAt]);
 
   const [isEditing, setIsEditing] = useState(false);
   const [reviewDialog, setReviewDialog] = useState<{ type: 'submit' | 'withdraw' } | null>(null);
@@ -718,6 +763,24 @@ const CompanyProfilePage = () => {
                 'onboarding.pendingWithdrawHint',
                 'Your profile is being reviewed. If you need to edit information, withdraw this submission first.'
               )}
+            </Alert>
+          )}
+
+          {!isEditing && profileUpdateFeedback && !isProfileUpdateFeedbackDismissed && (
+            <Alert
+              severity={profileUpdateFeedback.status === 'rejected' ? 'error' : 'warning'}
+              onClose={() => setIsProfileUpdateFeedbackDismissed(true)}
+              sx={{ mt: 2.5, borderRadius: 3 }}
+            >
+              <Stack spacing={0.75}>
+                <Typography variant="body2" fontWeight={700}>
+                  {profileUpdateFeedback.status === 'rejected'
+                    ? 'Your latest profile update was rejected. Your company remains approved with current live data.'
+                    : 'Your latest profile update needs changes before it can be approved. Your current approved profile is still live.'}
+                </Typography>
+                {profileUpdateFeedback.reason && <Typography variant="body2">Admin note: {profileUpdateFeedback.reason}</Typography>}
+                {profileUpdateFeedback.evidence && <Typography variant="body2">Evidence note: {profileUpdateFeedback.evidence}</Typography>}
+              </Stack>
             </Alert>
           )}
 

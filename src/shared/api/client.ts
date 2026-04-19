@@ -32,7 +32,13 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error: AxiosError) => {
-    const isAuthEndpoint = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register');
+    const requestUrl = error.config?.url ?? '';
+    const isAuthEndpoint =
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/admin/auth/login') ||
+      requestUrl.includes('/admin/auth/register') ||
+      requestUrl.includes('/admin/auth/accept-invite');
     if (error.response?.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('admin_access_token');
       localStorage.removeItem('admin_refresh_token');
