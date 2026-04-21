@@ -77,10 +77,7 @@ export const adminMasterDataApi = {
   update: async (resource: MasterDataResource, input: AdminUpdateMasterDataInput): Promise<AdminMasterDataItem> => {
     const payload = normalizePayload(input);
 
-    const { data } = await apiClient.patch<ApiResponse<RawAdminMasterDataItem>>(
-      `/admin/master-data/${resource}/${input.id}`,
-      payload
-    );
+    const { data } = await apiClient.patch<ApiResponse<RawAdminMasterDataItem>>(`/admin/master-data/${resource}/${input.id}`, payload);
 
     return mapMasterDataItem(data.data);
   },

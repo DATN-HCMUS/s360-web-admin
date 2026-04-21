@@ -16,7 +16,7 @@ import {
   MenuItem,
   Stack,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
@@ -25,11 +25,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useModerateReportMutation } from '../hooks/useModerationMutations';
 import { useModerationReportsQuery } from '../hooks/useModerationReportsQuery';
-import type {
-  ModerationReport,
-  ModerationStatus,
-  ModerationStatusFilter,
-} from '../model/types';
+import type { ModerationReport, ModerationStatus, ModerationStatusFilter } from '../model/types';
 
 type DecisionStatus = Exclude<ModerationStatus, 'pending'>;
 
@@ -54,8 +50,7 @@ const decisionLabel = (status: DecisionStatus): string => {
   return 'Cấm vĩnh viễn';
 };
 
-const previewText = (value: string, max = 220): string =>
-  value.length > max ? `${value.slice(0, max)}...` : value;
+const previewText = (value: string, max = 220): string => (value.length > max ? `${value.slice(0, max)}...` : value);
 
 export default function QueuePage() {
   const [statusFilter, setStatusFilter] = useState<ModerationStatusFilter>('pending');
@@ -66,15 +61,9 @@ export default function QueuePage() {
   const reportsQuery = useModerationReportsQuery(statusFilter);
   const moderateMutation = useModerateReportMutation();
 
-  const reports = useMemo(
-    () => reportsQuery.data?.reports ?? [],
-    [reportsQuery.data?.reports],
-  );
+  const reports = useMemo(() => reportsQuery.data?.reports ?? [], [reportsQuery.data?.reports]);
 
-  const openDecisionDialog = (
-    report: ModerationReport,
-    status: DecisionStatus,
-  ) => {
+  const openDecisionDialog = (report: ModerationReport, status: DecisionStatus) => {
     setSelectedReport(report);
     setDecisionStatus(status);
     setDecisionReason(report.decisionReason ?? '');
@@ -98,7 +87,7 @@ export default function QueuePage() {
       {
         reportId: selectedReport.id,
         status: decisionStatus,
-        reason,
+        reason
       },
       {
         onSuccess: () => {
@@ -108,8 +97,8 @@ export default function QueuePage() {
         onError: (error: unknown) => {
           const parsed = parseApiError(error, 'Không thể cập nhật quyết định kiểm duyệt.');
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 
@@ -120,18 +109,14 @@ export default function QueuePage() {
           select
           label="Trạng thái"
           value={statusFilter}
-          onChange={(event) =>
-            setStatusFilter(event.target.value as ModerationStatusFilter)
-          }
+          onChange={(event) => setStatusFilter(event.target.value as ModerationStatusFilter)}
           sx={{ minWidth: 220 }}
         >
-          {(['pending', 'approved', 'rejected', 'banned', 'all'] as const).map(
-            (status) => (
-              <MenuItem key={status} value={status}>
-                {statusLabel(status)}
-              </MenuItem>
-            ),
-          )}
+          {(['pending', 'approved', 'rejected', 'banned', 'all'] as const).map((status) => (
+            <MenuItem key={status} value={status}>
+              {statusLabel(status)}
+            </MenuItem>
+          ))}
         </TextField>
       </Stack>
 
@@ -160,29 +145,21 @@ export default function QueuePage() {
               <Grid container spacing={2} alignItems="center">
                 <Grid size={{ xs: 12, sm: 8 }}>
                   <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
-                    <Avatar>
-                      {(report.reporterUserId || 'R').charAt(0).toUpperCase()}
-                    </Avatar>
+                    <Avatar>{(report.reporterUserId || 'R').charAt(0).toUpperCase()}</Avatar>
                     <Typography variant="subtitle1" fontWeight={700}>
                       {report.post?.title || 'Untitled post'}
                     </Typography>
                     <Typography variant="caption" color="textSecondary">
                       {new Date(report.createdAt).toLocaleString()}
                     </Typography>
-                    <Chip
-                      label={statusLabel(report.status)}
-                      size="small"
-                      color={statusColor(report.status)}
-                    />
+                    <Chip label={statusLabel(report.status)} size="small" color={statusColor(report.status)} />
                   </Stack>
 
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
                     Lý do report: {report.reason}
                   </Typography>
 
-                  <Typography variant="body1">
-                    {previewText(report.post?.content || '')}
-                  </Typography>
+                  <Typography variant="body1">{previewText(report.post?.content || '')}</Typography>
 
                   {report.decisionReason && (
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
@@ -228,18 +205,10 @@ export default function QueuePage() {
       </Stack>
 
       <Dialog open={Boolean(selectedReport)} onClose={closeDecisionDialog} fullWidth maxWidth="sm">
-        <DialogTitle>
-          {selectedReport
-            ? `${decisionLabel(decisionStatus)} nội dung`
-            : 'Quyết định kiểm duyệt'}
-        </DialogTitle>
+        <DialogTitle>{selectedReport ? `${decisionLabel(decisionStatus)} nội dung` : 'Quyết định kiểm duyệt'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            {selectedReport && (
-              <Alert severity="info">
-                Post: {selectedReport.post?.title || 'Untitled post'}
-              </Alert>
-            )}
+            {selectedReport && <Alert severity="info">Post: {selectedReport.post?.title || 'Untitled post'}</Alert>}
             <TextField
               label="Lý do quyết định *"
               value={decisionReason}
@@ -254,11 +223,7 @@ export default function QueuePage() {
           <Button onClick={closeDecisionDialog} disabled={moderateMutation.isPending}>
             Hủy
           </Button>
-          <Button
-            variant="contained"
-            onClick={submitDecision}
-            disabled={moderateMutation.isPending || !decisionReason.trim()}
-          >
+          <Button variant="contained" onClick={submitDecision} disabled={moderateMutation.isPending || !decisionReason.trim()}>
             {moderateMutation.isPending ? 'Đang lưu...' : 'Xác nhận'}
           </Button>
         </DialogActions>

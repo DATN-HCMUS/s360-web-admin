@@ -4,12 +4,12 @@ export { useModerationJobsQuery } from './hooks/useModerationJobsQuery';
 export { useModerationReportsQuery } from './hooks/useModerationReportsQuery';
 export { useModerateJobMutation, useModerateReportMutation } from './hooks/useModerationMutations';
 export type {
-	JobModerationStatus,
-	JobModerationStatusFilter,
-	ModerateJobInput,
-	ModerateReportInput,
-	ModerationJob,
-	ModerationReport,
-	ModerationStatus,
-	ModerationStatusFilter,
+  JobModerationStatus,
+  JobModerationStatusFilter,
+  ModerateJobInput,
+  ModerateReportInput,
+  ModerationJob,
+  ModerationReport,
+  ModerationStatus,
+  ModerationStatusFilter
 } from './model/types';

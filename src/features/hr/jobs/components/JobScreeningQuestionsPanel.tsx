@@ -288,7 +288,12 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
 
         <Stack direction="row" spacing={1}>
           <Chip label={`${questions.length}/${MAX_QUESTIONS}`} color={questions.length >= MAX_QUESTIONS ? 'warning' : 'default'} />
-          <Button variant="outlined" startIcon={<Add />} onClick={handleAddQuestion} disabled={!canAddQuestion || upsertQuestionsMutation.isPending}>
+          <Button
+            variant="outlined"
+            startIcon={<Add />}
+            onClick={handleAddQuestion}
+            disabled={!canAddQuestion || upsertQuestionsMutation.isPending}
+          >
             Thêm câu hỏi
           </Button>
           <Button
@@ -316,7 +321,11 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
             const usesOptions = question.type !== 'text';
 
             return (
-              <Paper key={question.id ?? `question-${questionIndex}`} elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
+              <Paper
+                key={question.id ?? `question-${questionIndex}`}
+                elevation={0}
+                sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}
+              >
                 <Stack spacing={2}>
                   <Stack
                     direction={{ xs: 'column', md: 'row' }}

@@ -25,18 +25,8 @@ import {
   Typography
 } from '@mui/material';
 import { notifyError, notifySuccess } from 'utils/notification';
-import {
-  useCreateJobIndustry,
-  useDeactivateJobIndustry,
-  useJobIndustries,
-  useUpdateJobIndustry
-} from '../index';
-import type {
-  AdminCreateMasterDataInput,
-  AdminMasterDataItem,
-  MasterDataResource,
-  MasterDataStatus
-} from '../index';
+import { useCreateJobIndustry, useDeactivateJobIndustry, useJobIndustries, useUpdateJobIndustry } from '../index';
+import type { AdminCreateMasterDataInput, AdminMasterDataItem, MasterDataResource, MasterDataStatus } from '../index';
 
 const STATUS_OPTIONS: MasterDataStatus[] = ['active', 'inactive', 'deprecated'];
 
@@ -77,8 +67,7 @@ const RESOURCE_OPTIONS: Array<{
   }
 ];
 
-const formatStatus = (value: MasterDataStatus) =>
-  value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const formatStatus = (value: MasterDataStatus) => value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 const statusColor = (value: MasterDataStatus) => {
   if (value === 'active') return 'success';
@@ -216,19 +205,11 @@ export default function AdminJobIndustriesPage() {
         <Typography variant="h3" fontWeight={700}>
           Master Data Management
         </Typography>
-        <Typography color="text.secondary">
-          Manage shared catalogs with ACTIVE / INACTIVE / DEPRECATED workflow.
-        </Typography>
+        <Typography color="text.secondary">Manage shared catalogs with ACTIVE / INACTIVE / DEPRECATED workflow.</Typography>
       </Stack>
 
       <Card variant="outlined" sx={{ borderRadius: 3 }}>
-        <Tabs
-          value={activeResource}
-          onChange={handleTabChange}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{ px: 1 }}
-        >
+        <Tabs value={activeResource} onChange={handleTabChange} variant="scrollable" scrollButtons="auto" sx={{ px: 1 }}>
           {RESOURCE_OPTIONS.map((option) => (
             <Tab key={option.resource} value={option.resource} label={option.label} />
           ))}
@@ -279,12 +260,7 @@ export default function AdminJobIndustriesPage() {
           </Typography>
 
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-            <TextField
-              label="Search code or name"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              fullWidth
-            />
+            <TextField label="Search code or name" value={search} onChange={(e) => setSearch(e.target.value)} fullWidth />
             <TextField
               select
               label="Status"
@@ -427,30 +403,18 @@ export default function AdminJobIndustriesPage() {
         </Stack>
       </Card>
 
-      <Dialog
-        open={Boolean(deactivateTarget)}
-        onClose={closeDeactivateDialog}
-        fullWidth
-        maxWidth="xs"
-      >
+      <Dialog open={Boolean(deactivateTarget)} onClose={closeDeactivateDialog} fullWidth maxWidth="xs">
         <DialogTitle>Confirm Deactivation</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            {deactivateTarget
-              ? `Deactivate ${deactivateTarget.item.name}? This will set its status to INACTIVE.`
-              : ''}
+            {deactivateTarget ? `Deactivate ${deactivateTarget.item.name}? This will set its status to INACTIVE.` : ''}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={closeDeactivateDialog} disabled={deactivateMutation.isPending}>
             Cancel
           </Button>
-          <Button
-            color="warning"
-            variant="contained"
-            onClick={confirmDeactivate}
-            disabled={deactivateMutation.isPending}
-          >
+          <Button color="warning" variant="contained" onClick={confirmDeactivate} disabled={deactivateMutation.isPending}>
             {deactivateMutation.isPending ? 'Deactivating...' : 'Deactivate'}
           </Button>
         </DialogActions>

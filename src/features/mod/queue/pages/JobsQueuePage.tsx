@@ -14,7 +14,7 @@ import {
   MenuItem,
   Stack,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
@@ -23,11 +23,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useModerateJobMutation } from '../hooks/useModerationMutations';
 import { useModerationJobsQuery } from '../hooks/useModerationJobsQuery';
-import type {
-  JobModerationStatus,
-  JobModerationStatusFilter,
-  ModerationJob,
-} from '../model/types';
+import type { JobModerationStatus, JobModerationStatusFilter, ModerationJob } from '../model/types';
 
 type JobDecisionStatus = 'approved' | 'rejected';
 
@@ -50,8 +46,7 @@ const statusColor = (status: JobModerationStatus): 'default' | 'success' | 'warn
   return 'warning';
 };
 
-const decisionLabel = (status: JobDecisionStatus): string =>
-  status === 'approved' ? 'duyệt' : 'từ chối';
+const decisionLabel = (status: JobDecisionStatus): string => (status === 'approved' ? 'duyệt' : 'từ chối');
 
 const formatDateTime = (value?: string | null): string => {
   if (!value) return 'N/A';
@@ -66,7 +61,7 @@ const formatDateTime = (value?: string | null): string => {
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit'
   });
 };
 
@@ -80,10 +75,7 @@ export default function JobsQueuePage() {
   const jobsQuery = useModerationJobsQuery(statusFilter, keyword);
   const moderateJobMutation = useModerateJobMutation();
 
-  const jobs = useMemo(
-    () => jobsQuery.data?.jobs ?? [],
-    [jobsQuery.data?.jobs],
-  );
+  const jobs = useMemo(() => jobsQuery.data?.jobs ?? [], [jobsQuery.data?.jobs]);
 
   const openDecisionDialog = (job: ModerationJob, status: JobDecisionStatus) => {
     setSelectedJob(job);
@@ -109,7 +101,7 @@ export default function JobsQueuePage() {
       {
         jobId: selectedJob.id,
         status: decisionStatus,
-        reason,
+        reason
       },
       {
         onSuccess: () => {
@@ -119,8 +111,8 @@ export default function JobsQueuePage() {
         onError: (error: unknown) => {
           const parsed = parseApiError(error, 'Không thể cập nhật quyết định duyệt job.');
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 
@@ -226,9 +218,7 @@ export default function JobsQueuePage() {
       </Stack>
 
       <Dialog open={Boolean(selectedJob)} onClose={closeDecisionDialog} fullWidth maxWidth="sm">
-        <DialogTitle>
-          {decisionStatus === 'approved' ? 'Duyệt job' : 'Từ chối job'}
-        </DialogTitle>
+        <DialogTitle>{decisionStatus === 'approved' ? 'Duyệt job' : 'Từ chối job'}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.25} sx={{ mt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
@@ -250,11 +240,7 @@ export default function JobsQueuePage() {
           <Button onClick={closeDecisionDialog} disabled={moderateJobMutation.isPending}>
             Hủy
           </Button>
-          <Button
-            variant="contained"
-            onClick={submitDecision}
-            disabled={moderateJobMutation.isPending || !decisionReason.trim()}
-          >
+          <Button variant="contained" onClick={submitDecision} disabled={moderateJobMutation.isPending || !decisionReason.trim()}>
             {moderateJobMutation.isPending ? 'Đang lưu...' : 'Xác nhận'}
           </Button>
         </DialogActions>

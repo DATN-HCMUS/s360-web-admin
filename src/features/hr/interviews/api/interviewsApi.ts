@@ -1,17 +1,27 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
-import type {
-  CreateInterviewPayload,
-  GenerateSlotsPayload,
-  InterviewItem,
-  InterviewListParams,
-  InterviewStats,
-} from '../model/types';
+import type { CreateInterviewPayload, GenerateSlotsPayload, InterviewItem, InterviewListParams, InterviewStats } from '../model/types';
 
 const HR_INTERVIEWS_BASE = '/admin/hr/interviews';
 const HR_INTERVIEWS_MAX_LIMIT = 100;
 
-type AnyRecord = Record<string, any>;
+type AnyRecord = Record<string, unknown>;
+
+const asRecord = (value: unknown): AnyRecord => {
+  if (value && typeof value === 'object') {
+    return value as AnyRecord;
+  }
+
+  return {};
+};
+
+const asRecordArray = (value: unknown): AnyRecord[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter((item): item is AnyRecord => Boolean(item) && typeof item === 'object');
+};
 
 const asStringOrNull = (value: unknown): string | null => {
   if (typeof value === 'string') return value;
@@ -41,7 +51,7 @@ const mapInterviewCandidate = (raw: AnyRecord | null | undefined): InterviewItem
     fullName: asStringOrNull(raw.fullName ?? raw.full_name),
     email: asStringOrNull(raw.email),
     avatarUrl: asStringOrNull(raw.avatarUrl ?? raw.avatar_url),
-    status: asString(raw.status),
+    status: asString(raw.status)
   };
 };
 
@@ -50,7 +60,7 @@ const mapInterviewJob = (raw: AnyRecord | null | undefined): InterviewItem['job'
 
   return {
     id: asString(raw.id),
-    title: asString(raw.title),
+    title: asString(raw.title)
   };
 };
 
@@ -73,79 +83,70 @@ const mapInterviewItem = (raw: AnyRecord): InterviewItem => ({
   createdAt: asString(raw.createdAt ?? raw.created_at),
   updatedAt: asString(raw.updatedAt ?? raw.updated_at),
   job: mapInterviewJob(raw.job as AnyRecord | null | undefined),
-  candidate: mapInterviewCandidate(raw.candidate as AnyRecord | null | undefined),
+  candidate: mapInterviewCandidate(raw.candidate as AnyRecord | null | undefined)
 });
 
 const mapInterviewStats = (raw: AnyRecord | null | undefined): InterviewStats => ({
   openSlots: asNumber(raw?.openSlots ?? raw?.open_slots),
   booked: asNumber(raw?.booked),
   completed: asNumber(raw?.completed),
-  upcoming: asNumber(raw?.upcoming),
+  upcoming: asNumber(raw?.upcoming)
 });
 
 export const hrInterviewsApi = {
-  getList: async (
-    params?: InterviewListParams,
-  ): Promise<{ data: InterviewItem[]; meta: any }> => {
+  getList: async (params?: InterviewListParams): Promise<{ data: InterviewItem[]; meta: unknown }> => {
     const normalizedParams = {
       ...params,
-      page:
-        typeof params?.page === 'number' && Number.isFinite(params.page)
-          ? Math.max(1, params.page)
-          : params?.page,
+      page: typeof params?.page === 'number' && Number.isFinite(params.page) ? Math.max(1, params.page) : params?.page,
       limit:
         typeof params?.limit === 'number' && Number.isFinite(params.limit)
           ? Math.min(Math.max(1, params.limit), HR_INTERVIEWS_MAX_LIMIT)
-          : params?.limit,
+          : params?.limit
     };
 
     const { data } = await apiClient.get<ApiResponse<InterviewItem[]>>(HR_INTERVIEWS_BASE, {
-      params: normalizedParams,
+      params: normalizedParams
     });
 
-    const payload = (((data as any).data ?? []) as AnyRecord[]).map((item) => mapInterviewItem(item));
+    const response = asRecord(data);
+    const payload = asRecordArray(response.data).map((item) => mapInterviewItem(item));
 
     return {
       data: payload,
-      meta: (data as any).meta,
+      meta: response.meta
     };
   },
 
   getStats: async (): Promise<InterviewStats> => {
-    const { data } = await apiClient.get<ApiResponse<InterviewStats>>(
-      `${HR_INTERVIEWS_BASE}/stats`,
-    );
+    const { data } = await apiClient.get<ApiResponse<InterviewStats>>(`${HR_INTERVIEWS_BASE}/stats`);
 
-    return mapInterviewStats((data as any).data as AnyRecord);
+    const response = asRecord(data);
+
+    return mapInterviewStats(asRecord(response.data));
   },
 
   getDetail: async (id: string): Promise<InterviewItem> => {
-    const { data } = await apiClient.get<ApiResponse<InterviewItem>>(
-      `${HR_INTERVIEWS_BASE}/${id}`,
-    );
+    const { data } = await apiClient.get<ApiResponse<InterviewItem>>(`${HR_INTERVIEWS_BASE}/${id}`);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    const response = asRecord(data);
+
+    return mapInterviewItem(asRecord(response.data));
   },
 
   create: async (payload: CreateInterviewPayload): Promise<InterviewItem> => {
-    const { data } = await apiClient.post<ApiResponse<InterviewItem>>(
-      HR_INTERVIEWS_BASE,
-      payload,
-    );
+    const { data } = await apiClient.post<ApiResponse<InterviewItem>>(HR_INTERVIEWS_BASE, payload);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    const response = asRecord(data);
+
+    return mapInterviewItem(asRecord(response.data));
   },
 
-  update: async (
-    id: string,
-    payload: Partial<CreateInterviewPayload>,
-  ): Promise<InterviewItem> => {
-    const { data } = await apiClient.patch<ApiResponse<InterviewItem>>(
-      `${HR_INTERVIEWS_BASE}/${id}`,
-      payload,
-    );
+  update: async (id: string, payload: Partial<CreateInterviewPayload>): Promise<InterviewItem> => {
+    const { data } = await apiClient.patch<ApiResponse<InterviewItem>>(`${HR_INTERVIEWS_BASE}/${id}`, payload);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    const response = asRecord(data);
+
+    return mapInterviewItem(asRecord(response.data));
   },
 
   remove: async (id: string): Promise<void> => {
@@ -153,11 +154,10 @@ export const hrInterviewsApi = {
   },
 
   generateSlots: async (payload: GenerateSlotsPayload): Promise<InterviewItem[]> => {
-    const { data } = await apiClient.post<ApiResponse<InterviewItem[]>>(
-      `${HR_INTERVIEWS_BASE}/generate-slots`,
-      payload,
-    );
+    const { data } = await apiClient.post<ApiResponse<InterviewItem[]>>(`${HR_INTERVIEWS_BASE}/generate-slots`, payload);
 
-    return (((data as any).data ?? []) as AnyRecord[]).map((item) => mapInterviewItem(item));
-  },
+    const response = asRecord(data);
+
+    return asRecordArray(response.data).map((item) => mapInterviewItem(item));
+  }
 };

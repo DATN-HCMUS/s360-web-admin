@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Alert,
-  Button,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography
-} from '@mui/material';
+import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import MainCard from 'components/cards/MainCard';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { useProvisionCompany } from '../index';
@@ -43,7 +36,10 @@ export default function AdminCompanyProvisionPage() {
       return;
     }
 
-    if (!isModeratorProvision && (!provisionForm.password || !provisionForm.fullName || !provisionForm.companyName || !provisionForm.jobIndustryId)) {
+    if (
+      !isModeratorProvision &&
+      (!provisionForm.password || !provisionForm.fullName || !provisionForm.companyName || !provisionForm.jobIndustryId)
+    ) {
       notifyError('Please fill all required fields for HR provisioning.');
       return;
     }
@@ -79,12 +75,8 @@ export default function AdminCompanyProvisionPage() {
       }
 
       setProvisionForm(defaultProvisionForm);
-    } catch (error) {
-      notifyError(
-        isModeratorProvision
-          ? 'Failed to provision moderator.'
-          : 'Failed to provision company.'
-      );
+    } catch {
+      notifyError(isModeratorProvision ? 'Failed to provision moderator.' : 'Failed to provision company.');
     }
   };
 
@@ -119,11 +111,11 @@ export default function AdminCompanyProvisionPage() {
             <Alert
               severity="success"
               onClose={() => setLastModeratorCredentials(null)}
-              action={(
+              action={
                 <Button color="inherit" size="small" onClick={handleCopyTemporaryPassword}>
                   Copy password
                 </Button>
-              )}
+              }
             >
               <Typography variant="body2" fontWeight={700}>
                 Moderator credentials

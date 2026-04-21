@@ -20,17 +20,9 @@ import {
   Tab,
   Tabs,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
-import {
-  CalendarToday,
-  CheckCircleOutline,
-  DeleteOutline,
-  EditOutlined,
-  PersonOutline,
-  Place,
-  VideoCall,
-} from '@mui/icons-material';
+import { CalendarToday, CheckCircleOutline, DeleteOutline, EditOutlined, PersonOutline, Place, VideoCall } from '@mui/icons-material';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -46,7 +38,7 @@ import {
   useInterviews,
   useInterviewStats,
   useUpdateInterviewMutation,
-  useUpdateInterviewStatusMutation,
+  useUpdateInterviewStatusMutation
 } from '../hooks/useInterviews';
 import type { InterviewItem } from '../model/types';
 
@@ -57,28 +49,28 @@ type InterviewStatusFilter = 'all' | 'scheduled' | 'completed' | 'canceled';
 const statusColorMap: Record<string, 'default' | 'warning' | 'success' | 'error'> = {
   scheduled: 'warning',
   completed: 'success',
-  canceled: 'error',
+  canceled: 'error'
 };
 
 const statusLabelMap: Record<string, string> = {
   scheduled: 'Đã đặt',
   completed: 'Hoàn thành',
-  canceled: 'Đã hủy',
+  canceled: 'Đã hủy'
 };
 
 const eventColorMap: Record<'scheduled' | 'completed' | 'canceled', { backgroundColor: string; borderColor: string }> = {
   scheduled: {
     backgroundColor: '#f59e0b',
-    borderColor: '#d97706',
+    borderColor: '#d97706'
   },
   completed: {
     backgroundColor: '#10b981',
-    borderColor: '#059669',
+    borderColor: '#059669'
   },
   canceled: {
     backgroundColor: '#ef4444',
-    borderColor: '#dc2626',
-  },
+    borderColor: '#dc2626'
+  }
 };
 
 function toDateInputValue(value: Date): string {
@@ -120,7 +112,7 @@ function formatTimeRange(startAt: string, endAt: string): string {
   const timeFmt = new Intl.DateTimeFormat('vi-VN', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   });
   return `${timeFmt.format(start)} - ${timeFmt.format(end)}`;
 }
@@ -130,7 +122,7 @@ function formatDateLabel(date: Date): string {
     weekday: 'long',
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric',
+    year: 'numeric'
   }).format(date);
 }
 
@@ -144,11 +136,7 @@ function isSameLocalDay(a: string, b: Date): boolean {
     return false;
   }
 
-  return (
-    dateA.getFullYear() === b.getFullYear() &&
-    dateA.getMonth() === b.getMonth() &&
-    dateA.getDate() === b.getDate()
-  );
+  return dateA.getFullYear() === b.getFullYear() && dateA.getMonth() === b.getMonth() && dateA.getDate() === b.getDate();
 }
 
 function isSameLocalDate(a: Date, b: Date): boolean {
@@ -199,15 +187,11 @@ const InterviewsPage = () => {
   const month = monthCursor.getMonth() + 1;
 
   const { data: stats } = useInterviewStats();
-  const {
-    data: monthInterviewsResp,
-    isLoading,
-    error,
-  } = useInterviews({ page: 1, limit: 100, year, month });
+  const { data: monthInterviewsResp, isLoading, error } = useInterviews({ page: 1, limit: 100, year, month });
 
   const { data: jobsResp } = useQuery({
     queryKey: ['hr-jobs-for-interviews'],
-    queryFn: () => hrJobsApi.getList({ page: 1, limit: 50 }),
+    queryFn: () => hrJobsApi.getList({ page: 1, limit: 50 })
   });
 
   const { data: candidatesResp } = useQuery({
@@ -216,9 +200,9 @@ const InterviewsPage = () => {
       hrJobsApi.getCandidates(selectedJobId, {
         page: 1,
         limit: 100,
-        status: 'all',
+        status: 'all'
       }),
-    enabled: Boolean(selectedJobId),
+    enabled: Boolean(selectedJobId)
   });
 
   const createMutation = useCreateInterviewMutation();
@@ -230,19 +214,16 @@ const InterviewsPage = () => {
   const jobs = jobsResp?.jobs ?? [];
   const candidates = candidatesResp?.data?.candidates ?? [];
 
-  const monthInterviews = monthInterviewsResp?.data ?? [];
+  const monthInterviews = useMemo<InterviewItem[]>(() => monthInterviewsResp?.data ?? [], [monthInterviewsResp?.data]);
 
   const filteredMonthInterviews = useMemo(
-    () =>
-      statusFilter === 'all'
-        ? monthInterviews
-        : monthInterviews.filter((item) => item.status === statusFilter),
-    [monthInterviews, statusFilter],
+    () => (statusFilter === 'all' ? monthInterviews : monthInterviews.filter((item) => item.status === statusFilter)),
+    [monthInterviews, statusFilter]
   );
 
   const selectedDayItems = useMemo(
     () => filteredMonthInterviews.filter((item) => isSameLocalDay(item.startAt, selectedDate)),
-    [filteredMonthInterviews, selectedDate],
+    [filteredMonthInterviews, selectedDate]
   );
 
   const calendarEvents = useMemo<EventInput[]>(
@@ -258,11 +239,11 @@ const InterviewsPage = () => {
           borderColor: colors.borderColor,
           extendedProps: {
             interviewDate: item.startAt,
-            status: item.status,
-          },
+            status: item.status
+          }
         };
       }),
-    [filteredMonthInterviews],
+    [filteredMonthInterviews]
   );
 
   const allItemsSorted = useMemo(
@@ -274,7 +255,7 @@ const InterviewsPage = () => {
         const safeTimeB = Number.isNaN(timeB) ? 0 : timeB;
         return safeTimeA - safeTimeB;
       }),
-    [filteredMonthInterviews],
+    [filteredMonthInterviews]
   );
 
   const interviewById = useMemo(() => {
@@ -298,7 +279,7 @@ const InterviewsPage = () => {
         meetingUrl: meetingUrl || undefined,
         interviewerName: interviewerName || undefined,
         interviewerEmail: interviewerEmail || undefined,
-        note: note || undefined,
+        note: note || undefined
       });
     } else {
       await generateSlotsMutation.mutateAsync({
@@ -310,7 +291,7 @@ const InterviewsPage = () => {
         mode,
         location: location || undefined,
         interviewerName: interviewerName || undefined,
-        interviewerEmail: interviewerEmail || undefined,
+        interviewerEmail: interviewerEmail || undefined
       });
     }
 
@@ -322,10 +303,7 @@ const InterviewsPage = () => {
     const monthStart = new Date(focusedDate.getFullYear(), focusedDate.getMonth(), 1);
 
     setMonthCursor((prev) => {
-      if (
-        prev.getFullYear() === monthStart.getFullYear() &&
-        prev.getMonth() === monthStart.getMonth()
-      ) {
+      if (prev.getFullYear() === monthStart.getFullYear() && prev.getMonth() === monthStart.getMonth()) {
         return prev;
       }
       return monthStart;
@@ -363,8 +341,8 @@ const InterviewsPage = () => {
         meetingUrl: editMode === 'online' ? editMeetingUrl || undefined : undefined,
         interviewerName: editInterviewerName || undefined,
         interviewerEmail: editInterviewerEmail || undefined,
-        note: editNote || undefined,
-      },
+        note: editNote || undefined
+      }
     });
 
     setOpenEdit(false);
@@ -388,19 +366,11 @@ const InterviewsPage = () => {
                 <EditOutlined fontSize="small" />
               </IconButton>
               {item.status === 'scheduled' && (
-                <IconButton
-                  size="small"
-                  color="success"
-                  onClick={() => updateStatusMutation.mutate({ id: item.id, status: 'completed' })}
-                >
+                <IconButton size="small" color="success" onClick={() => updateStatusMutation.mutate({ id: item.id, status: 'completed' })}>
                   <CheckCircleOutline fontSize="small" />
                 </IconButton>
               )}
-              <IconButton
-                size="small"
-                color="error"
-                onClick={() => deleteMutation.mutate(item.id)}
-              >
+              <IconButton size="small" color="error" onClick={() => deleteMutation.mutate(item.id)}>
                 <DeleteOutline fontSize="small" />
               </IconButton>
             </Stack>
@@ -519,11 +489,7 @@ const InterviewsPage = () => {
               </Typography>
               <FormControl size="small" sx={{ minWidth: 220 }}>
                 <InputLabel>Trạng thái</InputLabel>
-                <Select
-                  value={statusFilter}
-                  label="Trạng thái"
-                  onChange={(e) => setStatusFilter(e.target.value as InterviewStatusFilter)}
-                >
+                <Select value={statusFilter} label="Trạng thái" onChange={(e) => setStatusFilter(e.target.value as InterviewStatusFilter)}>
                   <MenuItem value="all">Tất cả</MenuItem>
                   <MenuItem value="scheduled">Đã đặt</MenuItem>
                   <MenuItem value="completed">Hoàn thành</MenuItem>
@@ -535,89 +501,89 @@ const InterviewsPage = () => {
             <Box
               sx={{
                 '& .fc': {
-                  fontFamily: 'Poppins, Inter, sans-serif',
+                  fontFamily: 'Poppins, Inter, sans-serif'
                 },
                 '& .fc .fc-scrollgrid': {
                   borderRadius: 2,
                   overflow: 'hidden',
-                  borderColor: 'divider',
+                  borderColor: 'divider'
                 },
                 '& .fc-theme-standard td, & .fc-theme-standard th': {
-                  borderColor: 'divider',
+                  borderColor: 'divider'
                 },
                 '& .fc .fc-toolbar.fc-header-toolbar': {
                   mb: 2,
                   gap: 1,
-                  flexWrap: 'wrap',
+                  flexWrap: 'wrap'
                 },
                 '& .fc .fc-toolbar-title': {
                   fontSize: { xs: '1rem', sm: '1.2rem' },
                   fontWeight: 700,
-                  color: 'text.primary',
+                  color: 'text.primary'
                 },
                 '& .fc .fc-button': {
                   borderRadius: 2,
                   textTransform: 'none',
-                  px: 1.25,
+                  px: 1.25
                 },
                 '& .fc .fc-button-primary': {
                   backgroundColor: 'background.paper',
                   borderColor: 'divider',
                   color: 'text.primary',
-                  boxShadow: 'none',
+                  boxShadow: 'none'
                 },
                 '& .fc .fc-button-primary:hover': {
                   backgroundColor: 'action.hover',
-                  borderColor: 'divider',
+                  borderColor: 'divider'
                 },
                 '& .fc .fc-button-primary:not(:disabled).fc-button-active, & .fc .fc-button-primary:not(:disabled):active': {
                   backgroundColor: 'primary.main',
                   borderColor: 'primary.main',
-                  color: 'primary.contrastText',
+                  color: 'primary.contrastText'
                 },
                 '& .fc .fc-col-header-cell-cushion': {
                   py: 1,
                   fontWeight: 700,
                   color: 'text.secondary',
-                  textDecoration: 'none',
+                  textDecoration: 'none'
                 },
                 '& .fc .fc-daygrid-day-frame': {
-                  minHeight: { xs: 82, sm: 96 },
+                  minHeight: { xs: 82, sm: 96 }
                 },
                 '& .fc .fc-daygrid-day-number': {
                   fontWeight: 600,
                   color: 'text.primary',
-                  textDecoration: 'none',
+                  textDecoration: 'none'
                 },
                 '& .fc .fc-daygrid-day.fc-day-today': {
-                  backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                  backgroundColor: 'rgba(59, 130, 246, 0.08)'
                 },
                 '& .fc .fc-daygrid-day.fc-day-selected': {
-                  backgroundColor: 'rgba(148, 163, 184, 0.16)',
+                  backgroundColor: 'rgba(148, 163, 184, 0.16)'
                 },
                 '& .fc .fc-daygrid-day.fc-day-selected .fc-daygrid-day-number': {
                   color: 'primary.main',
-                  fontWeight: 700,
+                  fontWeight: 700
                 },
                 '& .fc .fc-daygrid-event': {
                   borderRadius: 1,
                   px: 0.5,
                   border: 'none',
                   fontWeight: 600,
-                  boxShadow: '0 1px 0 rgba(15, 23, 42, 0.08)',
+                  boxShadow: '0 1px 0 rgba(15, 23, 42, 0.08)'
                 },
                 '& .fc .fc-daygrid-event.fc-event-status-scheduled': {
                   backgroundColor: '#fef3c7',
-                  color: '#92400e',
+                  color: '#92400e'
                 },
                 '& .fc .fc-daygrid-event.fc-event-status-completed': {
                   backgroundColor: '#d1fae5',
-                  color: '#065f46',
+                  color: '#065f46'
                 },
                 '& .fc .fc-daygrid-event.fc-event-status-canceled': {
                   backgroundColor: '#fee2e2',
-                  color: '#991b1b',
-                },
+                  color: '#991b1b'
+                }
               }}
             >
               <FullCalendar
@@ -638,18 +604,18 @@ const InterviewsPage = () => {
                 eventTimeFormat={{
                   hour: '2-digit',
                   minute: '2-digit',
-                  hour12: false,
+                  hour12: false
                 }}
                 headerToolbar={{
                   left: 'prev,next today',
                   center: 'title',
-                  right: 'dayGridMonth,timeGridWeek,timeGridDay',
+                  right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 }}
                 buttonText={{
                   today: 'Hôm nay',
                   month: 'Tháng',
                   week: 'Tuần',
-                  day: 'Ngày',
+                  day: 'Ngày'
                 }}
                 dayCellClassNames={(arg) => {
                   const date = getLocalDayStart(arg.date);
@@ -730,11 +696,7 @@ const InterviewsPage = () => {
 
                 <FormControl fullWidth disabled={!selectedJobId}>
                   <InputLabel>Ứng viên</InputLabel>
-                  <Select
-                    value={selectedApplicationId}
-                    label="Ứng viên"
-                    onChange={(e) => setSelectedApplicationId(e.target.value)}
-                  >
+                  <Select value={selectedApplicationId} label="Ứng viên" onChange={(e) => setSelectedApplicationId(e.target.value)}>
                     <MenuItem value="">Slot trống</MenuItem>
                     {candidates.map((item) => (
                       <MenuItem key={item.applicationId} value={item.applicationId}>
@@ -835,12 +797,7 @@ const InterviewsPage = () => {
 
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  label="Người phỏng vấn"
-                  value={interviewerName}
-                  onChange={(e) => setInterviewerName(e.target.value)}
-                  fullWidth
-                />
+                <TextField label="Người phỏng vấn" value={interviewerName} onChange={(e) => setInterviewerName(e.target.value)} fullWidth />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
@@ -852,23 +809,12 @@ const InterviewsPage = () => {
               </Grid>
             </Grid>
 
-            <TextField
-              label="Ghi chú"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              fullWidth
-              multiline
-              minRows={2}
-            />
+            <TextField label="Ghi chú" value={note} onChange={(e) => setNote(e.target.value)} fullWidth multiline minRows={2} />
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenCreate(false)}>Hủy</Button>
-          <Button
-            variant="contained"
-            onClick={handleCreate}
-            disabled={createMutation.isPending || generateSlotsMutation.isPending}
-          >
+          <Button variant="contained" onClick={handleCreate} disabled={createMutation.isPending || generateSlotsMutation.isPending}>
             Tạo lịch
           </Button>
         </DialogActions>
@@ -916,11 +862,7 @@ const InterviewsPage = () => {
               <Grid size={{ xs: 12, sm: 4 }}>
                 <FormControl fullWidth>
                   <InputLabel>Hình thức</InputLabel>
-                  <Select
-                    value={editMode}
-                    label="Hình thức"
-                    onChange={(e) => setEditMode(e.target.value as 'online' | 'offline')}
-                  >
+                  <Select value={editMode} label="Hình thức" onChange={(e) => setEditMode(e.target.value as 'online' | 'offline')}>
                     <MenuItem value="online">Trực tuyến</MenuItem>
                     <MenuItem value="offline">Trực tiếp</MenuItem>
                   </Select>
@@ -979,14 +921,7 @@ const InterviewsPage = () => {
               </Grid>
             </Grid>
 
-            <TextField
-              label="Ghi chú"
-              value={editNote}
-              onChange={(e) => setEditNote(e.target.value)}
-              fullWidth
-              multiline
-              minRows={2}
-            />
+            <TextField label="Ghi chú" value={editNote} onChange={(e) => setEditNote(e.target.value)} fullWidth multiline minRows={2} />
           </Stack>
         </DialogContent>
         <DialogActions>
