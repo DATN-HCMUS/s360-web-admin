@@ -6,7 +6,6 @@ interface JobPublishStatusBadgeProps {
   variant?: 'filled' | 'outlined';
   size?: 'small' | 'medium';
   showIcon?: boolean;
-  locale?: string;
 }
 
 /**
@@ -17,12 +16,11 @@ export const JobPublishStatusBadge = ({
   publishDate,
   variant = 'filled',
   size = 'medium',
-  showIcon = true,
-  locale = 'en-US'
+  showIcon = true
 }: JobPublishStatusBadgeProps) => {
   const color = getPublishStatusColor(publishDate);
   const icon = getPublishStatusIcon(publishDate);
-  const statusText = getPublishStatusText(publishDate, locale);
+  const statusText = getPublishStatusText(publishDate);
 
   const label = showIcon ? `${icon} ${statusText}` : statusText;
 
