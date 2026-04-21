@@ -14,19 +14,19 @@ export default function JobStatCard({ icon, label, value, color }: JobStatCardPr
     <Paper
       elevation={0}
       sx={{
-        p: 2,
-        borderRadius: 2,
+        p: 1.75,
+        borderRadius: 2.5,
         border: '1px solid',
         borderColor: 'divider',
         flex: 1,
-        minWidth: 100,
+        minWidth: 140,
         textAlign: 'center'
       }}
     >
       <Box
         sx={{
-          width: 40,
-          height: 40,
+          width: 36,
+          height: 36,
           borderRadius: 2,
           bgcolor: alpha(color, 0.1),
           display: 'flex',
@@ -39,10 +39,10 @@ export default function JobStatCard({ icon, label, value, color }: JobStatCardPr
       >
         {icon}
       </Box>
-      <Typography variant="h4" fontWeight={700} color={color}>
+      <Typography variant="h6" fontWeight={800} color={color} sx={{ lineHeight: 1.15 }}>
         {value}
       </Typography>
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
         {label}
       </Typography>
     </Paper>

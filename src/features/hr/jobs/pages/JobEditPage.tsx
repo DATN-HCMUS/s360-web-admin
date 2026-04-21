@@ -5,6 +5,7 @@ import { useJob, useUpdateJob } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { datetimeLocalToISO, isoToDatetimeLocal } from '../utils/publishDateUtils';
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
+import type { JobImageItem } from '../components/JobImagesField';
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -24,6 +25,22 @@ const normalizeApplicationMethod = (value: string): string => {
   if (normalized === 'platform') return 'internal';
   if (normalized === 'url') return 'external';
   return normalized || 'internal';
+};
+
+const mapJobImages = (images: unknown, fallbackTimestamp: string, jobId: string): JobImageItem[] => {
+  if (!Array.isArray(images)) return [];
+
+  return images
+    .filter((image): image is string => typeof image === 'string' && image.trim().length > 0)
+    .map((imageUrl, index) => ({
+      id: `${jobId || 'job'}-image-${index}`,
+      previewUrl: imageUrl,
+      uploadedUrl: imageUrl,
+      uploadedAt: fallbackTimestamp,
+      status: 'ready' as const,
+      origin: 'existing' as const,
+      fileName: `Image ${index + 1}`
+    }));
 };
 
 const JobEditPage = () => {
@@ -101,7 +118,12 @@ const JobEditPage = () => {
       applicationUrl: asString(rawJob.applicationUrl) || asString(rawJob.application_url),
       applicationEmail: asString(rawJob.applicationEmail) || asString(rawJob.application_email),
       deadline: asString(rawJob.deadline) ? asString(rawJob.deadline).slice(0, 10) : '',
-      publishDate: isoToDatetimeLocal(asString(rawJob.publishDate) || asString(rawJob.publish_date))
+      publishDate: isoToDatetimeLocal(asString(rawJob.publishDate) || asString(rawJob.publish_date)),
+      images: mapJobImages(
+        rawJob.images,
+        asString(rawJob.updatedAt ?? rawJob.updated_at) || new Date().toISOString(),
+        asString(rawJob.id ?? rawJob._id)
+      )
     };
   }, [job]);
 
@@ -125,7 +147,8 @@ const JobEditPage = () => {
       applicationUrl: formData.applicationUrl || undefined,
       applicationEmail: formData.applicationEmail || undefined,
       deadline: formData.deadline,
-      publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
+      publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined,
+      images: formData.images.filter((image) => image.status === 'ready' && image.uploadedUrl).map((image) => image.uploadedUrl)
     };
 
     setServerErrors({});

@@ -11,7 +11,7 @@ interface JobPublishStatusBadgeProps {
 
 /**
  * Displays job publish status badge
- * Shows 🟢 Published or 🟡 Scheduled for [date/time]
+ * Shows 🟢 Publish or 🟡 Schedule
  */
 export const JobPublishStatusBadge = ({
   publishDate,

@@ -21,30 +21,32 @@ import {
 import { useTheme, alpha } from '@mui/material/styles';
 import {
   BusinessCenter,
-  CalendarToday,
   CheckCircle,
   ChecklistRtl,
+  CalendarToday,
   InfoOutlined,
   ManageHistory,
   PeopleAlt,
-  TrendingUp,
   WorkOutline
 } from '@mui/icons-material';
 import { useJob, useDeleteJob, useDuplicateJob, usePublishJobNow, useUpdateJobStatus } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
+import { useTranslation } from 'shared/hooks';
+import { formatDate } from '../utils/formatters';
 import {
   JobCandidatesTab,
   JobDetailHeader,
+  JobDetailOverviewSection,
   JobDetailSidebar,
   JobDetailSkeleton,
+  JobImagesCarouselSection,
   JobModerationLogsPanel,
   JobRichTextSection,
   JobScreeningQuestionsPanel,
   JobStatCard
 } from '../components';
 import type { HrJobLifecycleStatus } from '../model/types';
-import { formatDate } from '../utils/formatters';
 
 // Lazy-load AI candidates section — defers AI matching bundle until needed
 const JobCandidatesSection = lazy(() => import('../components/JobCandidatesSection'));
@@ -117,6 +119,7 @@ const getTransitionLabel = (fromStatus: HrJobLifecycleStatus, toStatus: HrJobLif
 
 const JobDetailPage = () => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState(0);
@@ -157,11 +160,7 @@ const JobDetailPage = () => {
 
   const publishDateMs = job?.publishDate ? new Date(job.publishDate).getTime() : NaN;
   const isApprovedForPublishNow = currentLifecycleStatus === 'active' || job?.isActive === true;
-  const canPublishNow =
-    Boolean(id) &&
-    isApprovedForPublishNow &&
-    Number.isFinite(publishDateMs) &&
-    publishDateMs > Date.now();
+  const canPublishNow = Boolean(id) && isApprovedForPublishNow && Number.isFinite(publishDateMs) && publishDateMs > Date.now();
 
   const handleOpenStatusDialog = () => {
     if (!canUpdateLifecycle) return;
@@ -240,6 +239,17 @@ const JobDetailPage = () => {
   }
 
   const daysUntilDeadline = Math.ceil((new Date(job.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  const publishModeLabel = job.publishDate && new Date(job.publishDate).getTime() > Date.now() ? 'Schedule' : 'Publish';
+  const publishModeColor = publishModeLabel === 'Schedule' ? theme.palette.warning.main : theme.palette.success.main;
+  const publishDateLabel = formatDate(job.publishDate ?? new Date());
+  const applicationMethodLabel =
+    job.applicationMethod === 'url'
+      ? 'External'
+      : job.applicationMethod === 'email'
+        ? 'Email'
+        : job.applicationMethod === 'platform'
+          ? 'Internal'
+          : job.applicationMethod || '—';
 
   return (
     <Box>
@@ -262,17 +272,19 @@ const JobDetailPage = () => {
         lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus].color}
       />
 
-      {/* ── Stats Row ─────────────────────────────────────────────────── */}
       <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
         <JobStatCard icon={<PeopleAlt />} label="Ứng viên" value={job.applyCount ?? 0} color={theme.palette.primary.main} />
+        <JobStatCard icon={<CalendarToday />} label="Trạng thái job" value={publishModeLabel} color={publishModeColor} />
+        <JobStatCard icon={<CalendarToday />} label="Ngày đăng" value={publishDateLabel} color={theme.palette.info.main} />
         <JobStatCard
-          icon={<TrendingUp />}
-          label="Ngày còn lại"
-          value={daysUntilDeadline > 0 ? daysUntilDeadline : 0}
-          color={daysUntilDeadline < 7 ? theme.palette.error.main : theme.palette.success.main}
+          icon={<BusinessCenter />}
+          label="Hình thức ứng tuyển"
+          value={applicationMethodLabel}
+          color={theme.palette.secondary.main}
         />
-        <JobStatCard icon={<CalendarToday />} label="Đăng ngày" value={formatDate(job.createdAt)} color={theme.palette.info.main} />
       </Stack>
+
+      <JobDetailOverviewSection job={job} />
 
       {/* ── Tabs ──────────────────────────────────────────────────────── */}
       <Box
@@ -317,18 +329,22 @@ const JobDetailPage = () => {
         <Box sx={{ p: 3 }}>
           {/* ── Tab 0: Job Info ── */}
           <TabPanel value={activeTab} index={0}>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 8 }}>
-                <Stack spacing={3}>
-                  <JobRichTextSection title="Mô tả công việc" html={job.description} icon={<BusinessCenter sx={{ fontSize: 20 }} />} />
-                  <JobRichTextSection title="Yêu cầu ứng viên" html={job.requirements} icon={<WorkOutline sx={{ fontSize: 20 }} />} />
-                  <JobRichTextSection title="Quyền lợi" html={job.benefits} icon={<CheckCircle sx={{ fontSize: 20 }} />} />
-                </Stack>
+            <Stack spacing={3}>
+              <JobImagesCarouselSection title={t('job.images')} images={job.images ?? []} />
+
+              <Grid container spacing={3}>
+                <Grid size={{ xs: 12, md: 8 }}>
+                  <Stack spacing={3}>
+                    <JobRichTextSection title="Mô tả công việc" html={job.description} icon={<BusinessCenter sx={{ fontSize: 20 }} />} />
+                    <JobRichTextSection title="Yêu cầu ứng viên" html={job.requirements} icon={<WorkOutline sx={{ fontSize: 20 }} />} />
+                    <JobRichTextSection title="Quyền lợi" html={job.benefits} icon={<CheckCircle sx={{ fontSize: 20 }} />} />
+                  </Stack>
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <JobDetailSidebar job={job} />
+                </Grid>
               </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <JobDetailSidebar job={job} />
-              </Grid>
-            </Grid>
+            </Stack>
           </TabPanel>
 
           {/* ── Tab 1: Screening Questions ── */}
@@ -398,11 +414,7 @@ const JobDetailPage = () => {
           <Button
             variant="contained"
             onClick={handleConfirmStatusUpdate}
-            disabled={
-              updateStatusMutation.isPending ||
-              !selectedNextStatus ||
-              (selectedNextStatus === 'rejected' && !statusReason.trim())
-            }
+            disabled={updateStatusMutation.isPending || !selectedNextStatus || (selectedNextStatus === 'rejected' && !statusReason.trim())}
           >
             {updateStatusMutation.isPending ? 'Đang cập nhật...' : 'Xác nhận'}
           </Button>

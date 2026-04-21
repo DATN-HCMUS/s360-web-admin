@@ -80,3 +80,9 @@ export const usePublishJobNowMutation = () => {
     }
   });
 };
+
+export const useUploadJobImageMutation = () => {
+  return useMutation({
+    mutationFn: ({ file, subfolder = 'jobs' }: { file: File; subfolder?: string }) => hrJobsApi.uploadJobImage({ file, subfolder })
+  });
+};

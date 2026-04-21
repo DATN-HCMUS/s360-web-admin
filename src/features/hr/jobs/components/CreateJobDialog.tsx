@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -21,11 +21,12 @@ import {
 import { alpha, useTheme } from '@mui/material/styles';
 import { Close, ArrowBack, ArrowForward } from '@mui/icons-material';
 
-import { useJobFilterOptions } from 'features/hr/jobs';
+import { useJobFilterOptions, useUploadJobImage } from 'features/hr/jobs';
 import { useAppSelector } from 'app/store/hooks';
 import RichTextEditor, { isRichTextEmpty } from 'components/third-party/RichTextEditor';
 import { isoToDatetimeLocal, formatPublishDateForDisplay } from '../utils/publishDateUtils';
 import { useTranslation } from 'shared/hooks';
+import JobImagesField, { MAX_JOB_IMAGES, type JobImageItem, JOB_IMAGE_ALLOWED_TYPES } from './JobImagesField';
 
 // ==============================|| UTILS ||============================== //
 
@@ -63,6 +64,7 @@ export interface CreateJobFormData {
   applicationEmail: string;
   deadline: string;
   publishDate: string;
+  images: JobImageItem[];
 }
 
 export const INITIAL_FORM_DATA: CreateJobFormData = {
@@ -84,7 +86,8 @@ export const INITIAL_FORM_DATA: CreateJobFormData = {
   applicationUrl: '',
   applicationEmail: '',
   deadline: '',
-  publishDate: ''
+  publishDate: '',
+  images: []
 };
 
 // ==============================|| CREATE JOB DIALOG ||============================== //
@@ -113,9 +116,11 @@ const CreateJobDialog = ({
   const theme = useTheme();
   const { t } = useTranslation();
   const accessToken = useAppSelector((state) => state.adminAuth.accessToken);
+  const uploadJobImageMutation = useUploadJobImage();
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState<CreateJobFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
+  const [imageError, setImageError] = useState<string | undefined>(undefined);
 
   const STEP_LABELS = [t('createJob.stepBasicInfo'), t('createJob.stepRequirements'), t('createJob.stepConfirm')];
 
@@ -132,6 +137,71 @@ const CreateJobDialog = ({
         ?.options ?? [],
     [filterFields]
   );
+
+  const createImageId = useCallback(
+    () =>
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `job-image-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    []
+  );
+
+  const normalizeJobImages = useCallback(
+    (images?: Partial<JobImageItem>[] | string[] | null): JobImageItem[] => {
+      if (!Array.isArray(images)) return [];
+
+      const mapped: Array<JobImageItem | null> = images.map((image, index) => {
+        if (typeof image === 'string') {
+          const timestamp = new Date().toISOString();
+
+          return {
+            id: `${createImageId()}-${index}`,
+            previewUrl: image,
+            uploadedUrl: image,
+            uploadedAt: timestamp,
+            status: 'ready' as const,
+            origin: 'existing' as const,
+            fileName: `Image ${index + 1}`
+          };
+        }
+
+        const uploadedUrl =
+          typeof image.uploadedUrl === 'string' ? image.uploadedUrl : typeof image.previewUrl === 'string' ? image.previewUrl : '';
+        const previewUrl = typeof image.previewUrl === 'string' ? image.previewUrl : uploadedUrl;
+
+        if (!uploadedUrl && !previewUrl) return null;
+
+        return {
+          id: image.id || createImageId(),
+          previewUrl,
+          uploadedUrl,
+          uploadedAt: image.uploadedAt || new Date().toISOString(),
+          status: (image.status as JobImageItem['status']) || 'ready',
+          origin: (image.origin as JobImageItem['origin']) || 'existing',
+          fileName: image.fileName,
+          file: image.file,
+          errorMessage: image.errorMessage
+        };
+      });
+
+      return mapped.filter((image): image is JobImageItem => image !== null);
+    },
+    [createImageId]
+  );
+
+  const revokePreviewUrl = (image: JobImageItem) => {
+    if (image.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(image.previewUrl);
+    }
+  };
+
+  const validateImageFile = (file: File): string | null => {
+    if (!JOB_IMAGE_ALLOWED_TYPES.includes(file.type as (typeof JOB_IMAGE_ALLOWED_TYPES)[number])) {
+      return t('createJob.imageTypeError');
+    }
+
+    return null;
+  };
 
   // Auto-detect company from HR email and set first currency as default
   useEffect(() => {
@@ -172,8 +242,12 @@ const CreateJobDialog = ({
       dataToSet.publishDate = isoToDatetimeLocal(initialData.publishDate);
     }
 
+    if (initialData.images) {
+      dataToSet.images = normalizeJobImages(initialData.images as Partial<JobImageItem>[] | string[]);
+    }
+
     setFormData((prev) => ({ ...prev, ...dataToSet }));
-  }, [initialData, open]);
+  }, [initialData, normalizeJobImages, open]);
 
   const handleChange = (field: keyof CreateJobFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
@@ -189,6 +263,158 @@ const CreateJobDialog = ({
   const handleSelectChange = (field: keyof CreateJobFormData) => (e: SelectChangeEvent<string>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const handleAddImageFiles = async (files: File[]) => {
+    const currentImages = formData.images;
+    const availableSlots = MAX_JOB_IMAGES - currentImages.length;
+
+    if (availableSlots <= 0) {
+      setImageError(t('createJob.imageCountError', { count: MAX_JOB_IMAGES }));
+      return;
+    }
+
+    const filesToUpload = files.slice(0, availableSlots);
+    if (files.length > availableSlots) {
+      setImageError(t('createJob.imageCountError', { count: MAX_JOB_IMAGES }));
+    } else {
+      setImageError(undefined);
+    }
+
+    for (const file of filesToUpload) {
+      const fileError = validateImageFile(file);
+      if (fileError) {
+        setImageError(fileError);
+        continue;
+      }
+
+      const localId = createImageId();
+      const previewUrl = URL.createObjectURL(file);
+      const uploadedAt = new Date().toISOString();
+
+      setFormData((prev) => ({
+        ...prev,
+        images: [
+          ...prev.images,
+          {
+            id: localId,
+            previewUrl,
+            uploadedUrl: '',
+            uploadedAt,
+            status: 'uploading',
+            origin: 'new',
+            fileName: file.name,
+            file
+          }
+        ]
+      }));
+
+      try {
+        const result = await uploadJobImageMutation.mutateAsync({ file, subfolder: 'jobs' });
+        setFormData((prev) => ({
+          ...prev,
+          images: prev.images.map((image) =>
+            image.id === localId
+              ? {
+                  ...image,
+                  previewUrl: result.url,
+                  uploadedUrl: result.url,
+                  status: 'ready',
+                  file: undefined,
+                  errorMessage: undefined
+                }
+              : image
+          )
+        }));
+        URL.revokeObjectURL(previewUrl);
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : t('createJob.errorUploadingImage');
+        setFormData((prev) => ({
+          ...prev,
+          images: prev.images.map((image) =>
+            image.id === localId
+              ? {
+                  ...image,
+                  status: 'failed',
+                  errorMessage,
+                  file
+                }
+              : image
+          )
+        }));
+        setImageError(errorMessage);
+      }
+    }
+  };
+
+  const handleRemoveImage = (imageId: string) => {
+    setFormData((prev) => {
+      const nextImages = prev.images.filter((image) => {
+        if (image.id === imageId) {
+          revokePreviewUrl(image);
+          return false;
+        }
+        return true;
+      });
+
+      return { ...prev, images: nextImages };
+    });
+    setImageError(undefined);
+  };
+
+  const handleMoveImage = (imageId: string, direction: 'up' | 'down') => {
+    setFormData((prev) => {
+      const currentIndex = prev.images.findIndex((image) => image.id === imageId);
+      if (currentIndex < 0) return prev;
+
+      const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+      if (targetIndex < 0 || targetIndex >= prev.images.length) return prev;
+
+      const nextImages = [...prev.images];
+      const [movedImage] = nextImages.splice(currentIndex, 1);
+      nextImages.splice(targetIndex, 0, movedImage);
+
+      return { ...prev, images: nextImages };
+    });
+  };
+
+  const handleRetryImage = async (imageId: string) => {
+    const targetImage = formData.images.find((image) => image.id === imageId);
+    if (!targetImage?.file) {
+      setImageError(t('createJob.errorUploadingImage'));
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.map((image) => (image.id === imageId ? { ...image, status: 'uploading', errorMessage: undefined } : image))
+    }));
+
+    try {
+      const result = await uploadJobImageMutation.mutateAsync({ file: targetImage.file, subfolder: 'jobs' });
+      setFormData((prev) => ({
+        ...prev,
+        images: prev.images.map((image) =>
+          image.id === imageId
+            ? {
+                ...image,
+                previewUrl: result.url,
+                uploadedUrl: result.url,
+                status: 'ready',
+                file: undefined,
+                errorMessage: undefined
+              }
+            : image
+        )
+      }));
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : t('createJob.errorUploadingImage');
+      setFormData((prev) => ({
+        ...prev,
+        images: prev.images.map((image) => (image.id === imageId ? { ...image, status: 'failed', errorMessage } : image))
+      }));
+      setImageError(errorMessage);
+    }
   };
 
   const validateStep = (step: number): boolean => {
@@ -221,13 +447,20 @@ const CreateJobDialog = ({
   };
 
   const handleSubmit = () => {
+    if (formData.images.some((image) => image.status === 'uploading')) {
+      setImageError(t('createJob.errorUploadingImage'));
+      return;
+    }
+
     onSubmit(formData);
   };
 
   const handleReset = () => {
+    formData.images.forEach((image) => revokePreviewUrl(image));
     setActiveStep(0);
     setFormData(INITIAL_FORM_DATA);
     setErrors({});
+    setImageError(undefined);
   };
 
   const handleDialogClose = () => {
@@ -400,6 +633,17 @@ const CreateJobDialog = ({
             helperText={errors.description}
             required
           />
+
+          <JobImagesField
+            images={formData.images}
+            onAddFiles={handleAddImageFiles}
+            onRemove={handleRemoveImage}
+            onMove={handleMoveImage}
+            onRetry={handleRetryImage}
+            error={imageError}
+            isUploading={formData.images.some((image) => image.status === 'uploading')}
+            maxImages={MAX_JOB_IMAGES}
+          />
         </Stack>
       )}
 
@@ -455,36 +699,16 @@ const CreateJobDialog = ({
           </Stack>
 
           <TextField
-            label="Publish Date & Time (Optional)"
+            label={t('createJob.publishDate')}
             type="datetime-local"
             value={formData.publishDate}
             onChange={handleChange('publishDate')}
             error={!!errors.publishDate}
-            helperText={errors.publishDate || 'Leave empty to publish immediately. Job will be hidden until the specified date and time.'}
+            helperText={errors.publishDate}
             fullWidth
             size="small"
             slotProps={{ inputLabel: { shrink: true } }}
           />
-
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 1.5,
-              bgcolor: 'info.lighter',
-              border: '1px solid',
-              borderColor: 'info.light'
-            }}
-          >
-            <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: 'info.dark', mb: 0.75 }}>
-              💡 How Publish Date Works
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
-              • Job is <strong>created immediately</strong> in HR dashboard
-              <br />• Job <strong>remains hidden</strong> from students until publish date/time is reached
-              <br />• Leave empty to make job <strong>visible immediately</strong> on public job board
-            </Typography>
-          </Box>
-
           {formData.applicationMethod === 'external' && (
             <TextField
               label={t('createJob.applicationUrl')}
@@ -531,13 +755,11 @@ const CreateJobDialog = ({
           >
             {formData.publishDate ? (
               <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
-                <strong>📅 Create & Schedule Job:</strong> Job will be created and saved to HR dashboard. It will remain hidden and only
-                visible on the public job board starting from the scheduled publish date.
+                <strong>{t('createJob.scheduledPublish')}:</strong> {t('createJob.scheduledPublishDescription')}
               </Typography>
             ) : (
               <Typography variant="caption" sx={{ color: 'success.dark', lineHeight: 1.6, display: 'block' }}>
-                <strong>✓ Publish Job Immediately:</strong> Job will be created and published to the public job board instantly for students
-                to see.
+                <strong>{t('createJob.publishImmediately')}:</strong> {t('createJob.publishImmediateDescription')}
               </Typography>
             )}
           </Box>
@@ -561,7 +783,7 @@ const CreateJobDialog = ({
               <Stack direction="row" spacing={4}>
                 <Box>
                   <Typography variant="caption" color="text.secondary">
-                    Ngành nghề
+                    {t('createJob.industry')}
                   </Typography>
                   <Typography variant="body2">
                     {getIndustryLabel(formData.jobIndustryId)} • {getFunctionLabel(formData.jobFunctionId)}
@@ -594,9 +816,11 @@ const CreateJobDialog = ({
               <Stack direction="row" spacing={4}>
                 <Box>
                   <Typography variant="caption" color="text.secondary">
-                    Publish Date & Time
+                    {t('createJob.publishDate')}
                   </Typography>
-                  <Typography variant="body2">{formatPublishDateForDisplay(formData.publishDate)}</Typography>
+                  <Typography variant="body2">
+                    {formData.publishDate ? formatPublishDateForDisplay(formData.publishDate) : t('createJob.publishImmediately')}
+                  </Typography>
                 </Box>
               </Stack>
               <Box>
@@ -613,9 +837,19 @@ const CreateJobDialog = ({
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  Quyền lợi
+                  {t('createJob.benefits')}
                 </Typography>
                 <Box sx={{ '& p': { m: 0 }, fontSize: '0.875rem' }} dangerouslySetInnerHTML={{ __html: formData.benefits }} />
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  {t('createJob.images')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formData.images.length > 0
+                    ? t('createJob.imagesSubtitle', { count: formData.images.length })
+                    : t('createJob.imagesEmpty')}
+                </Typography>
               </Box>
             </Stack>
           </Paper>
@@ -637,8 +871,13 @@ const CreateJobDialog = ({
           {t('createJob.next')}
         </Button>
       ) : (
-        <Button variant="contained" onClick={handleSubmit} color={formData.publishDate ? 'primary' : 'success'}>
-          {submitLabel || (formData.publishDate ? 'Create Job' : 'Publish Job')}
+        <Button
+          variant="contained"
+          onClick={handleSubmit}
+          color={formData.publishDate ? 'primary' : 'success'}
+          disabled={formData.images.some((image) => image.status === 'uploading')}
+        >
+          {submitLabel || (formData.publishDate ? t('createJob.submitScheduled') : t('createJob.submitImmediate'))}
         </Button>
       )}
     </>

@@ -11,7 +11,6 @@ import type {
   HrJobModerationLogsResponse,
   HrJobQuestionsResponse,
   HrJobQuestionsUpsertInput,
-  HrJobStatus,
   HrJobStatusCounts,
   HrJobStatusUpdate,
   HrJobUpdateInput,
@@ -26,6 +25,15 @@ const HR_JOBS_BASE = '/admin/hr/jobs';
 const HR_JOBS_MAX_LIMIT = 50;
 
 type AnyRecord = Record<string, any>;
+
+interface UploadImageResult {
+  url: string;
+  key: string;
+  bucket: string;
+  originalName: string;
+  size: number;
+  mimetype: string;
+}
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -107,7 +115,13 @@ const mapJobCommon = (raw: AnyRecord) => ({
   deadline: asString(raw.deadline),
   isActive: Boolean(raw.isActive ?? raw.is_active),
   createdAt: asString(raw.createdAt ?? raw.created_at),
-  publishDate: asString(raw.publishDate ?? raw.publish_date)
+  publishDate: asString(raw.publishDate ?? raw.publish_date),
+  images: Array.isArray(raw.images)
+    ? raw.images
+        .filter((image): image is string => typeof image === 'string')
+        .map((image) => image.trim())
+        .filter(Boolean)
+    : []
 });
 
 const mapJobListItem = (raw: AnyRecord): HrJobListItem => mapJobCommon(raw) as HrJobListItem;
@@ -189,6 +203,17 @@ export const hrJobsApi = {
   publishNow: async (id: string): Promise<HrJob> => {
     const { data } = await apiClient.post<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/publish-now`);
     return mapJobPayload<HrJob>(data.data as AnyRecord);
+  },
+
+  uploadJobImage: async ({ file, subfolder = 'jobs' }: { file: File; subfolder?: string }): Promise<UploadImageResult> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const { data } = await apiClient.post(`/admin/hr/upload/image?type=public&subfolder=${encodeURIComponent(subfolder)}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+
+    return ((data?.data ?? data) as UploadImageResult) ?? ({} as UploadImageResult);
   },
 
   getQuestions: async (jobId: string): Promise<HrJobQuestionsResponse> => {

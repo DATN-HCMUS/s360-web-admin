@@ -145,7 +145,8 @@ const Jobs = () => {
         applicationUrl: formData.applicationUrl || undefined,
         applicationEmail: formData.applicationEmail || undefined,
         deadline: formData.deadline,
-        publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
+        publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : new Date().toISOString(),
+        images: formData.images.filter((image) => image.status === 'ready' && image.uploadedUrl).map((image) => image.uploadedUrl)
       };
       setCreateFormErrors({});
       createJobMutation.mutate(payload as Parameters<typeof createJobMutation.mutate>[0], {

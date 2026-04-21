@@ -11,24 +11,17 @@ export const isJobPublished = (publishDate?: string | null): boolean => {
   return publishTime <= new Date();
 };
 
-export const getPublishStatusText = (publishDate?: string | null, locale = 'en-US'): string => {
+export const getPublishStatusText = (publishDate?: string | null): string => {
   if (!publishDate || isJobPublished(publishDate)) {
-    return 'Published';
+    return 'Publish';
   }
 
   const publishTime = new Date(publishDate);
   if (Number.isNaN(publishTime.getTime())) {
-    return 'Published';
+    return 'Publish';
   }
 
-  return `Scheduled for ${publishTime.toLocaleString(locale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  })}`;
+  return 'Schedule';
 };
 
 export const datetimeLocalToISO = (datetimeLocal: string): string => {
@@ -66,7 +59,7 @@ export const getPublishStatusState = (publishDate?: string | null) => {
 
   return {
     published,
-    label: published ? 'Published' : 'Scheduled',
+    label: published ? 'Publish' : 'Schedule',
     color: published ? ('success' as const) : ('warning' as const),
     icon: published ? '🟢' : '🟡'
   };

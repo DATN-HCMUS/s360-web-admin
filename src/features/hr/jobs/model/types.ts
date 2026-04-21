@@ -2,13 +2,7 @@
 
 export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
 
-export type HrJobLifecycleStatus =
-  | 'draft'
-  | 'pending_moderation'
-  | 'active'
-  | 'rejected'
-  | 'closed'
-  | 'deleted';
+export type HrJobLifecycleStatus = 'draft' | 'pending_moderation' | 'active' | 'rejected' | 'closed' | 'deleted';
 
 export type HrJobStatusUpdate = HrJobStatus | HrJobLifecycleStatus;
 
@@ -108,6 +102,7 @@ export interface HrJobListItem {
   isActive: boolean;
   createdAt: string;
   publishDate?: string;
+  images?: string[];
 }
 
 export interface HrJobDetail {
@@ -135,6 +130,7 @@ export interface HrJobDetail {
   createdAt: string;
   updatedAt: string;
   publishDate?: string;
+  images?: string[];
 }
 
 export interface HrJob {
@@ -162,6 +158,7 @@ export interface HrJob {
   createdAt?: string;
   publishDate?: string;
   updatedAt?: string;
+  images?: string[];
 }
 
 export interface HrJobCreateInput {
@@ -187,6 +184,7 @@ export interface HrJobCreateInput {
   deadline: string;
   publishDate?: string;
   isActive?: boolean;
+  images?: string[];
 }
 
 export type HrJobUpdateInput = Partial<HrJobCreateInput>;

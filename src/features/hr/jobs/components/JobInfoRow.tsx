@@ -15,7 +15,7 @@ export default function JobInfoRow({ icon, label, value }: JobInfoRowProps) {
         <Typography variant="caption" color="text.secondary" display="block">
           {label}
         </Typography>
-        <Typography variant="body2" fontWeight={500}>
+        <Typography component="div" variant="body2" fontWeight={500} sx={{ wordBreak: 'break-word' }}>
           {value}
         </Typography>
       </Box>
