@@ -1,8 +1,6 @@
-import { Paper, Stack, Box, Typography, Avatar, Chip, Button, useTheme } from '@mui/material';
+import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Psychology as PsychologyIcon, OpenInNew } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
-// Note: /hr/candidates/:userId route does not exist yet — open profile in new tab via query param when available
+import { Psychology as PsychologyIcon } from '@mui/icons-material';
 import type { SourcingCandidate } from '../model/types';
 import { RevealContactButton } from './RevealContactButton';
 
@@ -18,7 +16,6 @@ const scoreColor = (score: number) => {
 
 export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps) => {
   const theme = useTheme();
-  const navigate = useNavigate();
   const displayName = candidate.fullName?.trim() || 'Ứng viên';
   const initials = displayName
     .split(' ')
@@ -111,15 +108,6 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
         {/* Actions */}
         <Stack spacing={0.75} alignItems="flex-end" flexShrink={0}>
           <RevealContactButton userId={candidate.userId} />
-          <Button
-            size="small"
-            variant="text"
-            startIcon={<OpenInNew sx={{ fontSize: 13 }} />}
-            onClick={() => navigate('/hr/jobs')}
-            sx={{ fontSize: '0.72rem', height: 26, px: 1 }}
-          >
-            Xem jobs
-          </Button>
         </Stack>
       </Stack>
     </Paper>

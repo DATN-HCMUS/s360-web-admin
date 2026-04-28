@@ -34,7 +34,9 @@ export const sourcingApi = {
   },
 
   revealContact: async (userId: string): Promise<RevealContactResult> => {
-    const { data } = await apiClient.post<ApiResponse<any>>(`/admin/hr/sourcing/candidates/${userId}/reveal-contact`);
+    const { data } = await apiClient.post<ApiResponse<any>>(`/admin/hr/sourcing/candidates/${userId}/reveal-contact`, {
+      search_context_type: 'SOURCING'
+    });
     const payload = (data?.data ?? {}) as AnyRecord;
     return {
       userId: (payload.user_id ?? payload.userId ?? userId) as string,
