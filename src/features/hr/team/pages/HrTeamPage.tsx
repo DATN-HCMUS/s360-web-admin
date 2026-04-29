@@ -1,16 +1,5 @@
 import { useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  LinearProgress,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography
-} from '@mui/material';
+import { Alert, Box, Button, Chip, LinearProgress, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import MainCard from 'components/cards/MainCard';
 import type { AxiosError } from 'axios';
 import { notifyError, notifySuccess } from 'utils/notification';
@@ -95,8 +84,7 @@ export default function HrTeamPage() {
     );
   };
 
-  const resolveApprovalRole = (member: PendingMember): CompanyInviteRole =>
-    approvalRoles[member.id] ?? 'member_hr';
+  const resolveApprovalRole = (member: PendingMember): CompanyInviteRole => approvalRoles[member.id] ?? 'member_hr';
 
   const handleApprovalRoleChange = (memberId: string, role: CompanyInviteRole) => {
     setApprovalRoles((prev) => ({ ...prev, [memberId]: role }));
@@ -163,20 +151,13 @@ export default function HrTeamPage() {
         <Typography variant="h3" fontWeight={700}>
           Team & Invites
         </Typography>
-        <Typography color="text.secondary">
-          Manage team access. Use member and invite IDs provided by the backend.
-        </Typography>
+        <Typography color="text.secondary">Manage team access. Use member and invite IDs provided by the backend.</Typography>
       </Stack>
 
       <MainCard title="Invite a new member" content={false} sx={{ borderRadius: 3 }}>
         <Stack spacing={2} sx={{ p: 3 }}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField
-              label="Email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              fullWidth
-            />
+            <TextField label="Email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} fullWidth />
             <TextField
               select
               label="Role"
@@ -226,9 +207,7 @@ export default function HrTeamPage() {
       <MainCard title="Pending approvals" content={false} sx={{ borderRadius: 3 }}>
         <Stack spacing={2} sx={{ p: 3 }}>
           {isPendingLoading && <LinearProgress />}
-          {!isPendingLoading && pendingMembers.length === 0 && (
-            <Alert severity="info">No pending members right now.</Alert>
-          )}
+          {!isPendingLoading && pendingMembers.length === 0 && <Alert severity="info">No pending members right now.</Alert>}
           {pendingMembers.map((member) => (
             <Stack key={member.id} spacing={1.5} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1}>
@@ -264,11 +243,7 @@ export default function HrTeamPage() {
                   placeholder='{"jobs": {"view": true, "edit": false}}'
                 />
               </Stack>
-              <Button
-                variant="contained"
-                onClick={() => handleApproveMember(member)}
-                disabled={approveMemberMutation.isPending}
-              >
+              <Button variant="contained" onClick={() => handleApproveMember(member)} disabled={approveMemberMutation.isPending}>
                 {approveMemberMutation.isPending ? 'Approving...' : 'Approve member'}
               </Button>
             </Stack>
@@ -278,12 +253,7 @@ export default function HrTeamPage() {
 
       <MainCard title="Revoke invite" content={false} sx={{ borderRadius: 3 }}>
         <Stack spacing={2} sx={{ p: 3 }}>
-          <TextField
-            label="Invite ID"
-            value={inviteId}
-            onChange={(e) => setInviteId(e.target.value)}
-            fullWidth
-          />
+          <TextField label="Invite ID" value={inviteId} onChange={(e) => setInviteId(e.target.value)} fullWidth />
           <Button variant="outlined" onClick={handleRevokeInvite} disabled={revokeInviteMutation.isPending}>
             {revokeInviteMutation.isPending ? 'Revoking...' : 'Revoke invite'}
           </Button>
@@ -292,16 +262,9 @@ export default function HrTeamPage() {
 
       <MainCard title="Manage members" content={false} sx={{ borderRadius: 3 }}>
         <Stack spacing={2} sx={{ p: 3 }}>
-          <Alert severity="warning">
-            Member listing is not available yet. Use member ID to update or remove.
-          </Alert>
+          <Alert severity="warning">Member listing is not available yet. Use member ID to update or remove.</Alert>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField
-              label="Member ID"
-              value={memberId}
-              onChange={(e) => setMemberId(e.target.value)}
-              fullWidth
-            />
+            <TextField label="Member ID" value={memberId} onChange={(e) => setMemberId(e.target.value)} fullWidth />
             <TextField
               select
               label="Role"

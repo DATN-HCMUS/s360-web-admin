@@ -1,11 +1,16 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
-import type { SourcingSearchParams, SourcingSearchResult, RevealContactResult, SourcingCandidate } from '../model/types';
+import type {
+  SourcingSearchParams,
+  SourcingSearchResult,
+  RevealContactResult,
+  SourcingCandidate,
+  ApiCandidateResponse,
+  ApiSearchResponse,
+  ApiRevealContactResponse
+} from '../model/types';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type AnyRecord = Record<string, any>;
-
-const mapCandidate = (raw: AnyRecord): SourcingCandidate => ({
+const mapCandidate = (raw: ApiCandidateResponse): SourcingCandidate => ({
   userId: (raw.user_id ?? raw.userId ?? '') as string,
   fullName: (raw.full_name ?? raw.fullName ?? null) as string | null,
   avatarUrl: (raw.avatar_url ?? raw.avatarUrl ?? null) as string | null,
@@ -19,28 +24,41 @@ const mapCandidate = (raw: AnyRecord): SourcingCandidate => ({
 
 export const sourcingApi = {
   search: async (params: SourcingSearchParams): Promise<SourcingSearchResult> => {
-    const { data } = await apiClient.post<ApiResponse<any>>('/admin/hr/sourcing/search', {
-      search_context_type: params.searchType,
-      job_id: params.jobId,
-      query_text: params.freeQuery
-    });
-    const payload = (data?.data ?? {}) as AnyRecord;
-    const raw = Array.isArray(payload.candidates) ? payload.candidates : Array.isArray(payload) ? payload : [];
-    return {
-      candidates: raw.map(mapCandidate),
-      searchType: params.searchType,
-      contextWarning: (payload.context_warning ?? payload.contextWarning ?? null) as string | null
-    };
+    try {
+      const { data } = await apiClient.post<ApiResponse<ApiSearchResponse>>('/admin/hr/sourcing/search', {
+        search_context_type: params.searchType,
+        job_id: params.jobId,
+        query_text: params.freeQuery
+      });
+      const payload = data?.data ?? { candidates: [] };
+      const raw = Array.isArray(payload.candidates) ? payload.candidates : [];
+      return {
+        candidates: raw.map(mapCandidate),
+        searchType: params.searchType,
+        contextWarning: (payload.context_warning ?? payload.contextWarning ?? null) as string | null
+      };
+    } catch (error) {
+      console.error('Error searching candidates:', error);
+      throw new Error('Failed to search candidates. Please try again later.');
+    }
   },
 
   revealContact: async (userId: string): Promise<RevealContactResult> => {
-    const { data } = await apiClient.post<ApiResponse<any>>(`/admin/hr/sourcing/candidates/${userId}/reveal-contact`, {
-      search_context_type: 'SOURCING'
-    });
-    const payload = (data?.data ?? {}) as AnyRecord;
-    return {
-      userId: (payload.user_id ?? payload.userId ?? userId) as string,
-      phoneNumber: (payload.phone_number ?? payload.phoneNumber ?? '') as string
-    };
+    try {
+      const { data } = await apiClient.post<ApiResponse<ApiRevealContactResponse>>(
+        `/admin/hr/sourcing/candidates/${userId}/reveal-contact`,
+        {
+          search_context_type: 'SOURCING'
+        }
+      );
+      const payload = data?.data ?? {};
+      return {
+        userId: (payload.user_id ?? payload.userId ?? userId) as string,
+        phoneNumber: (payload.phone_number ?? payload.phoneNumber ?? '') as string
+      };
+    } catch (error) {
+      console.error('Error revealing contact:', error);
+      throw new Error('Failed to reveal contact information. Please try again later.');
+    }
   }
 };
