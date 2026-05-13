@@ -1,0 +1,43 @@
+import React from 'react';
+import MainCard from 'components/cards/MainCard';
+import Chart from 'react-apexcharts';
+import useCareerDistribution from '../hooks/useCareerDistribution';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import { useTheme } from '@mui/material/styles';
+
+export default function CareerDistributionChart({ by = 'job_type' }: { by?: string }) {
+  const theme = useTheme();
+  const { data, isLoading } = useCareerDistribution(by);
+
+  if (isLoading) {
+    return (
+      <MainCard title="Distribution" darkTitle>
+        <Typography>Loading...</Typography>
+      </MainCard>
+    );
+  }
+
+  const labels = (data || []).map((d) => d.label ?? d.key);
+  const series = (data || []).map((d) => d.value);
+
+  const options = {
+    labels,
+    legend: { position: 'bottom', labels: { colors: theme.palette.text.secondary } },
+    colors: [
+      theme.palette.primary.main,
+      theme.palette.secondary.main,
+      theme.palette.success.main,
+      theme.palette.warning.main,
+      theme.palette.info.main
+    ]
+  };
+
+  return (
+    <MainCard title="Distribution" darkTitle>
+      <Box sx={{ p: 2 }}>
+        <Chart options={options} series={series} type="pie" height={320} />
+      </Box>
+    </MainCard>
+  );
+}
