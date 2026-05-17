@@ -29,9 +29,9 @@ const JOB_TYPE_LABELS: Record<string, string> = {
 };
 
 const APPLICATION_METHOD_LABELS: Record<string, string> = {
-  url: 'Qua đường link',
+  external: 'Qua đường link',
   email: 'Qua email',
-  platform: 'Qua nền tảng'
+  internal: 'Qua nền tảng'
 };
 
 interface JobDetailSidebarProps {
