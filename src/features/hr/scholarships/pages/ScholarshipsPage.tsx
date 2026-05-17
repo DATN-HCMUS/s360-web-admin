@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -31,6 +31,18 @@ const Scholarships = () => {
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 400);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery]);
+
   const [statusFilter, setStatusFilter] = useState<ScholarshipStatus | 'all'>('all');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [scholarshipToDelete, setScholarshipToDelete] = useState<ScholarshipListItem | null>(null);
@@ -44,12 +56,19 @@ const Scholarships = () => {
     data: scholarshipsData,
     isLoading,
     isError
-  } = useScholarships({ page, limit: 10, search: searchQuery, status: statusFilter, sort: sortField, order: sortOrder });
+  } = useScholarships({
+    page,
+    limit: 10,
+    search: debouncedSearch,
+    status: statusFilter,
+    sort: sortField,
+    order: sortOrder
+  });
   const { data: statsData } = useStatsSummary();
   const deleteScholarship = useDeleteScholarship();
   const duplicateScholarship = useDuplicateScholarship();
 
-  const scholarships = scholarshipsData?.items || [];
+  const scholarships = useMemo(() => scholarshipsData?.items || [], [scholarshipsData?.items]);
   const totalCount = scholarshipsData?.total || 0;
 
   // Handlers

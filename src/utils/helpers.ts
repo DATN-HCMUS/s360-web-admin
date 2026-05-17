@@ -52,6 +52,17 @@ export const truncate = (str: string, length: number): string => {
 };
 
 /**
+ * Remove Vietnamese accents/diacritics from a string
+ */
+export const removeAccents = (str: string): string => {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+};
+
+/**
  * Format currency
  */
 export const formatCurrency = (amount: number, currency = 'USD', locale = 'en-US'): string => {

@@ -1030,7 +1030,7 @@ export default function AdminJobIndustriesPage() {
                                 maxWidth: 280
                               }}
                             >
-                              {item.description || 'â€”'}
+                              {item.description || ''}
                             </Typography>
                           </TableCell>
                         )}
@@ -1609,8 +1609,16 @@ export default function AdminJobIndustriesPage() {
                 }}
               >
                 <SummaryCard label="Total Mappings" value={industryFunctionSummary.totalMappings} helper="Industry to role links" />
-                <SummaryCard label="Industries Linked" value={industryFunctionSummary.linkedIndustries} helper={`of ${industryOptions.length} active`} />
-                <SummaryCard label="Functions Linked" value={industryFunctionSummary.linkedFunctions} helper={`of ${functionOptions.length} active`} />
+                <SummaryCard
+                  label="Industries Linked"
+                  value={industryFunctionSummary.linkedIndustries}
+                  helper={`Out of ${industryOptions.length} active industries`}
+                />
+                <SummaryCard
+                  label="Functions Linked"
+                  value={industryFunctionSummary.linkedFunctions}
+                  helper={`Out of ${functionOptions.length} active functions`}
+                />
                 <SummaryCard label="Coverage" value={`${industryFunctionSummary.industryCoverage}%`} helper="Industry side coverage" />
               </Box>
 
@@ -1834,8 +1842,12 @@ export default function AdminJobIndustriesPage() {
               >
                 <SummaryCard label="Total Mappings" value={functionSkillSummary.totalMappings} helper="Function to skill links" />
                 <SummaryCard label="Core Skills" value={functionSkillSummary.coreCount} helper="Must-have skills by function" />
-                <SummaryCard label="Support Skills" value={functionSkillSummary.supportCount} helper="Complementary skills" />
-                <SummaryCard label="Skills Linked" value={functionSkillSummary.linkedSkills} helper={`of ${skillOptions.length} active`} />
+                <SummaryCard label="Support Skills" value={functionSkillSummary.supportCount} helper="Complementary capability set" />
+                <SummaryCard
+                  label="Skills Linked"
+                  value={functionSkillSummary.linkedSkills}
+                  helper={`Out of ${skillOptions.length} active skills`}
+                />
               </Box>
 
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>

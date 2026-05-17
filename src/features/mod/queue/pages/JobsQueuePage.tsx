@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import MainCard from 'components/cards/MainCard';
 import {
   Alert,
@@ -14,7 +14,7 @@ import {
   MenuItem,
   Stack,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
@@ -23,12 +23,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useModerateJobMutation } from '../hooks/useModerationMutations';
 import { useModerationJobsQuery } from '../hooks/useModerationJobsQuery';
-import type {
-  JobModerationStatus,
-  JobModerationStatusFilter,
-  ModerateJobInput,
-  ModerationJob,
-} from '../model/types';
+import type { JobModerationStatus, JobModerationStatusFilter, ModerateJobInput, ModerationJob } from '../model/types';
 
 type JobDecisionStatus = ModerateJobInput['status'];
 
@@ -71,8 +66,7 @@ const decisionTitle = (status: JobDecisionStatus): string => {
   return 'Xóa job';
 };
 
-const requiresReason = (status: JobDecisionStatus): boolean =>
-  status === 'rejected' || status === 'deleted' || status === 'restored';
+const requiresReason = (status: JobDecisionStatus): boolean => status === 'rejected' || status === 'deleted' || status === 'restored';
 
 const formatDateTime = (value?: string | null): string => {
   if (!value) return 'N/A';
@@ -87,24 +81,33 @@ const formatDateTime = (value?: string | null): string => {
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit'
   });
 };
 
 export default function JobsQueuePage() {
   const [statusFilter, setStatusFilter] = useState<JobModerationStatusFilter>('pending_moderation');
   const [keyword, setKeyword] = useState('');
+  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedKeyword(keyword);
+    }, 400);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [keyword]);
+
   const [selectedJob, setSelectedJob] = useState<ModerationJob | null>(null);
   const [decisionStatus, setDecisionStatus] = useState<JobDecisionStatus>('approved');
   const [decisionReason, setDecisionReason] = useState('');
 
-  const jobsQuery = useModerationJobsQuery(statusFilter, keyword);
+  const jobsQuery = useModerationJobsQuery(statusFilter, debouncedKeyword);
   const moderateJobMutation = useModerateJobMutation();
 
-  const jobs = useMemo(
-    () => jobsQuery.data?.jobs ?? [],
-    [jobsQuery.data?.jobs],
-  );
+  const jobs = useMemo(() => jobsQuery.data?.jobs ?? [], [jobsQuery.data?.jobs]);
 
   const openDecisionDialog = (job: ModerationJob, status: JobDecisionStatus) => {
     setSelectedJob(job);
@@ -130,7 +133,7 @@ export default function JobsQueuePage() {
       {
         jobId: selectedJob.id,
         status: decisionStatus,
-        reason: reason || undefined,
+        reason: reason || undefined
       },
       {
         onSuccess: () => {
@@ -140,8 +143,8 @@ export default function JobsQueuePage() {
         onError: (error: unknown) => {
           const parsed = parseApiError(error, 'Không thể cập nhật quyết định duyệt job.');
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 
@@ -155,9 +158,7 @@ export default function JobsQueuePage() {
           onChange={(event) => setStatusFilter(event.target.value as JobModerationStatusFilter)}
           sx={{ minWidth: 220 }}
         >
-          {(
-            ['pending_moderation', 'hidden_by_report', 'active', 'rejected', 'deleted', 'all'] as const
-          ).map((status) => (
+          {(['pending_moderation', 'hidden_by_report', 'active', 'rejected', 'deleted', 'all'] as const).map((status) => (
             <MenuItem key={status} value={status}>
               {statusLabel(status)}
             </MenuItem>
@@ -260,10 +261,7 @@ export default function JobsQueuePage() {
                       color="warning"
                       startIcon={<ThumbDownIcon />}
                       onClick={() => openDecisionDialog(job, 'deleted')}
-                      disabled={
-                        moderateJobMutation.isPending ||
-                        (!isPendingModeration && !isHiddenByReport)
-                      }
+                      disabled={moderateJobMutation.isPending || (!isPendingModeration && !isHiddenByReport)}
                     >
                       Delete
                     </Button>
@@ -283,11 +281,7 @@ export default function JobsQueuePage() {
               Job: {selectedJob?.title || 'N/A'}
             </Typography>
             <TextField
-              label={
-                requiresReason(decisionStatus)
-                  ? 'Lý do (bắt buộc, tối thiểu 10 ký tự)'
-                  : 'Lý do (không bắt buộc)'
-              }
+              label={requiresReason(decisionStatus) ? 'Lý do (bắt buộc, tối thiểu 10 ký tự)' : 'Lý do (không bắt buộc)'}
               value={decisionReason}
               onChange={(event) => setDecisionReason(event.target.value)}
               required={requiresReason(decisionStatus)}
@@ -305,10 +299,7 @@ export default function JobsQueuePage() {
           <Button
             variant="contained"
             onClick={submitDecision}
-            disabled={
-              moderateJobMutation.isPending ||
-              (requiresReason(decisionStatus) && decisionReason.trim().length < 10)
-            }
+            disabled={moderateJobMutation.isPending || (requiresReason(decisionStatus) && decisionReason.trim().length < 10)}
           >
             {moderateJobMutation.isPending ? 'Đang lưu...' : 'Xác nhận'}
           </Button>
