@@ -29,6 +29,7 @@ import {
 } from '@mui/material';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
+import { removeAccents } from 'utils/helpers';
 import {
   useCreateFunctionSkillMapping,
   useCreateIndustryFunctionMapping,
@@ -98,8 +99,7 @@ const MAPPING_TAB_OPTIONS: Array<{ key: Exclude<MasterDataTab, MasterDataResourc
   { key: 'taxonomy-studio', label: 'Taxonomy Studio' }
 ];
 
-const formatStatus = (value: MasterDataStatus) =>
-  value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const formatStatus = (value: MasterDataStatus) => value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 const statusColor = (value: MasterDataStatus) => {
   if (value === 'active') return 'success';
@@ -107,8 +107,7 @@ const statusColor = (value: MasterDataStatus) => {
   return 'default';
 };
 
-const formatFunctionSkillType = (value: FunctionSkillType) =>
-  value.charAt(0).toUpperCase() + value.slice(1);
+const formatFunctionSkillType = (value: FunctionSkillType) => value.charAt(0).toUpperCase() + value.slice(1);
 
 const formatDateTime = (value: string) => {
   if (!value) return '-';
@@ -209,10 +208,7 @@ export default function AdminJobIndustriesPage() {
   const [studioSkillSearch, setStudioSkillSearch] = useState('');
   const [studioSkillFilterMode, setStudioSkillFilterMode] = useState<StudioSkillFilterMode>('all');
 
-  const isMasterDataTab = useMemo(
-    () => RESOURCE_OPTIONS.some((item) => item.resource === activeTab),
-    [activeTab]
-  );
+  const isMasterDataTab = useMemo(() => RESOURCE_OPTIONS.some((item) => item.resource === activeTab), [activeTab]);
 
   const activeResource = useMemo<MasterDataResource>(() => {
     if (isMasterDataTab) return activeTab as MasterDataResource;
@@ -296,10 +292,8 @@ export default function AdminJobIndustriesPage() {
       totalMappings: industryFunctionItems.length,
       linkedIndustries: linkedIndustryIds.size,
       linkedFunctions: linkedFunctionIds.size,
-      industryCoverage:
-        industryOptions.length > 0 ? Math.round((linkedIndustryIds.size / industryOptions.length) * 100) : 0,
-      functionCoverage:
-        functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0
+      industryCoverage: industryOptions.length > 0 ? Math.round((linkedIndustryIds.size / industryOptions.length) * 100) : 0,
+      functionCoverage: functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0
     };
   }, [industryFunctionItems, industryOptions, functionOptions]);
 
@@ -315,8 +309,7 @@ export default function AdminJobIndustriesPage() {
       supportCount,
       linkedFunctions: linkedFunctionIds.size,
       linkedSkills: linkedSkillIds.size,
-      functionCoverage:
-        functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0,
+      functionCoverage: functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0,
       skillCoverage: skillOptions.length > 0 ? Math.round((linkedSkillIds.size / skillOptions.length) * 100) : 0
     };
   }, [functionSkillItems, functionOptions, skillOptions]);
@@ -381,13 +374,11 @@ export default function AdminJobIndustriesPage() {
   );
 
   const filteredStudioFunctions = useMemo(() => {
-    const keyword = studioFunctionSearch.trim().toLowerCase();
+    const keyword = removeAccents(studioFunctionSearch.trim().toLowerCase());
 
     if (!keyword) return functionOptions;
 
-    return functionOptions.filter((item) =>
-      `${item.code} ${item.name}`.toLowerCase().includes(keyword)
-    );
+    return functionOptions.filter((item) => removeAccents(`${item.code} ${item.name}`.toLowerCase()).includes(keyword));
   }, [functionOptions, studioFunctionSearch]);
 
   const selectedStudioFunction = useMemo(
@@ -421,10 +412,10 @@ export default function AdminJobIndustriesPage() {
   );
 
   const studioVisibleSkills = useMemo(() => {
-    const keyword = studioSkillSearch.trim().toLowerCase();
+    const keyword = removeAccents(studioSkillSearch.trim().toLowerCase());
 
     const normalized = skillOptions.filter((item) => {
-      if (keyword && !`${item.code} ${item.name}`.toLowerCase().includes(keyword)) {
+      if (keyword && !removeAccents(`${item.code} ${item.name}`.toLowerCase()).includes(keyword)) {
         return false;
       }
 
@@ -467,8 +458,7 @@ export default function AdminJobIndustriesPage() {
   const sortedFunctionSkillItems = useMemo(() => {
     const getFunctionLabel = (item: AdminFunctionSkillMapping) =>
       (item.jobFunction?.name || item.jobFunction?.code || item.functionId || '').toLowerCase();
-    const getSkillLabel = (item: AdminFunctionSkillMapping) =>
-      (item.skill?.name || item.skill?.code || item.skillId || '').toLowerCase();
+    const getSkillLabel = (item: AdminFunctionSkillMapping) => (item.skill?.name || item.skill?.code || item.skillId || '').toLowerCase();
 
     return [...functionSkillItems].sort((a, b) => {
       let comparison = 0;
@@ -717,9 +707,7 @@ export default function AdminJobIndustriesPage() {
       return;
     }
 
-    const existing = industryFunctionItems.find(
-      (item) => item.industryId === studioIndustryId && item.functionId === functionId
-    );
+    const existing = industryFunctionItems.find((item) => item.industryId === studioIndustryId && item.functionId === functionId);
 
     try {
       if (existing) {
@@ -804,13 +792,10 @@ export default function AdminJobIndustriesPage() {
     setFunctionSkillSortOrder('asc');
   };
 
-  const isIndustryFunctionMutating =
-    createIndustryFunctionMutation.isPending || deleteIndustryFunctionMutation.isPending;
+  const isIndustryFunctionMutating = createIndustryFunctionMutation.isPending || deleteIndustryFunctionMutation.isPending;
 
   const isFunctionSkillMutating =
-    createFunctionSkillMutation.isPending ||
-    updateFunctionSkillMutation.isPending ||
-    deleteFunctionSkillMutation.isPending;
+    createFunctionSkillMutation.isPending || updateFunctionSkillMutation.isPending || deleteFunctionSkillMutation.isPending;
 
   return (
     <Stack
@@ -832,8 +817,8 @@ export default function AdminJobIndustriesPage() {
           Master Data Workspace
         </Typography>
         <Typography color="text.secondary" maxWidth={900}>
-          Curate business catalogs and mapping rules for recruitment flows. This workspace is optimized for operations:
-          review quality, adjust taxonomy, then publish stable references to product teams.
+          Curate business catalogs and mapping rules for recruitment flows. This workspace is optimized for operations: review quality,
+          adjust taxonomy, then publish stable references to product teams.
         </Typography>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
           <Chip label="1. Define catalogs" variant="outlined" />
@@ -851,13 +836,7 @@ export default function AdminJobIndustriesPage() {
             Choose a catalog or mapping set to manage. Each section has its own health snapshot and action area.
           </Typography>
         </Box>
-        <Tabs
-          value={activeTab}
-          onChange={handleTabChange}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{ px: 1 }}
-        >
+        <Tabs value={activeTab} onChange={handleTabChange} variant="scrollable" scrollButtons="auto" sx={{ px: 1 }}>
           {RESOURCE_OPTIONS.map((option) => (
             <Tab key={option.resource} value={option.resource} label={option.label} />
           ))}
@@ -974,12 +953,7 @@ export default function AdminJobIndustriesPage() {
                 </Stack>
 
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Search code or name"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    fullWidth
-                  />
+                  <TextField label="Search code or name" value={search} onChange={(e) => setSearch(e.target.value)} fullWidth />
                   <TextField
                     select
                     label="Status"
@@ -1091,9 +1065,7 @@ export default function AdminJobIndustriesPage() {
                                   <TextField
                                     select
                                     value={(editForm.status as MasterDataStatus) ?? item.status}
-                                    onChange={(e) =>
-                                      setEditForm((prev) => ({ ...prev, status: e.target.value as MasterDataStatus }))
-                                    }
+                                    onChange={(e) => setEditForm((prev) => ({ ...prev, status: e.target.value as MasterDataStatus }))}
                                     size="small"
                                     sx={{ minWidth: 160 }}
                                   >
@@ -1163,8 +1135,8 @@ export default function AdminJobIndustriesPage() {
                   Taxonomy Studio
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  A single workspace to manage the full chain: Industry to Function to Skill. Link and review relationships
-                  without switching between disconnected mapping tables.
+                  A single workspace to manage the full chain: Industry to Function to Skill. Link and review relationships without
+                  switching between disconnected mapping tables.
                 </Typography>
               </Stack>
 
@@ -1209,13 +1181,7 @@ export default function AdminJobIndustriesPage() {
                   1. Pick Industry
                 </Typography>
 
-                <TextField
-                  select
-                  label="Industry"
-                  value={studioIndustryId}
-                  onChange={(e) => setStudioIndustryId(e.target.value)}
-                  fullWidth
-                >
+                <TextField select label="Industry" value={studioIndustryId} onChange={(e) => setStudioIndustryId(e.target.value)} fullWidth>
                   {industryOptions.map((item) => (
                     <MenuItem key={item.id} value={item.id}>
                       {item.name}
@@ -1354,12 +1320,7 @@ export default function AdminJobIndustriesPage() {
                             </Stack>
 
                             <Stack direction="row" spacing={1}>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => setStudioFunctionId(item.id)}
-                                disabled={!isLinked}
-                              >
+                              <Button size="small" variant="outlined" onClick={() => setStudioFunctionId(item.id)} disabled={!isLinked}>
                                 View Skills
                               </Button>
                               <Button
@@ -1395,23 +1356,14 @@ export default function AdminJobIndustriesPage() {
                   </Typography>
                 </Stack>
 
-                {!studioFunctionId && (
-                  <Alert severity="info">
-                    Select a linked function to edit core/support skill mapping.
-                  </Alert>
-                )}
+                {!studioFunctionId && <Alert severity="info">Select a linked function to edit core/support skill mapping.</Alert>}
 
                 {studioFunctionId && (
                   <>
                     <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
                       <Chip size="small" label={`${studioCoreSkills.length} core`} color="success" variant="outlined" />
                       <Chip size="small" label={`${studioSupportSkills.length} support`} color="info" variant="outlined" />
-                      <Chip
-                        size="small"
-                        label={`${selectedStudioFunctionSkills.length} total linked`}
-                        color="primary"
-                        variant="outlined"
-                      />
+                      <Chip size="small" label={`${selectedStudioFunctionSkills.length} total linked`} color="primary" variant="outlined" />
                     </Stack>
 
                     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
@@ -1578,11 +1530,7 @@ export default function AdminJobIndustriesPage() {
                   value={industryFunctionSummary.linkedFunctions}
                   helper={`Out of ${functionOptions.length} active functions`}
                 />
-                <SummaryCard
-                  label="Coverage"
-                  value={`${industryFunctionSummary.industryCoverage}%`}
-                  helper="Industry side coverage"
-                />
+                <SummaryCard label="Coverage" value={`${industryFunctionSummary.industryCoverage}%`} helper="Industry side coverage" />
               </Box>
 
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
@@ -1595,7 +1543,11 @@ export default function AdminJobIndustriesPage() {
                       {industryFunctionSummary.industryCoverage}%
                     </Typography>
                   </Stack>
-                  <LinearProgress variant="determinate" value={industryFunctionSummary.industryCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
+                  <LinearProgress
+                    variant="determinate"
+                    value={industryFunctionSummary.industryCoverage}
+                    sx={{ borderRadius: UI_RADIUS.pill }}
+                  />
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
@@ -1606,7 +1558,11 @@ export default function AdminJobIndustriesPage() {
                       {industryFunctionSummary.functionCoverage}%
                     </Typography>
                   </Stack>
-                  <LinearProgress variant="determinate" value={industryFunctionSummary.functionCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
+                  <LinearProgress
+                    variant="determinate"
+                    value={industryFunctionSummary.functionCoverage}
+                    sx={{ borderRadius: UI_RADIUS.pill }}
+                  />
                 </Box>
               </Stack>
             </Stack>
@@ -1659,11 +1615,7 @@ export default function AdminJobIndustriesPage() {
                   ))}
                 </TextField>
 
-                <Button
-                  variant="contained"
-                  onClick={handleCreateIndustryFunction}
-                  disabled={createIndustryFunctionMutation.isPending}
-                >
+                <Button variant="contained" onClick={handleCreateIndustryFunction} disabled={createIndustryFunctionMutation.isPending}>
                   {createIndustryFunctionMutation.isPending ? 'Creating...' : 'Add Mapping'}
                 </Button>
               </Stack>
@@ -1784,9 +1736,7 @@ export default function AdminJobIndustriesPage() {
                         <TableBody>
                           {pagedIndustryFunctionItems.map((item) => (
                             <TableRow key={item.id} hover>
-                              <TableCell>
-                                {item.industry ? `${item.industry.code} - ${item.industry.name}` : item.industryId}
-                              </TableCell>
+                              <TableCell>{item.industry ? `${item.industry.code} - ${item.industry.name}` : item.industryId}</TableCell>
                               <TableCell>
                                 {item.jobFunction ? `${item.jobFunction.code} - ${item.jobFunction.name}` : item.functionId}
                               </TableCell>
@@ -1854,11 +1804,7 @@ export default function AdminJobIndustriesPage() {
               >
                 <SummaryCard label="Total Mappings" value={functionSkillSummary.totalMappings} helper="Function to skill links" />
                 <SummaryCard label="Core Skills" value={functionSkillSummary.coreCount} helper="Must-have skills by function" />
-                <SummaryCard
-                  label="Support Skills"
-                  value={functionSkillSummary.supportCount}
-                  helper="Complementary capability set"
-                />
+                <SummaryCard label="Support Skills" value={functionSkillSummary.supportCount} helper="Complementary capability set" />
                 <SummaryCard
                   label="Skills Linked"
                   value={functionSkillSummary.linkedSkills}
@@ -1876,7 +1822,11 @@ export default function AdminJobIndustriesPage() {
                       {functionSkillSummary.functionCoverage}%
                     </Typography>
                   </Stack>
-                  <LinearProgress variant="determinate" value={functionSkillSummary.functionCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
+                  <LinearProgress
+                    variant="determinate"
+                    value={functionSkillSummary.functionCoverage}
+                    sx={{ borderRadius: UI_RADIUS.pill }}
+                  />
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
@@ -1944,9 +1894,7 @@ export default function AdminJobIndustriesPage() {
                   select
                   label="Type"
                   value={functionSkillForm.type}
-                  onChange={(e) =>
-                    setFunctionSkillForm((prev) => ({ ...prev, type: e.target.value as FunctionSkillType }))
-                  }
+                  onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, type: e.target.value as FunctionSkillType }))}
                   fullWidth
                 >
                   {FUNCTION_SKILL_TYPE_OPTIONS.map((item) => (
@@ -2177,30 +2125,18 @@ export default function AdminJobIndustriesPage() {
         </Stack>
       )}
 
-      <Dialog
-        open={Boolean(deactivateTarget)}
-        onClose={closeDeactivateDialog}
-        fullWidth
-        maxWidth="xs"
-      >
+      <Dialog open={Boolean(deactivateTarget)} onClose={closeDeactivateDialog} fullWidth maxWidth="xs">
         <DialogTitle>Confirm Deactivation</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            {deactivateTarget
-              ? `Deactivate ${deactivateTarget.item.name}? This will set its status to INACTIVE.`
-              : ''}
+            {deactivateTarget ? `Deactivate ${deactivateTarget.item.name}? This will set its status to INACTIVE.` : ''}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={closeDeactivateDialog} disabled={deactivateMutation.isPending}>
             Cancel
           </Button>
-          <Button
-            color="warning"
-            variant="contained"
-            onClick={confirmDeactivate}
-            disabled={deactivateMutation.isPending}
-          >
+          <Button color="warning" variant="contained" onClick={confirmDeactivate} disabled={deactivateMutation.isPending}>
             {deactivateMutation.isPending ? 'Deactivating...' : 'Deactivate'}
           </Button>
         </DialogActions>
@@ -2221,10 +2157,7 @@ export default function AdminJobIndustriesPage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => setDeleteIndustryFunctionTarget(null)}
-            disabled={deleteIndustryFunctionMutation.isPending}
-          >
+          <Button onClick={() => setDeleteIndustryFunctionTarget(null)} disabled={deleteIndustryFunctionMutation.isPending}>
             Cancel
           </Button>
           <Button
@@ -2253,18 +2186,10 @@ export default function AdminJobIndustriesPage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => setDeleteFunctionSkillTarget(null)}
-            disabled={deleteFunctionSkillMutation.isPending}
-          >
+          <Button onClick={() => setDeleteFunctionSkillTarget(null)} disabled={deleteFunctionSkillMutation.isPending}>
             Cancel
           </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={confirmDeleteFunctionSkill}
-            disabled={deleteFunctionSkillMutation.isPending}
-          >
+          <Button color="error" variant="contained" onClick={confirmDeleteFunctionSkill} disabled={deleteFunctionSkillMutation.isPending}>
             {deleteFunctionSkillMutation.isPending ? 'Deleting...' : 'Delete'}
           </Button>
         </DialogActions>
@@ -2272,4 +2197,3 @@ export default function AdminJobIndustriesPage() {
     </Stack>
   );
 }
-
