@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useEffect, useMemo, useState } from 'react';
+﻿import { type SyntheticEvent, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
@@ -11,7 +11,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Divider,
+  IconButton,
+  InputAdornment,
   LinearProgress,
   MenuItem,
   Stack,
@@ -19,14 +20,26 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
   TableSortLabel,
   Tabs,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
   Typography
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Clear';
+import LinkIcon from '@mui/icons-material/Link';
+import LinkOffIcon from '@mui/icons-material/LinkOff';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
 import {
@@ -177,7 +190,8 @@ export default function AdminJobIndustriesPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<MasterDataStatus | ''>('');
   const [createForm, setCreateForm] = useState<AdminCreateMasterDataInput>(defaultCreateForm);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editDialogItem, setEditDialogItem] = useState<AdminMasterDataItem | null>(null);
   const [editForm, setEditForm] = useState<Partial<AdminMasterDataItem>>({});
   const [deactivateTarget, setDeactivateTarget] = useState<{
     item: AdminMasterDataItem;
@@ -187,12 +201,14 @@ export default function AdminJobIndustriesPage() {
   const [industryFunctionIndustryFilter, setIndustryFunctionIndustryFilter] = useState('');
   const [industryFunctionFunctionFilter, setIndustryFunctionFunctionFilter] = useState('');
   const [industryFunctionForm, setIndustryFunctionForm] = useState(defaultIndustryFunctionForm);
+  const [addIFDialogOpen, setAddIFDialogOpen] = useState(false);
   const [deleteIndustryFunctionTarget, setDeleteIndustryFunctionTarget] = useState<AdminIndustryFunctionMapping | null>(null);
   const [functionSkillSearch, setFunctionSkillSearch] = useState('');
   const [functionSkillFunctionFilter, setFunctionSkillFunctionFilter] = useState('');
   const [functionSkillSkillFilter, setFunctionSkillSkillFilter] = useState('');
   const [functionSkillTypeFilter, setFunctionSkillTypeFilter] = useState<FunctionSkillType | ''>('');
   const [functionSkillForm, setFunctionSkillForm] = useState(defaultFunctionSkillForm);
+  const [addFSDialogOpen, setAddFSDialogOpen] = useState(false);
   const [functionSkillTypeDrafts, setFunctionSkillTypeDrafts] = useState<Record<string, FunctionSkillType>>({});
   const [deleteFunctionSkillTarget, setDeleteFunctionSkillTarget] = useState<AdminFunctionSkillMapping | null>(null);
   const [industryFunctionSortBy, setIndustryFunctionSortBy] = useState<IndustryFunctionSortField>('industry');
@@ -205,6 +221,7 @@ export default function AdminJobIndustriesPage() {
   const [functionSkillRowsPerPage, setFunctionSkillRowsPerPage] = useState(10);
   const [studioIndustryId, setStudioIndustryId] = useState('');
   const [studioFunctionId, setStudioFunctionId] = useState('');
+  const [studioIndustrySearch, setStudioIndustrySearch] = useState('');
   const [studioFunctionSearch, setStudioFunctionSearch] = useState('');
   const [studioSkillSearch, setStudioSkillSearch] = useState('');
   const [studioSkillFilterMode, setStudioSkillFilterMode] = useState<StudioSkillFilterMode>('all');
@@ -380,6 +397,14 @@ export default function AdminJobIndustriesPage() {
     [industryOptions, studioIndustryId]
   );
 
+  const filteredStudioIndustries = useMemo(() => {
+    const keyword = studioIndustrySearch.trim().toLowerCase();
+    if (!keyword) return industryOptions;
+    return industryOptions.filter((item) =>
+      `${item.code} ${item.name}`.toLowerCase().includes(keyword)
+    );
+  }, [industryOptions, studioIndustrySearch]);
+
   const filteredStudioFunctions = useMemo(() => {
     const keyword = studioFunctionSearch.trim().toLowerCase();
 
@@ -548,8 +573,10 @@ export default function AdminJobIndustriesPage() {
 
   const handleTabChange = (_: SyntheticEvent, value: MasterDataTab) => {
     setActiveTab(value);
-    setEditingId(null);
+    setEditDialogItem(null);
     setEditForm({});
+    setCreateDialogOpen(false);
+    setCreateForm(defaultCreateForm);
     setDeactivateTarget(null);
     setDeleteIndustryFunctionTarget(null);
     setDeleteFunctionSkillTarget(null);
@@ -569,13 +596,14 @@ export default function AdminJobIndustriesPage() {
       });
       notifySuccess(`${resourceMeta.singular} created.`);
       setCreateForm(defaultCreateForm);
+      setCreateDialogOpen(false);
     } catch {
       notifyError(`Failed to create ${resourceMeta.singular.toLowerCase()}.`);
     }
   };
 
-  const startEdit = (item: AdminMasterDataItem) => {
-    setEditingId(item.id);
+  const openEdit = (item: AdminMasterDataItem) => {
+    setEditDialogItem(item);
     setEditForm({
       code: item.code,
       name: item.name,
@@ -584,12 +612,13 @@ export default function AdminJobIndustriesPage() {
     });
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
+  const closeEdit = () => {
+    setEditDialogItem(null);
     setEditForm({});
   };
 
-  const saveEdit = async (item: AdminMasterDataItem) => {
+  const saveEdit = async () => {
+    if (!editDialogItem) return;
     if (!editForm.code?.toString().trim() || !editForm.name?.toString().trim()) {
       notifyError('Code and name are required.');
       return;
@@ -597,14 +626,14 @@ export default function AdminJobIndustriesPage() {
 
     try {
       await updateMutation.mutateAsync({
-        id: item.id,
+        id: editDialogItem.id,
         code: editForm.code?.toString(),
         name: editForm.name?.toString(),
         description: resourceMeta.supportsDescription ? editForm.description?.toString() : undefined,
         status: editForm.status as MasterDataStatus | undefined
       });
       notifySuccess(`${resourceMeta.singular} updated.`);
-      cancelEdit();
+      closeEdit();
     } catch {
       notifyError(`Failed to update ${resourceMeta.singular.toLowerCase()}.`);
     }
@@ -646,6 +675,7 @@ export default function AdminJobIndustriesPage() {
       await createIndustryFunctionMutation.mutateAsync(industryFunctionForm);
       notifySuccess('Industry-function mapping created.');
       setIndustryFunctionForm(defaultIndustryFunctionForm);
+      setAddIFDialogOpen(false);
     } catch (error) {
       const parsed = parseApiError(error, 'Failed to create industry-function mapping.');
       notifyError(parsed.message);
@@ -675,6 +705,7 @@ export default function AdminJobIndustriesPage() {
       await createFunctionSkillMutation.mutateAsync(functionSkillForm);
       notifySuccess('Function-skill mapping created.');
       setFunctionSkillForm(defaultFunctionSkillForm);
+      setAddFSDialogOpen(false);
     } catch (error) {
       const parsed = parseApiError(error, 'Failed to create function-skill mapping.');
       notifyError(parsed.message);
@@ -816,41 +847,37 @@ export default function AdminJobIndustriesPage() {
     <Stack
       spacing={3}
       sx={{
-        '& .MuiOutlinedInput-root': {
-          borderRadius: UI_RADIUS.control
-        },
-        '& .MuiButton-root': {
-          borderRadius: UI_RADIUS.control
-        },
-        '& .MuiChip-root': {
-          borderRadius: UI_RADIUS.control
-        }
+        '& .MuiOutlinedInput-root': { borderRadius: UI_RADIUS.control },
+        '& .MuiButton-root': { borderRadius: UI_RADIUS.control },
+        '& .MuiChip-root': { borderRadius: UI_RADIUS.control }
       }}
     >
-      <Stack spacing={1.5}>
-        <Typography variant="h3" fontWeight={700}>
-          Master Data Workspace
-        </Typography>
-        <Typography color="text.secondary" maxWidth={900}>
-          Curate business catalogs and mapping rules for recruitment flows. This workspace is optimized for operations:
-          review quality, adjust taxonomy, then publish stable references to product teams.
-        </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
-          <Chip label="1. Define catalogs" variant="outlined" />
-          <Chip label="2. Link taxonomy mappings" variant="outlined" />
-          <Chip label="3. Keep status lifecycle clean" variant="outlined" />
-        </Stack>
-      </Stack>
-
-      <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
-        <Box sx={{ px: 2, pt: 2 }}>
-          <Typography variant="subtitle1" fontWeight={700}>
-            Workspace Sections
+      {/* â”€â”€ Page Header â”€â”€ */}
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5}>
+        <Box>
+          <Typography variant="h3" fontWeight={700}>
+            Master Data
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Choose a catalog or mapping set to manage. Each section has its own health snapshot and action area.
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+            Manage catalogs, taxonomy mappings and lifecycle status.
           </Typography>
         </Box>
+        {isMasterDataTab && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setCreateForm(defaultCreateForm);
+              setCreateDialogOpen(true);
+            }}
+          >
+            Add {resourceMeta.singular}
+          </Button>
+        )}
+      </Stack>
+
+      {/* â”€â”€ Tab Navigation â”€â”€ */}
+      <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
         <Tabs
           value={activeTab}
           onChange={handleTabChange}
@@ -867,744 +894,738 @@ export default function AdminJobIndustriesPage() {
         </Tabs>
       </Card>
 
+      {/* â”€â”€ Master Data Catalog Tabs â”€â”€ */}
       {isMasterDataTab && (
         <>
-          <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-            <Stack spacing={2.5}>
-              <Stack spacing={0.75}>
-                <Typography variant="h5" fontWeight={700}>
-                  {resourceMeta.label} Snapshot
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  View data quality at a glance before editing records.
-                </Typography>
-              </Stack>
-
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: 'repeat(4, minmax(0, 1fr))'
-                  },
-                  gap: 1.5
-                }}
-              >
-                <SummaryCard
-                  label="Total Records"
-                  value={masterDataSummary.total}
-                  helper={`Current result set for ${resourceMeta.plural.toLowerCase()}`}
-                />
-                <SummaryCard label="Active" value={masterDataSummary.active} helper="Available for operational usage" />
-                <SummaryCard label="Inactive" value={masterDataSummary.inactive} helper="Hidden from new assignments" />
-                <SummaryCard label="Deprecated" value={masterDataSummary.deprecated} helper="Scheduled for replacement" />
-              </Box>
-
-              <Box>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Active coverage
-                  </Typography>
-                  <Typography variant="body2" fontWeight={700}>
-                    {masterDataSummary.activeRate}%
-                  </Typography>
-                </Stack>
-                <LinearProgress variant="determinate" value={masterDataSummary.activeRate} sx={{ borderRadius: UI_RADIUS.pill }} />
-              </Box>
-            </Stack>
-          </Card>
-
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', xl: '360px minmax(0, 1fr)' },
-              gap: 2.5,
-              alignItems: 'start'
-            }}
-          >
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Typography variant="h5" fontWeight={700}>
-                  Add New {resourceMeta.singular}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Use stable code conventions and clear names so downstream teams can reuse this catalog safely.
-                </Typography>
-                <TextField
-                  label="Code"
-                  value={createForm.code}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, code: e.target.value }))}
-                  fullWidth
-                />
-                <TextField
-                  label="Name"
-                  value={createForm.name}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, name: e.target.value }))}
-                  fullWidth
-                />
-                {resourceMeta.supportsDescription && (
-                  <TextField
-                    label="Description"
-                    value={createForm.description ?? ''}
-                    onChange={(e) => setCreateForm((prev) => ({ ...prev, description: e.target.value }))}
-                    multiline
-                    rows={3}
-                    fullWidth
-                  />
-                )}
-                <Button variant="contained" onClick={handleCreate} disabled={createMutation.isPending}>
-                  {createMutation.isPending ? 'Creating...' : `Create ${resourceMeta.singular}`}
-                </Button>
-              </Stack>
-            </Card>
-
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} justifyContent="space-between" alignItems={{ md: 'center' }}>
-                  <Box>
-                    <Typography variant="h5" fontWeight={700}>
-                      Browse and Maintain {resourceMeta.plural}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Edit attributes, update lifecycle status, and keep references consistent.
-                    </Typography>
-                  </Box>
-                  <Chip label={`${items.length} records`} color="primary" variant="outlined" />
-                </Stack>
-
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Search code or name"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    fullWidth
-                  />
-                  <TextField
-                    select
-                    label="Status"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as MasterDataStatus | '')}
-                    sx={{ minWidth: 220 }}
-                  >
-                    <MenuItem value="">All</MenuItem>
-                    {STATUS_OPTIONS.map((item) => (
-                      <MenuItem key={item} value={item}>
-                        {formatStatus(item)}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Stack>
-
-                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                  <Chip
-                    label="All statuses"
-                    clickable
-                    variant={statusFilter === '' ? 'filled' : 'outlined'}
-                    color={statusFilter === '' ? 'primary' : 'default'}
-                    onClick={() => setStatusFilter('')}
-                  />
-                  {STATUS_OPTIONS.map((item) => (
-                    <Chip
-                      key={item}
-                      label={formatStatus(item)}
-                      clickable
-                      variant={statusFilter === item ? 'filled' : 'outlined'}
-                      color={statusFilter === item ? statusColor(item) : 'default'}
-                      onClick={() => setStatusFilter(item)}
-                    />
-                  ))}
-                </Stack>
-
-                <Divider />
-
-                {isLoading && (
-                  <Stack alignItems="center" sx={{ py: 4 }}>
-                    <CircularProgress />
-                  </Stack>
-                )}
-
-                {isError && <Alert severity="error">Failed to load {resourceMeta.plural.toLowerCase()}.</Alert>}
-
-                {!isLoading && items.length === 0 && (
-                  <Alert severity="info">No {resourceMeta.plural.toLowerCase()} found with current filters.</Alert>
-                )}
-
-                {!isLoading && items.length > 0 && (
-                  <Box sx={{ overflowX: 'auto' }}>
-                    <Table size="small">
-                      <TableHead>
-                        <TableRow>
-                          <TableCell>Code</TableCell>
-                          <TableCell>Name</TableCell>
-                          {resourceMeta.supportsDescription && <TableCell>Description</TableCell>}
-                          <TableCell>Status</TableCell>
-                          <TableCell align="right">Actions</TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {items.map((item) => {
-                          const isEditing = editingId === item.id;
-
-                          return (
-                            <TableRow key={item.id} hover>
-                              <TableCell sx={{ minWidth: 160 }}>
-                                {isEditing ? (
-                                  <TextField
-                                    value={editForm.code ?? ''}
-                                    onChange={(e) => setEditForm((prev) => ({ ...prev, code: e.target.value }))}
-                                    size="small"
-                                    fullWidth
-                                  />
-                                ) : (
-                                  <Typography fontWeight={600}>{item.code}</Typography>
-                                )}
-                              </TableCell>
-                              <TableCell sx={{ minWidth: 220 }}>
-                                {isEditing ? (
-                                  <TextField
-                                    value={editForm.name ?? ''}
-                                    onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
-                                    size="small"
-                                    fullWidth
-                                  />
-                                ) : (
-                                  item.name
-                                )}
-                              </TableCell>
-                              {resourceMeta.supportsDescription && (
-                                <TableCell sx={{ minWidth: 260 }}>
-                                  {isEditing ? (
-                                    <TextField
-                                      value={editForm.description ?? ''}
-                                      onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                                      size="small"
-                                      fullWidth
-                                    />
-                                  ) : (
-                                    item.description || '-'
-                                  )}
-                                </TableCell>
-                              )}
-                              <TableCell>
-                                {isEditing ? (
-                                  <TextField
-                                    select
-                                    value={(editForm.status as MasterDataStatus) ?? item.status}
-                                    onChange={(e) =>
-                                      setEditForm((prev) => ({ ...prev, status: e.target.value as MasterDataStatus }))
-                                    }
-                                    size="small"
-                                    sx={{ minWidth: 160 }}
-                                  >
-                                    {STATUS_OPTIONS.map((status) => (
-                                      <MenuItem key={status} value={status}>
-                                        {formatStatus(status)}
-                                      </MenuItem>
-                                    ))}
-                                  </TextField>
-                                ) : (
-                                  <Chip size="small" label={formatStatus(item.status)} color={statusColor(item.status)} />
-                                )}
-                              </TableCell>
-                              <TableCell align="right" sx={{ minWidth: 260 }}>
-                                <Stack direction="row" spacing={1} justifyContent="flex-end">
-                                  {isEditing ? (
-                                    <>
-                                      <Button
-                                        size="small"
-                                        variant="contained"
-                                        onClick={() => saveEdit(item)}
-                                        disabled={updateMutation.isPending}
-                                      >
-                                        Save
-                                      </Button>
-                                      <Button size="small" variant="outlined" onClick={cancelEdit}>
-                                        Cancel
-                                      </Button>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Button size="small" variant="outlined" onClick={() => startEdit(item)}>
-                                        Edit
-                                      </Button>
-                                      <Button
-                                        size="small"
-                                        color="warning"
-                                        variant="outlined"
-                                        onClick={() => requestDeactivate(item)}
-                                        disabled={deactivateMutation.isPending}
-                                      >
-                                        Deactivate
-                                      </Button>
-                                    </>
-                                  )}
-                                </Stack>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </Box>
-                )}
-              </Stack>
-            </Card>
-          </Box>
-        </>
-      )}
-
-      {activeTab === 'taxonomy-studio' && (
-        <Stack spacing={2.5}>
-          <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-            <Stack spacing={2}>
-              <Stack spacing={0.75}>
-                <Typography variant="h5" fontWeight={700}>
-                  Taxonomy Studio
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  A single workspace to manage the full chain: Industry to Function to Skill. Link and review relationships
-                  without switching between disconnected mapping tables.
-                </Typography>
-              </Stack>
-
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    xl: 'repeat(4, minmax(0, 1fr))'
-                  },
-                  gap: 1.5
-                }}
-              >
-                <SummaryCard label="Industries" value={industryOptions.length} helper="Active industry catalogs" />
-                <SummaryCard label="Functions" value={functionOptions.length} helper="Active job functions" />
-                <SummaryCard label="Skills" value={skillOptions.length} helper="Active skill catalogs" />
-                <SummaryCard
-                  label="Industry Coverage"
-                  value={`${industryFunctionSummary.industryCoverage}%`}
-                  helper="Industries with at least one linked function"
-                />
-              </Box>
-            </Stack>
-          </Card>
-
+          {/* Stats Row */}
           <Box
             sx={{
               display: 'grid',
               gridTemplateColumns: {
                 xs: '1fr',
-                lg: '320px minmax(0, 1fr)',
-                xl: '320px minmax(0, 1fr) minmax(0, 1fr)'
+                sm: 'repeat(2, minmax(0, 1fr))',
+                lg: 'repeat(4, minmax(0, 1fr))'
               },
-              gap: 2.5,
+              gap: 1.5
+            }}
+          >
+            <SummaryCard label="Total Records" value={masterDataSummary.total} helper={`All ${resourceMeta.plural.toLowerCase()}`} />
+            <SummaryCard label="Active" value={masterDataSummary.active} helper="In operational use" />
+            <SummaryCard label="Inactive" value={masterDataSummary.inactive} helper="Hidden from assignments" />
+            <SummaryCard label="Deprecated" value={masterDataSummary.deprecated} helper="Scheduled for replacement" />
+          </Box>
+
+          {/* Active coverage bar */}
+          <Card variant="outlined" sx={{ px: 2.5, py: 2, borderRadius: UI_RADIUS.panel }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+              <Typography variant="body2" color="text.secondary">
+                Active coverage
+              </Typography>
+              <Typography variant="body2" fontWeight={700}>
+                {masterDataSummary.activeRate}%
+              </Typography>
+            </Stack>
+            <LinearProgress variant="determinate" value={masterDataSummary.activeRate} sx={{ borderRadius: UI_RADIUS.pill }} />
+          </Card>
+
+          {/* Table Card */}
+          <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
+            {/* Filter Bar */}
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              spacing={1.5}
+              sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+              alignItems={{ md: 'center' }}
+            >
+              <TextField
+                placeholder="Search code or name..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                size="small"
+                sx={{ flex: 1 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: search ? (
+                      <InputAdornment position="end">
+                        <IconButton size="small" onClick={() => setSearch('')}>
+                          <ClearIcon fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null
+                  }
+                }}
+              />
+              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                <Chip
+                  label="All"
+                  clickable
+                  size="small"
+                  variant={statusFilter === '' ? 'filled' : 'outlined'}
+                  color={statusFilter === '' ? 'primary' : 'default'}
+                  onClick={() => setStatusFilter('')}
+                />
+                {STATUS_OPTIONS.map((s) => (
+                  <Chip
+                    key={s}
+                    label={formatStatus(s)}
+                    clickable
+                    size="small"
+                    variant={statusFilter === s ? 'filled' : 'outlined'}
+                    color={statusFilter === s ? statusColor(s) : 'default'}
+                    onClick={() => setStatusFilter(s)}
+                  />
+                ))}
+              </Stack>
+              <Chip label={`${items.length} records`} color="primary" variant="outlined" size="small" />
+            </Stack>
+
+            {/* Table */}
+            {isLoading && (
+              <Stack alignItems="center" sx={{ py: 6 }}>
+                <CircularProgress />
+              </Stack>
+            )}
+            {isError && <Alert severity="error" sx={{ m: 2 }}>Failed to load {resourceMeta.plural.toLowerCase()}.</Alert>}
+            {!isLoading && items.length === 0 && (
+              <Alert severity="info" sx={{ m: 2 }}>No {resourceMeta.plural.toLowerCase()} found for the current filters.</Alert>
+            )}
+            {!isLoading && items.length > 0 && (
+              <TableContainer>
+                <Table size="small" stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700 }}>Code</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
+                      {resourceMeta.supportsDescription && <TableCell sx={{ fontWeight: 700 }}>Description</TableCell>}
+                      <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Updated</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700 }}>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {items.map((item) => (
+                      <TableRow key={item.id} hover>
+                        <TableCell>
+                          <Typography variant="body2" fontWeight={600} sx={{ fontFamily: 'monospace' }}>
+                            {item.code}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2">{item.name}</Typography>
+                        </TableCell>
+                        {resourceMeta.supportsDescription && (
+                          <TableCell sx={{ maxWidth: 280 }}>
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                maxWidth: 280
+                              }}
+                            >
+                              {item.description || 'â€”'}
+                            </Typography>
+                          </TableCell>
+                        )}
+                        <TableCell>
+                          <Chip size="small" label={formatStatus(item.status)} color={statusColor(item.status)} />
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatDateTime(item.updatedAt)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                            <Tooltip title="Edit">
+                              <IconButton size="small" onClick={() => openEdit(item)}>
+                                <EditOutlinedIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title={item.status === 'inactive' ? 'Already inactive' : 'Deactivate'}>
+                              <span>
+                                <IconButton
+                                  size="small"
+                                  color="warning"
+                                  onClick={() => requestDeactivate(item)}
+                                  disabled={deactivateMutation.isPending || item.status === 'inactive'}
+                                >
+                                  <BlockOutlinedIcon fontSize="small" />
+                                </IconButton>
+                              </span>
+                            </Tooltip>
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Card>
+        </>
+      )}
+
+      {/* -- Taxonomy Studio Tab -- */}
+      {activeTab === 'taxonomy-studio' && (
+        <Stack spacing={2}>
+          {/* Compact stats bar */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' },
+              gap: 1.5
+            }}
+          >
+            <SummaryCard label="Industries" value={industryOptions.length} helper="Active catalogs" />
+            <SummaryCard label="Functions" value={functionOptions.length} helper="Active functions" />
+            <SummaryCard label="Skills" value={skillOptions.length} helper="Active skills" />
+            <SummaryCard
+              label="Industry Coverage"
+              value={`${industryFunctionSummary.industryCoverage}%`}
+              helper="Industries with 1+ function"
+            />
+          </Box>
+
+          {/* Workflow hint */}
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Chip size="small" label="1 · Pick Industry" variant="outlined" />
+            <Typography variant="caption" color="text.secondary">→</Typography>
+            <Chip size="small" label="2 · Link Functions" variant="outlined" />
+            <Typography variant="caption" color="text.secondary">→</Typography>
+            <Chip size="small" label="3 · Assign Skills" variant="outlined" />
+          </Stack>
+
+          {/* Three-panel workspace */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                lg: '260px 1fr',
+                xl: '260px 1fr 1fr'
+              },
+              gap: 2,
               alignItems: 'start'
             }}
           >
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={1.5}>
-                <Typography variant="h6" fontWeight={700}>
-                  1. Pick Industry
+            {/* Panel 1: Industry picker */}
+            <Card
+              variant="outlined"
+              sx={{ borderRadius: UI_RADIUS.panel, overflow: 'hidden', position: 'sticky', top: 80 }}
+            >
+              <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
+                  Step 1
                 </Typography>
-
+                <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2, mb: 1 }}>
+                  Industry
+                </Typography>
                 <TextField
-                  select
-                  label="Industry"
-                  value={studioIndustryId}
-                  onChange={(e) => setStudioIndustryId(e.target.value)}
+                  placeholder="Search..."
+                  value={studioIndustrySearch}
+                  onChange={(e) => setStudioIndustrySearch(e.target.value)}
+                  size="small"
                   fullWidth
-                >
-                  {industryOptions.map((item) => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+                        </InputAdornment>
+                      ),
+                      endAdornment: studioIndustrySearch ? (
+                        <InputAdornment position="end">
+                          <IconButton size="small" onClick={() => setStudioIndustrySearch('')}>
+                            <ClearIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null
+                    }
+                  }}
+                />
+              </Box>
 
-                <Box sx={{ maxHeight: 360, overflowY: 'auto', pr: 0.5 }}>
-                  <Stack spacing={1}>
-                    {industryOptions.map((item) => {
-                      const mappingCount = industryMappingCountByIndustry.get(item.id) ?? 0;
-                      const isSelected = item.id === studioIndustryId;
+              <Box sx={{ maxHeight: 480, overflowY: 'auto' }}>
+                {filteredStudioIndustries.length === 0 && (
+                  <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
+                    No industries match.
+                  </Typography>
+                )}
+                {filteredStudioIndustries.map((item) => {
+                  const mappingCount = industryMappingCountByIndustry.get(item.id) ?? 0;
+                  const isSelected = item.id === studioIndustryId;
 
-                      return (
-                        <Button
-                          key={item.id}
-                          fullWidth
-                          variant={isSelected ? 'contained' : 'outlined'}
-                          color={isSelected ? 'primary' : 'inherit'}
-                          onClick={() => setStudioIndustryId(item.id)}
-                          sx={{ justifyContent: 'space-between', textTransform: 'none', py: 1.1 }}
+                  return (
+                    <Box
+                      key={item.id}
+                      onClick={() => setStudioIndustryId(item.id)}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 1.5,
+                        py: 0.9,
+                        cursor: 'pointer',
+                        borderLeft: '3px solid',
+                        borderLeftColor: isSelected ? 'primary.main' : 'transparent',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: isSelected ? 'primary.50' : 'transparent',
+                        transition: 'background 0.12s, border-color 0.12s',
+                        '&:hover': { bgcolor: isSelected ? 'primary.50' : 'action.hover' },
+                        '&:last-child': { borderBottom: 'none' }
+                      }}
+                    >
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography
+                          variant="body2"
+                          fontWeight={isSelected ? 700 : 400}
+                          noWrap
+                          color={isSelected ? 'primary.main' : 'text.primary'}
                         >
-                          <Box sx={{ textAlign: 'left', overflow: 'hidden', mr: 1 }}>
-                            <Typography fontWeight={600} noWrap>
-                              {item.name}
-                            </Typography>
-                            <Typography variant="caption" sx={{ opacity: 0.8 }} noWrap>
-                              {item.code}
-                            </Typography>
-                          </Box>
-                          <Chip
-                            size="small"
-                            label={mappingCount}
-                            color={mappingCount > 0 ? 'success' : 'default'}
-                            variant={isSelected ? 'filled' : 'outlined'}
-                          />
-                        </Button>
-                      );
-                    })}
-                  </Stack>
-                </Box>
-              </Stack>
-            </Card>
-
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Stack spacing={0.5}>
-                  <Typography variant="h6" fontWeight={700}>
-                    2. Link Functions
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Industry:{' '}
-                    <Typography component="span" variant="body2" fontWeight={700}>
-                      {selectedStudioIndustry?.name ?? 'Not selected'}
-                    </Typography>
-                  </Typography>
-                </Stack>
-
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Search function"
-                    placeholder="Search by code or name"
-                    value={studioFunctionSearch}
-                    onChange={(e) => setStudioFunctionSearch(e.target.value)}
-                    fullWidth
-                  />
-                  <Chip
-                    label={`${linkedFunctionIdsForStudioIndustry.size} linked`}
-                    color="success"
-                    variant="outlined"
-                    sx={{ alignSelf: { xs: 'flex-start', md: 'center' } }}
-                  />
-                </Stack>
-
-                {isIndustryFunctionLoading && (
-                  <Stack alignItems="center" sx={{ py: 4 }}>
-                    <CircularProgress />
-                  </Stack>
-                )}
-
-                {isIndustryFunctionError && <Alert severity="error">Failed to load industry-function mappings.</Alert>}
-
-                {!isIndustryFunctionLoading && (
-                  <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
-                      gap: 1.25,
-                      maxHeight: 540,
-                      overflowY: 'auto',
-                      pr: 0.5
-                    }}
-                  >
-                    {filteredStudioFunctions.map((item) => {
-                      const isLinked = linkedFunctionIdsForStudioIndustry.has(item.id);
-                      const isFocused = studioFunctionId === item.id;
-                      const skillStats = skillMappingCountByFunction.get(item.id) ?? {
-                        total: 0,
-                        core: 0,
-                        support: 0
-                      };
-
-                      return (
-                        <Card
-                          key={item.id}
-                          variant="outlined"
-                          sx={{
-                            p: 1.5,
-                            borderRadius: UI_RADIUS.tile,
-                            borderColor: isFocused ? 'primary.main' : isLinked ? 'success.light' : 'divider',
-                            bgcolor: isFocused ? 'action.selected' : 'background.paper'
-                          }}
-                        >
-                          <Stack spacing={1.25}>
-                            <Stack direction="row" justifyContent="space-between" spacing={1} alignItems="flex-start">
-                              <Box sx={{ minWidth: 0 }}>
-                                <Typography fontWeight={700} noWrap>
-                                  {item.name}
-                                </Typography>
-                                <Typography variant="caption" color="text.secondary" noWrap>
-                                  {item.code}
-                                </Typography>
-                              </Box>
-                              <Chip
-                                size="small"
-                                label={isLinked ? 'Linked' : 'Unlinked'}
-                                color={isLinked ? 'success' : 'default'}
-                                variant={isLinked ? 'filled' : 'outlined'}
-                              />
-                            </Stack>
-
-                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                              <Chip size="small" label={`${skillStats.total} skills`} variant="outlined" />
-                              <Chip size="small" label={`${skillStats.core} core`} color="success" variant="outlined" />
-                              <Chip size="small" label={`${skillStats.support} support`} color="info" variant="outlined" />
-                            </Stack>
-
-                            <Stack direction="row" spacing={1}>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => setStudioFunctionId(item.id)}
-                                disabled={!isLinked}
-                              >
-                                View Skills
-                              </Button>
-                              <Button
-                                size="small"
-                                color={isLinked ? 'error' : 'primary'}
-                                variant={isLinked ? 'outlined' : 'contained'}
-                                onClick={() => handleToggleIndustryFunctionLink(item.id)}
-                                disabled={isIndustryFunctionMutating}
-                              >
-                                {isLinked ? 'Unlink' : 'Link'}
-                              </Button>
-                            </Stack>
-                          </Stack>
-                        </Card>
-                      );
-                    })}
-                  </Box>
-                )}
-              </Stack>
-            </Card>
-
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Stack spacing={0.5}>
-                  <Typography variant="h6" fontWeight={700}>
-                    3. Assign Skills
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Function:{' '}
-                    <Typography component="span" variant="body2" fontWeight={700}>
-                      {selectedStudioFunction?.name ?? 'Choose a linked function from step 2'}
-                    </Typography>
-                  </Typography>
-                </Stack>
-
-                {!studioFunctionId && (
-                  <Alert severity="info">
-                    Select a linked function to edit core/support skill mapping.
-                  </Alert>
-                )}
-
-                {studioFunctionId && (
-                  <>
-                    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                      <Chip size="small" label={`${studioCoreSkills.length} core`} color="success" variant="outlined" />
-                      <Chip size="small" label={`${studioSupportSkills.length} support`} color="info" variant="outlined" />
+                          {item.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.disabled" noWrap>
+                          {item.code}
+                        </Typography>
+                      </Box>
                       <Chip
                         size="small"
-                        label={`${selectedStudioFunctionSkills.length} total linked`}
-                        color="primary"
-                        variant="outlined"
+                        label={mappingCount}
+                        color={mappingCount > 0 ? 'success' : 'default'}
+                        variant={isSelected ? 'filled' : 'outlined'}
+                        sx={{ flexShrink: 0, height: 20, fontSize: 11 }}
                       />
-                    </Stack>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Card>
 
-                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-                      <TextField
-                        label="Search skill"
-                        placeholder="Search by code or name"
-                        value={studioSkillSearch}
-                        onChange={(e) => setStudioSkillSearch(e.target.value)}
-                        fullWidth
-                      />
-                      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ alignItems: 'center' }}>
-                        <Chip
-                          label="All"
-                          clickable
-                          variant={studioSkillFilterMode === 'all' ? 'filled' : 'outlined'}
-                          color={studioSkillFilterMode === 'all' ? 'primary' : 'default'}
-                          onClick={() => setStudioSkillFilterMode('all')}
-                        />
-                        <Chip
-                          label="Linked"
-                          clickable
-                          variant={studioSkillFilterMode === 'linked' ? 'filled' : 'outlined'}
-                          color={studioSkillFilterMode === 'linked' ? 'success' : 'default'}
-                          onClick={() => setStudioSkillFilterMode('linked')}
-                        />
-                        <Chip
-                          label="Unlinked"
-                          clickable
-                          variant={studioSkillFilterMode === 'unlinked' ? 'filled' : 'outlined'}
-                          color={studioSkillFilterMode === 'unlinked' ? 'warning' : 'default'}
-                          onClick={() => setStudioSkillFilterMode('unlinked')}
-                        />
-                      </Stack>
-                    </Stack>
+            {/* Panel 2: Functions for selected industry */}
+            <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel, overflow: 'hidden' }}>
+              <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
+                  Step 2
+                </Typography>
+                <Stack direction="row" alignItems="center" justifyContent="space-between">
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2 }}>
+                    Functions
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <Chip
+                      size="small"
+                      label={`${linkedFunctionIdsForStudioIndustry.size} linked`}
+                      color={linkedFunctionIdsForStudioIndustry.size > 0 ? 'success' : 'default'}
+                      variant="outlined"
+                      sx={{ height: 22, fontSize: 11 }}
+                    />
+                    <Chip
+                      size="small"
+                      label={`${functionOptions.length - linkedFunctionIdsForStudioIndustry.size} free`}
+                      variant="outlined"
+                      sx={{ height: 22, fontSize: 11 }}
+                    />
+                  </Stack>
+                </Stack>
+                {selectedStudioIndustry ? (
+                  <Typography variant="caption" color="text.secondary" noWrap>
+                    {selectedStudioIndustry.name}
+                  </Typography>
+                ) : (
+                  <Typography variant="caption" color="text.disabled">
+                    Pick an industry first
+                  </Typography>
+                )}
+              </Box>
 
-                    {isFunctionSkillLoading && (
-                      <Stack alignItems="center" sx={{ py: 4 }}>
-                        <CircularProgress />
-                      </Stack>
-                    )}
+              <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <TextField
+                  placeholder="Search functions..."
+                  value={studioFunctionSearch}
+                  onChange={(e) => setStudioFunctionSearch(e.target.value)}
+                  size="small"
+                  fullWidth
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+                        </InputAdornment>
+                      ),
+                      endAdornment: studioFunctionSearch ? (
+                        <InputAdornment position="end">
+                          <IconButton size="small" onClick={() => setStudioFunctionSearch('')}>
+                            <ClearIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null
+                    }
+                  }}
+                />
+              </Box>
 
-                    {isFunctionSkillError && <Alert severity="error">Failed to load function-skill mappings.</Alert>}
+              {isIndustryFunctionLoading && (
+                <Stack alignItems="center" sx={{ py: 5 }}>
+                  <CircularProgress size={24} />
+                </Stack>
+              )}
+              {isIndustryFunctionError && (
+                <Alert severity="error" sx={{ m: 1.5 }}>
+                  Failed to load mappings.
+                </Alert>
+              )}
 
-                    {!isFunctionSkillLoading && (
+              {!isIndustryFunctionLoading && (
+                <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
+                  {filteredStudioFunctions.length === 0 && (
+                    <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
+                      No functions match.
+                    </Typography>
+                  )}
+                  {filteredStudioFunctions.map((item) => {
+                    const isLinked = linkedFunctionIdsForStudioIndustry.has(item.id);
+                    const isFocused = studioFunctionId === item.id;
+                    const skillStats = skillMappingCountByFunction.get(item.id) ?? { total: 0, core: 0, support: 0 };
+
+                    return (
                       <Box
+                        key={item.id}
                         sx={{
-                          border: '1px solid',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          px: 1.5,
+                          py: 0.9,
+                          borderLeft: '3px solid',
+                          borderLeftColor: isFocused
+                            ? 'primary.main'
+                            : isLinked
+                              ? 'success.main'
+                              : 'transparent',
+                          borderBottom: '1px solid',
                           borderColor: 'divider',
-                          borderRadius: UI_RADIUS.tile,
-                          maxHeight: 540,
-                          overflowY: 'auto'
+                          bgcolor: isFocused ? 'primary.50' : 'transparent',
+                          transition: 'background 0.12s, border-color 0.12s',
+                          '&:hover': { bgcolor: isFocused ? 'primary.50' : 'action.hover' },
+                          '&:last-child': { borderBottom: 'none' }
                         }}
                       >
-                        {studioVisibleSkills.length === 0 && (
-                          <Alert severity="info" sx={{ borderRadius: UI_RADIUS.control }}>
-                            No skills match current filters.
-                          </Alert>
+                        <Box
+                          sx={{ flex: 1, minWidth: 0, cursor: isLinked ? 'pointer' : 'default' }}
+                          onClick={() => isLinked && setStudioFunctionId(item.id)}
+                        >
+                          <Typography
+                            variant="body2"
+                            fontWeight={isFocused ? 700 : isLinked ? 500 : 400}
+                            noWrap
+                            color={isLinked ? 'text.primary' : 'text.disabled'}
+                          >
+                            {item.name}
+                          </Typography>
+                          <Typography variant="caption" color="text.disabled" noWrap>
+                            {item.code}
+                          </Typography>
+                        </Box>
+
+                        {isLinked && skillStats.total > 0 && (
+                          <Stack direction="row" spacing={0.4} flexShrink={0}>
+                            <Chip
+                              size="small"
+                              label={`${skillStats.core}C`}
+                              color="success"
+                              variant="outlined"
+                              sx={{ height: 18, fontSize: 10, px: 0 }}
+                            />
+                            <Chip
+                              size="small"
+                              label={`${skillStats.support}S`}
+                              color="info"
+                              variant="outlined"
+                              sx={{ height: 18, fontSize: 10, px: 0 }}
+                            />
+                          </Stack>
                         )}
 
-                        {studioVisibleSkills.map((item, index) => {
-                          const mapped = selectedStudioFunctionSkillBySkillId.get(item.id);
-                          const currentType = mapped?.type ?? null;
+                        <Tooltip title={isLinked ? 'Unlink from industry' : 'Link to industry'}>
+                          <IconButton
+                            size="small"
+                            color={isLinked ? 'error' : 'success'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleIndustryFunctionLink(item.id);
+                            }}
+                            disabled={isIndustryFunctionMutating}
+                            sx={{ flexShrink: 0 }}
+                          >
+                            {isLinked ? (
+                              <LinkOffIcon sx={{ fontSize: 16 }} />
+                            ) : (
+                              <LinkIcon sx={{ fontSize: 16 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              )}
+            </Card>
 
-                          return (
-                            <Box
-                              key={item.id}
+            {/* Panel 3: Skills for selected function */}
+            <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel, overflow: 'hidden' }}>
+              <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
+                  Step 3
+                </Typography>
+                <Stack direction="row" alignItems="center" justifyContent="space-between">
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2 }}>
+                    Skills
+                  </Typography>
+                  {studioFunctionId && (
+                    <Stack direction="row" spacing={0.75}>
+                      <Chip
+                        size="small"
+                        label={`${studioCoreSkills.length} core`}
+                        color="success"
+                        variant="outlined"
+                        sx={{ height: 22, fontSize: 11 }}
+                      />
+                      <Chip
+                        size="small"
+                        label={`${studioSupportSkills.length} support`}
+                        color="info"
+                        variant="outlined"
+                        sx={{ height: 22, fontSize: 11 }}
+                      />
+                    </Stack>
+                  )}
+                </Stack>
+                {selectedStudioFunction ? (
+                  <Typography variant="caption" color="text.secondary" noWrap>
+                    {selectedStudioIndustry?.name} {'\u2192'} {selectedStudioFunction.name}
+                  </Typography>
+                ) : (
+                  <Typography variant="caption" color="text.disabled">
+                    Click a linked function to assign skills
+                  </Typography>
+                )}
+              </Box>
+
+              {!studioFunctionId ? (
+                <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ py: 8, px: 3 }}>
+                  <LinkIcon sx={{ fontSize: 40, color: 'text.disabled' }} />
+                  <Typography variant="body2" color="text.secondary" textAlign="center">
+                    Select a linked function from Step 2 to assign Core and Support skills.
+                  </Typography>
+                </Stack>
+              ) : (
+                <>
+                  <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                    <Stack spacing={1}>
+                      <TextField
+                        placeholder="Search skills..."
+                        value={studioSkillSearch}
+                        onChange={(e) => setStudioSkillSearch(e.target.value)}
+                        size="small"
+                        fullWidth
+                        slotProps={{
+                          input: {
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+                              </InputAdornment>
+                            ),
+                            endAdornment: studioSkillSearch ? (
+                              <InputAdornment position="end">
+                                <IconButton size="small" onClick={() => setStudioSkillSearch('')}>
+                                  <ClearIcon sx={{ fontSize: 14 }} />
+                                </IconButton>
+                              </InputAdornment>
+                            ) : null
+                          }
+                        }}
+                      />
+                      <ToggleButtonGroup
+                        size="small"
+                        exclusive
+                        value={studioSkillFilterMode}
+                        onChange={(_, val) => val && setStudioSkillFilterMode(val)}
+                        sx={{ '& .MuiToggleButton-root': { py: 0.3, px: 1.5, fontSize: 12 } }}
+                      >
+                        <ToggleButton value="all">All</ToggleButton>
+                        <ToggleButton value="linked">Core / Support</ToggleButton>
+                        <ToggleButton value="unlinked">Unlinked</ToggleButton>
+                      </ToggleButtonGroup>
+                    </Stack>
+                  </Box>
+
+                  {isFunctionSkillLoading && (
+                    <Stack alignItems="center" sx={{ py: 5 }}>
+                      <CircularProgress size={24} />
+                    </Stack>
+                  )}
+                  {isFunctionSkillError && (
+                    <Alert severity="error" sx={{ m: 1.5 }}>
+                      Failed to load mappings.
+                    </Alert>
+                  )}
+
+                  {!isFunctionSkillLoading && (
+                    <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
+                      {studioVisibleSkills.length === 0 && (
+                        <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
+                          No skills match the current filter.
+                        </Typography>
+                      )}
+                      {studioVisibleSkills.map((skill, index) => {
+                        const mapped = selectedStudioFunctionSkillBySkillId.get(skill.id);
+                        const currentType = mapped?.type ?? null;
+
+                        return (
+                          <Box
+                            key={skill.id}
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1.5,
+                              px: 1.5,
+                              py: 0.75,
+                              borderLeft: '3px solid',
+                              borderLeftColor:
+                                currentType === 'core'
+                                  ? 'success.main'
+                                  : currentType === 'support'
+                                    ? 'info.main'
+                                    : 'transparent',
+                              borderBottom:
+                                index === studioVisibleSkills.length - 1 ? 'none' : '1px solid',
+                              borderColor: 'divider',
+                              transition: 'border-color 0.12s'
+                            }}
+                          >
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                              <Typography
+                                variant="body2"
+                                fontWeight={currentType ? 600 : 400}
+                                noWrap
+                                color={currentType ? 'text.primary' : 'text.secondary'}
+                              >
+                                {skill.name}
+                              </Typography>
+                              <Typography variant="caption" color="text.disabled" noWrap>
+                                {skill.code}
+                              </Typography>
+                            </Box>
+
+                            <ToggleButtonGroup
+                              size="small"
+                              exclusive
+                              value={currentType}
+                              onChange={(_, newType) =>
+                                handleApplyStudioSkillType(
+                                  skill.id,
+                                  newType as FunctionSkillType | null
+                                )
+                              }
+                              disabled={isFunctionSkillMutating}
                               sx={{
-                                px: 1.5,
-                                py: 1.25,
-                                borderBottom: index === studioVisibleSkills.length - 1 ? 'none' : '1px solid',
-                                borderColor: 'divider'
+                                flexShrink: 0,
+                                '& .MuiToggleButton-root': { py: 0.3, px: 1.25, fontSize: 11 },
+                                '& .MuiToggleButton-root.Mui-selected[value="core"]': {
+                                  bgcolor: 'success.main',
+                                  color: '#fff',
+                                  '&:hover': { bgcolor: 'success.dark' }
+                                },
+                                '& .MuiToggleButton-root.Mui-selected[value="support"]': {
+                                  bgcolor: 'info.main',
+                                  color: '#fff',
+                                  '&:hover': { bgcolor: 'info.dark' }
+                                }
                               }}
                             >
-                              <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.25} justifyContent="space-between">
-                                <Box sx={{ minWidth: 0 }}>
-                                  <Typography fontWeight={600} noWrap>
-                                    {item.name}
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary" noWrap>
-                                    {item.code}
-                                  </Typography>
-                                </Box>
-                                <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                                  <Button
-                                    size="small"
-                                    variant={currentType === 'core' ? 'contained' : 'outlined'}
-                                    color="success"
-                                    onClick={() => handleApplyStudioSkillType(item.id, 'core')}
-                                    disabled={isFunctionSkillMutating}
-                                  >
-                                    Core
-                                  </Button>
-                                  <Button
-                                    size="small"
-                                    variant={currentType === 'support' ? 'contained' : 'outlined'}
-                                    color="info"
-                                    onClick={() => handleApplyStudioSkillType(item.id, 'support')}
-                                    disabled={isFunctionSkillMutating}
-                                  >
-                                    Support
-                                  </Button>
-                                  <Button
-                                    size="small"
-                                    variant="outlined"
-                                    color="inherit"
-                                    onClick={() => handleApplyStudioSkillType(item.id, null)}
-                                    disabled={isFunctionSkillMutating || !currentType}
-                                  >
-                                    Remove
-                                  </Button>
-                                </Stack>
-                              </Stack>
-                            </Box>
-                          );
-                        })}
-                      </Box>
-                    )}
+                              <ToggleButton value="core">Core</ToggleButton>
+                              <ToggleButton value="support">Support</ToggleButton>
+                            </ToggleButtonGroup>
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  )}
 
-                    {skillOptions.length > studioVisibleSkills.length && (
-                      <Typography variant="caption" color="text.secondary">
-                        Showing first {studioVisibleSkills.length} skills. Refine search to focus on a smaller set.
+                  {skillOptions.length > studioVisibleSkills.length && (
+                    <Box sx={{ px: 2, py: 0.75, borderTop: '1px solid', borderColor: 'divider' }}>
+                      <Typography variant="caption" color="text.disabled">
+                        Showing {studioVisibleSkills.length} of {skillOptions.length} — search to narrow results
                       </Typography>
-                    )}
-                  </>
-                )}
-              </Stack>
+                    </Box>
+                  )}
+                </>
+              )}
             </Card>
           </Box>
         </Stack>
       )}
 
+      {/* -- Industry-Function Mapping Tab -- */}
       {activeTab === 'industry-functions' && (
         <Stack spacing={2.5}>
           <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
             <Stack spacing={2.5}>
-              <Stack spacing={0.75}>
-                <Typography variant="h5" fontWeight={700}>
-                  Industry - Function Mapping Health
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Track taxonomy coverage and close missing links between industries and job functions.
-                </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1}>
+                <Box>
+                  <Typography variant="h5" fontWeight={700}>
+                    Industry — Function Mappings
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Track taxonomy coverage and manage industry-to-function links.
+                  </Typography>
+                </Box>
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => {
+                    setIndustryFunctionForm(defaultIndustryFunctionForm);
+                    setAddIFDialogOpen(true);
+                  }}
+                >
+                  Add Mapping
+                </Button>
               </Stack>
 
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: 'repeat(4, minmax(0, 1fr))'
-                  },
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
                   gap: 1.5
                 }}
               >
                 <SummaryCard label="Total Mappings" value={industryFunctionSummary.totalMappings} helper="Industry to role links" />
-                <SummaryCard
-                  label="Industries Linked"
-                  value={industryFunctionSummary.linkedIndustries}
-                  helper={`Out of ${industryOptions.length} active industries`}
-                />
-                <SummaryCard
-                  label="Functions Linked"
-                  value={industryFunctionSummary.linkedFunctions}
-                  helper={`Out of ${functionOptions.length} active functions`}
-                />
-                <SummaryCard
-                  label="Coverage"
-                  value={`${industryFunctionSummary.industryCoverage}%`}
-                  helper="Industry side coverage"
-                />
+                <SummaryCard label="Industries Linked" value={industryFunctionSummary.linkedIndustries} helper={`of ${industryOptions.length} active`} />
+                <SummaryCard label="Functions Linked" value={industryFunctionSummary.linkedFunctions} helper={`of ${functionOptions.length} active`} />
+                <SummaryCard label="Coverage" value={`${industryFunctionSummary.industryCoverage}%`} helper="Industry side coverage" />
               </Box>
 
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <Box sx={{ flex: 1 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Industry coverage
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                      {industryFunctionSummary.industryCoverage}%
-                    </Typography>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.75 }}>
+                    <Typography variant="caption" color="text.secondary">Industry coverage</Typography>
+                    <Typography variant="caption" fontWeight={700}>{industryFunctionSummary.industryCoverage}%</Typography>
                   </Stack>
                   <LinearProgress variant="determinate" value={industryFunctionSummary.industryCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Function coverage
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                      {industryFunctionSummary.functionCoverage}%
-                    </Typography>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.75 }}>
+                    <Typography variant="caption" color="text.secondary">Function coverage</Typography>
+                    <Typography variant="caption" fontWeight={700}>{industryFunctionSummary.functionCoverage}%</Typography>
                   </Stack>
                   <LinearProgress variant="determinate" value={industryFunctionSummary.functionCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
                 </Box>
@@ -1612,280 +1633,223 @@ export default function AdminJobIndustriesPage() {
             </Stack>
           </Card>
 
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', xl: '360px minmax(0, 1fr)' },
-              gap: 2.5,
-              alignItems: 'start'
-            }}
-          >
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Typography variant="h5" fontWeight={700}>
-                  Add Mapping
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Pair an industry with an allowed job function to drive downstream dropdown constraints.
-                </Typography>
-
-                <TextField
-                  select
-                  label="Industry"
-                  value={industryFunctionForm.industryId}
-                  onChange={(e) => setIndustryFunctionForm((prev) => ({ ...prev, industryId: e.target.value }))}
-                  fullWidth
-                >
-                  <MenuItem value="">Select industry</MenuItem>
-                  {industryOptions.map((item) => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.code} - {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
-
-                <TextField
-                  select
-                  label="Job Function"
-                  value={industryFunctionForm.functionId}
-                  onChange={(e) => setIndustryFunctionForm((prev) => ({ ...prev, functionId: e.target.value }))}
-                  fullWidth
-                >
-                  <MenuItem value="">Select job function</MenuItem>
-                  {functionOptions.map((item) => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.code} - {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
-
+          <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
+            <Stack
+              direction={{ xs: 'column', lg: 'row' }}
+              spacing={1.5}
+              sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+              alignItems={{ lg: 'center' }}
+            >
+              <TextField
+                placeholder="Search by industry or function..."
+                value={industryFunctionSearch}
+                onChange={(e) => setIndustryFunctionSearch(e.target.value)}
+                size="small"
+                sx={{ flex: 1 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                      </InputAdornment>
+                    )
+                  }
+                }}
+              />
+              <TextField
+                select
+                label="Industry"
+                value={industryFunctionIndustryFilter}
+                onChange={(e) => setIndustryFunctionIndustryFilter(e.target.value)}
+                size="small"
+                sx={{ minWidth: 200 }}
+              >
+                <MenuItem value="">All industries</MenuItem>
+                {industryOptions.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Job Function"
+                value={industryFunctionFunctionFilter}
+                onChange={(e) => setIndustryFunctionFunctionFilter(e.target.value)}
+                size="small"
+                sx={{ minWidth: 200 }}
+              >
+                <MenuItem value="">All functions</MenuItem>
+                {functionOptions.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                ))}
+              </TextField>
+              {(industryFunctionSearch || industryFunctionIndustryFilter || industryFunctionFunctionFilter) && (
                 <Button
-                  variant="contained"
-                  onClick={handleCreateIndustryFunction}
-                  disabled={createIndustryFunctionMutation.isPending}
+                  size="small"
+                  variant="text"
+                  startIcon={<ClearIcon fontSize="small" />}
+                  onClick={() => {
+                    setIndustryFunctionSearch('');
+                    setIndustryFunctionIndustryFilter('');
+                    setIndustryFunctionFunctionFilter('');
+                  }}
                 >
-                  {createIndustryFunctionMutation.isPending ? 'Creating...' : 'Add Mapping'}
+                  Clear
                 </Button>
-              </Stack>
-            </Card>
+              )}
+              <Chip label={`${industryFunctionItems.length} mappings`} color="primary" variant="outlined" size="small" />
+            </Stack>
 
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} justifyContent="space-between" alignItems={{ md: 'center' }}>
-                  <Box>
-                    <Typography variant="h5" fontWeight={700}>
-                      Browse Mappings
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Review links and remove outdated combinations.
-                    </Typography>
-                  </Box>
-                  <Chip label={`${industryFunctionItems.length} mappings`} color="primary" variant="outlined" />
-                </Stack>
-
-                <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Search"
-                    placeholder="Search by industry/function code or name"
-                    value={industryFunctionSearch}
-                    onChange={(e) => setIndustryFunctionSearch(e.target.value)}
-                    fullWidth
-                  />
-                  <TextField
-                    select
-                    label="Filter Industry"
-                    value={industryFunctionIndustryFilter}
-                    onChange={(e) => setIndustryFunctionIndustryFilter(e.target.value)}
-                    sx={{ minWidth: 240 }}
-                  >
-                    <MenuItem value="">All industries</MenuItem>
-                    {industryOptions.map((item) => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    select
-                    label="Filter Job Function"
-                    value={industryFunctionFunctionFilter}
-                    onChange={(e) => setIndustryFunctionFunctionFilter(e.target.value)}
-                    sx={{ minWidth: 240 }}
-                  >
-                    <MenuItem value="">All job functions</MenuItem>
-                    {functionOptions.map((item) => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <Button
-                    variant="text"
-                    onClick={() => {
-                      setIndustryFunctionSearch('');
-                      setIndustryFunctionIndustryFilter('');
-                      setIndustryFunctionFunctionFilter('');
-                    }}
-                  >
-                    Clear
-                  </Button>
-                </Stack>
-
-                <Divider />
-
-                {isIndustryFunctionLoading && (
-                  <Stack alignItems="center" sx={{ py: 4 }}>
-                    <CircularProgress />
-                  </Stack>
-                )}
-
-                {isIndustryFunctionError && <Alert severity="error">Failed to load industry-function mappings.</Alert>}
-
-                {!isIndustryFunctionLoading && industryFunctionItems.length === 0 && (
-                  <Alert severity="info">No industry-function mappings found with current filters.</Alert>
-                )}
-
-                {!isIndustryFunctionLoading && industryFunctionItems.length > 0 && (
-                  <>
-                    <Box sx={{ overflowX: 'auto' }}>
-                      <Table size="small">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell sortDirection={industryFunctionSortBy === 'industry' ? industryFunctionSortOrder : false}>
-                              <TableSortLabel
-                                active={industryFunctionSortBy === 'industry'}
-                                direction={industryFunctionSortBy === 'industry' ? industryFunctionSortOrder : 'asc'}
-                                onClick={() => handleIndustryFunctionSort('industry')}
+            {isIndustryFunctionLoading && <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress /></Stack>}
+            {isIndustryFunctionError && <Alert severity="error" sx={{ m: 2 }}>Failed to load industry-function mappings.</Alert>}
+            {!isIndustryFunctionLoading && industryFunctionItems.length === 0 && (
+              <Alert severity="info" sx={{ m: 2 }}>No mappings found with current filters.</Alert>
+            )}
+            {!isIndustryFunctionLoading && industryFunctionItems.length > 0 && (
+              <>
+                <TableContainer>
+                  <Table size="small" stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sortDirection={industryFunctionSortBy === 'industry' ? industryFunctionSortOrder : false}>
+                          <TableSortLabel
+                            active={industryFunctionSortBy === 'industry'}
+                            direction={industryFunctionSortBy === 'industry' ? industryFunctionSortOrder : 'asc'}
+                            onClick={() => handleIndustryFunctionSort('industry')}
+                          >
+                            Industry
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell sortDirection={industryFunctionSortBy === 'jobFunction' ? industryFunctionSortOrder : false}>
+                          <TableSortLabel
+                            active={industryFunctionSortBy === 'jobFunction'}
+                            direction={industryFunctionSortBy === 'jobFunction' ? industryFunctionSortOrder : 'asc'}
+                            onClick={() => handleIndustryFunctionSort('jobFunction')}
+                          >
+                            Job Function
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell sortDirection={industryFunctionSortBy === 'createdAt' ? industryFunctionSortOrder : false}>
+                          <TableSortLabel
+                            active={industryFunctionSortBy === 'createdAt'}
+                            direction={industryFunctionSortBy === 'createdAt' ? industryFunctionSortOrder : 'asc'}
+                            onClick={() => handleIndustryFunctionSort('createdAt')}
+                          >
+                            Created
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell align="right">Actions</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {pagedIndustryFunctionItems.map((item) => (
+                        <TableRow key={item.id} hover>
+                          <TableCell>
+                            <Typography variant="body2" fontWeight={600}>
+                              {item.industry?.name ?? item.industryId}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {item.industry?.code ?? ''}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2">
+                              {item.jobFunction?.name ?? item.functionId}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {item.jobFunction?.code ?? ''}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="caption" color="text.secondary">
+                              {formatDateTime(item.createdAt)}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="right">
+                            <Tooltip title="Delete mapping">
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => setDeleteIndustryFunctionTarget(item)}
+                                disabled={deleteIndustryFunctionMutation.isPending}
                               >
-                                Industry
-                              </TableSortLabel>
-                            </TableCell>
-                            <TableCell sortDirection={industryFunctionSortBy === 'jobFunction' ? industryFunctionSortOrder : false}>
-                              <TableSortLabel
-                                active={industryFunctionSortBy === 'jobFunction'}
-                                direction={industryFunctionSortBy === 'jobFunction' ? industryFunctionSortOrder : 'asc'}
-                                onClick={() => handleIndustryFunctionSort('jobFunction')}
-                              >
-                                Job Function
-                              </TableSortLabel>
-                            </TableCell>
-                            <TableCell sortDirection={industryFunctionSortBy === 'createdAt' ? industryFunctionSortOrder : false}>
-                              <TableSortLabel
-                                active={industryFunctionSortBy === 'createdAt'}
-                                direction={industryFunctionSortBy === 'createdAt' ? industryFunctionSortOrder : 'asc'}
-                                onClick={() => handleIndustryFunctionSort('createdAt')}
-                              >
-                                Created At
-                              </TableSortLabel>
-                            </TableCell>
-                            <TableCell align="right">Actions</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {pagedIndustryFunctionItems.map((item) => (
-                            <TableRow key={item.id} hover>
-                              <TableCell>
-                                {item.industry ? `${item.industry.code} - ${item.industry.name}` : item.industryId}
-                              </TableCell>
-                              <TableCell>
-                                {item.jobFunction ? `${item.jobFunction.code} - ${item.jobFunction.name}` : item.functionId}
-                              </TableCell>
-                              <TableCell>{formatDateTime(item.createdAt)}</TableCell>
-                              <TableCell align="right">
-                                <Button
-                                  size="small"
-                                  color="error"
-                                  variant="outlined"
-                                  onClick={() => setDeleteIndustryFunctionTarget(item)}
-                                  disabled={deleteIndustryFunctionMutation.isPending}
-                                >
-                                  Delete
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </Box>
-
-                    <TablePagination
-                      component="div"
-                      count={sortedIndustryFunctionItems.length}
-                      page={industryFunctionPage}
-                      rowsPerPage={industryFunctionRowsPerPage}
-                      onPageChange={(_, nextPage) => setIndustryFunctionPage(nextPage)}
-                      onRowsPerPageChange={(event) => {
-                        setIndustryFunctionRowsPerPage(Number(event.target.value));
-                        setIndustryFunctionPage(0);
-                      }}
-                      rowsPerPageOptions={[5, 10, 25, 50]}
-                    />
-                  </>
-                )}
-              </Stack>
-            </Card>
-          </Box>
+                                <DeleteOutlineIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                <TablePagination
+                  component="div"
+                  count={sortedIndustryFunctionItems.length}
+                  page={industryFunctionPage}
+                  rowsPerPage={industryFunctionRowsPerPage}
+                  onPageChange={(_, nextPage) => setIndustryFunctionPage(nextPage)}
+                  onRowsPerPageChange={(event) => {
+                    setIndustryFunctionRowsPerPage(Number(event.target.value));
+                    setIndustryFunctionPage(0);
+                  }}
+                  rowsPerPageOptions={[5, 10, 25, 50]}
+                />
+              </>
+            )}
+          </Card>
         </Stack>
       )}
 
+      {/* -- Function-Skill Mapping Tab -- */}
       {activeTab === 'function-skills' && (
         <Stack spacing={2.5}>
           <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
             <Stack spacing={2.5}>
-              <Stack spacing={0.75}>
-                <Typography variant="h5" fontWeight={700}>
-                  Function - Skill Mapping Health
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Control capability expectations per function with core/support skill classification.
-                </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1}>
+                <Box>
+                  <Typography variant="h5" fontWeight={700}>
+                    Function — Skill Mappings
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Core/support skill classification per job function.
+                  </Typography>
+                </Box>
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => {
+                    setFunctionSkillForm(defaultFunctionSkillForm);
+                    setAddFSDialogOpen(true);
+                  }}
+                >
+                  Add Mapping
+                </Button>
               </Stack>
 
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: 'repeat(4, minmax(0, 1fr))'
-                  },
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
                   gap: 1.5
                 }}
               >
                 <SummaryCard label="Total Mappings" value={functionSkillSummary.totalMappings} helper="Function to skill links" />
                 <SummaryCard label="Core Skills" value={functionSkillSummary.coreCount} helper="Must-have skills by function" />
-                <SummaryCard
-                  label="Support Skills"
-                  value={functionSkillSummary.supportCount}
-                  helper="Complementary capability set"
-                />
-                <SummaryCard
-                  label="Skills Linked"
-                  value={functionSkillSummary.linkedSkills}
-                  helper={`Out of ${skillOptions.length} active skills`}
-                />
+                <SummaryCard label="Support Skills" value={functionSkillSummary.supportCount} helper="Complementary skills" />
+                <SummaryCard label="Skills Linked" value={functionSkillSummary.linkedSkills} helper={`of ${skillOptions.length} active`} />
               </Box>
 
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <Box sx={{ flex: 1 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Function coverage
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                      {functionSkillSummary.functionCoverage}%
-                    </Typography>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.75 }}>
+                    <Typography variant="caption" color="text.secondary">Function coverage</Typography>
+                    <Typography variant="caption" fontWeight={700}>{functionSkillSummary.functionCoverage}%</Typography>
                   </Stack>
                   <LinearProgress variant="determinate" value={functionSkillSummary.functionCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Skill coverage
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                      {functionSkillSummary.skillCoverage}%
-                    </Typography>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.75 }}>
+                    <Typography variant="caption" color="text.secondary">Skill coverage</Typography>
+                    <Typography variant="caption" fontWeight={700}>{functionSkillSummary.skillCoverage}%</Typography>
                   </Stack>
                   <LinearProgress variant="determinate" value={functionSkillSummary.skillCoverage} sx={{ borderRadius: UI_RADIUS.pill }} />
                 </Box>
@@ -1893,378 +1857,520 @@ export default function AdminJobIndustriesPage() {
             </Stack>
           </Card>
 
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', xl: '380px minmax(0, 1fr)' },
-              gap: 2.5,
-              alignItems: 'start'
-            }}
-          >
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Typography variant="h5" fontWeight={700}>
-                  Add Mapping
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Define which skills are core or support for each function.
-                </Typography>
-
-                <TextField
-                  select
-                  label="Job Function"
-                  value={functionSkillForm.functionId}
-                  onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, functionId: e.target.value }))}
-                  fullWidth
-                >
-                  <MenuItem value="">Select job function</MenuItem>
-                  {functionOptions.map((item) => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.code} - {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
-
-                <TextField
-                  select
-                  label="Skill"
-                  value={functionSkillForm.skillId}
-                  onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, skillId: e.target.value }))}
-                  fullWidth
-                >
-                  <MenuItem value="">Select skill</MenuItem>
-                  {skillOptions.map((item) => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.code} - {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
-
-                <TextField
-                  select
-                  label="Type"
-                  value={functionSkillForm.type}
-                  onChange={(e) =>
-                    setFunctionSkillForm((prev) => ({ ...prev, type: e.target.value as FunctionSkillType }))
+          <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
+            <Stack
+              direction={{ xs: 'column', lg: 'row' }}
+              spacing={1.5}
+              sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+              alignItems={{ lg: 'center' }}
+            >
+              <TextField
+                placeholder="Search by function or skill..."
+                value={functionSkillSearch}
+                onChange={(e) => setFunctionSkillSearch(e.target.value)}
+                size="small"
+                sx={{ flex: 1 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                      </InputAdornment>
+                    )
                   }
-                  fullWidth
+                }}
+              />
+              <TextField
+                select
+                label="Job Function"
+                value={functionSkillFunctionFilter}
+                onChange={(e) => setFunctionSkillFunctionFilter(e.target.value)}
+                size="small"
+                sx={{ minWidth: 200 }}
+              >
+                <MenuItem value="">All functions</MenuItem>
+                {functionOptions.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Skill"
+                value={functionSkillSkillFilter}
+                onChange={(e) => setFunctionSkillSkillFilter(e.target.value)}
+                size="small"
+                sx={{ minWidth: 200 }}
+              >
+                <MenuItem value="">All skills</MenuItem>
+                {skillOptions.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Type"
+                value={functionSkillTypeFilter}
+                onChange={(e) => setFunctionSkillTypeFilter(e.target.value as FunctionSkillType | '')}
+                size="small"
+                sx={{ minWidth: 140 }}
+              >
+                <MenuItem value="">All types</MenuItem>
+                {FUNCTION_SKILL_TYPE_OPTIONS.map((item) => (
+                  <MenuItem key={item} value={item}>{formatFunctionSkillType(item)}</MenuItem>
+                ))}
+              </TextField>
+              {(functionSkillSearch || functionSkillFunctionFilter || functionSkillSkillFilter || functionSkillTypeFilter) && (
+                <Button
+                  size="small"
+                  variant="text"
+                  startIcon={<ClearIcon fontSize="small" />}
+                  onClick={() => {
+                    setFunctionSkillSearch('');
+                    setFunctionSkillFunctionFilter('');
+                    setFunctionSkillSkillFilter('');
+                    setFunctionSkillTypeFilter('');
+                  }}
                 >
-                  {FUNCTION_SKILL_TYPE_OPTIONS.map((item) => (
-                    <MenuItem key={item} value={item}>
-                      {formatFunctionSkillType(item)}
-                    </MenuItem>
-                  ))}
-                </TextField>
-
-                <Button variant="contained" onClick={handleCreateFunctionSkill} disabled={createFunctionSkillMutation.isPending}>
-                  {createFunctionSkillMutation.isPending ? 'Creating...' : 'Add Mapping'}
+                  Clear
                 </Button>
-              </Stack>
-            </Card>
+              )}
+              <Chip label={`${functionSkillItems.length} mappings`} color="primary" variant="outlined" size="small" />
+            </Stack>
 
-            <Card variant="outlined" sx={{ p: 2.5, borderRadius: UI_RADIUS.panel }}>
-              <Stack spacing={2}>
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} justifyContent="space-between" alignItems={{ md: 'center' }}>
-                  <Box>
-                    <Typography variant="h5" fontWeight={700}>
-                      Browse Mappings
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Maintain role-skill links and adjust classification without touching raw IDs.
-                    </Typography>
-                  </Box>
-                  <Chip label={`${functionSkillItems.length} mappings`} color="primary" variant="outlined" />
-                </Stack>
+            {isFunctionSkillLoading && <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress /></Stack>}
+            {isFunctionSkillError && <Alert severity="error" sx={{ m: 2 }}>Failed to load function-skill mappings.</Alert>}
+            {!isFunctionSkillLoading && functionSkillItems.length === 0 && (
+              <Alert severity="info" sx={{ m: 2 }}>No mappings found with current filters.</Alert>
+            )}
+            {!isFunctionSkillLoading && functionSkillItems.length > 0 && (
+              <>
+                <TableContainer>
+                  <Table size="small" stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell sortDirection={functionSkillSortBy === 'jobFunction' ? functionSkillSortOrder : false}>
+                          <TableSortLabel
+                            active={functionSkillSortBy === 'jobFunction'}
+                            direction={functionSkillSortBy === 'jobFunction' ? functionSkillSortOrder : 'asc'}
+                            onClick={() => handleFunctionSkillSort('jobFunction')}
+                          >
+                            Job Function
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell sortDirection={functionSkillSortBy === 'skill' ? functionSkillSortOrder : false}>
+                          <TableSortLabel
+                            active={functionSkillSortBy === 'skill'}
+                            direction={functionSkillSortBy === 'skill' ? functionSkillSortOrder : 'asc'}
+                            onClick={() => handleFunctionSkillSort('skill')}
+                          >
+                            Skill
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell sortDirection={functionSkillSortBy === 'type' ? functionSkillSortOrder : false}>
+                          <TableSortLabel
+                            active={functionSkillSortBy === 'type'}
+                            direction={functionSkillSortBy === 'type' ? functionSkillSortOrder : 'asc'}
+                            onClick={() => handleFunctionSkillSort('type')}
+                          >
+                            Type
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell sortDirection={functionSkillSortBy === 'createdAt' ? functionSkillSortOrder : false}>
+                          <TableSortLabel
+                            active={functionSkillSortBy === 'createdAt'}
+                            direction={functionSkillSortBy === 'createdAt' ? functionSkillSortOrder : 'asc'}
+                            onClick={() => handleFunctionSkillSort('createdAt')}
+                          >
+                            Created
+                          </TableSortLabel>
+                        </TableCell>
+                        <TableCell align="right">Actions</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {pagedFunctionSkillItems.map((item) => {
+                        const currentType = functionSkillTypeDrafts[item.id] ?? item.type;
 
-                <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5}>
-                  <TextField
-                    label="Search"
-                    placeholder="Search by function/skill code or name"
-                    value={functionSkillSearch}
-                    onChange={(e) => setFunctionSkillSearch(e.target.value)}
-                    fullWidth
-                  />
-                  <TextField
-                    select
-                    label="Filter Job Function"
-                    value={functionSkillFunctionFilter}
-                    onChange={(e) => setFunctionSkillFunctionFilter(e.target.value)}
-                    sx={{ minWidth: 220 }}
-                  >
-                    <MenuItem value="">All job functions</MenuItem>
-                    {functionOptions.map((item) => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    select
-                    label="Filter Skill"
-                    value={functionSkillSkillFilter}
-                    onChange={(e) => setFunctionSkillSkillFilter(e.target.value)}
-                    sx={{ minWidth: 220 }}
-                  >
-                    <MenuItem value="">All skills</MenuItem>
-                    {skillOptions.map((item) => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    select
-                    label="Filter Type"
-                    value={functionSkillTypeFilter}
-                    onChange={(e) => setFunctionSkillTypeFilter(e.target.value as FunctionSkillType | '')}
-                    sx={{ minWidth: 180 }}
-                  >
-                    <MenuItem value="">All types</MenuItem>
-                    {FUNCTION_SKILL_TYPE_OPTIONS.map((item) => (
-                      <MenuItem key={item} value={item}>
-                        {formatFunctionSkillType(item)}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <Button
-                    variant="text"
-                    onClick={() => {
-                      setFunctionSkillSearch('');
-                      setFunctionSkillFunctionFilter('');
-                      setFunctionSkillSkillFilter('');
-                      setFunctionSkillTypeFilter('');
-                    }}
-                  >
-                    Clear
-                  </Button>
-                </Stack>
-
-                <Divider />
-
-                {isFunctionSkillLoading && (
-                  <Stack alignItems="center" sx={{ py: 4 }}>
-                    <CircularProgress />
-                  </Stack>
-                )}
-
-                {isFunctionSkillError && <Alert severity="error">Failed to load function-skill mappings.</Alert>}
-
-                {!isFunctionSkillLoading && functionSkillItems.length === 0 && (
-                  <Alert severity="info">No function-skill mappings found with current filters.</Alert>
-                )}
-
-                {!isFunctionSkillLoading && functionSkillItems.length > 0 && (
-                  <>
-                    <Box sx={{ overflowX: 'auto' }}>
-                      <Table size="small">
-                        <TableHead>
-                          <TableRow>
-                            <TableCell sortDirection={functionSkillSortBy === 'jobFunction' ? functionSkillSortOrder : false}>
-                              <TableSortLabel
-                                active={functionSkillSortBy === 'jobFunction'}
-                                direction={functionSkillSortBy === 'jobFunction' ? functionSkillSortOrder : 'asc'}
-                                onClick={() => handleFunctionSkillSort('jobFunction')}
-                              >
-                                Job Function
-                              </TableSortLabel>
+                        return (
+                          <TableRow key={item.id} hover>
+                            <TableCell>
+                              <Typography variant="body2" fontWeight={600}>
+                                {item.jobFunction?.name ?? item.functionId}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {item.jobFunction?.code ?? ''}
+                              </Typography>
                             </TableCell>
-                            <TableCell sortDirection={functionSkillSortBy === 'skill' ? functionSkillSortOrder : false}>
-                              <TableSortLabel
-                                active={functionSkillSortBy === 'skill'}
-                                direction={functionSkillSortBy === 'skill' ? functionSkillSortOrder : 'asc'}
-                                onClick={() => handleFunctionSkillSort('skill')}
-                              >
-                                Skill
-                              </TableSortLabel>
+                            <TableCell>
+                              <Typography variant="body2">
+                                {item.skill?.name ?? item.skillId}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {item.skill?.code ?? ''}
+                              </Typography>
                             </TableCell>
-                            <TableCell sortDirection={functionSkillSortBy === 'type' ? functionSkillSortOrder : false}>
-                              <TableSortLabel
-                                active={functionSkillSortBy === 'type'}
-                                direction={functionSkillSortBy === 'type' ? functionSkillSortOrder : 'asc'}
-                                onClick={() => handleFunctionSkillSort('type')}
+                            <TableCell>
+                              <TextField
+                                select
+                                size="small"
+                                value={currentType}
+                                onChange={(e) =>
+                                  setFunctionSkillTypeDrafts((prev) => ({
+                                    ...prev,
+                                    [item.id]: e.target.value as FunctionSkillType
+                                  }))
+                                }
+                                sx={{ minWidth: 130 }}
                               >
-                                Type
-                              </TableSortLabel>
+                                {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
+                                  <MenuItem key={type} value={type}>
+                                    {formatFunctionSkillType(type)}
+                                  </MenuItem>
+                                ))}
+                              </TextField>
                             </TableCell>
-                            <TableCell sortDirection={functionSkillSortBy === 'createdAt' ? functionSkillSortOrder : false}>
-                              <TableSortLabel
-                                active={functionSkillSortBy === 'createdAt'}
-                                direction={functionSkillSortBy === 'createdAt' ? functionSkillSortOrder : 'asc'}
-                                onClick={() => handleFunctionSkillSort('createdAt')}
-                              >
-                                Created At
-                              </TableSortLabel>
+                            <TableCell>
+                              <Typography variant="caption" color="text.secondary">
+                                {formatDateTime(item.createdAt)}
+                              </Typography>
                             </TableCell>
-                            <TableCell align="right">Actions</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {pagedFunctionSkillItems.map((item) => {
-                            const currentType = functionSkillTypeDrafts[item.id] ?? item.type;
-
-                            return (
-                              <TableRow key={item.id} hover>
-                                <TableCell>
-                                  {item.jobFunction ? `${item.jobFunction.code} - ${item.jobFunction.name}` : item.functionId}
-                                </TableCell>
-                                <TableCell>{item.skill ? `${item.skill.code} - ${item.skill.name}` : item.skillId}</TableCell>
-                                <TableCell>
-                                  <TextField
-                                    select
-                                    size="small"
-                                    value={currentType}
-                                    onChange={(e) =>
-                                      setFunctionSkillTypeDrafts((prev) => ({
-                                        ...prev,
-                                        [item.id]: e.target.value as FunctionSkillType
-                                      }))
-                                    }
-                                    sx={{ minWidth: 150 }}
-                                  >
-                                    {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
-                                      <MenuItem key={type} value={type}>
-                                        {formatFunctionSkillType(type)}
-                                      </MenuItem>
-                                    ))}
-                                  </TextField>
-                                </TableCell>
-                                <TableCell>{formatDateTime(item.createdAt)}</TableCell>
-                                <TableCell align="right" sx={{ minWidth: 250 }}>
-                                  <Stack direction="row" spacing={1} justifyContent="flex-end">
-                                    <Button
+                            <TableCell align="right">
+                              <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                                <Tooltip title={currentType === item.type ? 'Type unchanged' : 'Save type change'}>
+                                  <span>
+                                    <IconButton
                                       size="small"
-                                      variant="outlined"
+                                      color="primary"
                                       onClick={() => handleUpdateFunctionSkillType(item)}
                                       disabled={updateFunctionSkillMutation.isPending || currentType === item.type}
                                     >
-                                      Update Type
-                                    </Button>
-                                    <Button
-                                      size="small"
-                                      color="error"
-                                      variant="outlined"
-                                      onClick={() => setDeleteFunctionSkillTarget(item)}
-                                      disabled={deleteFunctionSkillMutation.isPending}
-                                    >
-                                      Delete
-                                    </Button>
-                                  </Stack>
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </Box>
-
-                    <TablePagination
-                      component="div"
-                      count={sortedFunctionSkillItems.length}
-                      page={functionSkillPage}
-                      rowsPerPage={functionSkillRowsPerPage}
-                      onPageChange={(_, nextPage) => setFunctionSkillPage(nextPage)}
-                      onRowsPerPageChange={(event) => {
-                        setFunctionSkillRowsPerPage(Number(event.target.value));
-                        setFunctionSkillPage(0);
-                      }}
-                      rowsPerPageOptions={[5, 10, 25, 50]}
-                    />
-                  </>
-                )}
-              </Stack>
-            </Card>
-          </Box>
+                                      <EditOutlinedIcon fontSize="small" />
+                                    </IconButton>
+                                  </span>
+                                </Tooltip>
+                                <Tooltip title="Delete mapping">
+                                  <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={() => setDeleteFunctionSkillTarget(item)}
+                                    disabled={deleteFunctionSkillMutation.isPending}
+                                  >
+                                    <DeleteOutlineIcon fontSize="small" />
+                                  </IconButton>
+                                </Tooltip>
+                              </Stack>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                <TablePagination
+                  component="div"
+                  count={sortedFunctionSkillItems.length}
+                  page={functionSkillPage}
+                  rowsPerPage={functionSkillRowsPerPage}
+                  onPageChange={(_, nextPage) => setFunctionSkillPage(nextPage)}
+                  onRowsPerPageChange={(event) => {
+                    setFunctionSkillRowsPerPage(Number(event.target.value));
+                    setFunctionSkillPage(0);
+                  }}
+                  rowsPerPageOptions={[5, 10, 25, 50]}
+                />
+              </>
+            )}
+          </Card>
         </Stack>
       )}
 
+      {/* Create Dialog */}
       <Dialog
-        open={Boolean(deactivateTarget)}
-        onClose={closeDeactivateDialog}
+        open={createDialogOpen}
+        onClose={() => !createMutation.isPending && setCreateDialogOpen(false)}
         fullWidth
-        maxWidth="xs"
+        maxWidth="sm"
       >
+        <DialogTitle>Add {resourceMeta.singular}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
+            <TextField
+              label="Code"
+              value={createForm.code}
+              onChange={(e) => setCreateForm((prev) => ({ ...prev, code: e.target.value }))}
+              fullWidth
+              autoFocus
+              helperText="Unique identifier used by downstream systems (e.g. TECH, FIN)"
+            />
+            <TextField
+              label="Name"
+              value={createForm.name}
+              onChange={(e) => setCreateForm((prev) => ({ ...prev, name: e.target.value }))}
+              fullWidth
+            />
+            {resourceMeta.supportsDescription && (
+              <TextField
+                label="Description"
+                value={createForm.description ?? ''}
+                onChange={(e) => setCreateForm((prev) => ({ ...prev, description: e.target.value }))}
+                multiline
+                rows={3}
+                fullWidth
+              />
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setCreateDialogOpen(false)} disabled={createMutation.isPending}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={handleCreate} disabled={createMutation.isPending}>
+            {createMutation.isPending ? 'Creating...' : `Create ${resourceMeta.singular}`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog
+        open={Boolean(editDialogItem)}
+        onClose={() => !updateMutation.isPending && closeEdit()}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Edit {resourceMeta.singular}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
+            <TextField
+              label="Code"
+              value={editForm.code ?? ''}
+              onChange={(e) => setEditForm((prev) => ({ ...prev, code: e.target.value }))}
+              fullWidth
+              autoFocus
+            />
+            <TextField
+              label="Name"
+              value={editForm.name ?? ''}
+              onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
+              fullWidth
+            />
+            {resourceMeta.supportsDescription && (
+              <TextField
+                label="Description"
+                value={editForm.description ?? ''}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
+                multiline
+                rows={3}
+                fullWidth
+              />
+            )}
+            <TextField
+              select
+              label="Status"
+              value={(editForm.status as MasterDataStatus) ?? ''}
+              onChange={(e) => setEditForm((prev) => ({ ...prev, status: e.target.value as MasterDataStatus }))}
+              fullWidth
+            >
+              {STATUS_OPTIONS.map((status) => (
+                <MenuItem key={status} value={status}>
+                  {formatStatus(status)}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={closeEdit} disabled={updateMutation.isPending}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={saveEdit} disabled={updateMutation.isPending}>
+            {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Deactivate Confirm Dialog */}
+      <Dialog open={Boolean(deactivateTarget)} onClose={closeDeactivateDialog} fullWidth maxWidth="xs">
         <DialogTitle>Confirm Deactivation</DialogTitle>
         <DialogContent>
           <DialogContentText>
             {deactivateTarget
-              ? `Deactivate ${deactivateTarget.item.name}? This will set its status to INACTIVE.`
+              ? `Deactivate "${deactivateTarget.item.name}"? Its status will be set to INACTIVE.`
               : ''}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDeactivateDialog} disabled={deactivateMutation.isPending}>
-            Cancel
-          </Button>
-          <Button
-            color="warning"
-            variant="contained"
-            onClick={confirmDeactivate}
-            disabled={deactivateMutation.isPending}
-          >
+          <Button onClick={closeDeactivateDialog} disabled={deactivateMutation.isPending}>Cancel</Button>
+          <Button color="warning" variant="contained" onClick={confirmDeactivate} disabled={deactivateMutation.isPending}>
             {deactivateMutation.isPending ? 'Deactivating...' : 'Deactivate'}
           </Button>
         </DialogActions>
       </Dialog>
 
+      {/* Add Industry-Function Mapping Dialog */}
+      <Dialog
+        open={addIFDialogOpen}
+        onClose={() => !createIndustryFunctionMutation.isPending && setAddIFDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Add Industry — Function Mapping</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
+            <TextField
+              select
+              label="Industry"
+              value={industryFunctionForm.industryId}
+              onChange={(e) => setIndustryFunctionForm((prev) => ({ ...prev, industryId: e.target.value }))}
+              fullWidth
+            >
+              <MenuItem value="">Select industry</MenuItem>
+              {industryOptions.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  <Stack>
+                    <Typography variant="body2" fontWeight={600}>{item.name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{item.code}</Typography>
+                  </Stack>
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Job Function"
+              value={industryFunctionForm.functionId}
+              onChange={(e) => setIndustryFunctionForm((prev) => ({ ...prev, functionId: e.target.value }))}
+              fullWidth
+            >
+              <MenuItem value="">Select job function</MenuItem>
+              {functionOptions.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  <Stack>
+                    <Typography variant="body2" fontWeight={600}>{item.name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{item.code}</Typography>
+                  </Stack>
+                </MenuItem>
+              ))}
+            </TextField>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setAddIFDialogOpen(false)} disabled={createIndustryFunctionMutation.isPending}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={handleCreateIndustryFunction} disabled={createIndustryFunctionMutation.isPending}>
+            {createIndustryFunctionMutation.isPending ? 'Creating...' : 'Add Mapping'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Industry-Function Confirm Dialog */}
       <Dialog
         open={Boolean(deleteIndustryFunctionTarget)}
-        onClose={() => (deleteIndustryFunctionMutation.isPending ? null : setDeleteIndustryFunctionTarget(null))}
+        onClose={() => !deleteIndustryFunctionMutation.isPending && setDeleteIndustryFunctionTarget(null)}
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle>Delete Mapping</DialogTitle>
         <DialogContent>
           <DialogContentText>
             {deleteIndustryFunctionTarget
-              ? `Delete mapping ${deleteIndustryFunctionTarget.industry?.name ?? deleteIndustryFunctionTarget.industryId} -> ${deleteIndustryFunctionTarget.jobFunction?.name ?? deleteIndustryFunctionTarget.functionId}?`
+              ? `Delete the link between "${deleteIndustryFunctionTarget.industry?.name ?? deleteIndustryFunctionTarget.industryId}" and "${deleteIndustryFunctionTarget.jobFunction?.name ?? deleteIndustryFunctionTarget.functionId}"?`
               : ''}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => setDeleteIndustryFunctionTarget(null)}
-            disabled={deleteIndustryFunctionMutation.isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={confirmDeleteIndustryFunction}
-            disabled={deleteIndustryFunctionMutation.isPending}
-          >
+          <Button onClick={() => setDeleteIndustryFunctionTarget(null)} disabled={deleteIndustryFunctionMutation.isPending}>Cancel</Button>
+          <Button color="error" variant="contained" onClick={confirmDeleteIndustryFunction} disabled={deleteIndustryFunctionMutation.isPending}>
             {deleteIndustryFunctionMutation.isPending ? 'Deleting...' : 'Delete'}
           </Button>
         </DialogActions>
       </Dialog>
 
+      {/* Add Function-Skill Mapping Dialog */}
+      <Dialog
+        open={addFSDialogOpen}
+        onClose={() => !createFunctionSkillMutation.isPending && setAddFSDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Add Function — Skill Mapping</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
+            <TextField
+              select
+              label="Job Function"
+              value={functionSkillForm.functionId}
+              onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, functionId: e.target.value }))}
+              fullWidth
+            >
+              <MenuItem value="">Select job function</MenuItem>
+              {functionOptions.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  <Stack>
+                    <Typography variant="body2" fontWeight={600}>{item.name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{item.code}</Typography>
+                  </Stack>
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Skill"
+              value={functionSkillForm.skillId}
+              onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, skillId: e.target.value }))}
+              fullWidth
+            >
+              <MenuItem value="">Select skill</MenuItem>
+              {skillOptions.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                  <Stack>
+                    <Typography variant="body2" fontWeight={600}>{item.name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{item.code}</Typography>
+                  </Stack>
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Skill Type"
+              value={functionSkillForm.type}
+              onChange={(e) => setFunctionSkillForm((prev) => ({ ...prev, type: e.target.value as FunctionSkillType }))}
+              fullWidth
+              helperText="Core: must-have skills · Support: complementary skills"
+            >
+              {FUNCTION_SKILL_TYPE_OPTIONS.map((item) => (
+                <MenuItem key={item} value={item}>{formatFunctionSkillType(item)}</MenuItem>
+              ))}
+            </TextField>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setAddFSDialogOpen(false)} disabled={createFunctionSkillMutation.isPending}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={handleCreateFunctionSkill} disabled={createFunctionSkillMutation.isPending}>
+            {createFunctionSkillMutation.isPending ? 'Creating...' : 'Add Mapping'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Function-Skill Confirm Dialog */}
       <Dialog
         open={Boolean(deleteFunctionSkillTarget)}
-        onClose={() => (deleteFunctionSkillMutation.isPending ? null : setDeleteFunctionSkillTarget(null))}
+        onClose={() => !deleteFunctionSkillMutation.isPending && setDeleteFunctionSkillTarget(null)}
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle>Delete Mapping</DialogTitle>
         <DialogContent>
           <DialogContentText>
             {deleteFunctionSkillTarget
-              ? `Delete mapping ${deleteFunctionSkillTarget.jobFunction?.name ?? deleteFunctionSkillTarget.functionId} -> ${deleteFunctionSkillTarget.skill?.name ?? deleteFunctionSkillTarget.skillId}?`
+              ? `Delete the link between "${deleteFunctionSkillTarget.jobFunction?.name ?? deleteFunctionSkillTarget.functionId}" and "${deleteFunctionSkillTarget.skill?.name ?? deleteFunctionSkillTarget.skillId}"?`
               : ''}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button
-            onClick={() => setDeleteFunctionSkillTarget(null)}
-            disabled={deleteFunctionSkillMutation.isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={confirmDeleteFunctionSkill}
-            disabled={deleteFunctionSkillMutation.isPending}
-          >
+          <Button onClick={() => setDeleteFunctionSkillTarget(null)} disabled={deleteFunctionSkillMutation.isPending}>Cancel</Button>
+          <Button color="error" variant="contained" onClick={confirmDeleteFunctionSkill} disabled={deleteFunctionSkillMutation.isPending}>
             {deleteFunctionSkillMutation.isPending ? 'Deleting...' : 'Delete'}
           </Button>
         </DialogActions>
@@ -2272,4 +2378,3 @@ export default function AdminJobIndustriesPage() {
     </Stack>
   );
 }
-
