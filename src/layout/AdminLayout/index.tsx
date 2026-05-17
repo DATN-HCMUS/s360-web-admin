@@ -23,7 +23,7 @@ import {
   Paper
 } from '@mui/material';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Logout,
   Settings,
@@ -50,6 +50,7 @@ import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
+import { AccountNotificationItem, getAccountNotifications, markNotificationAsSeen } from 'shared/api/notificationApi';
 
 const DRAWER_WIDTH = 280;
 
@@ -57,9 +58,13 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { adminLogout } = useAdminAuth();
-  const { role } = useAppSelector((state) => state.adminAuth);
+  const { role, isAuthenticated } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [notificationAnchorEl, setNotificationAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AccountNotificationItem[]>([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [markingSeenId, setMarkingSeenId] = useState<string | null>(null);
 
   // Realistic Admin Menu
   const menuGroups = [
@@ -112,6 +117,52 @@ export default function AdminLayout() {
     setAnchorEl(null);
   };
 
+  const handleNotificationMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setNotificationAnchorEl(event.currentTarget);
+  };
+
+  const handleNotificationClose = () => {
+    setNotificationAnchorEl(null);
+  };
+
+  const syncNotifications = async () => {
+    setLoadingNotifications(true);
+
+    try {
+      const response = await getAccountNotifications({ page: 1, limit: 20 });
+      setNotifications(response.data ?? []);
+    } catch {
+      setNotifications([]);
+    } finally {
+      setLoadingNotifications(false);
+    }
+  };
+
+  const handleNotificationClick = (notification: AccountNotificationItem) => {
+    handleNotificationClose();
+
+    const targetUrl = notification.data?.screen_u_r_l;
+    const isUnread = notification.seen_at == null;
+
+    if (isUnread) {
+      setMarkingSeenId(notification.id);
+      markNotificationAsSeen(notification.job_id || notification.id)
+        .catch(() => undefined)
+        .finally(() => {
+          setMarkingSeenId((current) => (current === notification.id ? null : current));
+          setNotifications((currentNotifications) =>
+            currentNotifications.map((item) =>
+              item.id === notification.id ? { ...item, seen_at: item.seen_at ?? new Date().toISOString() } : item
+            )
+          );
+        });
+    }
+
+    if (targetUrl) {
+      navigate(targetUrl);
+    }
+  };
+
   const handleLogout = () => {
     adminLogout();
     navigate('/auth/login');
@@ -120,6 +171,48 @@ export default function AdminLayout() {
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
+
+  useEffect(() => {
+    let active = true;
+    let timerId: number | undefined;
+
+    const pollNotifications = async () => {
+      if (!active) {
+        return;
+      }
+
+      try {
+        const response = await getAccountNotifications({ page: 1, limit: 20 });
+        if (active) {
+          setNotifications(response.data ?? []);
+        }
+      } catch {
+        if (active) {
+          setNotifications([]);
+        }
+      }
+    };
+
+    if (!isAuthenticated) {
+      return () => {
+        active = false;
+      };
+    }
+
+    void syncNotifications();
+    timerId = window.setInterval(() => {
+      void pollNotifications();
+    }, 10000);
+
+    return () => {
+      active = false;
+      if (timerId !== undefined) {
+        window.clearInterval(timerId);
+      }
+    };
+  }, []);
+
+  const unreadNotificationCount = notifications.filter((notification) => notification.seen_at == null).length;
 
   const drawer = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
@@ -404,6 +497,8 @@ export default function AdminLayout() {
               </IconButton>
 
               <IconButton
+                onClick={handleNotificationMenu}
+                disabled={loadingNotifications && notifications.length === 0}
                 sx={(theme) => ({
                   bgcolor: alpha(theme.palette.primary.main, 0.12),
                   color: 'primary.main',
@@ -411,7 +506,7 @@ export default function AdminLayout() {
                   '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.22) }
                 })}
               >
-                <Badge badgeContent={4} color="error" variant="dot">
+                <Badge badgeContent={unreadNotificationCount} color="error" max={99}>
                   <Notifications fontSize="small" />
                 </Badge>
               </IconButton>
@@ -484,6 +579,82 @@ export default function AdminLayout() {
                 </ListItemIcon>
                 Logout
               </MenuItem>
+            </Menu>
+
+            <Menu
+              anchorEl={notificationAnchorEl}
+              open={Boolean(notificationAnchorEl)}
+              onClose={handleNotificationClose}
+              PaperProps={{
+                sx: {
+                  mt: 1.5,
+                  minWidth: 360,
+                  maxWidth: 420,
+                  borderRadius: 3,
+                  boxShadow: 'none',
+                  p: 0.5
+                }
+              }}
+              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            >
+              <Box sx={{ px: 2, py: 1.5 }}>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  Notifications
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {loadingNotifications ? 'Loading latest notifications...' : `${unreadNotificationCount} unread`}
+                </Typography>
+              </Box>
+              <Divider sx={{ my: 1 }} />
+
+              {notifications.length === 0 ? (
+                <MenuItem disabled sx={{ borderRadius: 2 }}>
+                  {loadingNotifications ? 'Loading notifications...' : 'No notifications yet'}
+                </MenuItem>
+              ) : (
+                notifications.map((notification) => {
+                  const isUnread = notification.seen_at == null;
+                  const isMarkingSeen = markingSeenId === notification.id;
+                  const statusLabel = notification.data?.status ? String(notification.data.status).replaceAll('_', ' ') : 'notification';
+                  const timestamp = new Date(notification.date_send).toLocaleString();
+
+                  return (
+                    <MenuItem
+                      key={notification.id}
+                      onClick={() => handleNotificationClick(notification)}
+                      disabled={isMarkingSeen}
+                      sx={{
+                        borderRadius: 2,
+                        alignItems: 'flex-start',
+                        whiteSpace: 'normal',
+                        py: 1.25,
+                        px: 2,
+                        mb: 0.5,
+                        bgcolor: isUnread ? (theme) => alpha(theme.palette.primary.main, 0.06) : 'transparent'
+                      }}
+                    >
+                      <Stack spacing={0.5} sx={{ width: '100%' }}>
+                        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                          <Typography variant="subtitle2" fontWeight={700} noWrap>
+                            {notification.title}
+                          </Typography>
+                          {isUnread && <Chip label={isMarkingSeen ? 'Saving...' : 'New'} size="small" color="error" sx={{ height: 20 }} />}
+                        </Stack>
+                        <Typography variant="body2" color="text.secondary">
+                          {notification.body}
+                        </Typography>
+                        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                          <Typography variant="caption" color="text.secondary">
+                            {timestamp}
+                          </Typography>
+                          <Chip label={statusLabel} size="small" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+                        </Stack>
+                      </Stack>
+                    </MenuItem>
+                  );
+                })
+              )}
             </Menu>
           </Toolbar>
         </AppBar>
