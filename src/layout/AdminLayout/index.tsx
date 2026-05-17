@@ -34,16 +34,15 @@ import {
   People,
   Search,
   Menu as MenuIcon,
-  ShoppingCart,
-  Description,
   Tune,
-  LocalOffer,
   Mail,
   Chat,
   Assignment,
-  Folder,
   Business,
-  WorkOutline
+  WorkOutline,
+  AccountTree,
+  HowToRegOutlined,
+  ManageAccounts
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
@@ -60,44 +59,43 @@ export default function AdminLayout() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Realistic Admin Menu
+  // Admin Menu
   const menuGroups = [
     {
       id: 'dashboard',
       title: 'Dashboard',
       items: [
-        { title: 'Overview', icon: <Dashboard />, path: '/admin/dashboard' },
+        { title: 'Tổng quan', icon: <Dashboard />, path: '/admin/dashboard' },
         { title: 'Analytics', icon: <Assessment />, path: '/admin/analytics' }
       ]
     },
     {
-      id: 'management',
-      title: 'Management',
+      id: 'system',
+      title: 'Quản lý hệ thống',
       items: [
-        { title: 'Users', icon: <People />, path: '/admin/users' },
-        { title: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
-        { title: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
-        { title: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
-        { title: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
-        { title: 'Products', icon: <LocalOffer />, path: '/admin/products' },
-        { title: 'Orders', icon: <ShoppingCart />, path: '/admin/orders' }
+        { title: 'Tất cả CLB', icon: <ManageAccounts />, path: '/admin/system/clubs' },
+        { title: 'Duyệt tạo CLB', icon: <HowToRegOutlined />, path: '/admin/system/club-approvals' },
+        { title: 'Tổ chức', icon: <AccountTree />, path: '/admin/system/organizations' }
+      ]
+    },
+    {
+      id: 'management',
+      title: 'Quản trị',
+      items: [
+        { title: 'Người dùng', icon: <People />, path: '/admin/users' },
+        { title: 'Duyệt doanh nghiệp', icon: <Business />, path: '/admin/companies/review' },
+        { title: 'Cấp tài khoản', icon: <Person />, path: '/admin/companies/provision' },
+        { title: 'Kiểm duyệt việc làm', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
+        { title: 'Dữ liệu hệ thống', icon: <Tune />, path: '/admin/master-data/job-industries' }
       ]
     },
     {
       id: 'apps',
-      title: 'Apps',
+      title: 'Ứng dụng',
       items: [
         { title: 'Mail', icon: <Mail />, path: '/admin/mail' },
         { title: 'Chat', icon: <Chat />, path: '/admin/chat' },
         { title: 'Tasks', icon: <Assignment />, path: '/admin/tasks' }
-      ]
-    },
-    {
-      id: 'other',
-      title: 'Other',
-      items: [
-        { title: 'Files', icon: <Folder />, path: '/admin/files' },
-        { title: 'Reports', icon: <Description />, path: '/admin/reports' }
       ]
     }
   ];

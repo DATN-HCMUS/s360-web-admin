@@ -1,0 +1,329 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Chip,
+  Container,
+  Drawer,
+  IconButton,
+  InputBase,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Paper,
+  Stack,
+  Toolbar,
+  Typography
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import {
+  CalendarMonth,
+  EmojiEvents,
+  Groups,
+  Logout,
+  Menu as MenuIcon,
+  Newspaper,
+  Notifications,
+  Person,
+  Search,
+  Settings
+} from '@mui/icons-material';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
+import DarkModeToggle from 'components/DarkModeToggle';
+
+const DRAWER_WIDTH = 280;
+
+const menuGroups = [
+  {
+    id: 'clubs',
+    title: 'CLB & Cộng đồng',
+    items: [{ title: 'CLB của tôi', icon: <Groups />, path: '/club-manager/clubs' }]
+  },
+  {
+    id: 'content',
+    title: 'Nội dung',
+    items: [
+      { title: 'Bài viết', icon: <Newspaper />, path: '/club-manager/posts' },
+      { title: 'Sự kiện', icon: <CalendarMonth />, path: '/club-manager/events' },
+      { title: 'Cuộc thi', icon: <EmojiEvents />, path: '/club-manager/competitions' }
+    ]
+  }
+];
+
+export default function ClubManagerLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { adminLogout } = useAdminAuth();
+  const { role } = useAppSelector((state) => state.adminAuth);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isPathActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
+
+  const drawer = (
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: 3,
+            bgcolor: 'secondary.main',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'common.white',
+            fontWeight: 'bold',
+            fontSize: '1.1rem'
+          }}
+        >
+          CL
+        </Box>
+        <Box>
+          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
+            Quản lý CLB
+          </Typography>
+          <Typography variant="caption" color="text.secondary" fontWeight={500}>
+            Trưởng nhóm / Manager
+          </Typography>
+        </Box>
+      </Box>
+
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2 }}>
+        {menuGroups.map((group) => (
+          <Box key={group.id} sx={{ mb: 3 }}>
+            <Typography
+              variant="caption"
+              fontWeight={700}
+              color="text.secondary"
+              sx={{ px: 2, mb: 1.5, display: 'block', letterSpacing: '0.5px' }}
+            >
+              {group.title.toUpperCase()}
+            </Typography>
+            <List disablePadding>
+              {group.items.map((item) => {
+                const isSelected = isPathActive(item.path);
+                return (
+                  <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
+                    <ListItemButton
+                      selected={isSelected}
+                      onClick={() => navigate(item.path)}
+                      sx={{
+                        borderRadius: 3,
+                        py: 1.25,
+                        '&.Mui-selected': {
+                          bgcolor: (theme: any) => alpha(theme.palette.secondary.main, 0.12),
+                          color: 'secondary.main',
+                          '& .MuiListItemIcon-root': { color: 'secondary.main' }
+                        }
+                      }}
+                    >
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 36,
+                          color: isSelected ? 'secondary.main' : 'text.secondary',
+                          '& svg': { fontSize: '1.3rem' }
+                        }}
+                      >
+                        {item.icon}
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={item.title}
+                        primaryTypographyProps={{ variant: 'body2', fontWeight: isSelected ? 600 : 500 }}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </Box>
+        ))}
+      </Box>
+
+      <Stack sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2,
+            bgcolor: 'action.hover',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5
+          }}
+        >
+          <Avatar sx={{ width: 40, height: 40, bgcolor: 'secondary.light', color: 'secondary.dark' }}>
+            {role?.charAt(0).toUpperCase() || 'M'}
+          </Avatar>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography variant="subtitle2" noWrap fontWeight={700}>
+              Trưởng nhóm
+            </Typography>
+            <Chip
+              label="Manager CLB"
+              size="small"
+              color="secondary"
+              variant="outlined"
+              sx={{ height: 20, fontSize: '0.65rem', mt: 0.25 }}
+            />
+          </Box>
+          <IconButton size="small" onClick={() => adminLogout()}>
+            <Logout fontSize="small" />
+          </IconButton>
+        </Paper>
+      </Stack>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', lg: 'none' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' }
+        }}
+      >
+        {drawer}
+      </Drawer>
+
+      <Drawer
+        variant="permanent"
+        sx={{
+          display: { xs: 'none', lg: 'block' },
+          width: DRAWER_WIDTH,
+          flexShrink: 0,
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none', bgcolor: 'transparent' }
+        }}
+        open
+      >
+        <Paper
+          elevation={0}
+          sx={{
+            height: 'calc(100vh - 32px)',
+            m: 2,
+            borderRadius: 4,
+            overflow: 'hidden',
+            boxShadow: 'none',
+            border: 'none'
+          }}
+        >
+          {drawer}
+        </Paper>
+      </Drawer>
+
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { lg: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
+        <AppBar
+          position="sticky"
+          elevation={0}
+          color="inherit"
+          sx={{ backgroundColor: 'transparent', boxShadow: 'none', pt: 2, pb: 1, px: 2 }}
+        >
+          <Toolbar
+            sx={{
+              bgcolor: 'background.paper',
+              borderRadius: 4,
+              border: '1px solid',
+              borderColor: 'divider',
+              justifyContent: 'space-between',
+              minHeight: { xs: 56, sm: 64 }
+            }}
+          >
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <IconButton
+                color="inherit"
+                edge="start"
+                onClick={() => setMobileOpen(true)}
+                sx={(theme) => ({
+                  lg: 'none',
+                  color: 'secondary.main',
+                  bgcolor: alpha(theme.palette.secondary.main, 0.12),
+                  borderRadius: 2
+                })}
+              >
+                <MenuIcon />
+              </IconButton>
+              <Box
+                sx={{
+                  display: { xs: 'none', sm: 'flex' },
+                  alignItems: 'center',
+                  px: 2,
+                  py: 0.75,
+                  borderRadius: 3,
+                  bgcolor: 'action.hover',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  width: 280
+                }}
+              >
+                <Search sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />
+                <InputBase placeholder="Tìm trong CLB..." sx={{ fontSize: '0.9rem', width: '100%' }} />
+              </Box>
+            </Stack>
+
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <DarkModeToggle />
+              <IconButton
+                sx={(theme) => ({
+                  bgcolor: alpha(theme.palette.warning.main, 0.12),
+                  color: 'warning.main',
+                  borderRadius: 2
+                })}
+              >
+                <Notifications fontSize="small" />
+              </IconButton>
+              <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.5 }}>
+                <Avatar sx={{ width: 36, height: 36, bgcolor: 'secondary.main' }}>{role?.charAt(0).toUpperCase() || 'M'}</Avatar>
+              </IconButton>
+            </Stack>
+
+            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
+              <MenuItem onClick={() => setAnchorEl(null)}>
+                <ListItemIcon>
+                  <Person fontSize="small" />
+                </ListItemIcon>
+                Hồ sơ
+              </MenuItem>
+              <MenuItem onClick={() => setAnchorEl(null)}>
+                <ListItemIcon>
+                  <Settings fontSize="small" />
+                </ListItemIcon>
+                Cài đặt
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setAnchorEl(null);
+                  adminLogout();
+                  navigate('/auth/login');
+                }}
+                sx={{ color: 'error.main' }}
+              >
+                <ListItemIcon>
+                  <Logout fontSize="small" color="error" />
+                </ListItemIcon>
+                Đăng xuất
+              </MenuItem>
+            </Menu>
+          </Toolbar>
+        </AppBar>
+
+        <Container maxWidth="xl" sx={{ flex: 1, py: 3, px: { xs: 2, sm: 3 } }}>
+          <Outlet />
+        </Container>
+      </Box>
+    </Box>
+  );
+}

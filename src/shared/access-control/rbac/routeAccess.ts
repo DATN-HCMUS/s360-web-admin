@@ -1,7 +1,8 @@
 const ROLE_ROUTE_MAP: Record<string, string> = {
   HR: '/hr/dashboard',
   MANAGER: '/manager',
-  ADMIN: '/admin',
+  MANAGER_CLUBS: '/club-manager/clubs',
+  ADMIN: '/admin/dashboard',
   MOD: '/mod'
 };
 

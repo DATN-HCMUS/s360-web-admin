@@ -1,0 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
+import { adminClubApi } from '../api/adminClubApi';
+import { adminClubKeys } from '../model/queryKeys';
+import type { MemberRequestFilters } from '../model/types';
+
+export const useMemberRequests = (clubId: string, filters?: MemberRequestFilters) => {
+  return useQuery({
+    queryKey: adminClubKeys.requests(clubId, filters),
+    queryFn: () => adminClubApi.listMemberRequests(clubId, filters),
+    enabled: !!clubId
+  });
+};
+
+export const useMemberRequest = (requestId: string) => {
+  return useQuery({
+    queryKey: adminClubKeys.requestDetail(requestId),
+    queryFn: () => adminClubApi.getMemberRequest(requestId),
+    enabled: !!requestId
+  });
+};

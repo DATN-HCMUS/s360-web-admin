@@ -47,12 +47,25 @@ type DevAccount = {
   };
 };
 
-const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'warning' | 'default'> = {
+const ROLE_COLOR: Record<string, 'error' | 'primary' | 'secondary' | 'warning' | 'info' | 'default'> = {
   admin: 'error',
   manager: 'primary',
+  manager_clubs: 'info',
   hr: 'warning',
   mod: 'secondary'
 };
+
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Root Admin',
+  manager_clubs: 'Trưởng nhóm CLB',
+  hr: 'HR',
+  mod: 'Moderator',
+  manager: 'Manager',
+  user: 'User'
+};
+
+/** Dev panel: one account per role we need to preview (no API). */
+const PREFERRED_DEV_EMAILS = ['club@example.com', 'admin@example.com', 'hr@example.com', 'mod@example.com', 'manager@example.com'];
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -92,6 +105,22 @@ export default function LoginPage() {
     setValue('password', password);
   };
 
+  const devSignIn = (email: string, password: string) => {
+    quickFill(email, password);
+    adminLogin(
+      { email, password },
+      {
+        onError: (error) => {
+          const parsed = parseApiError(error, t('auth.notify.loginError'));
+          const emailError = getFieldErrorMessage(parsed.fieldErrors, 'email', 'username');
+          const passwordError = getFieldErrorMessage(parsed.fieldErrors, 'password');
+          if (emailError) setError('email', { type: 'server', message: emailError });
+          if (passwordError) setError('password', { type: 'server', message: passwordError });
+        }
+      }
+    );
+  };
+
   useEffect(() => {
     if (!IS_DEV) return;
 
@@ -100,10 +129,9 @@ export default function LoginPage() {
     import('../mockUsers')
       .then((mod) => {
         if (!mounted) return;
-        const filtered = (mod.MOCK_USERS as DevAccount[])
-          .filter((u) => ['admin', 'hr', 'manager', 'mod', 'user'].includes(u.user.role))
-          .slice(0, 5);
-        setDevAccounts(filtered);
+        const list = mod.MOCK_USERS as DevAccount[];
+        const curated = PREFERRED_DEV_EMAILS.map((email) => list.find((u) => u.email === email)).filter((u): u is DevAccount => Boolean(u));
+        setDevAccounts(curated.length > 0 ? curated : list.slice(0, 5));
       })
       .catch(() => {
         if (mounted) setDevAccounts([]);
@@ -196,6 +224,14 @@ export default function LoginPage() {
                   {loginErrorMessage}
                 </Alert>
               </Collapse>
+
+              {IS_DEV && (
+                <Alert severity="info" sx={{ mb: 2, borderRadius: 2, fontSize: '0.8rem' }}>
+                  <strong>Chế độ dev:</strong> Mọi email/mật khẩu đều đăng nhập được. Mặc định vào <strong>Trưởng nhóm CLB</strong>. Thêm từ
+                  khóa trong email để đổi role: <code>admin</code>, <code>hr</code>, <code>mod</code>, <code>club</code> / <code>clb</code>.
+                </Alert>
+              )}
+
               <Stack spacing={2.5}>
                 <TextField
                   {...register('email')}
@@ -303,13 +339,16 @@ export default function LoginPage() {
                 <Collapse in={showDevPanel}>
                   <Alert severity="warning" sx={{ mt: 1.5, py: 0.5, fontSize: 11 }}>
                     {t('auth.devWarning')}
+                    <Typography component="span" display="block" sx={{ mt: 0.5, fontSize: 10 }}>
+                      Chọn <strong>Trưởng nhóm CLB</strong> để vào UI quản lý CLB (mock, không cần API).
+                    </Typography>
                   </Alert>
                   <Stack spacing={1} sx={{ mt: 1.5 }}>
                     {devAccounts.map((u) => (
                       <Paper
                         key={u.user.id}
                         elevation={0}
-                        onClick={() => quickFill(u.email, u.password)}
+                        onClick={() => devSignIn(u.email, u.password)}
                         sx={(theme) => ({
                           p: 1.25,
                           border: '1px solid',
@@ -334,10 +373,10 @@ export default function LoginPage() {
                             </Typography>
                           </Box>
                           <Chip
-                            label={u.user.role.toUpperCase()}
+                            label={ROLE_LABEL[u.user.role] ?? u.user.role}
                             size="small"
                             color={ROLE_COLOR[u.user.role] ?? 'default'}
-                            sx={{ fontWeight: 700, fontSize: 10 }}
+                            sx={{ fontWeight: 700, fontSize: 10, maxWidth: 120 }}
                           />
                         </Stack>
                       </Paper>

@@ -7,6 +7,7 @@ import ErrorBoundary from './ErrorBoundary';
 
 // Role-specific Layouts
 import AdminLayout from 'layout/AdminLayout';
+import ClubManagerLayout from 'layout/ClubManagerLayout';
 import HRLayout from 'layout/HRLayout';
 import ManagerLayout from 'layout/ManagerLayout';
 import ModLayout from 'layout/ModLayout';
@@ -17,6 +18,26 @@ const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-dem
 const AdminCompanyReview = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyReviewPage')));
 const AdminCompanyProvision = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyProvisionPage')));
 const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-data/pages/AdminJobIndustriesPage')));
+
+// Club Pages
+const ClubManagement = Loadable(lazy(() => import('features/admin/clubs/pages/ClubManagementPage')));
+
+// System Admin Pages
+const AllClubs = Loadable(lazy(() => import('features/admin/system/pages/AllClubsPage')));
+const ClubApprovals = Loadable(lazy(() => import('features/admin/system/pages/ClubApprovalsPage')));
+
+// Post Pages
+const PostsReview = Loadable(lazy(() => import('features/admin/posts/pages/PostsReviewPage')));
+const PostDetail = Loadable(lazy(() => import('features/admin/posts/pages/PostDetailPage')));
+
+// Event Pages
+const Events = Loadable(lazy(() => import('features/admin/events/pages/EventsPage')));
+const EventForm = Loadable(lazy(() => import('features/admin/events/pages/EventFormPage')));
+
+// Competition Pages
+const Competitions = Loadable(lazy(() => import('features/admin/competitions/pages/CompetitionsPage')));
+const CompetitionForm = Loadable(lazy(() => import('features/admin/competitions/pages/CompetitionFormPage')));
+const CompetitionTeams = Loadable(lazy(() => import('features/admin/competitions/pages/CompetitionTeamsPage')));
 
 // HR Pages
 const HRDashboard = Loadable(lazy(() => import('features/hr/dashboard/pages/HrDashboardPage')));
@@ -95,6 +116,85 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'moderation/appeals',
           element: <ModAppealsQueue />
+        },
+
+        // -------- System admin routes (root admin only) --------
+        {
+          path: 'system/clubs',
+          element: <AllClubs />
+        },
+        {
+          path: 'system/club-approvals',
+          element: <ClubApprovals />
+        },
+        {
+          path: 'system/organizations',
+          element: <ClubApprovals />
+        },
+
+        {
+          path: '*',
+          element: <ComingSoon />
+        }
+      ]
+    },
+
+    // ==================== CLUB MANAGER ROUTES (manager_clubs) ====================
+    {
+      path: '/club-manager',
+      element: (
+        <RoleGuard allowedRoles={['manager_clubs']}>
+          <ClubManagerLayout />
+        </RoleGuard>
+      ),
+      children: [
+        {
+          index: true,
+          element: <Navigate to="/club-manager/clubs" replace />
+        },
+        {
+          path: 'clubs',
+          element: <ClubManagement />
+        },
+        {
+          path: 'clubs/dashboard',
+          element: <ClubManagement />
+        },
+        {
+          path: 'posts',
+          element: <PostsReview />
+        },
+        {
+          path: 'posts/:postId',
+          element: <PostDetail />
+        },
+        {
+          path: 'events',
+          element: <Events />
+        },
+        {
+          path: 'events/create',
+          element: <EventForm />
+        },
+        {
+          path: 'events/:eventId/edit',
+          element: <EventForm />
+        },
+        {
+          path: 'competitions',
+          element: <Competitions />
+        },
+        {
+          path: 'competitions/create',
+          element: <CompetitionForm />
+        },
+        {
+          path: 'competitions/:competitionId/edit',
+          element: <CompetitionForm />
+        },
+        {
+          path: 'competitions/:competitionId/teams',
+          element: <CompetitionTeams />
         },
         {
           path: '*',
