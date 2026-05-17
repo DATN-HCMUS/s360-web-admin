@@ -2905,6 +2905,7 @@ __metadata:
     material-ui-popup-state: "npm:5.3.6"
     prettier: "npm:3.7.3"
     prettier-eslint-cli: "npm:8.0.1"
+    prop-types: "npm:15.8.1"
     react: "npm:19.2.0"
     react-apexcharts: "npm:1.9.0"
     react-device-detect: "npm:2.2.3"
@@ -6157,7 +6158,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prop-types@npm:^15.6.2, prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
+"prop-types@npm:15.8.1, prop-types@npm:^15.6.2, prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
   version: 15.8.1
   resolution: "prop-types@npm:15.8.1"
   dependencies:
