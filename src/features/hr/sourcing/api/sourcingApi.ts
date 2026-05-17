@@ -19,7 +19,8 @@ const mapCandidate = (raw: ApiCandidateResponse): SourcingCandidate => ({
   matchReasonSummary: (raw.match_reason_summary ?? raw.matchReasonSummary ?? null) as string | null,
   matchedSkills: Array.isArray(raw.matched_skills ?? raw.matchedSkills) ? (raw.matched_skills ?? raw.matchedSkills) : [],
   skills: Array.isArray(raw.skills) ? raw.skills : [],
-  contextWarning: (raw.context_warning ?? raw.contextWarning ?? null) as string | null
+  contextWarning: (raw.context_warning ?? raw.contextWarning ?? null) as string | null,
+  resumeUrl: (raw.resume_url ?? raw.resumeUrl ?? null) as string | null
 });
 
 export const sourcingApi = {
