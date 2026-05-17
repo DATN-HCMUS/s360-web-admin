@@ -18,6 +18,7 @@ import {
 import { Search as SearchIcon, Tune as TuneIcon, HelpOutline as HelpIcon } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useJobOptions } from '../hooks/useJobOptions';
+import { SourcingSearchParams } from '../model/types';
 
 interface SourcingSearchFormProps {
   onSearch: (params: SourcingSearchParams) => void;
