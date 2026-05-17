@@ -1560,6 +1560,14 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-x64-gnu@npm:^4.60.2":
+  version: 4.60.2
+  resolution: "@rollup/rollup-linux-x64-gnu@npm:4.60.2"
+  checksum: 10c0/c6b020a2d5a0f7b140c4fd080ac67aae898017958ec73e7774b8f9372d23bbf340defa8b1241cec8a4acfb177757ae81e3ff0d26267ea9edb1f2d000bf7d8040
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-x64-musl@npm:4.60.1":
   version: 4.60.1
   resolution: "@rollup/rollup-linux-x64-musl@npm:4.60.1"
@@ -2862,6 +2870,7 @@ __metadata:
     "@mui/icons-material": "npm:7.3.5"
     "@mui/material": "npm:7.3.5"
     "@reduxjs/toolkit": "npm:^2.11.2"
+    "@rollup/rollup-linux-x64-gnu": "npm:^4.60.2"
     "@tabler/icons-react": "npm:3.35.0"
     "@tanstack/react-query": "npm:^5.90.16"
     "@tanstack/react-query-devtools": "npm:^5.91.2"

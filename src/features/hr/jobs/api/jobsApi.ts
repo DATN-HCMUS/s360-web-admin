@@ -79,6 +79,7 @@ const mapJobLocation = (raw: AnyRecord | null | undefined): HrJobListItem['locat
 const mapJobSalary = (raw: AnyRecord | null | undefined): HrJobListItem['salary'] => ({
   min: raw?.min ?? raw?.salary_min ?? 0,
   max: raw?.max ?? raw?.salary_max ?? 0,
+  type: (raw?.type ?? raw?.salary_type ?? 'negotiable') as HrJobListItem['salary']['type'],
   currency: {
     id: asString(raw?.currency?.id ?? raw?.currency_id),
     code: asString(raw?.currency?.code ?? raw?.currency_code),
