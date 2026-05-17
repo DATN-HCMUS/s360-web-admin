@@ -93,9 +93,10 @@ export interface JobLocationDetail {
 }
 
 export interface JobSalaryDetail {
-  min: number;
-  max: number;
-  currency: { id: string; code: string; symbol: string };
+  min: number | null;
+  max: number | null;
+  type: 'negotiable' | 'range' | 'fixed';
+  currency: { id: string; code: string; symbol: string } | null;
 }
 
 export interface JobSkill {

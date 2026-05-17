@@ -1,125 +1,203 @@
-import { useState } from 'react';
+import React from 'react';
 import {
   Box,
+  Button,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Stack,
   Typography,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  TextField,
-  InputAdornment,
-  Button,
   CircularProgress,
-  Alert
+  useTheme,
+  alpha
 } from '@mui/material';
-import { Search as SearchIcon } from '@mui/icons-material';
-import { alpha } from '@mui/material/styles';
-import type { SourcingSearchType, SourcingSearchResult } from '../model/types';
-import { useSourcingSearch } from '../hooks/useSourcing';
+import { 
+  Search as SearchIcon, 
+  WorkOutline as WorkIcon, 
+  AutoAwesome as AiIcon 
+} from '@mui/icons-material';
+import { useForm, Controller } from 'react-hook-form';
 import { useJobOptions } from '../hooks/useJobOptions';
+import type { SourcingSearchParams, SourcingSearchType } from '../model/types';
 
 interface SourcingSearchFormProps {
-  onResult: (result: SourcingSearchResult) => void;
+  onSearch: (params: SourcingSearchParams) => void;
+  isLoading: boolean;
 }
 
-export const SourcingSearchForm = ({ onResult }: SourcingSearchFormProps) => {
-  const [searchType, setSearchType] = useState<SourcingSearchType>('JOB_BASED');
-  const [jobId, setJobId] = useState('');
-  const [freeQuery, setFreeQuery] = useState('');
+export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch, isLoading }) => {
+  const theme = useTheme();
+  const { jobs, isLoading: isLoadingJobs } = useJobOptions();
 
-  const { mutate: search, isPending, error, reset } = useSourcingSearch();
-  const { jobs, isLoading: loadingJobs } = useJobOptions();
+  const { control, handleSubmit, watch, setValue } = useForm<SourcingSearchParams>({
+    defaultValues: {
+      searchType: 'JOB_BASED',
+      jobId: '',
+      freeQuery: ''
+    }
+  });
 
-  const canSubmit = searchType === 'JOB_BASED' ? Boolean(jobId) : Boolean(freeQuery.trim());
+  const searchType = watch('searchType');
 
-  const handleSearchTypeChange = (type: SourcingSearchType) => {
-    setSearchType(type);
-    reset(); // clear previous error
+  const onSubmit = (data: SourcingSearchParams) => {
+    onSearch(data);
   };
 
-  const handleSubmit = () => {
-    search({ searchType, jobId: jobId || undefined, freeQuery: freeQuery.trim() || undefined }, { onSuccess: onResult });
+  const handleTypeChange = (_event: React.MouseEvent<HTMLElement>, newType: SourcingSearchType | null) => {
+    if (newType !== null) {
+      setValue('searchType', newType);
+    }
   };
 
   return (
-    <Box
-      sx={{
-        p: 2.5,
-        borderRadius: 2.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: (theme) => alpha(theme.palette.background.paper, 1)
-      }}
-    >
-      <Typography variant="subtitle2" fontWeight={700} mb={1.5}>
-        Tìm kiếm ứng viên
-      </Typography>
-
-      <RadioGroup row value={searchType} onChange={(e) => handleSearchTypeChange(e.target.value as SourcingSearchType)} sx={{ mb: 2 }}>
-        <FormControlLabel
-          value="JOB_BASED"
-          control={<Radio size="small" />}
-          label={<Typography variant="body2">Theo vị trí tuyển dụng</Typography>}
-        />
-        <FormControlLabel
-          value="FREE_QUERY"
-          control={<Radio size="small" />}
-          label={<Typography variant="body2">Từ khóa tự do</Typography>}
-        />
-      </RadioGroup>
-
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="flex-start">
-        {searchType === 'JOB_BASED' ? (
-          <TextField
-            select
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%' }}>
+      <Stack spacing={3.5}>
+        <Box>
+          <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <AiIcon sx={{ fontSize: 18, color: theme.palette.primary.main }} />
+            Phương thức tìm kiếm
+          </Typography>
+          <ToggleButtonGroup
+            value={searchType}
+            exclusive
+            onChange={handleTypeChange}
+            aria-label="search type"
             size="small"
-            value={jobId}
-            onChange={(e) => setJobId(e.target.value)}
-            disabled={loadingJobs}
-            SelectProps={{ native: true }}
-            sx={{ flex: 1, minWidth: 260 }}
-          >
-            <option value="">-- Chọn vị trí tuyển dụng --</option>
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.title}
-              </option>
-            ))}
-          </TextField>
-        ) : (
-          <TextField
-            size="small"
-            placeholder="VD: React developer 3 năm kinh nghiệm..."
-            value={freeQuery}
-            onChange={(e) => setFreeQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && canSubmit && handleSubmit()}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
-                </InputAdornment>
-              )
+            color="primary"
+            fullWidth
+            sx={{
+              bgcolor: alpha(theme.palette.primary.main, 0.04),
+              p: 0.5,
+              borderRadius: 2.5,
+              border: '1px solid',
+              borderColor: alpha(theme.palette.primary.main, 0.1),
+              '& .MuiToggleButton-root': {
+                border: 'none',
+                borderRadius: 2,
+                py: 1,
+                fontWeight: 600,
+                textTransform: 'none',
+                '&.Mui-selected': {
+                  bgcolor: 'white',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                  color: theme.palette.primary.main,
+                  '&:hover': {
+                    bgcolor: 'white',
+                  }
+                }
+              }
             }}
-            sx={{ flex: 1 }}
-          />
-        )}
+          >
+            <ToggleButton value="JOB_BASED">
+              Theo tin tuyển dụng
+            </ToggleButton>
+            <ToggleButton value="FREE_QUERY">
+              Tìm kiếm tự do
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
+
+        <Box>
+          {searchType === 'JOB_BASED' ? (
+            <FormControl fullWidth>
+              <InputLabel id="job-select-label" sx={{ fontWeight: 500 }}>Chọn tin tuyển dụng</InputLabel>
+              <Controller
+                name="jobId"
+                control={control}
+                rules={{ required: searchType === 'JOB_BASED' }}
+                render={({ field }) => (
+                  <Select 
+                    {...field} 
+                    labelId="job-select-label" 
+                    label="Chọn tin tuyển dụng" 
+                    disabled={isLoadingJobs}
+                    sx={{ 
+                      borderRadius: 2.5,
+                      '& .MuiSelect-select': { display: 'flex', alignItems: 'center', gap: 1 }
+                    }}
+                    renderValue={(value) => {
+                      const job = jobs.find(j => j.id === value);
+                      return (
+                        <>
+                          <WorkIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                          {job ? job.title : value}
+                        </>
+                      );
+                    }}
+                  >
+                    {isLoadingJobs ? (
+                      <MenuItem disabled>
+                        <CircularProgress size={20} sx={{ mr: 1 }} /> Đang tải...
+                      </MenuItem>
+                    ) : jobs.length > 0 ? (
+                      jobs.map((job) => (
+                        <MenuItem key={job.id} value={job.id} sx={{ py: 1.5, borderRadius: 1.5, mx: 1, mb: 0.5 }}>
+                          <WorkIcon sx={{ fontSize: 18, mr: 1.5, color: 'text.disabled' }} />
+                          <Typography variant="body2" fontWeight={500}>{job.title}</Typography>
+                        </MenuItem>
+                      ))
+                    ) : (
+                      <MenuItem disabled>Không có tin tuyển dụng nào</MenuItem>
+                    )}
+                  </Select>
+                )}
+              />
+            </FormControl>
+          ) : (
+            <Controller
+              name="freeQuery"
+              control={control}
+              rules={{ required: searchType === 'FREE_QUERY' }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  fullWidth
+                  label="Yêu cầu ứng viên"
+                  placeholder="VD: Senior Frontend Developer thạo React, có kinh nghiệm FinTech..."
+                  multiline
+                  rows={4}
+                  variant="outlined"
+                  sx={{ 
+                    '& .MuiOutlinedInput-root': { borderRadius: 2.5 }
+                  }}
+                />
+              )}
+            />
+          )}
+        </Box>
 
         <Button
+          type="submit"
           variant="contained"
-          onClick={handleSubmit}
-          disabled={!canSubmit || isPending}
-          startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : <SearchIcon />}
-          sx={{ height: 40, px: 2.5, flexShrink: 0 }}
+          size="large"
+          startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : <SearchIcon />}
+          disabled={isLoading}
+          fullWidth
+          sx={{ 
+            height: 52, 
+            borderRadius: 3,
+            fontSize: '1rem',
+            fontWeight: 700,
+            textTransform: 'none',
+            boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.25)}`,
+            '&:hover': {
+              boxShadow: `0 12px 20px ${alpha(theme.palette.primary.main, 0.35)}`,
+              transform: 'translateY(-2px)'
+            },
+            transition: 'all 0.2s ease-in-out'
+          }}
         >
-          {isPending ? 'Đang tìm...' : 'Tìm kiếm'}
+          {isLoading ? 'Đang phân tích...' : 'Bắt đầu tìm kiếm AI'}
         </Button>
-      </Stack>
 
-      {error && (
-        <Alert severity="error" sx={{ mt: 1.5, borderRadius: 1.5 }}>
-          Tìm kiếm thất bại. Vui lòng thử lại.
-        </Alert>
-      )}
+        <Typography variant="caption" color="text.disabled" sx={{ textAlign: 'center', display: 'block', px: 2 }}>
+          Hệ thống AI sẽ tự động phân tích kỹ năng và kinh nghiệm để đề xuất ứng viên phù hợp nhất.
+        </Typography>
+      </Stack>
     </Box>
   );
 };

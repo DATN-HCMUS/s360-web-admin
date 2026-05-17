@@ -43,7 +43,8 @@ import {
   Assignment,
   Folder,
   Business,
-  WorkOutline
+  WorkOutline,
+  Hub
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
@@ -78,6 +79,7 @@ export default function AdminLayout() {
         { title: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
         { title: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
         { title: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
+        { title: 'Skills', icon: <Hub />, path: '/admin/skills' },
         { title: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
         { title: 'Products', icon: <LocalOffer />, path: '/admin/products' },
         { title: 'Orders', icon: <ShoppingCart />, path: '/admin/orders' }

@@ -13,6 +13,10 @@ import TotalIncomeDarkCard from 'components/cards/TotalIncomeDarkCard';
 import TotalIncomeLightCard from 'components/cards/TotalIncomeLightCard';
 import TotalGrowthBarChart from 'components/charts/TotalGrowthBarChart';
 import { gridSpacing } from 'shared/constants';
+import CareerOverviewCard from 'features/admin/career/components/CareerOverviewCard';
+import CareerTrendsChart from 'features/admin/career/components/CareerTrendsChart';
+import CareerTopChart from 'features/admin/career/components/CareerTopChart';
+import CareerDistributionChart from 'features/admin/career/components/CareerDistributionChart';
 
 // assets
 import StorefrontTwoToneIcon from '@mui/icons-material/StorefrontTwoTone';
@@ -31,6 +35,25 @@ const AdminDashboardPage = () => {
         <Typography variant="h3" gutterBottom sx={{ color: theme.palette.secondary.main }}>
           Admin Overview
         </Typography>
+      </Grid>
+      <Grid size={12}>
+        <Typography variant="h4" sx={{ mt: 2, mb: 1 }}>
+          Career Domain Metrics
+        </Typography>
+        <Grid container spacing={gridSpacing}>
+          <Grid item xs={12}>
+            <CareerOverviewCard />
+          </Grid>
+          <Grid item xs={12} md={8}>
+            <CareerTrendsChart />
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <CareerTopChart />
+          </Grid>
+          <Grid item xs={12}>
+            <CareerDistributionChart />
+          </Grid>
+        </Grid>
       </Grid>
       <Grid size={12}>
         <Grid container spacing={gridSpacing}>

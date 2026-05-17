@@ -274,7 +274,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
     });
   }, [data?.data?.candidates, appliedFrom, appliedTo, sortOrder]);
 
-  const total = candidates.length;
+  const total = Number((data?.meta as { total?: number } | undefined)?.total ?? candidates.length);
 
   const handleViewProfile = (candidate: CandidateItem) => {
     setSelectedCandidateForProfile(candidate);

@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -37,6 +37,18 @@ const Jobs = () => {
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 400);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery]);
+
   const [statusFilter, setStatusFilter] = useState<HrJobStatus | 'all'>('all');
   const [selectedStatusTab, setSelectedStatusTab] = useState<HrJobStatus | 'all'>('all');
 
@@ -58,7 +70,7 @@ const Jobs = () => {
   const filterParams: HrJobFilterParams = {
     page: 1,
     limit: 20,
-    search: searchQuery || undefined,
+    search: debouncedSearch || undefined,
     status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined
   };
 

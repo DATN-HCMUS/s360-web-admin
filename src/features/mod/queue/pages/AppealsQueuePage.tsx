@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import MainCard from 'components/cards/MainCard';
 import {
   Alert,
@@ -14,7 +14,7 @@ import {
   MenuItem,
   Stack,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
@@ -22,12 +22,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useModerationAppealsQuery } from '../hooks/useModerationAppealsQuery';
 import { useReviewModerationAppealMutation } from '../hooks/useModerationMutations';
-import type {
-  ModerationAppeal,
-  ModerationAppealStatus,
-  ModerationAppealStatusFilter,
-  ReviewModerationAppealInput,
-} from '../model/types';
+import type { ModerationAppeal, ModerationAppealStatus, ModerationAppealStatusFilter, ReviewModerationAppealInput } from '../model/types';
 
 type AppealDecision = ReviewModerationAppealInput['decision'];
 
@@ -44,19 +39,15 @@ const statusLabel = (status: ModerationAppealStatus): string => {
   return 'Đã từ chối';
 };
 
-const statusColor = (
-  status: ModerationAppealStatus,
-): 'default' | 'success' | 'warning' | 'error' => {
+const statusColor = (status: ModerationAppealStatus): 'default' | 'success' | 'warning' | 'error' => {
   if (status === 'approved') return 'success';
   if (status === 'rejected') return 'error';
   return 'warning';
 };
 
-const decisionTitle = (decision: AppealDecision): string =>
-  decision === 'approve' ? 'Duyệt kháng nghị' : 'Từ chối kháng nghị';
+const decisionTitle = (decision: AppealDecision): string => (decision === 'approve' ? 'Duyệt kháng nghị' : 'Từ chối kháng nghị');
 
-const decisionButtonLabel = (decision: AppealDecision): string =>
-  decision === 'approve' ? 'Duyệt' : 'Từ chối';
+const decisionButtonLabel = (decision: AppealDecision): string => (decision === 'approve' ? 'Duyệt' : 'Từ chối');
 
 const formatDateTime = (value?: string | null): string => {
   if (!value) return 'N/A';
@@ -71,29 +62,35 @@ const formatDateTime = (value?: string | null): string => {
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit'
   });
 };
 
 export default function AppealsQueuePage() {
   const [statusFilter, setStatusFilter] = useState<ModerationAppealStatusFilter>('pending');
   const [keyword, setKeyword] = useState('');
+  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedKeyword(keyword);
+    }, 400);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [keyword]);
+
   const [selectedAppeal, setSelectedAppeal] = useState<ModerationAppeal | null>(null);
   const [decision, setDecision] = useState<AppealDecision>('approve');
   const [reviewNote, setReviewNote] = useState('');
 
-  const appealsQuery = useModerationAppealsQuery(statusFilter, keyword);
+  const appealsQuery = useModerationAppealsQuery(statusFilter, debouncedKeyword);
   const reviewAppealMutation = useReviewModerationAppealMutation();
 
-  const appeals = useMemo(
-    () => appealsQuery.data?.appeals ?? [],
-    [appealsQuery.data?.appeals],
-  );
+  const appeals = useMemo(() => appealsQuery.data?.appeals ?? [], [appealsQuery.data?.appeals]);
 
-  const openReviewDialog = (
-    appeal: ModerationAppeal,
-    nextDecision: AppealDecision,
-  ) => {
+  const openReviewDialog = (appeal: ModerationAppeal, nextDecision: AppealDecision) => {
     setSelectedAppeal(appeal);
     setDecision(nextDecision);
     setReviewNote('');
@@ -117,22 +114,18 @@ export default function AppealsQueuePage() {
       {
         appealId: selectedAppeal.id,
         decision,
-        note: trimmedNote || undefined,
+        note: trimmedNote || undefined
       },
       {
         onSuccess: () => {
-          notifySuccess(
-            decision === 'approve'
-              ? 'Đã duyệt kháng nghị thành công.'
-              : 'Đã từ chối kháng nghị thành công.',
-          );
+          notifySuccess(decision === 'approve' ? 'Đã duyệt kháng nghị thành công.' : 'Đã từ chối kháng nghị thành công.');
           setSelectedAppeal(null);
         },
         onError: (error: unknown) => {
           const parsed = parseApiError(error, 'Không thể xử lý kháng nghị lúc này.');
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 
@@ -143,9 +136,7 @@ export default function AppealsQueuePage() {
           select
           label="Trạng thái"
           value={statusFilter}
-          onChange={(event) =>
-            setStatusFilter(event.target.value as ModerationAppealStatusFilter)
-          }
+          onChange={(event) => setStatusFilter(event.target.value as ModerationAppealStatusFilter)}
           sx={{ minWidth: 220 }}
         >
           {(['pending', 'approved', 'rejected', 'all'] as const).map((status) => (
@@ -189,21 +180,12 @@ export default function AppealsQueuePage() {
             <Card key={appeal.id} variant="outlined">
               <CardContent>
                 <Stack spacing={1.5}>
-                  <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
-                    spacing={1.5}
-                    justifyContent="space-between"
-                    alignItems={{ sm: 'center' }}
-                  >
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="space-between" alignItems={{ sm: 'center' }}>
                     <Stack direction="row" spacing={1.2} alignItems="center" flexWrap="wrap" useFlexGap>
                       <Typography variant="subtitle1" fontWeight={700}>
                         {appeal.jobTitle || 'Untitled job'}
                       </Typography>
-                      <Chip
-                        size="small"
-                        color={statusColor(appeal.status)}
-                        label={statusLabel(appeal.status)}
-                      />
+                      <Chip size="small" color={statusColor(appeal.status)} label={statusLabel(appeal.status)} />
                     </Stack>
                     <Typography variant="caption" color="text.secondary">
                       Tạo lúc: {formatDateTime(appeal.createdAt)}
@@ -214,9 +196,7 @@ export default function AppealsQueuePage() {
                     Công ty: {appeal.companyName || 'N/A'}
                   </Typography>
 
-                  <Typography variant="body2">
-                    Lý do kháng nghị: {appeal.reason}
-                  </Typography>
+                  <Typography variant="body2">Lý do kháng nghị: {appeal.reason}</Typography>
 
                   {appeal.reviewNote && (
                     <Typography variant="body2" color="text.secondary">
@@ -281,14 +261,8 @@ export default function AppealsQueuePage() {
           <Button onClick={closeReviewDialog} disabled={reviewAppealMutation.isPending}>
             Hủy
           </Button>
-          <Button
-            variant="contained"
-            onClick={submitReview}
-            disabled={reviewAppealMutation.isPending}
-          >
-            {reviewAppealMutation.isPending
-              ? 'Đang lưu...'
-              : decisionButtonLabel(decision)}
+          <Button variant="contained" onClick={submitReview} disabled={reviewAppealMutation.isPending}>
+            {reviewAppealMutation.isPending ? 'Đang lưu...' : decisionButtonLabel(decision)}
           </Button>
         </DialogActions>
       </Dialog>

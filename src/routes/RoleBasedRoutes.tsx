@@ -17,6 +17,7 @@ const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-dem
 const AdminCompanyReview = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyReviewPage')));
 const AdminCompanyProvision = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyProvisionPage')));
 const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-data/pages/AdminJobIndustriesPage')));
+const SkillsAdmin = Loadable(lazy(() => import('features/admin/skills/pages/SkillsAdminPage')));
 
 // HR Pages
 const HRDashboard = Loadable(lazy(() => import('features/hr/dashboard/pages/HrDashboardPage')));
@@ -87,6 +88,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'master-data/job-industries',
           element: <AdminJobIndustries />
+        },
+        {
+          path: 'skills',
+          element: <SkillsAdmin />
         },
         {
           path: 'moderation/jobs',
