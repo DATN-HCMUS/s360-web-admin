@@ -318,8 +318,11 @@ export const useMatchExplanationStream = (jobId: string, userId: string) => {
     }
   }, [jobId, userId, stop, tw, finalize]);
 
-  // Cancel on unmount
-  useEffect(() => () => stop(), [stop]);
+  // Cancel on unmount only — `stop` identity changes every render (tw rebuilds),
+  // so depending on it directly aborts the in-flight stream on each chunk.
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => () => stopRef.current(), []);
 
   return { text: tw.text, metadata, loading, done, error, start, stop };
 };
@@ -424,7 +427,11 @@ export const useMatchChatStream = (jobId: string, userId: string) => {
     [jobId, userId, stop, tw]
   );
 
-  useEffect(() => () => stop(), [stop]);
+  // Same ref pattern as useMatchExplanationStream — tw rebuilds each render,
+  // so stop's identity churns. Without ref, cleanup aborts every chunk.
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => () => stopRef.current(), []);
 
   return { reply: tw.text, loading, error, send, stop };
 };
