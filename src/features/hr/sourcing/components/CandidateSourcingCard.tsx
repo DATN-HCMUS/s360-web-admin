@@ -216,7 +216,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
               </IconButton>
             </Tooltip>
           )}
-          {jobId && onExplain && (
+          {onExplain && (
             <Tooltip title="Xem lý do phù hợp" arrow>
               <IconButton
                 size="small"

@@ -20,6 +20,7 @@ export default function HRSourcingPage() {
   const [results, setResults] = useState<SourcingCandidate[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [activeJobId, setActiveJobId] = useState<string | undefined>();
+  const [activeQueryText, setActiveQueryText] = useState<string | undefined>();
   const [explainTarget, setExplainTarget] = useState<{ userId: string; name: string | null } | null>(null);
 
   const searchMutation = useSourcingSearch();
@@ -29,7 +30,13 @@ export default function HRSourcingPage() {
       onSuccess: (data) => {
         setResults(data.candidates);
         setHasSearched(true);
-        setActiveJobId(params.searchType === 'JOB_BASED' ? params.jobId : undefined);
+        if (params.searchType === 'JOB_BASED') {
+          setActiveJobId(params.jobId);
+          setActiveQueryText(undefined);
+        } else {
+          setActiveJobId(undefined);
+          setActiveQueryText(params.freeQuery);
+        }
       }
     });
   };
@@ -132,7 +139,7 @@ export default function HRSourcingPage() {
                       <CandidateSourcingCard
                         candidate={candidate}
                         jobId={activeJobId}
-                        onExplain={activeJobId ? (userId, name) => setExplainTarget({ userId, name }) : undefined}
+                        onExplain={activeJobId || activeQueryText ? (userId, name) => setExplainTarget({ userId, name }) : undefined}
                       />
                     </motion.div>
                   </Grid>
@@ -152,12 +159,13 @@ export default function HRSourcingPage() {
         </AnimatePresence>
       </Container>
 
-      {explainTarget && activeJobId && (
+      {explainTarget && (activeJobId || activeQueryText) && (
         <Suspense fallback={null}>
           <ExplanationModal
             open={!!explainTarget}
             onClose={() => setExplainTarget(null)}
             jobId={activeJobId}
+            queryText={activeQueryText}
             userId={explainTarget.userId}
             candidateName={explainTarget.name}
           />

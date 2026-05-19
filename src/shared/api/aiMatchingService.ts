@@ -327,6 +327,131 @@ export const useMatchExplanationStream = (jobId: string, userId: string) => {
   return { text: tw.text, metadata, loading, done, error, start, stop };
 };
 
+/**
+ * Free-query explanation stream — explain why a candidate matches an HR's
+ * arbitrary search text (no job_id). Backend synthesises a pseudo-job from
+ * `queryText` and reuses the same explanation pipeline.
+ *
+ * Mirrors `useMatchExplanationStream` shape so the same ExplanationModal can
+ * consume either via prop selection. Chat is disabled in free-query mode
+ * because the ai-service `/chat/...` endpoint still requires a real job_id.
+ */
+export const useFreeQueryExplanationStream = (queryText: string, userId: string) => {
+  const tw = useTypewriter();
+  const [metadata, setMetadata] = useState<StreamExplanationState['metadata']>(null);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+  const cachedRef = useRef<boolean>(false);
+  const finalPayloadRef = useRef<SseExplanationPayload | null>(null);
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    tw.reset();
+    cachedRef.current = false;
+    finalPayloadRef.current = null;
+  }, [tw]);
+
+  const finalize = useCallback(() => {
+    const payload = finalPayloadRef.current;
+    setLoading(false);
+    setDone(true);
+    if (payload && metadata === null) {
+      setMetadata({
+        match_score: payload.match_score ?? 0,
+        matched_skills: payload.matched_skills ?? [],
+        inferred_skills: payload.inferred_skills ?? [],
+        source: payload.source ?? 'unknown',
+        cached: payload.cached ?? false
+      });
+    }
+  }, [metadata]);
+
+  const start = useCallback(async () => {
+    if (!queryText || !userId) return;
+    stop();
+    setMetadata(null);
+    setLoading(true);
+    setDone(false);
+    setError(null);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const token = store.getState().adminAuth?.accessToken;
+    const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+    const url = `${baseUrl}/admin/hr/sourcing/explain/${userId}/stream`;
+
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Accept: 'text/event-stream'
+        },
+        body: JSON.stringify({ query_text: queryText }),
+        signal: controller.signal
+      });
+      if (!resp.ok || !resp.body) {
+        const errText = await resp.text().catch(() => `HTTP ${resp.status}`);
+        setLoading(false);
+        setDone(true);
+        setError(errText);
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done: chunkDone } = await reader.read();
+        if (chunkDone) break;
+        buffer += decoder.decode(value, { stream: true });
+        const { events, remainder } = parseSseChunk(buffer);
+        buffer = remainder;
+
+        for (const evt of events) {
+          if (!evt.data) continue;
+          let payload: SseExplanationPayload;
+          try {
+            payload = JSON.parse(evt.data);
+          } catch {
+            continue;
+          }
+          if (evt.event === 'metadata') {
+            cachedRef.current = !!payload?.cached;
+            setMetadata(payload as StreamExplanationState['metadata']);
+          } else if (evt.event === 'chunk') {
+            const piece = typeof payload?.text === 'string' ? payload.text : '';
+            tw.push(piece, cachedRef.current);
+          } else if (evt.event === 'done') {
+            finalPayloadRef.current = payload;
+            tw.setDone(finalize);
+          }
+        }
+      }
+      tw.setDone(finalize);
+    } catch (err) {
+      const error = err as StreamError;
+      if (error?.name === 'AbortError') return;
+      setLoading(false);
+      setDone(true);
+      setError(error?.message || 'Stream failed');
+    }
+  }, [queryText, userId, stop, tw, finalize]);
+
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => () => stopRef.current(), []);
+
+  return { text: tw.text, metadata, loading, done, error, start, stop };
+};
+
 // ─── Chat (multi-turn follow-up) ──────────────────────────────────────────────
 
 export interface ChatMessage {
