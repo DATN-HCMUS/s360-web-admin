@@ -20,6 +20,13 @@ export interface OnboardingStatus {
   workflowType?: 'onboarding' | 'profile_update' | null;
   hasEverBeenApproved?: boolean;
   allowedActions?: string[];
+  accountDomain?: string | null;
+  onboardingBlockReason?: 'existing_company_domain' | 'public_email_domain' | null;
+  matchedCompany?: {
+    id: string;
+    name: string | null;
+    verificationStatus: string | null;
+  } | null;
 }
 
 export interface CreateOnboardingCompanyInput {

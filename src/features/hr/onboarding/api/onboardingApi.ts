@@ -24,15 +24,41 @@ export const onboardingApi = {
         hasEverBeenApproved?: boolean;
         allowed_actions?: string[];
         allowedActions?: string[];
+        account_domain?: string | null;
+        accountDomain?: string | null;
+        onboarding_block_reason?: 'existing_company_domain' | 'public_email_domain' | null;
+        onboardingBlockReason?: 'existing_company_domain' | 'public_email_domain' | null;
+        matched_company?: {
+          id: string;
+          name?: string | null;
+          verification_status?: string | null;
+          verificationStatus?: string | null;
+        } | null;
+        matchedCompany?: {
+          id: string;
+          name?: string | null;
+          verification_status?: string | null;
+          verificationStatus?: string | null;
+        } | null;
       }>
     >('/admin/hr/onboarding/status');
+    const matchedCompany = data.data.matched_company ?? data.data.matchedCompany ?? null;
     return {
       isLinked: data.data.is_linked ?? data.data.isLinked ?? false,
       portalStatus: data.data.portal_status ?? data.data.portalStatus ?? null,
       companyStatus: data.data.company_status ?? data.data.companyStatus ?? null,
       workflowType: data.data.workflow_type ?? data.data.workflowType ?? null,
       hasEverBeenApproved: data.data.has_ever_been_approved ?? data.data.hasEverBeenApproved ?? false,
-      allowedActions: data.data.allowed_actions ?? data.data.allowedActions ?? []
+      allowedActions: data.data.allowed_actions ?? data.data.allowedActions ?? [],
+      accountDomain: data.data.account_domain ?? data.data.accountDomain ?? null,
+      onboardingBlockReason: data.data.onboarding_block_reason ?? data.data.onboardingBlockReason ?? null,
+      matchedCompany: matchedCompany
+        ? {
+            id: matchedCompany.id,
+            name: matchedCompany.name ?? null,
+            verificationStatus: matchedCompany.verification_status ?? matchedCompany.verificationStatus ?? null
+          }
+        : null
     };
   },
 

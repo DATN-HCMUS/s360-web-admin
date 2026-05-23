@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -91,6 +91,10 @@ export default function OnboardingPage() {
   const canSubmitReview = onboardingStatus?.isLinked && allowedActions.includes('submit_for_review');
 
   const canWithdrawSubmission = onboardingStatus?.isLinked && allowedActions.includes('withdraw_submission');
+  const canCreateCompany = !onboardingStatus?.isLinked && allowedActions.includes('create_company');
+  const onboardingBlockReason = onboardingStatus?.onboardingBlockReason ?? null;
+  const matchedCompany = onboardingStatus?.matchedCompany ?? null;
+  const accountDomain = onboardingStatus?.accountDomain ?? null;
 
   const formatStatus = (value?: string | null) =>
     value
@@ -121,6 +125,11 @@ export default function OnboardingPage() {
   };
 
   const handleCreateCompany = () => {
+    if (!canCreateCompany) {
+      notifyError(t('onboarding.createBlocked', 'Your account is not eligible to create a new company.'));
+      return;
+    }
+
     if (!createForm.name.trim() || !createForm.jobIndustryId) {
       notifyError(t('onboarding.createRequired', 'Please enter company name and industry.'));
       return;
@@ -354,17 +363,49 @@ export default function OnboardingPage() {
                 </Stack>
               </>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>
-                {t(
-                  'onboarding.noLinkFlow',
-                  'Register with your company email and create a company profile below. Public email domains require admin provisioning.'
-                )}
+              <Alert severity={onboardingBlockReason ? 'warning' : 'info'} sx={{ borderRadius: 2 }}>
+                {onboardingBlockReason === 'existing_company_domain'
+                  ? t(
+                      'onboarding.existingDomain',
+                      'A company already exists for your email domain. Ask the company owner to invite you, then accept the invite to join.'
+                    )
+                  : onboardingBlockReason === 'public_email_domain'
+                    ? t(
+                        'onboarding.publicDomain',
+                        'Public email domains are not eligible for self-onboarding. Please contact admin for provisioning.'
+                      )
+                    : t(
+                        'onboarding.noLinkFlow',
+                        'Register with your company email and create a company profile below. Public email domains require admin provisioning.'
+                      )}
               </Alert>
             )}
           </Stack>
         </Card>
 
-        {!onboardingStatus?.isLinked && (
+        {onboardingBlockReason === 'existing_company_domain' && (
+          <Card elevation={2} sx={{ mt: 3, overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Stack sx={{ p: 3 }} spacing={2}>
+              <Stack spacing={0.5}>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  {matchedCompany?.name ?? t('onboarding.companyAlreadyExists', 'Company already exists')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t(
+                    'onboarding.existingDomainDetail',
+                    'Domain {{domain}} is already assigned to a company workspace. New accounts must join by invite.',
+                    { domain: accountDomain ?? '-' }
+                  )}
+                </Typography>
+              </Stack>
+              <Button component={Link} to="/auth/accept-invite" variant="contained">
+                {t('onboarding.acceptInvite', 'Accept invite')}
+              </Button>
+            </Stack>
+          </Card>
+        )}
+
+        {canCreateCompany && (
           <Card elevation={2} sx={{ mt: 3, overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
             <Paper
               square
