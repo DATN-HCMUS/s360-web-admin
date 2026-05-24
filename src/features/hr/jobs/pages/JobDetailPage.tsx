@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Box,
@@ -35,14 +35,16 @@ import {
   useDeleteJob,
   useDuplicateJob,
   usePublishJobNow,
+  useRegenerateAiSummary,
   useUpdateJobStatus,
   useCreateModerationAppealMutation,
-  useJobModerationLogs,
+  useJobModerationLogs
 } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
 import {
   JobCandidatesTab,
+  JobAiSummaryPanel,
   JobDetailHeader,
   JobDetailSidebar,
   JobDetailSkeleton,
@@ -137,11 +139,12 @@ const JobDetailPage = () => {
   const [appealDialogOpen, setAppealDialogOpen] = useState(false);
   const [appealReason, setAppealReason] = useState('');
 
-  const { data: job, isLoading, isError } = useJob(id ?? '');
+  const { data: job, isLoading, isError, refetch } = useJob(id ?? '');
   const { data: moderationLogsData } = useJobModerationLogs(id ?? '');
   const deleteJobMutation = useDeleteJob();
   const duplicateJobMutation = useDuplicateJob();
   const publishNowMutation = usePublishJobNow();
+  const regenerateAiSummaryMutation = useRegenerateAiSummary();
   const updateStatusMutation = useUpdateJobStatus();
   const createAppealMutation = useCreateModerationAppealMutation();
 
@@ -183,20 +186,24 @@ const JobDetailPage = () => {
   }, [moderationLogsData?.logs]);
 
   const isModerationDeleted =
-    !!latestDeletionLog &&
-    (latestDeletionLog.fromStatus === 'hidden_by_report' ||
-      latestDeletionLog.fromStatus === 'pending_moderation');
+    !!latestDeletionLog && (latestDeletionLog.fromStatus === 'hidden_by_report' || latestDeletionLog.fromStatus === 'pending_moderation');
 
-  const canCreateAppeal =
-    Boolean(id) && currentLifecycleStatus === 'deleted' && isModerationDeleted;
+  const canCreateAppeal = Boolean(id) && currentLifecycleStatus === 'deleted' && isModerationDeleted;
 
   const publishDateMs = job?.publishDate ? new Date(job.publishDate).getTime() : NaN;
   const isApprovedForPublishNow = currentLifecycleStatus === 'active' || job?.isActive === true;
-  const canPublishNow =
-    Boolean(id) &&
-    isApprovedForPublishNow &&
-    Number.isFinite(publishDateMs) &&
-    publishDateMs > Date.now();
+  const canPublishNow = Boolean(id) && isApprovedForPublishNow && Number.isFinite(publishDateMs) && publishDateMs > Date.now();
+
+  useEffect(() => {
+    const status = job?.aiSummaryStatus;
+    if (status !== 'queued' && status !== 'generating') return undefined;
+
+    const timer = window.setInterval(() => {
+      void refetch();
+    }, 2500);
+
+    return () => window.clearInterval(timer);
+  }, [job?.aiSummaryStatus, refetch]);
 
   const handleOpenStatusDialog = () => {
     if (!canUpdateLifecycle) return;
@@ -259,6 +266,21 @@ const JobDetailPage = () => {
     });
   };
 
+  const handleRegenerateAiSummary = () => {
+    if (!id) return;
+
+    regenerateAiSummaryMutation.mutate(id, {
+      onSuccess: () => {
+        notifySuccess('Đã đưa AI Job Summary vào hàng đợi tạo lại.');
+        void refetch();
+      },
+      onError: (error) => {
+        const parsed = parseApiError(error, 'Không thể tạo lại AI Job Summary lúc này.');
+        notifyError(parsed.message);
+      }
+    });
+  };
+
   const handleOpenAppealDialog = () => {
     if (!canCreateAppeal) return;
     setAppealReason('');
@@ -282,7 +304,7 @@ const JobDetailPage = () => {
     createAppealMutation.mutate(
       {
         jobId: id,
-        reason,
+        reason
       },
       {
         onSuccess: () => {
@@ -293,8 +315,8 @@ const JobDetailPage = () => {
         onError: (error) => {
           const parsed = parseApiError(error, 'Không thể gửi kháng nghị lúc này.');
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 
@@ -418,6 +440,11 @@ const JobDetailPage = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
+                  <JobAiSummaryPanel
+                    job={job}
+                    onRegenerate={handleRegenerateAiSummary}
+                    isRegenerating={regenerateAiSummaryMutation.isPending}
+                  />
                   <JobRichTextSection title="Mô tả công việc" html={job.description} icon={<BusinessCenter sx={{ fontSize: 20 }} />} />
                   <JobRichTextSection title="Yêu cầu ứng viên" html={job.requirements} icon={<WorkOutline sx={{ fontSize: 20 }} />} />
                   <JobRichTextSection title="Quyền lợi" html={job.benefits} icon={<CheckCircle sx={{ fontSize: 20 }} />} />
@@ -496,11 +523,7 @@ const JobDetailPage = () => {
           <Button
             variant="contained"
             onClick={handleConfirmStatusUpdate}
-            disabled={
-              updateStatusMutation.isPending ||
-              !selectedNextStatus ||
-              (selectedNextStatus === 'rejected' && !statusReason.trim())
-            }
+            disabled={updateStatusMutation.isPending || !selectedNextStatus || (selectedNextStatus === 'rejected' && !statusReason.trim())}
           >
             {updateStatusMutation.isPending ? 'Đang cập nhật...' : 'Xác nhận'}
           </Button>

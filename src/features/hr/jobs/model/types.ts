@@ -2,14 +2,7 @@
 
 export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
 
-export type HrJobLifecycleStatus =
-  | 'draft'
-  | 'pending_moderation'
-  | 'hidden_by_report'
-  | 'active'
-  | 'rejected'
-  | 'closed'
-  | 'deleted';
+export type HrJobLifecycleStatus = 'draft' | 'pending_moderation' | 'hidden_by_report' | 'active' | 'rejected' | 'closed' | 'deleted';
 
 export type HrJobStatusUpdate = HrJobStatus | HrJobLifecycleStatus;
 
@@ -104,6 +97,16 @@ export interface JobSkill {
   name: string;
 }
 
+export type HrJobAiSummaryStatus = 'not_generated' | 'queued' | 'generating' | 'success' | 'failed';
+
+export interface HrJobAiSummary {
+  highlight?: string;
+  bullets: string[];
+  mustHaveSkills?: string[];
+  benefits?: string[];
+  salaryNote?: string;
+}
+
 export interface HrJobListItem {
   id: string;
   title: string;
@@ -116,6 +119,10 @@ export interface HrJobListItem {
   jobFunction: { id: string; name: string } | null;
   jobExperienceLevel: { id: string; name: string } | null;
   skills: JobSkill[];
+  aiSummary?: HrJobAiSummary | null;
+  aiSummaryStatus?: HrJobAiSummaryStatus;
+  aiSummaryGeneratedAt?: string;
+  aiSummaryError?: string | null;
   applyCount: number;
   deadline: string;
   isActive: boolean;
@@ -138,6 +145,10 @@ export interface HrJobDetail {
   jobFunction: { id: string; name: string } | null;
   jobExperienceLevel: { id: string; name: string } | null;
   skills: JobSkill[];
+  aiSummary?: HrJobAiSummary | null;
+  aiSummaryStatus?: HrJobAiSummaryStatus;
+  aiSummaryGeneratedAt?: string;
+  aiSummaryError?: string | null;
   applicationMethod: string;
   applicationUrl?: string;
   applicationEmail?: string;
@@ -268,13 +279,7 @@ export type CandidateStatus =
   | 'rejected'
   | 'closed_by_system';
 
-export type CandidateUpdatableStatus =
-  | 'applied'
-  | 'waiting'
-  | 'passedcv'
-  | 'interview'
-  | 'offer'
-  | 'rejected';
+export type CandidateUpdatableStatus = 'applied' | 'waiting' | 'passedcv' | 'interview' | 'offer' | 'rejected';
 
 export interface CandidateInfo {
   userId: string | null;

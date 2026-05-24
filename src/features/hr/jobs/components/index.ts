@@ -10,6 +10,7 @@ export type { StatusTabProps } from './StatusTab';
 export { default as JobDeleteDialog } from './JobDeleteDialog';
 export { default as JobInfoRow } from './JobInfoRow';
 export { default as JobRichTextSection } from './JobRichTextSection';
+export { default as JobAiSummaryPanel } from './JobAiSummaryPanel';
 export { default as JobStatCard } from './JobStatCard';
 export { default as JobDetailSkeleton } from './JobDetailSkeleton';
 export { default as JobDetailHeader } from './JobDetailHeader';

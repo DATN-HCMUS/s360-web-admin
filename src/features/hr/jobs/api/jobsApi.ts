@@ -92,6 +92,25 @@ const mapJobSkill = (raw: AnyRecord): HrJobListItem['skills'][number] => ({
   name: asString(raw.name)
 });
 
+const mapAiSummary = (raw: unknown): HrJobListItem['aiSummary'] => {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const summary = raw as AnyRecord;
+  const bullets = Array.isArray(summary.bullets) ? summary.bullets.map((item) => asString(item)).filter(Boolean) : [];
+
+  if (bullets.length === 0) return null;
+
+  return {
+    highlight: asString(summary.highlight),
+    bullets,
+    mustHaveSkills: Array.isArray(summary.mustHaveSkills ?? summary.must_have_skills)
+      ? (summary.mustHaveSkills ?? summary.must_have_skills).map((item: unknown) => asString(item)).filter(Boolean)
+      : [],
+    benefits: Array.isArray(summary.benefits) ? summary.benefits.map((item: unknown) => asString(item)).filter(Boolean) : [],
+    salaryNote: asString(summary.salaryNote ?? summary.salary_note)
+  };
+};
+
 const mapJobCommon = (raw: AnyRecord) => ({
   id: asString(raw.id ?? raw._id),
   title: asString(raw.title),
@@ -104,6 +123,10 @@ const mapJobCommon = (raw: AnyRecord) => ({
   jobFunction: mapIdAndName(raw.jobFunction ?? raw.job_function),
   jobExperienceLevel: mapIdAndName(raw.jobExperienceLevel ?? raw.job_experience_level),
   skills: Array.isArray(raw.skills) ? raw.skills.map(mapJobSkill) : [],
+  aiSummary: mapAiSummary(raw.aiSummary ?? raw.ai_summary),
+  aiSummaryStatus: asString(raw.aiSummaryStatus ?? raw.ai_summary_status) as HrJobListItem['aiSummaryStatus'],
+  aiSummaryGeneratedAt: asString(raw.aiSummaryGeneratedAt ?? raw.ai_summary_generated_at),
+  aiSummaryError: asString(raw.aiSummaryError ?? raw.ai_summary_error) || null,
   applyCount: asNumber(raw.applyCount ?? raw.apply_count),
   deadline: asString(raw.deadline),
   isActive: Boolean(raw.isActive ?? raw.is_active),
@@ -114,7 +137,7 @@ const mapJobCommon = (raw: AnyRecord) => ({
 const mapJobListItem = (raw: AnyRecord): HrJobListItem => mapJobCommon(raw) as HrJobListItem;
 
 const mapJobDetail = (raw: AnyRecord): HrJobDetail => ({
-  ...(mapJobCommon(raw) as HrJobDetail),
+  ...(mapJobCommon(raw) as unknown as HrJobDetail),
   description: asString(raw.description),
   requirements: asString(raw.requirements),
   benefits: asString(raw.benefits),
@@ -246,6 +269,11 @@ export const hrJobsApi = {
     return mapJobPayload<HrJob>(data.data as AnyRecord);
   },
 
+  regenerateAiSummary: async (id: string): Promise<HrJobDetail> => {
+    const { data } = await apiClient.post<ApiResponse<HrJobDetail>>(`${HR_JOBS_BASE}/${id}/ai-summary/regenerate`);
+    return mapJobDetail(data.data as AnyRecord);
+  },
+
   getQuestions: async (jobId: string): Promise<HrJobQuestionsResponse> => {
     const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/questions`);
     return mapJobQuestionsResponse((data as any).data ?? {}, jobId);
@@ -301,10 +329,7 @@ export const hrJobsApi = {
     if (offerExpiresAt) payload.offerExpiresAt = offerExpiresAt;
     if (note && note.trim()) payload.note = note.trim();
 
-    const { data } = await apiClient.patch<ApiResponse<any>>(
-      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
-      payload,
-    );
+    const { data } = await apiClient.patch<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`, payload);
 
     return mapCandidateItem((data as any).data ?? {});
   }
