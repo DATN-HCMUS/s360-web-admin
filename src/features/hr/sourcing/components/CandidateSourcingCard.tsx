@@ -1,7 +1,7 @@
 import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme, LinearProgress } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { 
-  AutoAwesome as AiIcon, 
+import {
+  AutoAwesome as AiIcon,
   Verified as VerifiedIcon,
   LocationOnOutlined as LocationIcon,
   BusinessCenterOutlined as ExperienceIcon
@@ -23,15 +23,14 @@ const getScoreInfo = (score: number) => {
 export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps) => {
   const theme = useTheme();
   const displayName = candidate.fullName?.trim() || 'Ứng viên ẩn danh';
-  
-  const displayScore = candidate.matchScore != null 
-    ? Math.round(candidate.matchScore >= 1 ? candidate.matchScore : candidate.matchScore * 100) 
-    : 0;
-    
+
+  const displayScore =
+    candidate.matchScore != null ? Math.round(candidate.matchScore >= 1 ? candidate.matchScore : candidate.matchScore * 100) : 0;
+
   const scoreCfg = getScoreInfo(displayScore);
 
   const matchedSkills = candidate.matchedSkills || [];
-  const otherSkills = (candidate.skills || []).filter(s => !matchedSkills.includes(s)).slice(0, 5);
+  const otherSkills = (candidate.skills || []).filter((s) => !matchedSkills.includes(s)).slice(0, 5);
 
   return (
     <Paper
@@ -81,12 +80,12 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
               {displayName.charAt(0)}
             </Avatar>
             {displayScore > 80 && (
-              <Box sx={{ position: 'absolute', bottom: -5, right: -5, bgcolor: 'white', borderRadius: '50%', display: 'flex' }}>
-                <VerifiedIcon sx={{ color: '#0ea5e9', fontSize: 24 }} />
+              <Box sx={{ position: 'absolute', bottom: -5, right: -5, bgcolor: 'background.paper', borderRadius: '50%', display: 'flex' }}>
+                <VerifiedIcon sx={{ color: 'info.light', fontSize: 24 }} />
               </Box>
             )}
           </Box>
-          
+
           <Box sx={{ textAlign: 'center', width: '100%' }}>
             <Typography variant="h4" sx={{ color: scoreCfg.color, fontWeight: 800, mb: 0.5 }}>
               {displayScore}%
@@ -95,15 +94,15 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
               AI Match
             </Typography>
             <Box sx={{ width: '100%', mt: 1, px: 1 }}>
-              <LinearProgress 
-                variant="determinate" 
-                value={displayScore} 
-                sx={{ 
-                  height: 4, 
-                  borderRadius: 2, 
+              <LinearProgress
+                variant="determinate"
+                value={displayScore}
+                sx={{
+                  height: 4,
+                  borderRadius: 2,
                   bgcolor: alpha(scoreCfg.color, 0.1),
                   '& .MuiLinearProgress-bar': { bgcolor: scoreCfg.color }
-                }} 
+                }}
               />
             </Box>
           </Box>
@@ -127,14 +126,14 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
                 </Stack>
               </Stack>
             </Box>
-            <Chip 
+            <Chip
               icon={<AiIcon sx={{ fontSize: '14px !important' }} />}
               label={scoreCfg.label}
               size="small"
-              sx={{ 
-                bgcolor: scoreCfg.bg, 
-                color: scoreCfg.color, 
-                fontWeight: 700, 
+              sx={{
+                bgcolor: scoreCfg.bg,
+                color: scoreCfg.color,
+                fontWeight: 700,
                 borderRadius: 1.5,
                 border: '1px solid',
                 borderColor: alpha(scoreCfg.color, 0.2)
@@ -142,39 +141,53 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
             />
           </Stack>
 
-          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2, fontStyle: 'italic', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-            "{candidate.matchReasonSummary || 'Ứng viên có kỹ năng nền tảng tốt, phù hợp với yêu cầu về công nghệ và tư duy hệ thống của dự án.'}"
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+              mb: 2,
+              fontStyle: 'italic',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden'
+            }}
+          >
+            "
+            {candidate.matchReasonSummary ||
+              'Ứng viên có kỹ năng nền tảng tốt, phù hợp với yêu cầu về công nghệ và tư duy hệ thống của dự án.'}
+            "
           </Typography>
 
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            {matchedSkills.map(skill => (
-              <Chip 
-                key={skill} 
-                label={skill} 
+            {matchedSkills.map((skill) => (
+              <Chip
+                key={skill}
+                label={skill}
                 size="small"
-                sx={{ 
-                  borderRadius: 1.5, 
-                  bgcolor: alpha(scoreCfg.color, 0.08), 
-                  color: scoreCfg.color, 
+                sx={{
+                  borderRadius: 1.5,
+                  bgcolor: alpha(scoreCfg.color, 0.08),
+                  color: scoreCfg.color,
                   fontWeight: 600,
                   fontSize: '0.75rem',
                   border: '1px solid',
                   borderColor: alpha(scoreCfg.color, 0.1)
-                }} 
+                }}
               />
             ))}
-            {otherSkills.map(skill => (
-              <Chip 
-                key={skill} 
-                label={skill} 
+            {otherSkills.map((skill) => (
+              <Chip
+                key={skill}
+                label={skill}
                 size="small"
                 variant="outlined"
-                sx={{ 
-                  borderRadius: 1.5, 
-                  color: 'text.secondary', 
+                sx={{
+                  borderRadius: 1.5,
+                  color: 'text.secondary',
                   fontSize: '0.75rem',
                   borderColor: 'divider'
-                }} 
+                }}
               />
             ))}
           </Stack>

@@ -41,16 +41,16 @@ const AdminDashboardPage = () => {
           Career Domain Metrics
         </Typography>
         <Grid container spacing={gridSpacing}>
-          <Grid item xs={12}>
+          <Grid size={12}>
             <CareerOverviewCard />
           </Grid>
-          <Grid item xs={12} md={8}>
+          <Grid size={{ xs: 12, md: 8 }}>
             <CareerTrendsChart />
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <CareerTopChart />
           </Grid>
-          <Grid item xs={12}>
+          <Grid size={12}>
             <CareerDistributionChart />
           </Grid>
         </Grid>

@@ -1,12 +1,13 @@
 import React from 'react';
+import type { ApexOptions } from 'apexcharts';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
 import useCareerTrends from '../hooks/useCareerTrends';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
+import { useTheme, type Theme } from '@mui/material/styles';
 
-const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any) => ({
+const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: Theme['palette']): ApexOptions => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false } },
   stroke: { width: 3, curve: 'smooth' },
   markers: { size: 4 },
@@ -37,7 +38,7 @@ export default function CareerTrendsChart({ metric = 'applications' }: { metric?
     }
   ];
 
-  const options = defaultOptions(categories, theme.palette.mode as any, theme.palette);
+  const options = defaultOptions(categories, theme.palette.mode as 'light' | 'dark', theme.palette);
 
   return (
     <MainCard title="Career Trends" darkTitle>
