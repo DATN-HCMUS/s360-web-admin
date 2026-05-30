@@ -19,7 +19,18 @@ import {
   Divider
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
-import { Search, Email, Phone, ExpandMore, PersonOff, CalendarMonth, ChevronRight, Edit as EditIcon } from '@mui/icons-material';
+import {
+  Search,
+  Email,
+  Phone,
+  ExpandMore,
+  PersonOff,
+  CalendarMonth,
+  ChevronRight,
+  Edit as EditIcon,
+  ArticleOutlined
+} from '@mui/icons-material';
+import { CvViewerDrawer } from './CvViewerDrawer';
 import { useJobCandidatesQuery, useUpdateCandidateStatusMutation, useRetryAiScoringMutation } from '../hooks/useJobCandidates';
 import type { CandidateItem, CandidateStatus, CandidateUpdatableStatus } from '../model/types';
 import { CandidateProfileModal } from './CandidateProfileModal';
@@ -73,11 +84,12 @@ interface CandidateCardProps {
   onViewProfile: () => void;
   onUpdateStatus: () => void;
   onRetryAi: () => void;
+  onViewCv: () => void;
   isUpdating: boolean;
   isRetryingAi: boolean;
 }
 
-const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating, isRetryingAi }: CandidateCardProps) => {
+const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, onViewCv, isUpdating, isRetryingAi }: CandidateCardProps) => {
   const theme = useTheme();
   const { candidate, status, appliedAt } = item;
   const cfg = STATUS_CONFIG[status as CandidateStatus] ?? STATUS_CONFIG.applied;
@@ -187,6 +199,21 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdat
 
           <Divider orientation="vertical" sx={{ height: 20, mx: 0.5 }} />
 
+          {item.resumeUrl && (
+            <Tooltip title="Xem CV">
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onViewCv();
+                }}
+                sx={{ color: theme.palette.text.secondary }}
+              >
+                <ArticleOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+
           <Tooltip title="Cập nhật trạng thái">
             <IconButton
               size="small"
@@ -230,6 +257,8 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const [selectedCandidateForProfile, setSelectedCandidateForProfile] = useState<CandidateItem | null>(null);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [selectedCandidateForStatus, setSelectedCandidateForStatus] = useState<CandidateItem | null>(null);
+  const [cvDrawerOpen, setCvDrawerOpen] = useState(false);
+  const [selectedCandidateForCv, setSelectedCandidateForCv] = useState<CandidateItem | null>(null);
   const updateMutation = useUpdateCandidateStatusMutation(jobId);
   const retryAiMutation = useRetryAiScoringMutation(jobId);
 
@@ -286,13 +315,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
     setStatusDialogOpen(true);
   };
 
-  const handleConfirmStatusUpdate = ({
-    status,
-    offerExpiresAt
-  }: {
-    status: CandidateUpdatableStatus;
-    offerExpiresAt?: string;
-  }) => {
+  const handleConfirmStatusUpdate = ({ status, offerExpiresAt }: { status: CandidateUpdatableStatus; offerExpiresAt?: string }) => {
     if (selectedCandidateForStatus) {
       updateMutation.mutate(
         {
@@ -452,6 +475,10 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
               onViewProfile={() => handleViewProfile(item)}
               onUpdateStatus={() => handleUpdateStatus(item)}
               onRetryAi={() => retryAiMutation.mutate(item.applicationId)}
+              onViewCv={() => {
+                setSelectedCandidateForCv(item);
+                setCvDrawerOpen(true);
+              }}
               isUpdating={updateMutation.isPending}
               isRetryingAi={retryAiMutation.isPending && retryAiMutation.variables === item.applicationId}
             />
@@ -480,6 +507,16 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
         }}
         onConfirm={handleConfirmStatusUpdate}
         isPending={updateMutation.isPending}
+      />
+
+      <CvViewerDrawer
+        open={cvDrawerOpen}
+        applicationId={selectedCandidateForCv?.applicationId ?? null}
+        candidateName={selectedCandidateForCv?.candidate.fullName ?? null}
+        onClose={() => {
+          setCvDrawerOpen(false);
+          setSelectedCandidateForCv(null);
+        }}
       />
     </Box>
   );

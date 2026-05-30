@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -29,6 +30,7 @@ import {
 } from '@mui/icons-material';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { AiScoreChip } from './AiScoreChip';
+import { CvViewerDrawer } from './CvViewerDrawer';
 
 interface CandidateProfileModalProps {
   open: boolean;
@@ -75,6 +77,7 @@ const formatDate = (value: string | Date | null | undefined): string => {
 
 export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isRetryingAi }: CandidateProfileModalProps) => {
   const theme = useTheme();
+  const [cvDrawerOpen, setCvDrawerOpen] = useState(false);
 
   if (!candidate) return null;
 
@@ -334,25 +337,22 @@ export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isR
 
             {resumeUrl && (
               <Stack direction="row" spacing={1} alignItems="center">
-                <Box
-                  component="a"
-                  href={resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    textDecoration: 'none',
-                    fontSize: '0.875rem',
-                    color: 'primary.main',
-                    '&:hover': { textDecoration: 'underline' }
-                  }}
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => setCvDrawerOpen(true)}
+                  sx={{ fontSize: '0.875rem', textTransform: 'none' }}
                 >
                   📄 Xem CV
-                </Box>
+                </Button>
               </Stack>
             )}
+            <CvViewerDrawer
+              open={cvDrawerOpen}
+              applicationId={candidate.applicationId}
+              candidateName={displayName}
+              onClose={() => setCvDrawerOpen(false)}
+            />
           </Stack>
 
           {!showExtended && (
