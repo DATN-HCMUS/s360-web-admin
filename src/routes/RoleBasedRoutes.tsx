@@ -21,6 +21,7 @@ const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-dat
 
 // Club Pages
 const ClubManagement = Loadable(lazy(() => import('features/admin/clubs/pages/ClubManagementPage')));
+const MyClubRequests = Loadable(lazy(() => import('features/admin/clubs/pages/MyClubRequestsPage')));
 
 // System Admin Pages
 const AllClubs = Loadable(lazy(() => import('features/admin/system/pages/AllClubsPage')));
@@ -155,6 +156,10 @@ const RoleBasedRoutes: RouteObject = {
         {
           path: 'clubs/dashboard',
           element: <ClubManagement />
+        },
+        {
+          path: 'my-requests',
+          element: <MyClubRequests />
         },
         {
           path: 'posts',

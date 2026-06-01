@@ -21,7 +21,18 @@ import {
   Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { EmojiEvents, Groups, Logout, Menu as MenuIcon, Newspaper, Notifications, Person, Search, Settings } from '@mui/icons-material';
+import {
+  AssignmentTurnedIn,
+  EmojiEvents,
+  Groups,
+  Logout,
+  Menu as MenuIcon,
+  Newspaper,
+  Notifications,
+  Person,
+  Search,
+  Settings
+} from '@mui/icons-material';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAppSelector } from 'app/store/hooks';
@@ -34,7 +45,10 @@ const menuGroups = [
   {
     id: 'clubs',
     title: 'CLB & Cộng đồng',
-    items: [{ title: 'CLB của tôi', icon: <Groups />, path: '/club-manager/clubs' }]
+    items: [
+      { title: 'CLB của tôi', icon: <Groups />, path: '/club-manager/clubs' },
+      { title: 'My Requests', icon: <AssignmentTurnedIn />, path: '/club-manager/my-requests' }
+    ]
   },
   {
     id: 'content',
