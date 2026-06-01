@@ -9,6 +9,7 @@ export interface AdminPostAuthor {
 
 export interface AdminPost {
   id: string;
+  type?: 'post' | 'event';
   title: string;
   content: string;
   thumbnailUrl: string | null;
@@ -20,6 +21,30 @@ export interface AdminPost {
   reviewedAt: string | null;
   declineReason: string | null;
   tags: string[];
+  attachments?: string[];
+  pinned?: boolean;
+  eventMetadata?: {
+    startTime: string;
+    endTime: string;
+    location?: string | null;
+    onlinePlatform?: string | null;
+    externalRegistrationLink?: string | null;
+  } | null;
+}
+
+export interface CreateEventPostInput {
+  clubId: string;
+  clubName?: string;
+  title: string;
+  content: string;
+  startDateTime: string;
+  endDateTime: string;
+  location?: string;
+  onlinePlatform?: string;
+  registrationUrl: string;
+  attachments?: string[];
+  images?: string[];
+  pinned?: boolean;
 }
 
 export interface PostFilters {

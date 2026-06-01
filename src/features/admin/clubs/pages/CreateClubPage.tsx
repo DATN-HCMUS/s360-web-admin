@@ -7,23 +7,19 @@ import {
   Chip,
   CircularProgress,
   Divider,
-  FormControl,
-  FormControlLabel,
   FormHelperText,
-  Radio,
-  RadioGroup,
   Stack,
   TextField,
   Typography
 } from '@mui/material';
-import { ArrowBack, Business, PublishOutlined, SaveOutlined } from '@mui/icons-material';
+import { ArrowBack, Business, SendOutlined } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useCreateClub, useOrganizations } from '../index';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
 import { OrgPickerInline } from './OrgPickerInline';
-import type { CreateClubPayload, VisibilityMode } from '../model/types';
+import type { CreateClubPayload } from '../model/types';
 import { CLUB_TAGS } from '../model/types';
 
 type FormErrors = Partial<Record<string, string>>;
@@ -40,7 +36,7 @@ const defaultForm = () => ({
   websiteUrl: '',
   meetingSchedule: '',
   meetingLocation: '',
-  visibilityMode: 'draft' as VisibilityMode,
+  visibilityMode: 'draft' as const,
   scheduledPublishAt: ''
 });
 
@@ -73,13 +69,6 @@ export default function CreateClubPage() {
     if (!form.contactEmail.trim()) e.contactEmail = 'Email liên hệ bắt buộc.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail)) e.contactEmail = 'Email không hợp lệ.';
     if (form.websiteUrl && !/^https?:\/\//.test(form.websiteUrl)) e.websiteUrl = 'URL phải bắt đầu bằng http(s)://';
-    if (form.visibilityMode === 'scheduled') {
-      if (!form.scheduledPublishAt) {
-        (e as Record<string, string>).scheduledPublishAt = 'Chọn thời điểm đăng.';
-      } else if (new Date(form.scheduledPublishAt) <= new Date()) {
-        (e as Record<string, string>).scheduledPublishAt = 'Thời điểm đăng phải sau thời điểm hiện tại.';
-      }
-    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -99,23 +88,15 @@ export default function CreateClubPage() {
         ...(form.websiteUrl?.trim() && { websiteUrl: form.websiteUrl.trim() }),
         ...(form.meetingSchedule?.trim() && { meetingSchedule: form.meetingSchedule.trim() }),
         ...(form.meetingLocation?.trim() && { meetingLocation: form.meetingLocation.trim() }),
-        visibilityMode: form.visibilityMode,
-        ...(form.visibilityMode === 'scheduled' &&
-          form.scheduledPublishAt && {
-            scheduledPublishAt: new Date(form.scheduledPublishAt).toISOString()
-          })
+        visibilityMode: 'draft'
       };
       await createMutation.mutateAsync(payload);
-      notifySuccess('CLB đã được tạo thành công!');
-      navigate('/admin/clubs/dashboard');
+      notifySuccess('CLB đang chờ xét duyệt. CLB sẽ chưa hiển thị ngoài listing cho đến khi được duyệt.');
+      navigate('/club-manager/clubs');
     } catch (error) {
       notifyError(parseApiError(error, 'Tạo CLB thất bại.').message);
     }
   };
-
-  const submitLabel = form.visibilityMode === 'draft' ? 'Lưu nháp' : form.visibilityMode === 'scheduled' ? 'Hẹn giờ đăng' : 'Xuất bản ngay';
-
-  const submitIcon = form.visibilityMode === 'draft' ? <SaveOutlined /> : <PublishOutlined />;
 
   return (
     <Stack spacing={3} sx={{ pt: 2 }}>
@@ -135,12 +116,12 @@ export default function CreateClubPage() {
         </Box>
         <Button
           variant="contained"
-          startIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : submitIcon}
+          startIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : <SendOutlined />}
           onClick={handleSubmit}
           disabled={createMutation.isPending}
           size="large"
         >
-          {createMutation.isPending ? 'Đang tạo...' : submitLabel}
+          {createMutation.isPending ? 'Đang gửi...' : 'Gửi duyệt'}
         </Button>
       </Stack>
 
@@ -316,73 +297,14 @@ export default function CreateClubPage() {
             </CardContent>
           </Card>
 
-          {/* Visibility */}
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
-                Chế độ xuất bản
+                Quy trình duyệt
               </Typography>
-              <FormControl>
-                <RadioGroup value={form.visibilityMode} onChange={(e) => set('visibilityMode', e.target.value as VisibilityMode)}>
-                  <FormControlLabel
-                    value="draft"
-                    control={<Radio />}
-                    label={
-                      <Box>
-                        <Typography variant="body2" fontWeight={600}>
-                          Lưu nháp
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          Chưa hiển thị với người dùng
-                        </Typography>
-                      </Box>
-                    }
-                  />
-                  <FormControlLabel
-                    value="publish_now"
-                    control={<Radio />}
-                    label={
-                      <Box>
-                        <Typography variant="body2" fontWeight={600}>
-                          Xuất bản ngay
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          CLB sẽ hiển thị ngay sau khi tạo
-                        </Typography>
-                      </Box>
-                    }
-                  />
-                  <FormControlLabel
-                    value="scheduled"
-                    control={<Radio />}
-                    label={
-                      <Box>
-                        <Typography variant="body2" fontWeight={600}>
-                          Hẹn giờ
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          Tự động đăng vào thời điểm chỉ định
-                        </Typography>
-                      </Box>
-                    }
-                  />
-                </RadioGroup>
-              </FormControl>
-
-              {form.visibilityMode === 'scheduled' && (
-                <TextField
-                  label="Thời điểm đăng"
-                  type="datetime-local"
-                  value={form.scheduledPublishAt ?? ''}
-                  onChange={(e) => set('scheduledPublishAt', e.target.value)}
-                  error={!!(errors as Record<string, string>).scheduledPublishAt}
-                  helperText={(errors as Record<string, string>).scheduledPublishAt}
-                  fullWidth
-                  sx={{ mt: 2 }}
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ min: new Date().toISOString().slice(0, 16) }}
-                />
-              )}
+              <Typography variant="body2" color="text.secondary">
+                Web-admin chỉ gửi yêu cầu tạo CLB để admin hệ thống xét duyệt. Không có tuỳ chọn công khai, publish ngay hoặc hẹn giờ.
+              </Typography>
             </CardContent>
           </Card>
         </Stack>

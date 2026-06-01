@@ -1,4 +1,4 @@
-import type { AdminPost, PagedResult } from '../model/types';
+import type { AdminPost, CreateEventPostInput, PagedResult } from '../model/types';
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 
@@ -33,6 +33,7 @@ export const MOCK_POSTS: AdminPost[] = [
   },
   {
     id: 'post-3',
+    type: 'event',
     title: 'Tổng kết Hackathon mùa xuân 2026',
     content: `<h2>Kết quả</h2><p>CLB chúng ta đã tham gia và đạt giải nhì tại Hackathon mùa xuân 2026. Đây là một thành tích đáng tự hào!</p><p>Dự án của chúng ta là một ứng dụng hỗ trợ sinh viên tìm kiếm việc làm bán thời gian.</p>`,
     thumbnailUrl: 'https://picsum.photos/seed/post3/400/250',
@@ -43,7 +44,16 @@ export const MOCK_POSTS: AdminPost[] = [
     submittedAt: '2026-04-20T08:00:00Z',
     reviewedAt: '2026-04-20T10:00:00Z',
     declineReason: null,
-    tags: ['Hackathon', 'Event', 'Achievement']
+    tags: ['Hackathon', 'Event', 'Achievement'],
+    attachments: [],
+    pinned: true,
+    eventMetadata: {
+      startTime: '2026-04-18T08:00:00Z',
+      endTime: '2026-04-18T17:00:00Z',
+      location: 'Hội trường A5, HCMUT',
+      onlinePlatform: null,
+      externalRegistrationLink: 'https://forms.gle/example-hackathon'
+    }
   },
   {
     id: 'post-4',
@@ -96,6 +106,14 @@ export const mockPostApi = {
       const q = filters.search.toLowerCase();
       data = data.filter((p) => p.title.toLowerCase().includes(q) || p.author.fullName.toLowerCase().includes(q));
     }
+    data.sort((a, b) => {
+      const pinnedDelta = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+      if (pinnedDelta !== 0) return pinnedDelta;
+      const aEvent = a.tags.some((tag) => tag.toLowerCase() === 'event') ? 1 : 0;
+      const bEvent = b.tags.some((tag) => tag.toLowerCase() === 'event') ? 1 : 0;
+      if (aEvent !== bEvent) return bEvent - aEvent;
+      return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
+    });
 
     const page = filters?.page ?? 0;
     const pageSize = filters?.pageSize ?? 10;
@@ -108,6 +126,41 @@ export const mockPostApi = {
   getPost: async (postId: string): Promise<AdminPost> => {
     await delay();
     return MOCK_POSTS.find((p) => p.id === postId) ?? MOCK_POSTS[0];
+  },
+
+  createEventPost: async (input: CreateEventPostInput): Promise<AdminPost> => {
+    await delay(700);
+    const post: AdminPost = {
+      id: `post-${Date.now()}`,
+      type: 'event',
+      title: input.title,
+      content: input.content,
+      thumbnailUrl: input.images?.[0] ?? null,
+      status: 'published',
+      author: {
+        id: 'manager',
+        fullName: 'Quản trị viên CLB',
+        email: 'club.manager@s360.edu.vn',
+        avatarUrl: null
+      },
+      clubId: input.clubId,
+      clubName: input.clubName ?? 'CLB hiện tại',
+      submittedAt: new Date().toISOString(),
+      reviewedAt: new Date().toISOString(),
+      declineReason: null,
+      tags: ['Event'],
+      attachments: [...(input.images ?? []), ...(input.attachments ?? [])],
+      pinned: input.pinned ?? true,
+      eventMetadata: {
+        startTime: input.startDateTime,
+        endTime: input.endDateTime,
+        location: input.location || null,
+        onlinePlatform: input.onlinePlatform || null,
+        externalRegistrationLink: input.registrationUrl
+      }
+    };
+    MOCK_POSTS.unshift(post);
+    return post;
   },
 
   approvePost: async ({ postId }: { postId: string }): Promise<AdminPost> => {

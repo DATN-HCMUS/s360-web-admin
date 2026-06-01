@@ -1,6 +1,6 @@
 import apiClient from 'shared/api/client';
 import { mockPostApi } from './__mocks__';
-import type { AdminPost, DeclinePostInput, PagedResult, PostFilters } from '../model/types';
+import type { AdminPost, CreateEventPostInput, DeclinePostInput, PagedResult, PostFilters } from '../model/types';
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -21,6 +21,17 @@ export const adminPostApi = {
   getPost: async (postId: string): Promise<AdminPost> => {
     if (IS_DEV) return mockPostApi.getPost(postId);
     const { data } = await apiClient.get<AdminPost>(`/admin/posts/${postId}`);
+    return data;
+  },
+
+  createEventPost: async (input: CreateEventPostInput): Promise<AdminPost> => {
+    if (IS_DEV) return mockPostApi.createEventPost(input);
+    const { data } = await apiClient.post<AdminPost>('/admin/posts/event', {
+      ...input,
+      type: 'event',
+      category: 'Event',
+      pinned: input.pinned ?? true
+    });
     return data;
   },
 

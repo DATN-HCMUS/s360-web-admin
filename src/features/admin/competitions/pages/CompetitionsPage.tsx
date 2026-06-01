@@ -110,7 +110,7 @@ function ActionMenu({
   );
 }
 
-export default function CompetitionsPage() {
+export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const [tab, setTab] = useState<TabStatus>('registration');
@@ -119,7 +119,7 @@ export default function CompetitionsPage() {
   const [pageSize, setPageSize] = useState(10);
   const [deleteTarget, setDeleteTarget] = useState<AdminCompetition | null>(null);
 
-  const filters = { status: tab, search: search.trim() || undefined, page, pageSize };
+  const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
   const { data: result, isLoading, isError } = useCompetitions(filters);
   const deleteMutation = useDeleteCompetition();
 
@@ -144,9 +144,15 @@ export default function CompetitionsPage() {
           <Typography variant="h3" fontWeight={700}>
             Competitions
           </Typography>
-          <Typography color="text.secondary">Manage club competitions and team registrations.</Typography>
+          <Typography color="text.secondary">
+            {clubId ? 'Manage competitions for this club.' : 'Manage club competitions and team registrations.'}
+          </Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => navigate(`${base}/competitions/create`)}>
+        <Button
+          variant="contained"
+          startIcon={<Add />}
+          onClick={() => navigate(`${base}/competitions/create${clubId ? `?clubId=${clubId}` : ''}`)}
+        >
           Create Competition
         </Button>
       </Stack>

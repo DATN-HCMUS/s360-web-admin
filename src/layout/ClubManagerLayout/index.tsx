@@ -21,18 +21,7 @@ import {
   Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  CalendarMonth,
-  EmojiEvents,
-  Groups,
-  Logout,
-  Menu as MenuIcon,
-  Newspaper,
-  Notifications,
-  Person,
-  Search,
-  Settings
-} from '@mui/icons-material';
+import { EmojiEvents, Groups, Logout, Menu as MenuIcon, Newspaper, Notifications, Person, Search, Settings } from '@mui/icons-material';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAppSelector } from 'app/store/hooks';
@@ -52,7 +41,6 @@ const menuGroups = [
     title: 'Nội dung',
     items: [
       { title: 'Bài viết', icon: <Newspaper />, path: '/club-manager/posts' },
-      { title: 'Sự kiện', icon: <CalendarMonth />, path: '/club-manager/events' },
       { title: 'Cuộc thi', icon: <EmojiEvents />, path: '/club-manager/competitions' }
     ]
   }

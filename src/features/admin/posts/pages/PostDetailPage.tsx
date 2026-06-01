@@ -13,12 +13,13 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { ArrowBack, CheckCircleOutline, CancelOutlined } from '@mui/icons-material';
+import { ArrowBack, CalendarMonth, CheckCircleOutline, CancelOutlined, LinkOutlined, LocationOn, OpenInNew } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { usePost, useApprovePost, useDeclinePost } from '../index';
+import type { AdminPost } from '../model/types';
 
 const formatDate = (value: string) => new Date(value).toLocaleString('vi-VN');
 
@@ -27,6 +28,8 @@ const statusColor = (status: string) => {
   if (status === 'declined') return 'error' as const;
   return 'warning' as const;
 };
+
+const isEventPost = (post: AdminPost) => post.tags.some((tag) => tag.toLowerCase() === 'event') || Boolean(post.eventMetadata);
 
 export default function PostDetailPage() {
   const { postId = '' } = useParams<{ postId: string }>();
@@ -115,6 +118,54 @@ export default function PostDetailPage() {
                       borderColor: 'divider'
                     }}
                   />
+                )}
+
+                {isEventPost(post) && post.eventMetadata && (
+                  <Card variant="outlined" sx={{ borderRadius: 2, bgcolor: 'action.hover' }}>
+                    <CardContent sx={{ p: 2.5 }}>
+                      <Stack spacing={1.5}>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <CalendarMonth fontSize="small" color="secondary" />
+                          <Typography variant="subtitle2" fontWeight={700}>
+                            Thông tin Event
+                          </Typography>
+                          <Chip label="Event" size="small" color="secondary" sx={{ ml: 'auto' }} />
+                        </Stack>
+                        <Typography variant="body2">
+                          {formatDate(post.eventMetadata.startTime)} - {formatDate(post.eventMetadata.endTime)}
+                        </Typography>
+                        {(post.eventMetadata.location || post.eventMetadata.onlinePlatform) && (
+                          <Stack direction="row" spacing={1} alignItems="center">
+                            <LocationOn fontSize="small" color="action" />
+                            <Typography variant="body2" color="text.secondary">
+                              {post.eventMetadata.location || post.eventMetadata.onlinePlatform}
+                            </Typography>
+                          </Stack>
+                        )}
+                        {post.eventMetadata.externalRegistrationLink && (
+                          <Stack spacing={1}>
+                            <Stack direction="row" spacing={1} alignItems="center">
+                              <LinkOutlined fontSize="small" color="action" />
+                              <Typography variant="body2" color="primary.main" sx={{ wordBreak: 'break-all' }}>
+                                {post.eventMetadata.externalRegistrationLink}
+                              </Typography>
+                            </Stack>
+                            <Button
+                              variant="contained"
+                              size="small"
+                              endIcon={<OpenInNew />}
+                              onClick={() =>
+                                window.open(post.eventMetadata?.externalRegistrationLink || '', '_blank', 'noopener,noreferrer')
+                              }
+                              sx={{ alignSelf: 'flex-start' }}
+                            >
+                              Đăng ký
+                            </Button>
+                          </Stack>
+                        )}
+                      </Stack>
+                    </CardContent>
+                  </Card>
                 )}
 
                 <Box

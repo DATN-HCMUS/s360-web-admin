@@ -18,7 +18,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Search, CheckCircleOutline, CancelOutlined, OpenInNew } from '@mui/icons-material';
+import { Add, Search, CheckCircleOutline, CancelOutlined, OpenInNew } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
@@ -26,6 +26,7 @@ import { parseApiError } from 'shared/api/error';
 import { usePosts, useApprovePost, useDeclinePost } from '../index';
 import type { AdminPost, PostStatus } from '../model/types';
 import DeclinePostDialog from './DeclinePostDialog';
+import CreateEventPostDialog from './CreateEventPostDialog';
 
 type TabStatus = 'all' | PostStatus;
 
@@ -43,8 +44,9 @@ const statusColor = (status: PostStatus) => {
 };
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN');
+const isEventPost = (post: AdminPost) => post.tags.some((tag) => tag.toLowerCase() === 'event');
 
-export default function PostsReviewPage({ clubId }: { clubId?: string } = {}) {
+export default function PostsReviewPage({ clubId, clubName }: { clubId?: string; clubName?: string } = {}) {
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const [tab, setTab] = useState<TabStatus>('pending');
@@ -52,6 +54,7 @@ export default function PostsReviewPage({ clubId }: { clubId?: string } = {}) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [declineTarget, setDeclineTarget] = useState<AdminPost | null>(null);
+  const [createEventOpen, setCreateEventOpen] = useState(false);
 
   const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
   const { data: result, isLoading, isError } = usePosts(filters);
@@ -83,11 +86,20 @@ export default function PostsReviewPage({ clubId }: { clubId?: string } = {}) {
 
   return (
     <Stack spacing={3} sx={{ pt: 2 }}>
-      <Stack>
-        <Typography variant="h3" fontWeight={700}>
-          Post Review
-        </Typography>
-        <Typography color="text.secondary">Review and moderate club post submissions.</Typography>
+      <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
+        <Box>
+          <Typography variant="h3" fontWeight={700}>
+            Post Review
+          </Typography>
+          <Typography color="text.secondary">
+            {clubId ? 'Review posts and create Event posts for this club.' : 'Review and moderate club post submissions.'}
+          </Typography>
+        </Box>
+        {clubId && (
+          <Button variant="contained" startIcon={<Add />} onClick={() => setCreateEventOpen(true)}>
+            Tạo Event post
+          </Button>
+        )}
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
@@ -186,6 +198,7 @@ export default function PostsReviewPage({ clubId }: { clubId?: string } = {}) {
                         >
                           {post.title}
                         </Typography>
+                        {isEventPost(post) && <Chip label="Event" size="small" color="secondary" sx={{ height: 20, fontSize: '0.7rem' }} />}
                       </Stack>
                     </TableCell>
                     <TableCell>
@@ -273,6 +286,9 @@ export default function PostsReviewPage({ clubId }: { clubId?: string } = {}) {
         onClose={() => setDeclineTarget(null)}
         onConfirm={handleDeclineConfirm}
       />
+      {clubId && (
+        <CreateEventPostDialog open={createEventOpen} onClose={() => setCreateEventOpen(false)} clubId={clubId} clubName={clubName} />
+      )}
     </Stack>
   );
 }

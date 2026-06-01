@@ -30,10 +30,6 @@ const ClubApprovals = Loadable(lazy(() => import('features/admin/system/pages/Cl
 const PostsReview = Loadable(lazy(() => import('features/admin/posts/pages/PostsReviewPage')));
 const PostDetail = Loadable(lazy(() => import('features/admin/posts/pages/PostDetailPage')));
 
-// Event Pages
-const Events = Loadable(lazy(() => import('features/admin/events/pages/EventsPage')));
-const EventForm = Loadable(lazy(() => import('features/admin/events/pages/EventFormPage')));
-
 // Competition Pages
 const Competitions = Loadable(lazy(() => import('features/admin/competitions/pages/CompetitionsPage')));
 const CompetitionForm = Loadable(lazy(() => import('features/admin/competitions/pages/CompetitionFormPage')));
@@ -170,15 +166,15 @@ const RoleBasedRoutes: RouteObject = {
         },
         {
           path: 'events',
-          element: <Events />
+          element: <Navigate to="/club-manager/posts" replace />
         },
         {
           path: 'events/create',
-          element: <EventForm />
+          element: <Navigate to="/club-manager/posts" replace />
         },
         {
           path: 'events/:eventId/edit',
-          element: <EventForm />
+          element: <Navigate to="/club-manager/posts" replace />
         },
         {
           path: 'competitions',

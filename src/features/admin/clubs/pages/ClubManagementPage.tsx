@@ -8,7 +8,6 @@ import {
   Chip,
   CircularProgress,
   Divider,
-  IconButton,
   Menu,
   MenuItem,
   Stack,
@@ -19,26 +18,14 @@ import {
   TableHead,
   TableRow,
   Tabs,
-  Tooltip,
   Typography
 } from '@mui/material';
-import {
-  Add,
-  CalendarMonth,
-  CheckCircleOutline,
-  EditNote,
-  ExpandMore,
-  HowToReg,
-  Newspaper,
-  People,
-  PersonRemove,
-  Settings
-} from '@mui/icons-material';
+import { Add, EditNote, EmojiEvents, ExpandMore, HowToReg, Newspaper, People, Settings } from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
 import type { AdminClub } from '../model/types';
 import { useClubDashboard, useManagedClubs, useMemberRequests } from '../index';
 import PostsReviewPage from 'features/admin/posts/pages/PostsReviewPage';
-import EventsPage from 'features/admin/events/pages/EventsPage';
+import CompetitionsPage from 'features/admin/competitions/pages/CompetitionsPage';
 import CreateClubDialog from './CreateClubDialog';
 import MemberRequestsPage from './MemberRequestsPage';
 import ClubFormPage from './ClubFormPage';
@@ -104,7 +91,7 @@ const TABS = [
   { label: 'Tổng quan', icon: <People fontSize="small" /> },
   { label: 'Thành viên', icon: <People fontSize="small" /> },
   { label: 'Bài viết', icon: <Newspaper fontSize="small" /> },
-  { label: 'Sự kiện', icon: <CalendarMonth fontSize="small" /> },
+  { label: 'Cuộc thi', icon: <EmojiEvents fontSize="small" /> },
   { label: 'Đơn xin vào', icon: <HowToReg fontSize="small" /> },
   { label: 'Form đơn', icon: <EditNote fontSize="small" /> },
   { label: 'Cài đặt', icon: <Settings fontSize="small" /> }
@@ -189,7 +176,7 @@ function ClubSwitcher({ clubs, activeId, onChange }: { clubs: AdminClub[]; activ
 }
 
 // ── Club members tab ───────────────────────────────────────────────────────
-function ClubMembersTab({ clubId }: { clubId: string }) {
+function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
   const { data: result, isLoading } = useMemberRequests(clubId, { status: 'approved' });
   const members = result?.data ?? [];
 
@@ -230,6 +217,28 @@ function ClubMembersTab({ clubId }: { clubId: string }) {
 
   return (
     <Stack spacing={2}>
+      <Box>
+        <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
+          Ban quản lý
+        </Typography>
+        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 2 }}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Avatar src={club.logoUrl ?? undefined} sx={{ width: 40, height: 40, fontSize: '1rem', borderRadius: 1.5 }}>
+              {club.name.charAt(0)}
+            </Avatar>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="body2" fontWeight={700}>
+                Quản trị viên CLB
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {club.contactEmail || club.organizationName || 'Đang quản lý câu lạc bộ này'}
+              </Typography>
+            </Box>
+            <Chip label="Admin" size="small" color="primary" variant="outlined" sx={{ ml: 'auto' }} />
+          </Stack>
+        </Box>
+      </Box>
+
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="subtitle1" fontWeight={700}>
           {members.length} thành viên
@@ -243,9 +252,6 @@ function ClubMembersTab({ clubId }: { clubId: string }) {
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Thành viên</TableCell>
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Email</TableCell>
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Ngày tham gia</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }} align="right">
-                Hành động
-              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -270,20 +276,6 @@ function ClubMembersTab({ clubId }: { clubId: string }) {
                   <Typography variant="body2" color="text.secondary">
                     {new Date(req.submittedAt).toLocaleDateString('vi-VN')}
                   </Typography>
-                </TableCell>
-                <TableCell align="right">
-                  <Stack direction="row" justifyContent="flex-end" spacing={0.5}>
-                    <Tooltip title="Đã là thành viên">
-                      <IconButton size="small" color="success">
-                        <CheckCircleOutline fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Xóa khỏi CLB">
-                      <IconButton size="small" color="error">
-                        <PersonRemove fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </Stack>
                 </TableCell>
               </TableRow>
             ))}
@@ -463,7 +455,7 @@ export default function ClubManagementPage() {
               <StatCard label="Thành viên" value={dashboard.stats.totalMembers} icon={<People />} color="primary" />
               <StatCard label="Đơn chờ duyệt" value={dashboard.stats.pendingRequests} icon={<HowToReg />} color="warning" />
               <StatCard label="Bài viết" value={dashboard.stats.totalPosts} icon={<Newspaper />} color="secondary" />
-              <StatCard label="Sự kiện" value={dashboard.stats.totalEvents} icon={<CalendarMonth />} color="success" />
+              <StatCard label="Cuộc thi" value={dashboard.stats.totalEvents} icon={<EmojiEvents />} color="success" />
             </Box>
           </Box>
 
@@ -503,31 +495,7 @@ export default function ClubManagementPage() {
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: 'repeat(6, 1fr)' }, gap: 1.5 }}>
                   {[
                     {
-                      label: 'Thành viên',
-                      desc: `${dashboard.stats.totalMembers} thành viên`,
-                      icon: <People />,
-                      tabIdx: 1,
-                      color: 'primary' as const,
-                      badge: 0
-                    },
-                    {
-                      label: 'Bài viết',
-                      desc: `${dashboard.stats.totalPosts} bài viết`,
-                      icon: <Newspaper />,
-                      tabIdx: 2,
-                      color: 'secondary' as const,
-                      badge: 0
-                    },
-                    {
-                      label: 'Sự kiện',
-                      desc: `${dashboard.stats.totalEvents} sự kiện`,
-                      icon: <CalendarMonth />,
-                      tabIdx: 3,
-                      color: 'success' as const,
-                      badge: 0
-                    },
-                    {
-                      label: 'Đơn xin vào',
+                      label: 'Review Applications',
                       desc: dashboard.stats.pendingRequests > 0 ? `${dashboard.stats.pendingRequests} đơn chờ duyệt` : 'Không có đơn mới',
                       icon: <HowToReg />,
                       tabIdx: 4,
@@ -535,7 +503,23 @@ export default function ClubManagementPage() {
                       badge: dashboard.stats.pendingRequests
                     },
                     {
-                      label: 'Form đơn',
+                      label: 'Review Posts',
+                      desc: `${dashboard.stats.totalPosts} bài viết`,
+                      icon: <Newspaper />,
+                      tabIdx: 2,
+                      color: 'secondary' as const,
+                      badge: 0
+                    },
+                    {
+                      label: 'Manage Competitions',
+                      desc: `${dashboard.stats.totalEvents} cuộc thi`,
+                      icon: <EmojiEvents />,
+                      tabIdx: 3,
+                      color: 'success' as const,
+                      badge: 0
+                    },
+                    {
+                      label: 'Edit Form Questions',
                       desc: 'Chỉnh sửa câu hỏi',
                       icon: <EditNote />,
                       tabIdx: 5,
@@ -543,7 +527,7 @@ export default function ClubManagementPage() {
                       badge: 0
                     },
                     {
-                      label: 'Cài đặt',
+                      label: 'Membership Settings',
                       desc: 'Quyền riêng tư & quy tắc',
                       icon: <Settings />,
                       tabIdx: 6,
@@ -648,13 +632,13 @@ export default function ClubManagementPage() {
             )}
 
             {/* Tab 1: Members */}
-            {tab === 1 && <ClubMembersTab clubId={activeClubId} />}
+            {tab === 1 && <ClubMembersTab clubId={activeClubId} club={dashboard.club} />}
 
             {/* Tab 2: Posts */}
-            {tab === 2 && <PostsReviewPage clubId={activeClubId} />}
+            {tab === 2 && <PostsReviewPage clubId={activeClubId} clubName={dashboard.club.name} />}
 
-            {/* Tab 3: Events */}
-            {tab === 3 && <EventsPage clubId={activeClubId} />}
+            {/* Tab 3: Competitions */}
+            {tab === 3 && <CompetitionsPage clubId={activeClubId} />}
 
             {/* Tab 4: Member Requests */}
             {tab === 4 && <MemberRequestsPage clubId={activeClubId} />}

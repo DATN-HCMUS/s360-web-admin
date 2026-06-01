@@ -36,14 +36,13 @@ import {
   LinkOutlined,
   LocationOn,
   People,
-  PublicOutlined,
   PublishOutlined,
   SaveOutlined,
   WorkspacePremium
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -66,7 +65,7 @@ const COMPETITION_TAGS = [
   'research'
 ] as const;
 
-type ClubScope = 'open' | 'club';
+type ClubScope = 'club';
 
 type FormState = {
   // Scope
@@ -115,7 +114,7 @@ type FormState = {
 type FormErrors = Partial<Record<keyof FormState, string>>;
 
 const defaultForm = (): FormState => ({
-  clubScope: 'open',
+  clubScope: 'club',
   clubId: '',
   bannerUrl: '',
   title: '',
@@ -281,6 +280,8 @@ export default function CompetitionFormPage() {
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const { competitionId } = useParams<{ competitionId: string }>();
+  const [searchParams] = useSearchParams();
+  const lockedClubId = searchParams.get('clubId') ?? '';
   const isEdit = !!competitionId;
 
   const { data: existing, isLoading: existingLoading } = useCompetition(competitionId ?? '');
@@ -292,6 +293,12 @@ export default function CompetitionFormPage() {
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
+    if (!isEdit && lockedClubId) {
+      setForm((prev) => ({ ...prev, clubScope: 'club', clubId: lockedClubId }));
+    }
+  }, [isEdit, lockedClubId]);
+
+  useEffect(() => {
     if (existing) {
       setForm((prev) => ({
         ...prev,
@@ -301,7 +308,7 @@ export default function CompetitionFormPage() {
         bannerUrl: existing.bannerUrl ?? '',
         tags: existing.tags ?? [],
         clubId: existing.clubId ?? '',
-        clubScope: existing.clubId ? 'club' : 'open',
+        clubScope: 'club',
         startDatetime: existing.startDate?.slice(0, 16) ?? '',
         endDatetime: existing.endDate?.slice(0, 16) ?? '',
         registrationDeadline: existing.registrationDeadline?.slice(0, 16) ?? '',
@@ -341,7 +348,7 @@ export default function CompetitionFormPage() {
     if (form.startDatetime && form.endDatetime && form.endDatetime <= form.startDatetime) {
       e.endDatetime = 'Ngày kết thúc phải sau ngày bắt đầu.';
     }
-    if (form.clubScope === 'club' && !form.clubId) e.clubId = 'Chọn câu lạc bộ.';
+    if (!form.clubId) e.clubId = 'Chọn câu lạc bộ.';
     if (form.locationType !== 'online' && !form.venue.trim()) e.venue = 'Địa điểm bắt buộc khi không phải online.';
     if (form.locationType !== 'in_person' && !form.meetingUrl.trim()) e.meetingUrl = 'Link họp bắt buộc với hình thức online/hybrid.';
     if (!form.isFree && !form.registrationFee) e.registrationFee = 'Nhập phí đăng ký.';
@@ -388,7 +395,6 @@ export default function CompetitionFormPage() {
       scheduledPublishAt: form.publishMode === 'scheduled' ? new Date(form.scheduledPublishAt).toISOString() : undefined
     };
 
-    const resolvedClubId = form.clubScope === 'club' ? form.clubId : '';
     const legacyInput = {
       name: payload.title,
       description: payload.description ?? '',
@@ -399,7 +405,7 @@ export default function CompetitionFormPage() {
       maxTeamSize: payload.maxTeamSize,
       minTeamSize: payload.minTeamSize,
       bannerUrl: payload.bannerUrl,
-      clubId: resolvedClubId
+      clubId: form.clubId
     };
 
     try {
@@ -470,7 +476,7 @@ export default function CompetitionFormPage() {
             {isEdit ? 'Chỉnh sửa cuộc thi' : 'Tạo cuộc thi mới'}
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            {isEdit ? 'Cập nhật thông tin cuộc thi.' : 'Thiết lập cuộc thi / sự kiện thi đấu mới cho cộng đồng.'}
+            {isEdit ? 'Cập nhật thông tin cuộc thi.' : 'Thiết lập cuộc thi mới cho cộng đồng hoặc CLB bạn quản lý.'}
           </Typography>
         </Box>
         <Button
@@ -750,56 +756,13 @@ export default function CompetitionFormPage() {
           <SectionCard icon={<BusinessCenter />} title="Phạm vi tổ chức" color="info">
             <Stack spacing={2.5}>
               <Typography variant="body2" color="text.secondary">
-                Cuộc thi có thể do một CLB tổ chức và quản lý, hoặc mở tự do cho tất cả mọi người tham gia.
+                {lockedClubId
+                  ? 'Tạo từ trang quản lý CLB nên cuộc thi mặc định thuộc CLB này.'
+                  : 'Chọn CLB bạn quản lý khi tạo competition từ trang quản lý global.'}
               </Typography>
 
-              {/* Choice cards */}
-              <Stack spacing={1.5}>
-                {/* Open */}
+              {!lockedClubId && (
                 <Box
-                  onClick={() => set('clubScope', 'open')}
-                  sx={(theme) => ({
-                    p: 2,
-                    borderRadius: 2.5,
-                    border: '2px solid',
-                    borderColor: form.clubScope === 'open' ? 'primary.main' : 'divider',
-                    bgcolor: form.clubScope === 'open' ? alpha(theme.palette.primary.main, 0.04) : 'transparent',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s',
-                    '&:hover': { borderColor: 'primary.main' }
-                  })}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5}>
-                    <Box
-                      sx={(theme) => ({
-                        width: 40,
-                        height: 40,
-                        borderRadius: 2,
-                        bgcolor: alpha(theme.palette.info.main, 0.12),
-                        color: 'info.main',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      })}
-                    >
-                      <PublicOutlined />
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="body2" fontWeight={700}>
-                        Mở cho tất cả
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Không gắn với CLB cụ thể. Mọi người đều có thể tham gia.
-                      </Typography>
-                    </Box>
-                    <Radio checked={form.clubScope === 'open'} onChange={() => set('clubScope', 'open')} size="small" sx={{ p: 0 }} />
-                  </Stack>
-                </Box>
-
-                {/* Club-specific */}
-                <Box
-                  onClick={() => set('clubScope', 'club')}
                   sx={(theme) => ({
                     p: 2,
                     borderRadius: 2.5,
@@ -832,13 +795,13 @@ export default function CompetitionFormPage() {
                         Thuộc câu lạc bộ
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Cuộc thi do một CLB tổ chức, quản lý trong trang CLB đó.
+                        Cuộc thi phải thuộc một CLB mà bạn đang quản lý.
                       </Typography>
                     </Box>
-                    <Radio checked={form.clubScope === 'club'} onChange={() => set('clubScope', 'club')} size="small" sx={{ p: 0 }} />
+                    <Radio checked size="small" sx={{ p: 0 }} />
                   </Stack>
                 </Box>
-              </Stack>
+              )}
 
               {/* Club picker */}
               {form.clubScope === 'club' && (
@@ -860,6 +823,31 @@ export default function CompetitionFormPage() {
                       <Typography variant="caption" color="text.secondary">
                         Hãy tạo hoặc được phân quyền quản lý CLB trước.
                       </Typography>
+                    </Box>
+                  ) : lockedClubId && selectedClub ? (
+                    <Box
+                      sx={(theme) => ({
+                        p: 2,
+                        borderRadius: 2,
+                        bgcolor: alpha(theme.palette.primary.main, 0.05),
+                        border: '1px solid',
+                        borderColor: alpha(theme.palette.primary.main, 0.2),
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5
+                      })}
+                    >
+                      <Avatar src={selectedClub.logoUrl ?? undefined} sx={{ width: 38, height: 38, fontSize: '1rem', borderRadius: 1.5 }}>
+                        {selectedClub.name.charAt(0)}
+                      </Avatar>
+                      <Box>
+                        <Typography variant="body2" fontWeight={700}>
+                          {selectedClub.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          CLB đã được chọn tự động
+                        </Typography>
+                      </Box>
                     </Box>
                   ) : (
                     <Stack spacing={1.5}>

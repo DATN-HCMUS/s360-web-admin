@@ -9,12 +9,8 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  FormControl,
-  FormControlLabel,
   FormHelperText,
   IconButton,
-  Radio,
-  RadioGroup,
   Stack,
   TextField,
   Typography
@@ -25,7 +21,7 @@ import { parseApiError } from 'shared/api/error';
 import { useCreateClub, useOrganizations } from '../index';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
 import { OrgPickerInline } from './OrgPickerInline';
-import type { CreateClubPayload, VisibilityMode } from '../model/types';
+import type { CreateClubPayload } from '../model/types';
 import { CLUB_TAGS } from '../model/types';
 
 type FormErrors = Partial<Record<string, string>>;
@@ -42,7 +38,7 @@ const defaultForm = () => ({
   websiteUrl: '',
   meetingSchedule: '',
   meetingLocation: '',
-  visibilityMode: 'draft' as VisibilityMode,
+  visibilityMode: 'draft' as const,
   scheduledPublishAt: ''
 });
 
@@ -58,7 +54,7 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
 
   const [form, setForm] = useState(defaultForm());
   const [errors, setErrors] = useState<FormErrors>({});
-  const [step, setStep] = useState(0); // 0 = basic info, 1 = media & contact, 2 = publish
+  const [step, setStep] = useState(0); // 0 = basic info, 1 = media & contact, 2 = review
 
   const set = <K extends keyof ReturnType<typeof defaultForm>>(key: K, value: ReturnType<typeof defaultForm>[K]) => {
     setForm((p) => ({ ...p, [key]: value }));
@@ -74,9 +70,6 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
     if (!form.organizationId) e.organizationId = 'Vui lòng chọn tổ chức.';
     if (!form.contactEmail.trim()) e.contactEmail = 'Email liên hệ bắt buộc.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail)) e.contactEmail = 'Email không hợp lệ.';
-    if (form.visibilityMode === 'scheduled' && !form.scheduledPublishAt) {
-      e.scheduledPublishAt = 'Chọn thời điểm đăng.';
-    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -103,14 +96,10 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
         ...(form.websiteUrl.trim() && { websiteUrl: form.websiteUrl.trim() }),
         ...(form.meetingSchedule.trim() && { meetingSchedule: form.meetingSchedule.trim() }),
         ...(form.meetingLocation.trim() && { meetingLocation: form.meetingLocation.trim() }),
-        visibilityMode: form.visibilityMode,
-        ...(form.visibilityMode === 'scheduled' &&
-          form.scheduledPublishAt && {
-            scheduledPublishAt: new Date(form.scheduledPublishAt).toISOString()
-          })
+        visibilityMode: 'draft'
       };
       await createMutation.mutateAsync(payload);
-      notifySuccess('CLB đã được tạo thành công!');
+      notifySuccess('CLB đang chờ xét duyệt. CLB sẽ chưa hiển thị ngoài listing cho đến khi được duyệt.');
       onCreated?.();
       handleClose();
     } catch (error) {
@@ -118,7 +107,7 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
     }
   };
 
-  const STEPS = ['Thông tin cơ bản', 'Hình ảnh & Liên hệ', 'Xuất bản'];
+  const STEPS = ['Thông tin cơ bản', 'Hình ảnh & Liên hệ', 'Gửi duyệt'];
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth scroll="paper">
@@ -300,80 +289,20 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
           </Stack>
         )}
 
-        {/* ── Step 2: Publish ── */}
+        {/* ── Step 2: Review ── */}
         {step === 2 && (
           <Stack spacing={2.5}>
             <Alert severity="info" sx={{ borderRadius: 2 }}>
               <Typography variant="body2" fontWeight={600}>
-                Kiểm tra lại trước khi tạo
+                CLB sẽ được gửi duyệt
               </Typography>
               <Typography variant="body2">
                 CLB: <strong>{form.name}</strong> · Tổ chức: <strong>{form.organizationName || '—'}</strong>
               </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                Sau khi gửi, CLB ở trạng thái chờ xét duyệt và chưa hiển thị ngoài listing cho người dùng.
+              </Typography>
             </Alert>
-
-            <Typography variant="subtitle2" fontWeight={700}>
-              Chế độ xuất bản
-            </Typography>
-            <FormControl>
-              <RadioGroup value={form.visibilityMode} onChange={(e) => set('visibilityMode', e.target.value as VisibilityMode)}>
-                <FormControlLabel
-                  value="draft"
-                  control={<Radio />}
-                  label={
-                    <Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        Lưu nháp
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Chưa hiển thị — chỉnh sửa thêm sau
-                      </Typography>
-                    </Box>
-                  }
-                />
-                <FormControlLabel
-                  value="publish_now"
-                  control={<Radio />}
-                  label={
-                    <Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        Xuất bản ngay
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        CLB hiển thị ngay sau khi tạo
-                      </Typography>
-                    </Box>
-                  }
-                />
-                <FormControlLabel
-                  value="scheduled"
-                  control={<Radio />}
-                  label={
-                    <Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        Hẹn giờ đăng
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Tự động đăng vào thời điểm bạn chọn
-                      </Typography>
-                    </Box>
-                  }
-                />
-              </RadioGroup>
-            </FormControl>
-            {form.visibilityMode === 'scheduled' && (
-              <TextField
-                label="Thời điểm đăng"
-                type="datetime-local"
-                value={form.scheduledPublishAt}
-                onChange={(e) => set('scheduledPublishAt', e.target.value)}
-                error={!!errors.scheduledPublishAt}
-                helperText={errors.scheduledPublishAt}
-                fullWidth
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ min: new Date().toISOString().slice(0, 16) }}
-              />
-            )}
           </Stack>
         )}
       </DialogContent>
@@ -421,13 +350,7 @@ export default function CreateClubDialog({ open, onClose, onCreated }: Props) {
             disabled={createMutation.isPending}
             startIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
           >
-            {createMutation.isPending
-              ? 'Đang tạo...'
-              : form.visibilityMode === 'draft'
-                ? 'Lưu nháp'
-                : form.visibilityMode === 'scheduled'
-                  ? 'Hẹn giờ đăng'
-                  : 'Tạo & Xuất bản'}
+            {createMutation.isPending ? 'Đang gửi...' : 'Gửi duyệt'}
           </Button>
         )}
       </DialogActions>
