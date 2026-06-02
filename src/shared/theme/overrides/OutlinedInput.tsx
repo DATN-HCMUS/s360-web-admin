@@ -2,14 +2,15 @@
 
 export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
   const isDark = theme.palette.mode === 'dark';
+  const fieldRadius = Math.max(10, Number(borderRadius) || 10);
 
   return {
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
           background: outlinedFilled ? (isDark ? 'rgba(255,255,255,0.04)' : theme.vars.palette.background.paper) : 'transparent',
-          borderRadius: `${borderRadius}px`,
-          minHeight: 40,
+          borderRadius: `${fieldRadius}px`,
+          minHeight: 44,
 
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: theme.vars.palette.divider,
@@ -26,24 +27,25 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
           },
 
           '&.MuiInputBase-multiline': {
-            padding: 1
+            minHeight: 0,
+            padding: 1.25
           }
         },
         input: {
           fontSize: '0.9375rem',
-          lineHeight: '1.3125',
+          lineHeight: 1.4,
           fontWeight: 400,
           color: theme.vars.palette.text.primary,
           background: outlinedFilled ? (isDark ? 'rgba(255,255,255,0.04)' : theme.vars.palette.background.paper) : 'transparent',
-          padding: '10px 14px',
-          borderRadius: `${borderRadius}px`,
+          padding: '11px 14px',
+          borderRadius: `${fieldRadius}px`,
           '&::placeholder': {
             color: theme.vars.palette.text.secondary,
             opacity: 1
           },
 
           '&.MuiInputBase-inputSizeSmall': {
-            padding: '7px 12px',
+            padding: '8px 12px',
 
             '&.MuiInputBase-inputAdornedStart': {
               paddingLeft: 0
@@ -54,7 +56,7 @@ export default function OutlinedInput(theme, borderRadius, outlinedFilled) {
           paddingLeft: 4
         },
         notchedOutline: {
-          borderRadius: `${borderRadius}px`
+          borderRadius: `${fieldRadius}px`
         }
       }
     }

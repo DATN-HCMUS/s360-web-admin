@@ -1,7 +1,7 @@
 // ── DESIGN TOKEN VARIABLES ────────────────────────────────────────────────────
 // Mirror of ref/tailwind-cn/src/index.css non-color token approach.
 // Colors/palette are handled by MUI's cssVariables system automatically.
-// This layer supplies: shadows, motion, transforms.
+// This layer supplies: motion and transforms.
 //
 // Activated via: document.documentElement.setAttribute('data-theme', 'glass')
 // Done automatically in ThemeCustomization when stylePreset changes.
@@ -17,7 +17,7 @@
   --a-transform: scale(0.98);
 }
 
-/* GLASS — slow float, dreamy, strong shadows */
+/* GLASS — slow float, dreamy, shadowless */
 [data-theme='glass'] {
   --speed: 600ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,7 +29,7 @@
   /* Glass surface tokens — dark defaults, overridden in light mode below */
   --glass-surface: rgba(255, 255, 255, 0.04);
   --glass-surface-border: rgba(255, 255, 255, 0.1);
-  --glass-surface-shadow: none;
+  --glass-surface-shadow: 0 20px 52px rgba(17, 24, 39, 0.34);
   --glass-drawer-bg: rgba(15, 10, 30, 0.7);
   --glass-menu-bg: rgba(20, 15, 40, 0.85);
   --glass-appbar-bg: rgba(255, 255, 255, 0.06);
@@ -53,7 +53,7 @@
     radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0, transparent 55%);
 }
 
-/* NEO — instant, mechanical, hard black shadows */
+/* NEO — instant, mechanical, shadowless */
 [data-theme='neo'] {
   --speed: 100ms;
   --ease: steps(3, end);
@@ -64,7 +64,7 @@
   --a-transform: translate(2px, 2px);
 }
 
-/* APPLE — restrained, press-only, whisper shadows */
+/* APPLE — restrained, press-only, shadowless */
 [data-theme='apple'] {
   --speed: 300ms;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -75,7 +75,7 @@
   --a-transform: scale(0.96);
 }
 
-/* PROSE — warm stillness, sepia shadows */
+/* PROSE — warm stillness, shadowless */
 [data-theme='prose'] {
   --speed: 500ms;
   --ease: cubic-bezier(0.45, 0, 0.15, 1);

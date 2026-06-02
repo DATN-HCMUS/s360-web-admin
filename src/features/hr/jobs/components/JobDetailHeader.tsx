@@ -162,7 +162,7 @@ export default function JobDetailHeader({
               disabled={!canPublishNow || isPublishingNow}
               sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
             >
-              {isPublishingNow ? 'Đang publish...' : 'Publish ngay'}
+              {isPublishingNow ? 'Đang đăng...' : 'Đăng ngay'}
             </Button>
             <Button
               variant="contained"

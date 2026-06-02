@@ -40,7 +40,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
 
   if (aiStatus === 'FAILED') {
     return (
-      <Tooltip title={onRetry ? 'Retry AI scoring' : 'AI scoring failed'}>
+      <Tooltip title={onRetry ? 'Thử chấm điểm AI lại' : 'Chấm điểm AI thất bại'}>
         <Chip
           size="small"
           icon={
@@ -50,7 +50,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
               <WarningAmber sx={{ fontSize: '14px !important' }} />
             )
           }
-          label={retrying ? 'Đang retry...' : 'Thất bại'}
+          label={retrying ? 'Đang thử lại...' : 'Thất bại'}
           onClick={onRetry}
           clickable={Boolean(onRetry) && !retrying}
           sx={{

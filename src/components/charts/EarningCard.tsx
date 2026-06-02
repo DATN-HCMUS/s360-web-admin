@@ -24,8 +24,9 @@ import GetAppTwoToneIcon from '@mui/icons-material/GetAppOutlined';
 import FileCopyTwoToneIcon from '@mui/icons-material/FileCopyOutlined';
 import PictureAsPdfTwoToneIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import ArchiveTwoToneIcon from '@mui/icons-material/ArchiveOutlined';
+import ErrorBoundary from 'components/ErrorBoundary';
 
-export default function EarningCard({ isLoading }: { isLoading: boolean }) {
+function EarningCardCore({ isLoading }: { isLoading: boolean }) {
   const theme = useTheme();
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
@@ -161,4 +162,11 @@ export default function EarningCard({ isLoading }: { isLoading: boolean }) {
   );
 }
 
+export default function EarningCard(props: { isLoading: boolean }) {
+  return (
+    <ErrorBoundary>
+      <EarningCardCore {...props} />
+    </ErrorBoundary>
+  );
+}
 EarningCard.propTypes = { isLoading: PropTypes.bool };

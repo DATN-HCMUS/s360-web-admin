@@ -1,4 +1,5 @@
-import MainCard from 'components/cards/MainCard';
+import PageShell from 'shared/ui/components/PageShell';
+import SectionCard from 'shared/ui/components/SectionCard';
 import {
   Table,
   TableBody,
@@ -26,15 +27,16 @@ const teamMembers = [
 
 export default function TeamPage() {
   return (
-    <MainCard title="Team Members">
+    <PageShell eyebrow="Quản lý đội ngũ" title="Thành viên nhóm" subtitle="Danh sách thành viên và phân công vai trò.">
+      <SectionCard>
       <TableContainer sx={{ boxShadow: 'none' }}>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>User</TableCell>
-              <TableCell>Role</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Actions</TableCell>
+              <TableCell>Thành viên</TableCell>
+              <TableCell>Vai trò</TableCell>
+              <TableCell>Trạng thái</TableCell>
+              <TableCell align="right">Hành động</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -49,7 +51,7 @@ export default function TeamPage() {
                 <TableCell>{member.role}</TableCell>
                 <TableCell>
                   <Chip
-                    label={member.status}
+                    label={member.status === 'Active' ? 'Đang hoạt động' : member.status === 'On Leave' ? 'Vắng mặt' : 'Ngoại tuyến'}
                     color={member.status === 'Active' ? 'success' : member.status === 'On Leave' ? 'warning' : 'default'}
                     size="small"
                   />
@@ -67,6 +69,7 @@ export default function TeamPage() {
           </TableBody>
         </Table>
       </TableContainer>
-    </MainCard>
+      </SectionCard>
+    </PageShell>
   );
 }

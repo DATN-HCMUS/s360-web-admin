@@ -8,11 +8,17 @@ export default function TableCell(theme: Theme) {
       styleOverrides: {
         root: {
           borderColor: theme.vars.palette.divider,
+          padding: '12px 14px',
 
           '&.MuiTableCell-head': {
             fontSize: '0.875rem',
             color: theme.vars.palette.text.primary,
-            fontWeight: 500
+            fontWeight: 600,
+            letterSpacing: '0.01em'
+          },
+
+          '&.MuiTableCell-body': {
+            fontSize: '0.875rem'
           }
         }
       }

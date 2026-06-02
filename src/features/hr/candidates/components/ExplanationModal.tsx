@@ -18,6 +18,9 @@ import {
 } from '@mui/material';
 import { Psychology, Close, Send, AutoAwesome } from '@mui/icons-material';
 import { useMatchExplanationStream, useMatchChatStream, type ChatMessage } from 'shared/api/aiMatchingService';
+import { DataErrorState } from 'shared/ui/components/DataStates';
+import RenderedText from './RenderedText';
+import { extractSuggestedQuestions, FALLBACK_QUESTIONS } from '../utils/explanationParser';
 
 interface ExplanationModalProps {
   open: boolean;
@@ -25,55 +28,6 @@ interface ExplanationModalProps {
   jobId: string;
   userId: string;
   candidateName: string | null;
-}
-
-// Render markdown-ish content: **bold** + newline paragraphs
-const RenderedText = ({ text, showCursor }: { text: string; showCursor?: boolean }) => (
-  <Box sx={{ lineHeight: 1.7 }}>
-    {text.split('\n').map((line, i) => (
-      <Typography key={i} variant="body2" component="p" sx={{ mb: 0.5 }}>
-        {line
-          .split(/(\*\*[^*]+\*\*)/)
-          .map((part, j) => (part.startsWith('**') && part.endsWith('**') ? <strong key={j}>{part.slice(2, -2)}</strong> : part))}
-      </Typography>
-    ))}
-    {showCursor && (
-      <Typography component="span" sx={{ opacity: 0.5, animation: 'blink 1s steps(2) infinite' }}>
-        ▋
-      </Typography>
-    )}
-  </Box>
-);
-
-// Fallback chips when LLM doesn't include "Đề xuất câu hỏi" section (parse fail).
-const FALLBACK_QUESTIONS = [
-  'Câu hỏi nào HR nên hỏi khi phỏng vấn?',
-  'Điểm rủi ro lớn nhất nếu hire ứng viên này?',
-  'Ứng viên có phù hợp với role senior level không?'
-];
-
-/**
- * Split the LLM explanation into:
- *  - `body`: text without the "Đề xuất câu hỏi" section
- *  - `questions`: bullet items extracted from that section (LLM-tailored)
- *
- * Tolerates variant headings ("Đề xuất câu hỏi", "Câu hỏi đề xuất", etc.)
- * and ordered/unordered list markers.
- */
-function extractSuggestedQuestions(explanation: string): { body: string; questions: string[] } {
-  if (!explanation) return { body: '', questions: [] };
-  const headerRegex = /\*\*\s*(Đề xuất câu hỏi|Câu hỏi đề xuất|Câu hỏi gợi ý)[:\s]*\*\*/i;
-  const match = explanation.match(headerRegex);
-  if (!match || match.index === undefined) {
-    return { body: explanation, questions: [] };
-  }
-  const body = explanation.slice(0, match.index).trimEnd();
-  const tail = explanation.slice(match.index + match[0].length).trim();
-  const questions = tail
-    .split(/\n+/)
-    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
-    .filter((q) => q.length > 0 && q.length < 200);
-  return { body, questions };
 }
 
 const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: ExplanationModalProps) => {
@@ -144,11 +98,18 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        <Stack direction="row" spacing={1} alignItems="center">
+      <DialogTitle
+        component="div"
+        sx={(theme) => ({
+          px: 3, pt: 2.5, pb: 1.75,
+          backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}0F 0%, transparent 65%)`,
+          display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1
+        })}
+      >
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
           <Psychology color="primary" />
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="h6">Lý do phù hợp</Typography>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h6" fontWeight={700} color="primary.main">Lý do phù hợp</Typography>
             {candidateName && (
               <Typography variant="caption" color="text.secondary">
                 {candidateName}
@@ -156,6 +117,9 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
             )}
           </Box>
         </Stack>
+        <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { bgcolor: 'action.hover' } }}>
+          <Close fontSize="small" />
+        </IconButton>
       </DialogTitle>
 
       <DialogContent dividers ref={scrollRef} sx={{ maxHeight: '70vh' }}>
@@ -168,7 +132,7 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
             <LinearProgress sx={{ width: '100%' }} />
           </Stack>
         ) : initialError && !initialText ? (
-          <Alert severity="error">Không thể tạo giải thích. Vui lòng kiểm tra AI service và thử lại.</Alert>
+          <DataErrorState message="Không thể tạo giải thích. Vui lòng kiểm tra AI service và thử lại." sx={{ p: 0 }} />
         ) : (
           <Stack spacing={2}>
             {metadata && metadata.matched_skills.length > 0 && (

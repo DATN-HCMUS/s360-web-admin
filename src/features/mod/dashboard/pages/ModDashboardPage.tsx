@@ -1,6 +1,7 @@
 import { Typography, Card, CardContent, Stack, Divider, Box } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import MainCard from 'components/cards/MainCard';
+import SectionCard from 'shared/ui/components/SectionCard';
+import PageShell from 'shared/ui/components/PageShell';
 import { gridSpacing } from 'shared/constants';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -8,21 +9,15 @@ import PendingActionsIcon from '@mui/icons-material/PendingActions';
 
 export default function ModDashboardPage() {
   return (
-    <Grid container spacing={gridSpacing}>
-      <Grid size={12}>
-        <Typography variant="h3" gutterBottom sx={{ color: 'primary.main' }}>
-          Content Moderation
-        </Typography>
-      </Grid>
-
-      {/* Stats */}
+    <PageShell eyebrow="Kiểm duyệt" title="Tổng quan kiểm duyệt">
+      <Grid container spacing={gridSpacing}>
       <Grid size={{ xs: 12, sm: 4 }}>
         <Card sx={{ bgcolor: 'warning.light' }}>
           <CardContent>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
                 <Typography variant="h4">12</Typography>
-                <Typography variant="subtitle2">Pending Review</Typography>
+                <Typography variant="subtitle2">Chờ duyệt</Typography>
               </Box>
               <PendingActionsIcon fontSize="large" color="warning" />
             </Stack>
@@ -35,7 +30,7 @@ export default function ModDashboardPage() {
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
                 <Typography variant="h4">5</Typography>
-                <Typography variant="subtitle2">Reports</Typography>
+                <Typography variant="subtitle2">Báo cáo</Typography>
               </Box>
               <WarningAmberIcon fontSize="large" color="inherit" />
             </Stack>
@@ -48,7 +43,7 @@ export default function ModDashboardPage() {
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Box>
                 <Typography variant="h4">128</Typography>
-                <Typography variant="subtitle2">Actioned Today</Typography>
+                <Typography variant="subtitle2">Xử lý hôm nay</Typography>
               </Box>
               <CheckCircleIcon fontSize="large" color="inherit" />
             </Stack>
@@ -58,7 +53,7 @@ export default function ModDashboardPage() {
 
       {/* Recent Activity */}
       <Grid size={12}>
-        <MainCard title="Recent Actions">
+        <SectionCard title="Hoạt động gần đây">
           <Stack spacing={2}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Typography variant="body1">
@@ -83,8 +78,9 @@ export default function ModDashboardPage() {
               </Typography>
             </Stack>
           </Stack>
-        </MainCard>
+        </SectionCard>
       </Grid>
     </Grid>
+    </PageShell>
   );
 }

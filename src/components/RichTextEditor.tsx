@@ -11,6 +11,7 @@ import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Box, IconButton, Divider, Stack, Tooltip, Paper } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
+import ErrorBoundary from 'components/ErrorBoundary';
 import {
   FormatBold,
   FormatItalic,
@@ -333,7 +334,7 @@ interface RichTextEditorProps {
   onImageUpload?: (file: File) => Promise<string>;
 }
 
-export default function RichTextEditor({
+function RichTextEditorCore({
   content,
   onChange,
   placeholder = 'Nhập nội dung...',
@@ -494,5 +495,13 @@ export default function RichTextEditor({
       <MenuBar editor={editor} onImageUpload={onImageUpload} />
       <EditorContent editor={editor} />
     </Box>
+  );
+}
+
+export default function RichTextEditor(props: Parameters<typeof RichTextEditorCore>[0]) {
+  return (
+    <ErrorBoundary>
+      <RichTextEditorCore {...props} />
+    </ErrorBoundary>
   );
 }

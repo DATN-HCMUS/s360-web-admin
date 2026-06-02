@@ -1,4 +1,5 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, Divider, Typography } from '@mui/material';
+import DialogHeader from 'shared/ui/components/DialogHeader';
 
 interface ScholarshipDeleteDialogProps {
   open: boolean;
@@ -9,15 +10,16 @@ interface ScholarshipDeleteDialogProps {
 
 const ScholarshipDeleteDialog = ({ open, onClose, onConfirm, isPending }: ScholarshipDeleteDialogProps) => {
   return (
-    <Dialog open={open} onClose={onClose}>
-      <DialogTitle>Delete Scholarship</DialogTitle>
-      <DialogContent>
-        <Typography>Are you sure you want to delete this scholarship? This action cannot be undone.</Typography>
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogHeader title="Xóa học bổng" onClose={onClose} tone="error" />
+      <DialogContent sx={{ pt: 2.5 }}>
+        <Typography>Bạn có chắc chắn muốn xóa học bổng này không? Hành động này không thể hoàn tác.</Typography>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+      <Divider />
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button onClick={onClose}>Hủy</Button>
         <Button onClick={onConfirm} color="error" variant="contained" disabled={isPending}>
-          {isPending ? 'Deleting...' : 'Delete'}
+          {isPending ? 'Đang xóa...' : 'Xóa'}
         </Button>
       </DialogActions>
     </Dialog>

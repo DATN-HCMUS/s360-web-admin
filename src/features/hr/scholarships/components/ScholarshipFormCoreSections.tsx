@@ -21,19 +21,19 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
     <>
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Basic Information
+          Thông tin cơ bản
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name={'title' as Path<TForm>}
               control={control}
-              rules={{ required: 'Title is required' }}
+              rules={{ required: 'Tiêu đề là bắt buộc' }}
               render={({ field }) => (
                 <TextField
                   {...field}
                   fullWidth
-                  label="Scholarship Title"
+                  label="Tiêu đề học bổng"
                   error={Boolean(errors.title)}
                   helperText={errors.title?.message as string | undefined}
                 />
@@ -48,10 +48,10 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label="Company Name"
+                  label="Tên công ty"
                   disabled
                   error={Boolean(errors.company)}
-                  helperText="Auto-filled with logged-in company"
+                  helperText="Tự động điền theo công ty đang đăng nhập"
                 />
               )}
             />
@@ -64,7 +64,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label="Description"
+                  label="Mô tả"
                   multiline
                   rows={3}
                   error={Boolean(errors.description)}
@@ -78,16 +78,16 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Financial Information
+          Thông tin tài chính
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name={'amount' as Path<TForm>}
               control={control}
-              rules={{ required: 'Amount is required' }}
+              rules={{ required: 'Số tiền là bắt buộc' }}
               render={({ field: { onChange, value, ...field } }) => {
-                const displayValue = value ? Number(value).toLocaleString('en-US') : '';
+                const displayValue = value ? Number(value).toLocaleString('vi-VN') : '';
 
                 const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                   const rawValue = e.target.value;
@@ -101,7 +101,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   <TextField
                     {...field}
                     fullWidth
-                    label="Amount"
+                    label="Số tiền"
                     type="text"
                     value={displayValue}
                     onChange={handleInputChange}
@@ -119,7 +119,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
             <Controller
               name={'amountCurrency' as Path<TForm>}
               control={control}
-              render={({ field }) => <TextField {...field} fullWidth label="Currency" defaultValue="USD" />}
+              render={({ field }) => <TextField {...field} fullWidth label="Tiền tệ" defaultValue="VND" />}
             />
           </Grid>
         </Grid>
@@ -127,7 +127,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Requirements
+          Yêu cầu
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -140,7 +140,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   fullWidth
                   type="number"
                   inputProps={{ step: 0.1, min: 0, max: 4 }}
-                  label="Minimum GPA"
+                  label="GPA tối thiểu"
                   error={Boolean(errors.minGPA)}
                   helperText={errors.minGPA?.message as string | undefined}
                 />
@@ -156,7 +156,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="number"
-                  label="Total Slots"
+                  label="Tổng số suất"
                   error={Boolean(errors.totalSlots)}
                   helperText={errors.totalSlots?.message as string | undefined}
                 />
@@ -168,7 +168,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Dates & Status
+          Ngày và trạng thái
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -180,7 +180,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="date"
-                  label="Deadline"
+                  label="Hạn nộp"
                   InputLabelProps={{ shrink: true }}
                   error={Boolean(errors.deadline)}
                   helperText={errors.deadline?.message as string | undefined}
@@ -197,7 +197,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   select
-                  label="Status"
+                  label="Trạng thái"
                   error={Boolean(errors.status)}
                   helperText={errors.status?.message as string | undefined}
                 >

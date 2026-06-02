@@ -83,9 +83,11 @@ export const useAdminAuthController = () => {
     isLoginLoading: loginMutation.isPending,
     isLoginError: loginMutation.isError,
     loginErrorMessage,
+    resetLoginError: loginMutation.reset,
     isRegisterLoading: registerMutation.isPending,
     isRegisterError: registerMutation.isError,
     registerErrorMessage,
+    resetRegisterError: registerMutation.reset,
     role: store.getState().adminAuth.role
   };
 };

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Card, Chip, IconButton, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, IconButton, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { AdminPanelSettingsRounded, LockOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from 'features/auth';
 import { parseApiError } from 'shared/api/error';
+import { DataErrorState } from 'shared/ui/components/DataStates';
 import { notifyError, notifySuccess } from 'utils/notification';
+import AuthWorkspaceShell from 'features/auth/components/AuthWorkspaceShell';
 
 export default function AcceptInvitePage() {
   const [searchParams] = useSearchParams();
@@ -53,30 +55,12 @@ export default function AcceptInvitePage() {
   };
 
   return (
-    <Stack
-      sx={{
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        background: (theme) =>
-          `radial-gradient(ellipse at 60% 0%, ${alpha(theme.palette.primary.dark, 0.14)} 0%, transparent 60%),
-           radial-gradient(ellipse at 10% 100%, ${alpha(theme.palette.secondary.dark, 0.1)} 0%, transparent 55%)`,
-        p: { xs: 2, md: 4 }
-      }}
+    <AuthWorkspaceShell
+      badgeLabel="Invite Verification"
+      title="Activate your HR member account"
+      subtitle="Complete invitation onboarding to access your organization workspace securely."
     >
-      <Stack sx={{ maxWidth: 440, width: '100%' }}>
-        <Stack direction="row" justifyContent="center" sx={{ mb: 3 }}>
-          <Chip
-            icon={<AdminPanelSettingsRounded sx={{ fontSize: '1rem !important' }} />}
-            label="Accept Invite"
-            color="primary"
-            variant="outlined"
-            sx={{ fontWeight: 600, px: 1, letterSpacing: 0.5 }}
-          />
-        </Stack>
-
-        <Card elevation={3} sx={{ overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Card elevation={3} sx={{ overflow: 'hidden', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <Paper
             square
             elevation={0}
@@ -184,6 +168,18 @@ export default function AcceptInvitePage() {
                   {acceptMutation.isPending ? 'Accepting...' : 'Accept invite'}
                 </Button>
 
+                {acceptMutation.isError && (
+                  <DataErrorState
+                    message={parseApiError(acceptMutation.error, 'Failed to accept invite.').message}
+                    action={
+                      <Button color="inherit" size="small" onClick={() => acceptMutation.reset()}>
+                        Dismiss
+                      </Button>
+                    }
+                    sx={{ p: 0 }}
+                  />
+                )}
+
                 <Alert severity="info" sx={{ borderRadius: 2 }}>
                   If this email already has an account, enter your current password to accept invite. If no account exists, this password
                   will be used to create one. Already have an account? <Link to="/auth/login">Sign in</Link>
@@ -191,8 +187,7 @@ export default function AcceptInvitePage() {
               </Stack>
             </Box>
           </Stack>
-        </Card>
-      </Stack>
-    </Stack>
+      </Card>
+    </AuthWorkspaceShell>
   );
 }

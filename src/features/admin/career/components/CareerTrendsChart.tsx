@@ -1,14 +1,15 @@
 import React from 'react';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
+import type { ApexOptions } from 'apexcharts';
 import useCareerTrends from '../hooks/useCareerTrends';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 
-const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any) => ({
+const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any): ApexOptions => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false } },
-  stroke: { width: 3, curve: 'smooth' },
+  stroke: { width: 3, curve: 'smooth' as const },
   markers: { size: 4 },
   xaxis: { categories, labels: { rotate: -45, style: { colors: undefined } } },
   dataLabels: { enabled: false },

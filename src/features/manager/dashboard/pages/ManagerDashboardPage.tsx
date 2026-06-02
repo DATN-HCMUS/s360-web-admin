@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 
 // material-ui
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
+import SectionCard from 'shared/ui/components/SectionCard';
+import PageShell from 'shared/ui/components/PageShell';
 
 // project imports
 import EarningCard from 'components/charts/EarningCard';
 import TotalOrderLineChartCard from 'components/charts/TotalOrderLineChartCard';
 import TotalGrowthBarChart from 'components/charts/TotalGrowthBarChart';
 import { gridSpacing } from 'shared/constants';
-import MainCard from 'components/cards/MainCard';
+import Typography from '@mui/material/Typography';
 
 const ManagerDashboardPage = () => {
   const [isLoading, setLoading] = useState(true);
@@ -19,12 +20,8 @@ const ManagerDashboardPage = () => {
   }, []);
 
   return (
-    <Grid container spacing={gridSpacing}>
-      <Grid size={12}>
-        <Typography variant="h3" gutterBottom>
-          Manager Overview
-        </Typography>
-      </Grid>
+    <PageShell eyebrow="Quản lý" title="Tổng quan Manager">
+      <Grid container spacing={gridSpacing}>
       <Grid size={12}>
         <Grid container spacing={gridSpacing}>
           <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
@@ -41,13 +38,14 @@ const ManagerDashboardPage = () => {
             <TotalGrowthBarChart isLoading={isLoading} />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <MainCard title="Team Mood">
-              <Typography variant="body1">Team morale is high this week. 95% tasks completed on time.</Typography>
-            </MainCard>
+            <SectionCard title="Tinh thần nhóm">
+              <Typography variant="body1">Tinh thần làm việc tốt. 95% nhiệm vụ hoàn thành đúng hạn.</Typography>
+            </SectionCard>
           </Grid>
         </Grid>
       </Grid>
-    </Grid>
+      </Grid>
+    </PageShell>
   );
 };
 

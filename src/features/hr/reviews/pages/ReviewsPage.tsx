@@ -1,20 +1,19 @@
-import { Typography, Paper, Stack } from '@mui/material';
+import { Typography, Paper } from '@mui/material';
 import { RateReview } from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
 
 const ReviewsPage = () => {
   return (
-    <Stack>
-      <Typography variant="h3" gutterBottom>
-        Đánh giá
-      </Typography>
-      <Paper sx={{ p: 4, borderRadius: 3, textAlign: 'center' }}>
+    <PageShell
+      eyebrow="Vận hành tuyển dụng"
+      title="Đánh giá"
+      subtitle="Đánh giá ứng viên, quản lý feedback và xếp hạng."
+    >
+      <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
         <RateReview sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
-        <Typography variant="h5" gutterBottom>
-          Quản lý Đánh giá
-        </Typography>
-        <Typography color="text.secondary">Trang đánh giá ứng viên, quản lý feedback và xếp hạng.</Typography>
+        <Typography variant="h5">Quản lý Đánh giá</Typography>
       </Paper>
-    </Stack>
+    </PageShell>
   );
 };
 

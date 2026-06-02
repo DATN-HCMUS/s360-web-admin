@@ -39,8 +39,7 @@ export const sourcingApi = {
         contextWarning: (payload.context_warning ?? payload.contextWarning ?? null) as string | null
       };
     } catch (error) {
-      console.error('Error searching candidates:', error);
-      throw new Error('Failed to search candidates. Please try again later.');
+      throw new Error('Không thể tìm kiếm ứng viên. Vui lòng thử lại sau.');
     }
   },
 
@@ -58,8 +57,7 @@ export const sourcingApi = {
         phoneNumber: (payload.phone_number ?? payload.phoneNumber ?? '') as string
       };
     } catch (error) {
-      console.error('Error revealing contact:', error);
-      throw new Error('Failed to reveal contact information. Please try again later.');
+      throw new Error('Không thể hiển thị thông tin liên hệ. Vui lòng thử lại sau.');
     }
   }
 };

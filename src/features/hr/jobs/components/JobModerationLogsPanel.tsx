@@ -1,8 +1,10 @@
-import { Alert, Chip, CircularProgress, Paper, Stack, Typography } from '@mui/material';
+import { Chip, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { GppMaybe, GppGood, HistoryEdu } from '@mui/icons-material';
 import { useJobModerationLogs } from 'features/hr/jobs';
 import type { HrJobLifecycleStatus } from '../model/types';
+import { DataErrorState } from 'shared/ui/components/DataStates';
+import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 
 interface JobModerationLogsPanelProps {
   jobId: string;
@@ -30,19 +32,6 @@ const STATUS_COLOR_MAP: Record<HrJobLifecycleStatus, 'default' | 'success' | 'wa
 
 const getStatusLabel = (status: HrJobLifecycleStatus): string => STATUS_LABEL_MAP[status] ?? status;
 
-const formatDateTime = (value: string): string => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return date.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
-
 const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   const theme = useTheme();
   const { data, isLoading, isError } = useJobModerationLogs(jobId);
@@ -59,7 +48,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   }
 
   if (isError) {
-    return <Alert severity="error">Không thể tải lịch sử moderation của job này.</Alert>;
+    return <DataErrorState message="Không thể tải lịch sử kiểm duyệt của tin tuyển dụng này." sx={{ p: 0 }} />;
   }
 
   const logs = data?.logs ?? [];
@@ -70,7 +59,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
         <Stack direction="row" spacing={1.5} alignItems="center">
           <HistoryEdu color="action" />
           <Typography variant="body2" color="text.secondary">
-            Chưa có lịch sử moderation cho job này.
+            Chưa có lịch sử kiểm duyệt cho tin tuyển dụng này.
           </Typography>
         </Stack>
       </Paper>
@@ -107,7 +96,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
               </Stack>
 
               <Typography variant="caption" color="text.secondary">
-                {formatDateTime(log.createdAt)}
+                {formatDateTimeSafe(log.createdAt, { fallback: 'Không có' })}
               </Typography>
             </Stack>
 
@@ -117,9 +106,9 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
               </Typography>
             )}
 
-            {log.actorAccountId && (
+            {(log.actorEmail ?? log.actorAccountId) && (
               <Typography variant="caption" color="text.disabled">
-                Actor: {log.actorAccountId}
+                Tài khoản thao tác: {log.actorEmail ?? log.actorAccountId}
               </Typography>
             )}
           </Stack>

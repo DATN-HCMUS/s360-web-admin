@@ -2,7 +2,16 @@ import { apiRequest } from 'shared/api/client';
 
 export interface AccountNotificationData {
   status?: string;
+  /** camelCase from backend (sent as notifType) */
+  notifType?: string;
+  /** snake_case fallback */
   notif_type?: string;
+  /** Job ID for job-related notifications */
+  jobId?: string;
+  job_id?: string;
+  /** Backend-canonical key (matches NOTIFICATION_REQUIRED_KEYS) */
+  screenURL?: string;
+  /** Legacy alias kept for backwards compatibility */
   screen_u_r_l?: string;
   [key: string]: unknown;
 }

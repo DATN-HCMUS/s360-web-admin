@@ -26,9 +26,9 @@ export default function CareerTopChart({ metric = 'companies' }: { metric?: stri
   return (
     <MainCard title="Top Performers" darkTitle>
       <Box sx={{ p: 1 }}>
-        <Typography variant="caption" color="text.secondary">
+        {/* <Typography variant="caption" color="text.secondary">
           Values represent counts (higher is better)
-        </Typography>
+        </Typography> */}
         <List>
           {items.map((item, idx) => {
             const pct = Math.round((item.value / Math.max(max, 1)) * 100);

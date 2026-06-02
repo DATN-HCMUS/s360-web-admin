@@ -1,20 +1,19 @@
-import { Typography, Paper, Stack } from '@mui/material';
+import { Typography, Paper } from '@mui/material';
 import { Event } from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
 
 const EventsPage = () => {
   return (
-    <Stack>
-      <Typography variant="h3" gutterBottom>
-        Sự kiện
-      </Typography>
-      <Paper sx={{ p: 4, borderRadius: 3, textAlign: 'center' }}>
+    <PageShell
+      eyebrow="Vận hành tuyển dụng"
+      title="Sự kiện"
+      subtitle="Quản lý các sự kiện tuyển dụng, ngày hội việc làm và workshop."
+    >
+      <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
         <Event sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
-        <Typography variant="h5" gutterBottom>
-          Quản lý Sự kiện
-        </Typography>
-        <Typography color="text.secondary">Trang quản lý các sự kiện tuyển dụng, ngày hội việc làm và workshop.</Typography>
+        <Typography variant="h5">Quản lý Sự kiện</Typography>
       </Paper>
-    </Stack>
+    </PageShell>
   );
 };
 

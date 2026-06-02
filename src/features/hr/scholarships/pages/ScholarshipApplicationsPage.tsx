@@ -2,12 +2,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Avatar,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  Link,
   Table,
   TableBody,
   TableCell,
@@ -21,49 +15,27 @@ import {
   CircularProgress,
   Chip,
   TextField,
-  MenuItem,
-  Divider
+  MenuItem
 } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
 import { useApplicationDetail, useGetApplications, useScholarshipDetail, useUpdateApplicationStatus } from 'features/hr/scholarships';
 import { useEffect, useMemo, useState } from 'react';
+import { DataEmptyState, DataLoadingState } from 'shared/ui/components/DataStates';
+import PageShell from 'shared/ui/components/PageShell';
+import SectionCard from 'shared/ui/components/SectionCard';
+import DialogHeader from 'shared/ui/components/DialogHeader';
+import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import type {
   HrApplicationActionStatus,
-  HrApplicationStatus,
   HrScholarshipApplicationItem,
   HrScholarshipApplicationsParams
 } from 'features/hr/scholarships';
-
-const getStatusColor = (status: HrApplicationStatus) => {
-  const colors: Record<HrApplicationStatus, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'> = {
-    submitted: 'primary',
-    under_review: 'warning',
-    approved: 'success',
-    rejected: 'error'
-  };
-  return colors[status] || 'default';
-};
-
-const getStatusLabel = (status: HrApplicationStatus) => {
-  const labels: Record<HrApplicationStatus, string> = {
-    submitted: 'Submitted',
-    under_review: 'Under Review',
-    approved: 'Approved',
-    rejected: 'Rejected'
-  };
-  return labels[status] || status;
-};
-
-const formatDateTime = (value?: string | null) => {
-  if (!value) return '-';
-  return new Date(value).toLocaleString();
-};
-
-const actionStatusOptions: Array<{ value: HrApplicationActionStatus; label: string }> = [
-  { value: 'under_review', label: 'Under Review' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' }
-];
+import {
+  applicationActionStatusOptions,
+  getApplicationStatusColor,
+  getApplicationStatusLabel
+} from '../constants/applicationStatus';
+import ApplicationDetailDialog from '../components/ApplicationDetailDialog';
 
 export default function ScholarshipApplications() {
   const { id } = useParams<{ id: string }>();
@@ -150,35 +122,27 @@ export default function ScholarshipApplications() {
   const isLoading = isLoadingScholarship || isLoadingApplications;
 
   return (
-    <Grid container spacing={3}>
-      <Grid size={12}>
-        <Button startIcon={<ArrowBack />} onClick={() => navigate(`/hr/scholarships/${id}`)} sx={{ mb: 2 }}>
-          Back to Scholarship
+    <PageShell
+      eyebrow={
+        <Button startIcon={<ArrowBack />} onClick={() => navigate(`/hr/scholarships/${id}`)} size="small">
+          Quay lại học bổng
         </Button>
-      </Grid>
-      <Grid size={12}>
-        <Stack spacing={2}>
-          <Stack spacing={0.5}>
-            <Typography variant="h3">Scholarship Applications</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Applications for: {scholarship?.title || 'Loading...'}
-            </Typography>
-          </Stack>
-
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
+      }
+      title="Đơn ứng tuyển học bổng"
+      subtitle={scholarship ? `Ứng tuyển cho: ${scholarship.title}` : 'Đang tải...'}
+    >
+      <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             {isLoading ? (
-              <Stack direction="row" justifyContent="center" sx={{ py: 4 }}>
-                <CircularProgress />
-              </Stack>
+              <DataLoadingState message="Đang tải danh sách ứng tuyển..." sx={{ py: 4 }} />
             ) : (
               <Stack spacing={2}>
                 <Typography variant="body2" color="text.secondary">
-                  Total Applications: {totalApplications}
+                  Tổng số đơn: {totalApplications}
                 </Typography>
                 {/* Filter */}
                 <TextField
                   select
-                  label="Filter by Status"
+                  label="Lọc theo trạng thái"
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
@@ -187,174 +151,99 @@ export default function ScholarshipApplications() {
                   sx={{ maxWidth: 250 }}
                   size="small"
                 >
-                  <MenuItem value="">All Status</MenuItem>
-                  <MenuItem value="submitted">Submitted</MenuItem>
-                  <MenuItem value="under_review">Under Review</MenuItem>
-                  <MenuItem value="approved">Approved</MenuItem>
-                  <MenuItem value="rejected">Rejected</MenuItem>
+                  <MenuItem value="">Tất cả trạng thái</MenuItem>
+                  <MenuItem value="submitted">Đã nộp</MenuItem>
+                  <MenuItem value="under_review">Đang xét duyệt</MenuItem>
+                  <MenuItem value="approved">Đã duyệt</MenuItem>
+                  <MenuItem value="rejected">Từ chối</MenuItem>
                 </TextField>
 
                 {/* Applications Table */}
-                <TableContainer component={Paper} variant="outlined">
-                  <Table>
-                    <TableHead sx={{ backgroundColor: 'action.hover' }}>
-                      <TableRow>
-                        <TableCell>Student</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell align="center">Status</TableCell>
-                        <TableCell>Submitted At</TableCell>
-                        <TableCell align="right">Actions</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {applications.length > 0 ? (
-                        applications.map((application) => (
-                          <TableRow key={application.id}>
-                            <TableCell>
-                              <Stack direction="row" spacing={1.5} alignItems="center">
-                                <Avatar src={application.studentAvatarUrl || undefined}>
-                                  {application.studentFullName?.charAt(0) || 'S'}
-                                </Avatar>
-                                <Stack spacing={0.25}>
-                                  <Typography variant="body2" fontWeight={600}>
-                                    {application.studentFullName || 'Unknown Student'}
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary">
-                                    {application.studentId}
-                                  </Typography>
-                                </Stack>
-                              </Stack>
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body2">{application.studentEmail || '-'}</Typography>
-                            </TableCell>
-                            <TableCell align="center">
-                              <Chip label={getStatusLabel(application.status)} color={getStatusColor(application.status)} size="small" />
-                            </TableCell>
-                            <TableCell>
-                              <Typography variant="body2">{formatDateTime(application.submittedAt)}</Typography>
-                            </TableCell>
-                            <TableCell align="right">
-                              <Button size="small" variant="outlined" onClick={() => handleOpenApplicationDetail(application.id)}>
-                                View / Change Status
-                              </Button>
-                            </TableCell>
+                {applications.length > 0 ? (
+                  <>
+                    <TableContainer component={Paper} variant="outlined">
+                      <Table>
+                        <TableHead sx={{ backgroundColor: 'action.hover' }}>
+                          <TableRow>
+                            <TableCell>Ứng viên</TableCell>
+                            <TableCell>Email</TableCell>
+                            <TableCell align="center">Trạng thái</TableCell>
+                            <TableCell>Thời điểm nộp</TableCell>
+                            <TableCell align="right">Thao tác</TableCell>
                           </TableRow>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell colSpan={5} align="center" sx={{ py: 3 }}>
-                            <Typography color="text.secondary">No applications found</Typography>
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                        </TableHead>
+                        <TableBody>
+                          {applications.map((application) => (
+                            <TableRow key={application.id}>
+                              <TableCell>
+                                <Stack direction="row" spacing={1.5} alignItems="center">
+                                  <Avatar src={application.studentAvatarUrl || undefined}>
+                                    {application.studentFullName?.charAt(0) || 'S'}
+                                  </Avatar>
+                                  <Stack spacing={0.25}>
+                                    <Typography variant="body2" fontWeight={600}>
+                                      {application.studentFullName || 'Ứng viên chưa rõ'}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">
+                                      {application.studentId}
+                                    </Typography>
+                                  </Stack>
+                                </Stack>
+                              </TableCell>
+                              <TableCell>
+                                <Typography variant="body2">{application.studentEmail || '-'}</Typography>
+                              </TableCell>
+                              <TableCell align="center">
+                                <Chip
+                                  label={getApplicationStatusLabel(application.status)}
+                                  color={getApplicationStatusColor(application.status)}
+                                  size="small"
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <Typography variant="body2">{formatDateTimeSafe(application.submittedAt)}</Typography>
+                              </TableCell>
+                              <TableCell align="right">
+                                <Button size="small" variant="outlined" onClick={() => handleOpenApplicationDetail(application.id)}>
+                                  Xem / đổi trạng thái
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
 
-                {/* Pagination */}
-                <TablePagination
-                  rowsPerPageOptions={[5, 10, 25]}
-                  component="div"
-                  count={totalApplications}
-                  rowsPerPage={rowsPerPage}
-                  page={page}
-                  onPageChange={handleChangePage}
-                  onRowsPerPageChange={handleChangeRowsPerPage}
-                />
+                    {/* Pagination */}
+                    <TablePagination
+                      rowsPerPageOptions={[5, 10, 25]}
+                      component="div"
+                      count={totalApplications}
+                      rowsPerPage={rowsPerPage}
+                      page={page}
+                      onPageChange={handleChangePage}
+                      onRowsPerPageChange={handleChangeRowsPerPage}
+                    />
+                  </>
+                ) : (
+                  <DataEmptyState title="Chưa có đơn ứng tuyển" message="Không tìm thấy đơn ứng tuyển" sx={{ py: 4 }} />
+                )}
               </Stack>
             )}
           </Paper>
-        </Stack>
-      </Grid>
 
-      <Dialog open={openDetailDialog} onClose={handleCloseApplicationDetail} maxWidth="sm" fullWidth>
-        <DialogTitle>Application Detail</DialogTitle>
-        <DialogContent dividers>
-          {isLoadingApplicationDetail ? (
-            <Stack direction="row" justifyContent="center" sx={{ py: 2 }}>
-              <CircularProgress size={28} />
-            </Stack>
-          ) : !applicationDetail ? (
-            <Typography color="text.secondary">Application not found.</Typography>
-          ) : (
-            <Stack spacing={2} sx={{ pt: 0.5 }}>
-              <Stack spacing={0.5}>
-                <Typography variant="subtitle2">Student</Typography>
-                <Typography variant="body2">{applicationDetail.studentFullName || 'Unknown Student'}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {applicationDetail.studentEmail || '-'}
-                </Typography>
-              </Stack>
-
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="subtitle2">Current Status:</Typography>
-                <Chip label={getStatusLabel(applicationDetail.status)} color={getStatusColor(applicationDetail.status)} size="small" />
-              </Stack>
-
-              <Typography variant="body2">Submitted At: {formatDateTime(applicationDetail.submittedAt)}</Typography>
-              <Typography variant="body2">Decision Date: {formatDateTime(applicationDetail.decisionDate)}</Typography>
-              <Typography variant="body2">Updated At: {formatDateTime(applicationDetail.updatedAt)}</Typography>
-              <Typography variant="body2">
-                Awarded Amount: {applicationDetail.awardedAmount !== null ? applicationDetail.awardedAmount.toLocaleString() : '-'}
-              </Typography>
-
-              <Typography variant="body2">Note: {applicationDetail.note || '-'}</Typography>
-
-              <Typography variant="body2">
-                Submitted Form:{' '}
-                {applicationDetail.submittedFormUrl ? (
-                  <Link href={applicationDetail.submittedFormUrl} target="_blank" rel="noopener noreferrer" underline="hover">
-                    Open form
-                  </Link>
-                ) : (
-                  '-'
-                )}
-              </Typography>
-
-              <Divider />
-
-              <Typography variant="subtitle2">Change Status</Typography>
-
-              <TextField
-                select
-                label="New Status"
-                value={nextStatus}
-                onChange={(event) => setNextStatus(event.target.value as HrApplicationActionStatus)}
-                size="small"
-                fullWidth
-              >
-                {actionStatusOptions.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                label="Feedback"
-                value={statusFeedback}
-                onChange={(event) => setStatusFeedback(event.target.value)}
-                multiline
-                minRows={3}
-                fullWidth
-              />
-            </Stack>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseApplicationDetail} disabled={updateApplicationStatusMutation.isPending}>
-            Close
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleUpdateStatus}
-            disabled={updateApplicationStatusMutation.isPending || isLoadingApplicationDetail || !applicationDetail}
-          >
-            {updateApplicationStatusMutation.isPending ? 'Updating...' : 'Update Status'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Grid>
+      <ApplicationDetailDialog
+        open={openDetailDialog}
+        onClose={handleCloseApplicationDetail}
+        isLoading={isLoadingApplicationDetail}
+        applicationDetail={applicationDetail}
+        nextStatus={nextStatus}
+        onNextStatusChange={setNextStatus}
+        statusFeedback={statusFeedback}
+        onStatusFeedbackChange={setStatusFeedback}
+        onSubmit={handleUpdateStatus}
+        isSubmitting={updateApplicationStatusMutation.isPending}
+      />
+    </PageShell>
   );
 }

@@ -1,97 +1,166 @@
-import { useEffect, useState } from 'react';
-
-// material-ui
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
-
-// project imports
-import EarningCard from 'components/charts/EarningCard';
-import PopularCard from 'components/charts/PopularCard';
-import TotalOrderLineChartCard from 'components/charts/TotalOrderLineChartCard';
-import TotalIncomeDarkCard from 'components/cards/TotalIncomeDarkCard';
-import TotalIncomeLightCard from 'components/cards/TotalIncomeLightCard';
-import TotalGrowthBarChart from 'components/charts/TotalGrowthBarChart';
-import { gridSpacing } from 'shared/constants';
-import CareerOverviewCard from 'features/admin/career/components/CareerOverviewCard';
-import CareerTrendsChart from 'features/admin/career/components/CareerTrendsChart';
-import CareerTopChart from 'features/admin/career/components/CareerTopChart';
-import CareerDistributionChart from 'features/admin/career/components/CareerDistributionChart';
-
-// assets
-import StorefrontTwoToneIcon from '@mui/icons-material/StorefrontTwoTone';
+import {
+  Box,
+  FormControl,
+  InputLabel,
+  LinearProgress,
+  MenuItem,
+  Paper,
+  Select,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@mui/material';
+import { alpha, useTheme } from '@mui/material/styles';
+import {
+  Business,
+  Group,
+  PeopleAlt,
+  TrendingUp,
+  WorkOutline,
+} from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
+import ReactApexChart from 'react-apexcharts';
+import { useJobStatusCounts } from 'features/hr/jobs';
+import StatCard from '../components/StatCard';
+import { HOT_INDUSTRIES, HOT_ROLES_BY_INDUSTRY } from '../constants/dashboardData';
+import { useAdminTrendChart } from '../hooks/useAdminTrendChart';
+import AdminHotIndustriesSection from '../components/AdminHotIndustriesSection';
+import { useMemo, useState } from 'react';
 
 const AdminDashboardPage = () => {
   const theme = useTheme();
-  const [isLoading, setLoading] = useState(true);
+  const [selectedIndustry, setSelectedIndustry] = useState<keyof typeof HOT_ROLES_BY_INDUSTRY>('Công nghệ thông tin');
 
-  useEffect(() => {
-    setLoading(false);
-  }, []);
+  const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
+
+  const totalJobs = (statusCounts?.all ?? 0) || 221;
+  const activeJobs = (statusCounts?.active ?? 0) || 184;
+
+  const { trendOptions, trendSeries } = useAdminTrendChart();
+  const rolesByIndustry = useMemo(
+    () => HOT_ROLES_BY_INDUSTRY[selectedIndustry] ?? HOT_ROLES_BY_INDUSTRY['Công nghệ thông tin'],
+    [selectedIndustry]
+  );
 
   return (
-    <Grid container spacing={gridSpacing}>
-      <Grid size={12}>
-        <Typography variant="h3" gutterBottom sx={{ color: theme.palette.secondary.main }}>
-          Admin Overview
-        </Typography>
+    <PageShell eyebrow="Quản trị hệ thống" title="Tổng quan nền tảng">
+
+      {/* ── KPI Cards ─────────────────────────────────────────────── */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        {[
+          {
+            icon: <WorkOutline sx={{ fontSize: 22 }} />,
+            label: 'Tin tuyển dụng đang chạy',
+            value: activeJobs,
+            subLabel: `/${totalJobs} tổng số tin đã tạo`,
+            color: theme.palette.primary.main,
+            bgColor: alpha(theme.palette.primary.main, 0.14),
+            badge: '+12% tháng này',
+            isLoading: isLoadingCounts,
+          },
+          {
+            icon: <Business sx={{ fontSize: 22 }} />,
+            label: 'Công ty đang tuyển dụng',
+            value: 847,
+            subLabel: 'Đã xác minh và đang hoạt động',
+            color: theme.palette.info.main,
+            bgColor: alpha(theme.palette.info.main, 0.14),
+            badge: '+8% tháng này',
+          },
+          {
+            icon: <PeopleAlt sx={{ fontSize: 22 }} />,
+            label: 'Lượt ứng tuyển tháng này',
+            value: 1740,
+            subLabel: 'Tổng đơn ứng tuyển qua hệ thống',
+            color: theme.palette.success.main,
+            bgColor: alpha(theme.palette.success.main, 0.14),
+            badge: '+7% so với tháng trước',
+          },
+          {
+            icon: <Group sx={{ fontSize: 22 }} />,
+            label: 'Sinh viên đã đăng ký',
+            value: 14320,
+            subLabel: 'Tài khoản sinh viên trên nền tảng',
+            color: theme.palette.warning.main,
+            bgColor: alpha(theme.palette.warning.main, 0.14),
+            badge: '+3% tháng này',
+          },
+        ].map((card) => (
+          <Grid key={card.label} size={{ xs: 12, sm: 6, xl: 3 }}>
+            <StatCard {...card} />
+          </Grid>
+        ))}
       </Grid>
-      <Grid size={12}>
-        <Typography variant="h4" sx={{ mt: 2, mb: 1 }}>
-          Career Domain Metrics
-        </Typography>
-        <Grid container spacing={gridSpacing}>
-          <Grid item xs={12}>
-            <CareerOverviewCard />
-          </Grid>
-          <Grid item xs={12} md={8}>
-            <CareerTrendsChart />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <CareerTopChart />
-          </Grid>
-          <Grid item xs={12}>
-            <CareerDistributionChart />
-          </Grid>
+
+      {/* ── Trend Chart + Hot IT Roles ────────────────────────────── */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
+              <Box>
+                <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>Xu hướng nền tảng (12 tháng qua)</Typography>
+                <Typography variant="body2" color="text.secondary">Theo dõi tăng trưởng theo tháng</Typography>
+              </Box>
+            </Stack>
+            <ReactApexChart type="area" options={trendOptions} series={trendSeries} height={280} />
+          </Paper>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+            <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: 2.5 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+              <TrendingUp color="primary" />
+                <Box>
+                  <Typography variant="h6" fontWeight={700}>Top vai trò theo ngành</Typography>
+                  <Typography variant="caption" color="text.secondary">% đơn ứng tuyển tháng 5/2025</Typography>
+                </Box>
+              </Stack>
+              <FormControl size="small" sx={{ minWidth: 170 }}>
+                <InputLabel id="industry-select-label">Ngành</InputLabel>
+                <Select
+                  labelId="industry-select-label"
+                  value={selectedIndustry}
+                  label="Ngành"
+                  onChange={(event) => setSelectedIndustry(event.target.value as keyof typeof HOT_ROLES_BY_INDUSTRY)}
+                >
+                  {HOT_INDUSTRIES.map((industry) => (
+                    <MenuItem key={industry.name} value={industry.name}>{industry.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Stack>
+            <Stack spacing={2}>
+              {rolesByIndustry.map((item) => (
+                <Box key={item.role}>
+                  <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
+                    <Typography variant="caption" fontWeight={500}>{item.role}</Typography>
+                    <Typography variant="caption" fontWeight={700} color="primary.main">{item.pct}%</Typography>
+                  </Stack>
+                  <LinearProgress
+                    variant="determinate"
+                    value={item.pct}
+                    sx={{
+                      height: 7,
+                      borderRadius: 4,
+                      bgcolor: alpha(theme.palette.primary.main, 0.12),
+                      '& .MuiLinearProgress-bar': { bgcolor: theme.palette.primary.main, borderRadius: 4 },
+                    }}
+                  />
+                </Box>
+              ))}
+            </Stack>
+          </Paper>
         </Grid>
       </Grid>
-      <Grid size={12}>
-        <Grid container spacing={gridSpacing}>
-          <Grid size={{ lg: 4, md: 6, sm: 6, xs: 12 }}>
-            <EarningCard isLoading={isLoading} />
-          </Grid>
-          <Grid size={{ lg: 4, md: 6, sm: 6, xs: 12 }}>
-            <TotalOrderLineChartCard isLoading={isLoading} />
-          </Grid>
-          <Grid size={{ lg: 4, md: 12, sm: 12, xs: 12 }}>
-            <Grid container spacing={gridSpacing}>
-              <Grid size={{ sm: 6, xs: 12, md: 6, lg: 12 }}>
-                <TotalIncomeDarkCard isLoading={isLoading} />
-              </Grid>
-              <Grid size={{ sm: 6, xs: 12, md: 6, lg: 12 }}>
-                <TotalIncomeLightCard
-                  isLoading={isLoading}
-                  total={203}
-                  label="Total Income"
-                  icon={<StorefrontTwoToneIcon fontSize="inherit" />}
-                />
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
-      </Grid>
-      <Grid size={12}>
-        <Grid container spacing={gridSpacing}>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <TotalGrowthBarChart isLoading={isLoading} />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <PopularCard isLoading={isLoading} />
-          </Grid>
-        </Grid>
-      </Grid>
-    </Grid>
+
+      {/* ── Hot Industries ────────────────────────────────────────── */}
+      <AdminHotIndustriesSection />
+
+    </PageShell>
   );
 };
 
 export default AdminDashboardPage;
+

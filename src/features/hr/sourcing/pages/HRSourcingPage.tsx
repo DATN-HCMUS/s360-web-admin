@@ -2,13 +2,15 @@ import React, { useState, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // material-ui
-import { Box, Container, Typography, Stack, CircularProgress, useTheme, alpha, Grid } from '@mui/material';
+import { Box, Button, Container, Typography, Stack, CircularProgress, useTheme, alpha, Grid } from '@mui/material';
 import { AutoAwesome as AiIcon } from '@mui/icons-material';
 
 // project imports
 import { SourcingSearchForm } from '../components/SourcingSearchForm';
 import { CandidateSourcingCard } from '../components/CandidateSourcingCard';
 import { useSourcingSearch } from '../hooks/useSourcing';
+import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
+import { parseApiError } from 'shared/api/error';
 import type { SourcingCandidate, SourcingSearchParams } from '../model/types';
 
 const ExplanationModal = lazy(() => import('features/hr/candidates/components/ExplanationModal'));
@@ -20,18 +22,29 @@ export default function HRSourcingPage() {
   const [results, setResults] = useState<SourcingCandidate[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [activeJobId, setActiveJobId] = useState<string | undefined>();
+  const [lastSearchParams, setLastSearchParams] = useState<SourcingSearchParams | null>(null);
   const [explainTarget, setExplainTarget] = useState<{ userId: string; name: string | null } | null>(null);
 
   const searchMutation = useSourcingSearch();
 
   const handleSearch = (params: SourcingSearchParams) => {
+    setLastSearchParams(params);
     searchMutation.mutate(params, {
       onSuccess: (data) => {
         setResults(data.candidates);
         setHasSearched(true);
         setActiveJobId(params.searchType === 'JOB_BASED' ? params.jobId : undefined);
+      },
+      onError: () => {
+        setResults([]);
+        setHasSearched(true);
       }
     });
+  };
+
+  const handleRetrySearch = () => {
+    if (!lastSearchParams) return;
+    handleSearch(lastSearchParams);
   };
 
   return (
@@ -114,6 +127,18 @@ export default function HRSourcingPage() {
                 </Typography>
               </Stack>
             </motion.div>
+          ) : searchMutation.isError ? (
+            <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <DataErrorState
+                message={parseApiError(searchMutation.error, 'Không thể tìm kiếm ứng viên lúc này.').message}
+                action={
+                  <Button size="small" color="inherit" onClick={handleRetrySearch} disabled={!lastSearchParams}>
+                    Thử lại
+                  </Button>
+                }
+                sx={{ p: 0 }}
+              />
+            </motion.div>
           ) : results.length > 0 ? (
             <motion.div key="results" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3.5, px: 1 }}>
@@ -140,13 +165,13 @@ export default function HRSourcingPage() {
               </Grid>
             </motion.div>
           ) : hasSearched ? (
-            <motion.div key="no-results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', paddingTop: 100 }}>
-              <Typography variant="h1" sx={{ mb: 2, opacity: 0.5 }}>
-                ∅
-              </Typography>
-              <Typography variant="h3" fontWeight={700} color="text.secondary">
-                Không tìm thấy ứng viên phù hợp
-              </Typography>
+            <motion.div key="no-results" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <DataEmptyState
+                title="Không tìm thấy ứng viên phù hợp"
+                message="Thử điều chỉnh tiêu chí tìm kiếm hoặc chọn vị trí khác."
+                icon={<AiIcon fontSize="small" />}
+                sx={{ py: 7 }}
+              />
             </motion.div>
           ) : null}
         </AnimatePresence>

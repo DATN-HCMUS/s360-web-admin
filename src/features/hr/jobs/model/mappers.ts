@@ -117,6 +117,7 @@ const mapModerationLog = (raw: AnyRecord): HrJobModerationLog => ({
   toStatus: asString(raw.toStatus ?? raw.to_status) as HrJobModerationLog['toStatus'],
   reason: asString(raw.reason) || null,
   actorAccountId: asString(raw.actorAccountId ?? raw.actor_account_id) || null,
+  actorEmail: asString(raw.actorEmail ?? raw.actor_email) || null,
   createdAt: asString(raw.createdAt ?? raw.created_at)
 });
 

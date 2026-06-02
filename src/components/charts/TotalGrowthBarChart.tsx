@@ -15,6 +15,7 @@ import Chart from 'react-apexcharts';
 
 // project imports
 import { useConfig } from 'shared/hooks';
+import ErrorBoundary from 'components/ErrorBoundary';
 import SkeletonTotalGrowthBarChart from 'components/cards/Skeleton/TotalGrowthBarChart';
 import MainCard from 'components/cards/MainCard';
 import { gridSpacing } from 'shared/constants';
@@ -35,7 +36,7 @@ const series = [
   { name: 'Maintenance', data: [0, 0, 75, 0, 0, 115, 0, 0, 0, 0, 150, 0] }
 ];
 
-export default function TotalGrowthBarChart({ isLoading }) {
+function TotalGrowthBarChartCore({ isLoading }) {
   const theme = useTheme();
   const {
     state: { fontFamily }
@@ -108,4 +109,11 @@ export default function TotalGrowthBarChart({ isLoading }) {
   );
 }
 
+export default function TotalGrowthBarChart(props) {
+  return (
+    <ErrorBoundary>
+      <TotalGrowthBarChartCore {...props} />
+    </ErrorBoundary>
+  );
+}
 TotalGrowthBarChart.propTypes = { isLoading: PropTypes.bool };

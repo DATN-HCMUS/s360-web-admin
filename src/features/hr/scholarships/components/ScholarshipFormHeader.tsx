@@ -11,7 +11,7 @@ export default function ScholarshipFormHeader({ title, subtitle, onBack }: Schol
   return (
     <Stack spacing={1}>
       <Button startIcon={<ArrowBack />} onClick={onBack} sx={{ alignSelf: 'flex-start' }}>
-        Back to Scholarships
+        Quay lại danh sách học bổng
       </Button>
       <Stack spacing={0.5}>
         <Typography variant="h3">{title}</Typography>

@@ -1,6 +1,7 @@
 import React from 'react';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
+import type { ApexOptions } from 'apexcharts';
 import useCareerDistribution from '../hooks/useCareerDistribution';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -21,7 +22,7 @@ export default function CareerDistributionChart({ by = 'job_type' }: { by?: stri
   const labels = (data || []).map((d) => d.label ?? d.key);
   const series = (data || []).map((d) => d.value);
 
-  const options = {
+  const options: ApexOptions = {
     labels,
     legend: { position: 'bottom', labels: { colors: theme.palette.text.secondary } },
     colors: [
