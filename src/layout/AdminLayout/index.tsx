@@ -44,7 +44,8 @@ import {
   Folder,
   Business,
   WorkOutline,
-  Hub
+  Hub,
+  School
 } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
@@ -89,6 +90,11 @@ export default function AdminLayout() {
         { title: 'Products', icon: <LocalOffer />, path: '/admin/products' },
         { title: 'Orders', icon: <ShoppingCart />, path: '/admin/orders' }
       ]
+    },
+    {
+      id: 'finance',
+      title: 'Finance',
+      items: [{ title: 'Schools', icon: <School />, path: '/admin/finance/schools' }]
     },
     {
       id: 'apps',
@@ -210,7 +216,7 @@ export default function AdminLayout() {
         window.clearInterval(timerId);
       }
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const unreadNotificationCount = notifications.filter((notification) => notification.seen_at == null).length;
 
