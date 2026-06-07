@@ -13,12 +13,13 @@ import {
   ManageSearch,
   People,
   Person,
+  School,
   Settings,
   ShoppingCart,
   Tune,
   WorkOutline
 } from '@mui/icons-material';
-import { Box, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
@@ -40,6 +41,8 @@ const navGroups: NavGroup[] = [
       { label: 'Users', icon: <People />, path: '/admin/users' },
       { label: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
       { label: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
+      { label: 'Scholarships', icon: <School />, path: '/admin/scholarships' },
+      { label: 'Partners', icon: <Business />, path: '/admin/partners' },
       { label: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
       { label: 'Skills', icon: <Hub />, path: '/admin/skills' },
       { label: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
@@ -87,10 +90,7 @@ function PermissionDemoLink() {
       <ListItemIcon sx={{ minWidth: 34, color: 'secondary.main', '& svg': { fontSize: '1.2rem' } }}>
         <Settings fontSize="small" />
       </ListItemIcon>
-      <ListItemText
-        primary="Permission Demo"
-        primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }}
-      />
+      <ListItemText primary="Permission Demo" primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }} />
     </ListItemButton>
   );
 }
@@ -108,7 +108,10 @@ export default function AdminLayout() {
       userDisplayName="Admin User"
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'A'}
-      onLogout={() => { adminLogout(); navigate('/auth/login'); }}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
       sidebarFooterExtra={<PermissionDemoLink />}
     />
   );
