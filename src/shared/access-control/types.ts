@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'hr' | 'mod' | 'manager' | 'user' | 'viewer';
+export type UserRole = 'admin' | 'sponsor' | 'hr' | 'mod' | 'manager' | 'user' | 'viewer';
 
 export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'manage' | 'moderate';
 
