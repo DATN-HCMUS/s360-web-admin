@@ -23,6 +23,7 @@ import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
 import type { AdminCompanyItem } from '../model/types';
 import type { ReasonActionType } from '../model/adminCompanyHelpers';
+import { useTranslation } from 'react-i18next';
 import {
   formatChangedField,
   getCardAdminNote,
@@ -46,6 +47,7 @@ export default function CompanyReviewTable({
   onApprove,
   onOpenReasonDialog,
 }: CompanyReviewTableProps) {
+  const { t } = useTranslation();
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
       <TableContainer>
@@ -65,7 +67,7 @@ export default function CompanyReviewTable({
             {companies.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <DataEmptyState message="Không có công ty trong bộ lọc này." sx={{ py: 4 }} />
+                  <DataEmptyState message={t("admin.companies.noCompanies")} sx={{ py: 4 }} />
                 </TableCell>
               </TableRow>
             )}
@@ -135,13 +137,13 @@ export default function CompanyReviewTable({
 
                   <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                      <Tooltip title="Xem chi tiết">
+                      <Tooltip title={t("admin.companies.viewDetails")}>
                         <IconButton size="small" onClick={() => onViewDetails(company)}>
                           <InfoOutlinedIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       {allowApprove && (
-                        <Tooltip title="Duyệt">
+                        <Tooltip title={t("admin.companies.approve")}>
                           <IconButton size="small" color="success" onClick={() => void onApprove(company)} disabled={isApprovePending}>
                             <CheckCircleOutlineIcon fontSize="small" />
                           </IconButton>

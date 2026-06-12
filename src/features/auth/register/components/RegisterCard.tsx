@@ -87,7 +87,7 @@ export default function RegisterCard() {
           <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
             {t('auth.registerAdmin')}
           </Typography>
-          <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
+          <Typography variant="body2" sx={(theme) => ({ color: alpha(theme.palette.common.white, 0.72), mt: 0.5 })}>
             {t('auth.registerHeaderSubtitle')}
           </Typography>
         </Stack>
@@ -163,7 +163,7 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label="toggle password visibility">
+                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t("auth.togglePassword")}>
                         {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>
@@ -189,7 +189,7 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowConfirm((v) => !v)} edge="end" size="small" aria-label="toggle confirm password visibility">
+                      <IconButton onClick={() => setShowConfirm((v) => !v)} edge="end" size="small" aria-label={t("auth.toggleConfirmPassword")}>
                         {showConfirm ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>

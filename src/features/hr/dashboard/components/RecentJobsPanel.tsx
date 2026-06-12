@@ -1,12 +1,12 @@
 import { Avatar, Box, Button, Chip, Divider, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Add, ArrowForward, CalendarToday, PeopleAlt, WorkOutline } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
 import type { HrJobListItem as JobListItem } from 'features/hr/jobs';
 import { STATUS_CONFIG, deriveJobStatus, formatDeadline } from '../model/dashboardConstants';
+import { useTranslation } from 'react-i18next';
 
 interface RecentJobsPanelProps {
   jobs: JobListItem[];
@@ -23,21 +23,21 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
   const navigate = useNavigate();
 
   const statusLabelByKey: Record<string, string> = {
-    active: t('hr.dashboard.status.active', 'Đang hoạt động'),
-    pending: t('hr.dashboard.status.pending', 'Chờ duyệt'),
-    expired: t('hr.dashboard.status.expired', 'Hết hạn'),
-    draft: t('hr.dashboard.status.draft', 'Nháp')
+    active: 'Đang hoạt động',
+    pending: 'Chờ duyệt',
+    expired: 'Hết hạn',
+    draft: 'Nháp'
   };
 
   return (
     <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>{t('hr.dashboard.recentPanel.title', 'Tin tuyển dụng gần đây')}</Typography>
-          <Typography variant="body2" color="text.secondary">{t('hr.dashboard.recentPanel.subtitle', 'Các tin đăng mới nhất của bạn')}</Typography>
+          <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>Tin tuyển dụng gần đây</Typography>
+          <Typography variant="body2" color="text.secondary">Các tin đăng mới nhất của bạn</Typography>
         </Box>
         <Button size="small" endIcon={<ArrowForward />} onClick={() => navigate('/hr/jobs')} sx={{ textTransform: 'none', fontWeight: 600 }}>
-          {t('hr.dashboard.recentPanel.viewAll', 'Xem tất cả')}
+          Xem tất cả
         </Button>
       </Stack>
 
@@ -59,16 +59,16 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
         </Stack>
       ) : isError ? (
         <DataErrorState
-          message={parseApiError(error, t('hr.dashboard.recentPanel.error', 'Không thể tải danh sách tin tuyển dụng gần đây.')).message}
-          action={<Button color="inherit" size="small" onClick={onRefetch}>{t('hr.dashboard.retry', 'Thử lại')}</Button>}
+          message={parseApiError(error, 'Không thể tải danh sách tin tuyển dụng gần đây.').message}
+          action={<Button color="inherit" size="small" onClick={onRefetch}>Thử lại</Button>}
           sx={{ p: 0 }}
         />
       ) : jobs.length === 0 ? (
         <DataEmptyState
-          title={t('hr.dashboard.recentPanel.emptyTitle', 'Chưa có tin tuyển dụng nào')}
-          message={t('hr.dashboard.recentPanel.emptyMessage', 'Danh sách gần đây sẽ xuất hiện sau khi bạn tạo tin đăng.')}
+          title={t("hr.dashboard.statusPanel.emptyTitle")}
+          message={t("hr.dashboard.recentPanel.emptyMessage")}
           icon={<WorkOutline fontSize="small" />}
-          action={<Button variant="contained" startIcon={<Add />} onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>{t('hr.dashboard.recentPanel.createFirst', 'Đăng tin đầu tiên')}</Button>}
+          action={<Button variant="contained" startIcon={<Add />} onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>Đăng tin đầu tiên</Button>}
           sx={{ py: 5 }}
         />
       ) : (
@@ -113,7 +113,7 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
                   </Stack>
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <PeopleAlt sx={{ fontSize: 11, color: 'text.disabled' }} />
-                    <Typography variant="caption" color="text.secondary">{t('hr.dashboard.recentPanel.candidatesCount', '{{count}} ứng viên', { count: job.applyCount ?? 0 })}</Typography>
+                    <Typography variant="caption" color="text.secondary">{`${job.applyCount ?? 0} ứng viên`}</Typography>
                   </Stack>
                 </Stack>
               </Box>

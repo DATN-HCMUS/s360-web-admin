@@ -33,14 +33,14 @@ export default function CreateJobStep1({
   const { t } = useTranslation();
 
   return (
-    <Stack spacing={2.5} sx={{ mt: 1 }}>
+    <Stack spacing={2.5} sx={{ mt: 3 }}>
       <TextField
         label={t('createJob.company')}
         value={formData.company}
         fullWidth
         size="small"
         slotProps={{ input: { readOnly: true } }}
-        sx={{ '& .MuiInputBase-input': { color: 'text.secondary', bgcolor: 'action.hover' } }}
+        sx={{ '& .MuiInputBase-input': { color: 'text.secondary', bgcolor: 'action.hover' }}}
       />
 
       <TextField
@@ -96,7 +96,7 @@ export default function CreateJobStep1({
       </Stack>
 
       <Stack direction="row" spacing={2}>
-        <FormControl fullWidth size="small" error={!!errors.provinceId}>
+        <FormControl fullWidth size="small" error={!!errors.provinceId} required>
           <InputLabel>{t('createJob.province')}</InputLabel>
           <Select value={formData.provinceId} onChange={onSelectChange('provinceId')} label={t('createJob.province')}>
             {provinces.map((opt) => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}

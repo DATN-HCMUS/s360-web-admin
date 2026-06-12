@@ -13,6 +13,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import LinkIcon from '@mui/icons-material/Link';
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import type { AdminFunctionSkillMapping, AdminMasterDataItem, FunctionSkillType } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 type StudioSkillFilterMode = 'all' | 'linked' | 'unlinked';
 
@@ -53,6 +54,7 @@ export default function TaxonomySkillPanel({
   isLoading,
   isError
 }: TaxonomySkillPanelProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden' }}>
       <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
@@ -105,7 +107,7 @@ export default function TaxonomySkillPanel({
           <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Stack spacing={1}>
               <TextField
-                placeholder="Search skills..."
+                placeholder={t("taxonomy.searchSkills")}
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
                 size="small"
@@ -141,8 +143,8 @@ export default function TaxonomySkillPanel({
             </Stack>
           </Box>
 
-          {isLoading && <DataLoadingState message="Loading mappings..." sx={{ py: 5 }} />}
-          {isError && <DataErrorState message="Failed to load mappings." sx={{ p: 1.5 }} />}
+          {isLoading && <DataLoadingState message={t("taxonomy.loadingMappings")} sx={{ py: 5 }} />}
+          {isError && <DataErrorState message={t("taxonomy.failedLoadMappings")} sx={{ p: 1.5 }} />}
 
           {!isLoading && (
             <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>

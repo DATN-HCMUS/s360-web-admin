@@ -17,6 +17,7 @@ import type { useMasterDataCatalog, CatalogResourceMeta } from '../hooks/useMast
 import type { useIndustryFunctionMappingTab } from '../hooks/useIndustryFunctionMappingTab';
 import type { useFunctionSkillMappingTab } from '../hooks/useFunctionSkillMappingTab';
 import type { AdminMasterDataItem, FunctionSkillType, MasterDataStatus } from '../index';
+import { useTranslation } from 'react-i18next';
 
 const FUNCTION_SKILL_TYPE_OPTIONS: FunctionSkillType[] = ['core', 'support'];
 
@@ -34,6 +35,7 @@ export default function MasterDataDialogs({
   resourceMeta, catalog, ifMapping, fsMapping,
   industryOptions, functionOptions, skillOptions
 }: Props) {
+  const { t } = useTranslation();
   return (
     <>
       {/* Create Master Data */}
@@ -41,13 +43,13 @@ export default function MasterDataDialogs({
         <DialogHeader title={`Thêm ${resourceMeta.singular}`} onClose={() => catalog.setCreateDialogOpen(false)} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField label="Mã" value={catalog.createForm.code}
+            <TextField label={t("masterData.code")} value={catalog.createForm.code}
               onChange={(e) => catalog.setCreateForm((p) => ({ ...p, code: e.target.value }))}
-              fullWidth autoFocus helperText="Mã định danh duy nhất (ví dụ: TECH, FIN)" />
-            <TextField label="Tên" value={catalog.createForm.name}
+              fullWidth autoFocus helperText={t("admin.masterData.catalog.fieldCodeHelper")} />
+            <TextField label={t("user.name")} value={catalog.createForm.name}
               onChange={(e) => catalog.setCreateForm((p) => ({ ...p, name: e.target.value }))} fullWidth />
             {resourceMeta.supportsDescription && (
-              <TextField label="Mô tả" value={catalog.createForm.description ?? ''}
+              <TextField label={t("fields.description")} value={catalog.createForm.description ?? ''}
                 onChange={(e) => catalog.setCreateForm((p) => ({ ...p, description: e.target.value }))}
                 multiline rows={3} fullWidth />
             )}
@@ -67,16 +69,16 @@ export default function MasterDataDialogs({
         <DialogHeader title={`Chỉnh sửa ${resourceMeta.singular}`} onClose={() => !catalog.updateMutation.isPending && catalog.closeEdit()} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField label="Mã" value={catalog.editForm.code ?? ''}
+            <TextField label={t("masterData.code")} value={catalog.editForm.code ?? ''}
               onChange={(e) => catalog.setEditForm((p) => ({ ...p, code: e.target.value }))} fullWidth autoFocus />
-            <TextField label="Tên" value={catalog.editForm.name ?? ''}
+            <TextField label={t("user.name")} value={catalog.editForm.name ?? ''}
               onChange={(e) => catalog.setEditForm((p) => ({ ...p, name: e.target.value }))} fullWidth />
             {resourceMeta.supportsDescription && (
-              <TextField label="Mô tả" value={catalog.editForm.description ?? ''}
+              <TextField label={t("fields.description")} value={catalog.editForm.description ?? ''}
                 onChange={(e) => catalog.setEditForm((p) => ({ ...p, description: e.target.value }))}
                 multiline rows={3} fullWidth />
             )}
-            <TextField select label="Trạng thái" value={(catalog.editForm.status as MasterDataStatus) ?? ''}
+            <TextField select label={t("common.status")} value={(catalog.editForm.status as MasterDataStatus) ?? ''}
               onChange={(e) => catalog.setEditForm((p) => ({ ...p, status: e.target.value as MasterDataStatus }))} fullWidth>
               {STATUS_OPTIONS.map((s) => <MenuItem key={s} value={s}>{getMasterDataStatusLabel(s)}</MenuItem>)}
             </TextField>
@@ -94,11 +96,11 @@ export default function MasterDataDialogs({
       {/* Deactivate Confirm */}
       <ConfirmDialog
         open={Boolean(catalog.deactivateTarget)}
-        title="Xác nhận ngừng hoạt động"
+        title={t("admin.masterData.catalog.deactivateTitle")}
         description={catalog.deactivateTarget ? (
           <>Ngừng hoạt động <strong>{catalog.deactivateTarget.item.name}</strong>? Trạng thái sẽ chuyển sang NGỪNG HOẠT ĐỘNG.</>
         ) : undefined}
-        confirmLabel="Ngừng hoạt động" variant="warning"
+        confirmLabel={t("fields.inactive")} variant="warning"
         loading={catalog.deactivateMutation.isPending}
         onConfirm={catalog.confirmDeactivate}
         onClose={catalog.closeDeactivateDialog}
@@ -106,10 +108,10 @@ export default function MasterDataDialogs({
 
       {/* Add Industry-Function Mapping */}
       <Dialog open={ifMapping.addDialogOpen} onClose={() => !ifMapping.createMutation.isPending && ifMapping.setAddDialogOpen(false)} fullWidth maxWidth="sm">
-        <DialogHeader title="Thêm liên kết ngành nghề - vị trí công việc" onClose={() => !ifMapping.createMutation.isPending && ifMapping.setAddDialogOpen(false)} />
+        <DialogHeader title={t("admin.masterData.industryFunction.addDialogTitle")} onClose={() => !ifMapping.createMutation.isPending && ifMapping.setAddDialogOpen(false)} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField select label="Ngành nghề" value={ifMapping.form.industryId}
+            <TextField select label={t("fields.industry")} value={ifMapping.form.industryId}
               onChange={(e) => ifMapping.setForm((p) => ({ ...p, industryId: e.target.value }))} fullWidth>
               <MenuItem value="">Chọn ngành nghề</MenuItem>
               {industryOptions.map((item) => (
@@ -119,7 +121,7 @@ export default function MasterDataDialogs({
                 </MenuItem>
               ))}
             </TextField>
-            <TextField select label="Vị trí công việc" value={ifMapping.form.functionId}
+            <TextField select label={t("fields.jobFunction")} value={ifMapping.form.functionId}
               onChange={(e) => ifMapping.setForm((p) => ({ ...p, functionId: e.target.value }))} fullWidth>
               <MenuItem value="">Chọn vị trí công việc</MenuItem>
               {functionOptions.map((item) => (
@@ -143,11 +145,11 @@ export default function MasterDataDialogs({
       {/* Delete Industry-Function Confirm */}
       <ConfirmDialog
         open={Boolean(ifMapping.deleteTarget)}
-        title="Xóa liên kết ngành nghề — vị trí"
+        title={t("admin.masterData.industryFunction.deleteTitle")}
         description={ifMapping.deleteTarget ? (
           <>Xóa liên kết giữa <strong>{ifMapping.deleteTarget.industry?.name ?? ifMapping.deleteTarget.industryId}</strong> và <strong>{ifMapping.deleteTarget.jobFunction?.name ?? ifMapping.deleteTarget.functionId}</strong>? Thao tác không thể hoàn tác.</>
         ) : undefined}
-        confirmLabel="Xóa liên kết" variant="danger"
+        confirmLabel={t("admin.masterData.functionSkill.tooltipDelete")} variant="danger"
         loading={ifMapping.deleteMutation.isPending}
         onConfirm={ifMapping.confirmDelete}
         onClose={() => ifMapping.setDeleteTarget(null)}
@@ -155,10 +157,10 @@ export default function MasterDataDialogs({
 
       {/* Add Function-Skill Mapping */}
       <Dialog open={fsMapping.addDialogOpen} onClose={() => !fsMapping.createMutation.isPending && fsMapping.setAddDialogOpen(false)} fullWidth maxWidth="sm">
-        <DialogHeader title="Thêm liên kết vị trí công việc - kỹ năng" onClose={() => !fsMapping.createMutation.isPending && fsMapping.setAddDialogOpen(false)} />
+        <DialogHeader title={t("admin.masterData.functionSkill.addDialogTitle")} onClose={() => !fsMapping.createMutation.isPending && fsMapping.setAddDialogOpen(false)} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField select label="Vị trí công việc" value={fsMapping.form.functionId}
+            <TextField select label={t("fields.jobFunction")} value={fsMapping.form.functionId}
               onChange={(e) => fsMapping.setForm((p) => ({ ...p, functionId: e.target.value }))} fullWidth>
               <MenuItem value="">Chọn vị trí công việc</MenuItem>
               {functionOptions.map((item) => (
@@ -168,7 +170,7 @@ export default function MasterDataDialogs({
                 </MenuItem>
               ))}
             </TextField>
-            <TextField select label="Kỹ năng" value={fsMapping.form.skillId}
+            <TextField select label={t("admin.skills.title")} value={fsMapping.form.skillId}
               onChange={(e) => fsMapping.setForm((p) => ({ ...p, skillId: e.target.value }))} fullWidth>
               <MenuItem value="">Chọn kỹ năng</MenuItem>
               {skillOptions.map((item) => (
@@ -178,9 +180,9 @@ export default function MasterDataDialogs({
                 </MenuItem>
               ))}
             </TextField>
-            <TextField select label="Loại kỹ năng" value={fsMapping.form.type}
+            <TextField select label={t("fields.skillType")} value={fsMapping.form.type}
               onChange={(e) => fsMapping.setForm((p) => ({ ...p, type: e.target.value as FunctionSkillType }))}
-              fullWidth helperText="Cốt lõi: kỹ năng bắt buộc · Hỗ trợ: kỹ năng bổ trợ">
+              fullWidth helperText={t("masterData.skillTypeHelper")}>
               {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
                 <MenuItem key={type} value={type}>{type === 'core' ? 'Cốt lõi' : 'Hỗ trợ'}</MenuItem>
               ))}
@@ -199,11 +201,11 @@ export default function MasterDataDialogs({
       {/* Delete Function-Skill Confirm */}
       <ConfirmDialog
         open={Boolean(fsMapping.deleteTarget)}
-        title="Xóa liên kết vị trí — kỹ năng"
+        title={t("admin.masterData.functionSkill.deleteTitle")}
         description={fsMapping.deleteTarget ? (
           <>Xóa liên kết giữa <strong>{fsMapping.deleteTarget.jobFunction?.name ?? fsMapping.deleteTarget.functionId}</strong> và <strong>{fsMapping.deleteTarget.skill?.name ?? fsMapping.deleteTarget.skillId}</strong>? Thao tác không thể hoàn tác.</>
         ) : undefined}
-        confirmLabel="Xóa liên kết" variant="danger"
+        confirmLabel={t("admin.masterData.functionSkill.tooltipDelete")} variant="danger"
         loading={fsMapping.deleteMutation.isPending}
         onConfirm={fsMapping.confirmDelete}
         onClose={() => fsMapping.setDeleteTarget(null)}

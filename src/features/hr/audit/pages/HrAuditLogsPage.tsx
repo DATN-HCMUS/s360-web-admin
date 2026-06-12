@@ -3,8 +3,10 @@ import PageShell from 'shared/ui/components/PageShell';
 import { useHrAuditLogsPage } from '../hooks/useHrAuditLogsPage';
 import { AuditLogFilterBar } from '../components/AuditLogFilterBar';
 import { AuditLogTable } from '../components/AuditLogTable';
+import { useTranslation } from 'react-i18next';
 
 const HrAuditLogsPage = () => {
+  const { t } = useTranslation();
   const {
     page, rowsPerPage, filterAction, filterResourceType, filterFrom, filterTo,
     setPage, handleRowsPerPageChange, setFilterAction, setFilterResourceType, setFilterFrom, setFilterTo,
@@ -14,9 +16,9 @@ const HrAuditLogsPage = () => {
 
   return (
     <PageShell
-      eyebrow="Bảo mật & Giám sát"
-      title="Nhật ký hoạt động"
-      subtitle="Lịch sử thao tác của toàn bộ thành viên trong công ty"
+      eyebrow={t("hr.audit.eyebrow")}
+      title={t("hr.audit.title")}
+      subtitle={t("hr.audit.subtitle")}
     >
       {(isLoading || isFetching) && <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />}
 

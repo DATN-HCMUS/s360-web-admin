@@ -11,8 +11,10 @@ import TotalOrderLineChartCard from 'components/charts/TotalOrderLineChartCard';
 import TotalGrowthBarChart from 'components/charts/TotalGrowthBarChart';
 import { gridSpacing } from 'shared/constants';
 import Typography from '@mui/material/Typography';
+import { useTranslation } from 'react-i18next';
 
 const ManagerDashboardPage = () => {
+  const { t } = useTranslation();
   const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ const ManagerDashboardPage = () => {
   }, []);
 
   return (
-    <PageShell eyebrow="Quản lý" title="Tổng quan Manager">
+    <PageShell eyebrow={t('manager.dashboard.eyebrow')} title={t('manager.dashboard.title')}>
       <Grid container spacing={gridSpacing}>
       <Grid size={12}>
         <Grid container spacing={gridSpacing}>
@@ -38,8 +40,8 @@ const ManagerDashboardPage = () => {
             <TotalGrowthBarChart isLoading={isLoading} />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <SectionCard title="Tinh thần nhóm">
-              <Typography variant="body1">Tinh thần làm việc tốt. 95% nhiệm vụ hoàn thành đúng hạn.</Typography>
+            <SectionCard title={t('manager.dashboard.teamMorale')}>
+              <Typography variant="body1">{t('manager.dashboard.teamMoraleText')}</Typography>
             </SectionCard>
           </Grid>
         </Grid>

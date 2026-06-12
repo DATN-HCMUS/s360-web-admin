@@ -2,12 +2,12 @@ import { Box, Button, LinearProgress, Paper, Skeleton, Stack, Typography } from 
 import { alpha, useTheme } from '@mui/material/styles';
 import { Add, WorkOutline } from '@mui/icons-material';
 import ReactApexChart from 'react-apexcharts';
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
 import { STATUS_CONFIG } from '../model/dashboardConstants';
+import { useTranslation } from 'react-i18next';
 
 interface StatusCounts { active: number; pending: number; expired: number; draft: number; all: number; }
 
@@ -39,12 +39,12 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
 
   const statusLabelByKey = useMemo(
     () => ({
-      active: t('hr.dashboard.status.active', 'Đang hoạt động'),
-      pending: t('hr.dashboard.status.pending', 'Chờ duyệt'),
-      expired: t('hr.dashboard.status.expired', 'Hết hạn'),
-      draft: t('hr.dashboard.status.draft', 'Nháp')
+      active: 'Đang hoạt động',
+      pending: 'Chờ duyệt',
+      expired: 'Hết hạn',
+      draft: 'Nháp'
     }),
-    [t]
+    []
   );
 
   const donutOptions = useMemo(() => ({
@@ -59,7 +59,7 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
           size: '68%',
           labels: {
             show: true,
-            total: { show: true, label: t('hr.dashboard.status.total', 'Tổng'), color: theme.palette.text.secondary, fontSize: '13px', fontWeight: 500, formatter: () => String(total) },
+            total: { show: true, label: 'Tổng', color: theme.palette.text.secondary, fontSize: '13px', fontWeight: 500, formatter: () => String(total) },
             value: { color: theme.palette.text.primary, fontWeight: 700, fontSize: '22px' }
           }
         }
@@ -67,12 +67,12 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
     },
     stroke: { width: 2, colors: [theme.palette.background.paper] },
     tooltip: { theme: isDarkMode ? 'dark' : 'light' }
-  }), [theme, isDarkMode, total, statusStyles, statusLabelByKey, t]);
+  }), [theme, isDarkMode, total, statusStyles, statusLabelByKey]);
 
   return (
     <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>{t('hr.dashboard.statusPanel.title', 'Phân bố trạng thái tin đăng')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('hr.dashboard.statusPanel.subtitle', 'Tổng quan tình trạng tất cả tin tuyển dụng')}</Typography>
+      <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>Phân bố trạng thái tin đăng</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Tổng quan tình trạng tất cả tin tuyển dụng</Typography>
 
       {isLoading ? (
         <Stack alignItems="center" spacing={2} sx={{ py: 2 }}>
@@ -83,16 +83,16 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
         </Stack>
       ) : isError ? (
         <DataErrorState
-          message={parseApiError(error, t('hr.dashboard.statusPanel.error', 'Không thể tải phân bố trạng thái tin đăng.')).message}
-          action={<Button color="inherit" size="small" onClick={onRefetch}>{t('hr.dashboard.retry', 'Thử lại')}</Button>}
+          message={parseApiError(error, 'Không thể tải phân bố trạng thái tin đăng.').message}
+          action={<Button color="inherit" size="small" onClick={onRefetch}>Thử lại</Button>}
           sx={{ p: 0 }}
         />
       ) : total === 0 ? (
         <DataEmptyState
-          title={t('hr.dashboard.statusPanel.emptyTitle', 'Chưa có tin tuyển dụng nào')}
-          message={t('hr.dashboard.statusPanel.emptyMessage', 'Tạo tin đăng đầu tiên để xem phân bố trạng thái.')}
+          title={t("hr.dashboard.statusPanel.emptyTitle")}
+          message={t("hr.dashboard.statusPanel.emptyMessage")}
           icon={<WorkOutline fontSize="small" />}
-          action={<Button variant="contained" startIcon={<Add />} size="small" onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>{t('hr.dashboard.statusPanel.createFirst', 'Đăng tin đầu tiên')}</Button>}
+          action={<Button variant="contained" startIcon={<Add />} size="small" onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>Đăng tin đầu tiên</Button>}
           sx={{ py: 5 }}
         />
       ) : (

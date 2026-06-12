@@ -19,6 +19,7 @@ import {
 import PageShell from 'shared/ui/components/PageShell';
 import { DataEmptyState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
+import { useTranslation } from 'react-i18next';
 import apiClient from 'shared/api/client';
 import {
   ACTION_COLOR_MAP,
@@ -52,6 +53,7 @@ interface AuditLogResponse {
 }
 
 const AdminAuditLogsPage = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = Number(searchParams.get('page') ?? '0');
@@ -109,61 +111,42 @@ const AdminAuditLogsPage = () => {
 
   return (
     <PageShell
-      eyebrow="Quản trị hệ thống"
-      title="Nhật ký kiểm toán"
-      subtitle="Toàn bộ nhật ký hoạt động của hệ thống — theo dõi, phân tích và kiểm tra"
+      eyebrow={t('admin.auditLogs.eyebrow')}
+      title={t('admin.auditLogs.title')}
+      subtitle={t('admin.auditLogs.subtitle')}
     >
       {(isLoading || isFetching) && <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />}
 
       <AuditLogFilters
         filterAction={filterAction}
-        onFilterActionChange={(value) => {
-          setFilterAction(value);
-          setPage(0);
-        }}
+        onFilterActionChange={(value) => { setFilterAction(value); setPage(0); }}
         filterResourceType={filterResourceType}
-        onFilterResourceTypeChange={(value) => {
-          setFilterResourceType(value);
-          setPage(0);
-        }}
+        onFilterResourceTypeChange={(value) => { setFilterResourceType(value); setPage(0); }}
         filterActorRole={filterActorRole}
-        onFilterActorRoleChange={(value) => {
-          setFilterActorRole(value);
-          setPage(0);
-        }}
+        onFilterActorRoleChange={(value) => { setFilterActorRole(value); setPage(0); }}
         filterActorAccountId={filterActorAccountId}
-        onFilterActorAccountIdChange={(value) => {
-          setFilterActorAccountId(value);
-          setPage(0);
-        }}
+        onFilterActorAccountIdChange={(value) => { setFilterActorAccountId(value); setPage(0); }}
         filterFrom={filterFrom}
-        onFilterFromChange={(value) => {
-          setFilterFrom(value);
-          setPage(0);
-        }}
+        onFilterFromChange={(value) => { setFilterFrom(value); setPage(0); }}
         filterTo={filterTo}
-        onFilterToChange={(value) => {
-          setFilterTo(value);
-          setPage(0);
-        }}
+        onFilterToChange={(value) => { setFilterTo(value); setPage(0); }}
         hasActiveFilters={hasActiveFilters}
         onReset={handleResetFilters}
         onRefresh={() => refetch()}
       />
 
-      {/* ── Table ── */}
       <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
         <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow sx={{ bgcolor: 'action.hover' }}>
-                <TableCell sx={{ fontWeight: 600 }}>Thời gian</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Thao tác</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Đối tượng</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Người thực hiện</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Vai trò</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Công ty</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>IP</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('common.time')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('fields.actionType')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('fields.object')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.actor')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colRole')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colCompany')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colIP')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -175,23 +158,14 @@ const AdminAuditLogsPage = () => {
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Chip
-                      size="small"
-                      label={ACTION_LABEL_MAP[row.action] ?? row.action}
-                      color={ACTION_COLOR_MAP[row.action] ?? 'default'}
-                      variant="outlined"
-                    />
+                    <Chip size="small" label={ACTION_LABEL_MAP[row.action] ?? row.action} color={ACTION_COLOR_MAP[row.action] ?? 'default'} variant="outlined" />
                   </TableCell>
                   <TableCell>
                     <Stack spacing={0.25}>
-                      <Typography variant="body2" fontWeight={600}>
-                        {row.resource_type ?? '—'}
-                      </Typography>
+                      <Typography variant="body2" fontWeight={600}>{row.resource_type ?? '—'}</Typography>
                       {row.resource_id && (
                         <Tooltip title={row.resource_id}>
-                          <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 160 }}>
-                            {row.resource_label ?? row.resource_id}
-                          </Typography>
+                          <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 160 }}>{row.resource_label ?? row.resource_id}</Typography>
                         </Tooltip>
                       )}
                     </Stack>
@@ -199,58 +173,31 @@ const AdminAuditLogsPage = () => {
                   <TableCell>
                     <Tooltip title={row.actor_account_id ?? ''}>
                       <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
-                        {row.actor_email ?? row.actor_account_id ?? 'Hệ thống'}
+                        {row.actor_email ?? row.actor_account_id ?? t('admin.auditLogs.system')}
                       </Typography>
                     </Tooltip>
                   </TableCell>
-                  <TableCell>
-                    <Typography variant="caption">{row.actor_role ?? '—'}</Typography>
-                  </TableCell>
+                  <TableCell><Typography variant="caption">{row.actor_role ?? '—'}</Typography></TableCell>
                   <TableCell>
                     {row.company_id ? (
-                      <Tooltip title={row.company_id}>
-                        <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 160 }}>
-                          {row.company_name ?? row.company_id}
-                        </Typography>
-                      </Tooltip>
-                    ) : (
-                      <Typography variant="caption" color="text.secondary">—</Typography>
-                    )}
+                      <Tooltip title={row.company_id}><Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 160 }}>{row.company_name ?? row.company_id}</Typography></Tooltip>
+                    ) : <Typography variant="caption" color="text.secondary">—</Typography>}
                   </TableCell>
-                  <TableCell>
-                    <Typography variant="caption" color="text.secondary">
-                      {row.ip_address ?? '—'}
-                    </Typography>
-                  </TableCell>
+                  <TableCell><Typography variant="caption" color="text.secondary">{row.ip_address ?? '—'}</Typography></TableCell>
                 </TableRow>
               ))}
               {rows.length === 0 && !isLoading && (
-                <TableRow>
-                  <TableCell colSpan={7}>
-                    <DataEmptyState message="Chưa có nhật ký hoạt động nào." sx={{ py: 4 }} />
-                  </TableCell>
-                </TableRow>
+                <TableRow><TableCell colSpan={7}><DataEmptyState message={t('admin.auditLogs.noLogs')} sx={{ py: 4 }} /></TableCell></TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
-
         <TablePagination
-          component="div"
-          count={total}
-          page={page}
-          onPageChange={(_, newPage) => setPage(newPage)}
+          component="div" count={total} page={page} onPageChange={(_, newPage) => setPage(newPage)}
           rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(event) => {
-            const newLimit = parseInt(event.target.value, 10);
-            setSearchParams((p) => {
-              if (newLimit !== 20) p.set('limit', String(newLimit)); else p.delete('limit');
-              p.delete('page');
-              return p;
-            }, { replace: true });
-          }}
+          onRowsPerPageChange={(event) => { const newLimit = parseInt(event.target.value, 10); setSearchParams((p) => { if (newLimit !== 20) p.set('limit', String(newLimit)); else p.delete('limit'); p.delete('page'); return p; }, { replace: true }); }}
           rowsPerPageOptions={[10, 20, 50, 100]}
-          labelRowsPerPage="Dòng mỗi trang:"
+          labelRowsPerPage={t('common.rowsPerPage')}
           labelDisplayedRows={({ from, to, count }) => `${from}–${to} / ${count}`}
         />
       </Paper>

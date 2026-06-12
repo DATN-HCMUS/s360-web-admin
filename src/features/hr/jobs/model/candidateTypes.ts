@@ -42,6 +42,11 @@ export interface CandidateInfo {
   resumeUrl: string | null;
   profileUpdatedAt: string | null;
   visibility: 'public' | 'private' | 'connections_only';
+  // CV structured data (from user_cv table)
+  workExperience?: Record<string, unknown>[];
+  projects?: Record<string, unknown>[];
+  awards?: Record<string, unknown>[];
+  volunteerExperience?: Record<string, unknown>[];
 }
 
 export type AiScoringStatus = 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED';
@@ -53,6 +58,16 @@ export interface AiFeedback {
   recommendation?: string;
 }
 
+export interface CandidateAnswer {
+  id: string;
+  flowQuestionId: string;
+  questionContent: string | null;
+  questionType: string | null;
+  textResponse: string | null;
+  selectedOptionIds: string[];
+  selectedOptionContents: string[];
+}
+
 export interface CandidateItem {
   applicationId: string;
   status: CandidateStatus;
@@ -62,6 +77,7 @@ export interface CandidateItem {
   appliedAt: string;
   updatedAt: string;
   candidate: CandidateInfo;
+  answers?: CandidateAnswer[];
   aiMatchScore: number | null;
   aiFeedback: AiFeedback | null;
   aiStatus: AiScoringStatus | null;

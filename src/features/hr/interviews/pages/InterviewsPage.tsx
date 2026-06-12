@@ -11,6 +11,7 @@ import EditInterviewDialog from '../components/EditInterviewDialog';
 import InterviewCalendarView from '../components/InterviewCalendarView';
 import { useInterviewsPage } from '../hooks/useInterviewsPage';
 import { formatDateLabel, getLocalDayStart } from '../model/interviewHelpers';
+import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ const InterviewsPage = () => {
             <Tab value="calendar" label={t('hr.interviews.tabCalendar', 'Lịch')} />
             <Tab value="list" label={t('hr.interviews.tabList', 'Danh sách')} />
           </Tabs>
-          <Button variant="contained" onClick={handleOpenCreate}>{t('hr.interviews.btnCreate', '+ Tạo lịch')}</Button>
+          <Button startIcon={ <Add/> } onClick={handleOpenCreate}>{t('hr.interviews.btnCreate', 'Tạo lịch')}</Button>
         </Stack>
       }
     >

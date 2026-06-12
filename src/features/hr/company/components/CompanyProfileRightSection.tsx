@@ -1,12 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useRef, useState } from 'react';
 import {
+  Button,
+  CircularProgress,
   Divider,
   FormControl,
   InputLabel,
+  LinearProgress,
   MenuItem,
   Select,
   Stack,
   TextField,
+  Typography,
 } from '@mui/material';
 import {
   Business as BusinessIcon,
@@ -14,6 +19,7 @@ import {
   Email as EmailIcon,
   People as PeopleIcon,
   CalendarMonth as CalendarIcon,
+  CloudUpload,
   Description as DescriptionIcon,
   Link as LinkIcon,
   WorkOutline as WorkIcon,
@@ -24,6 +30,90 @@ import type { UpdateCompanyProfileDto } from 'features/hr/company';
 import type { CompanyProfile } from '../model/types';
 import { SectionCard, InfoRow } from './ProfileComponents';
 import { useTranslation } from 'shared/hooks';
+
+function BusinessLicenseUploadField({
+  currentUrl,
+  onUploaded,
+  onRemove,
+}: {
+  currentUrl: string;
+  onUploaded: (url: string) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('Chỉ chấp nhận file PDF, JPG, PNG, hoặc WebP.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const { default: apiClient } = await import('shared/api/client');
+      const { data: response } = await apiClient.post<{ data: { url: string } }>(
+        '/admin/hr/upload/image',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+      const uploadedUrl = response?.data?.url ?? '';
+      onUploaded(uploadedUrl);
+    } catch (err) {
+      console.error('File upload failed:', err);
+      alert('Tải file thất bại. Vui lòng thử lại.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <Stack spacing={1}>
+      <Typography variant="caption" color="text.secondary">
+        {t('companyProfile.businessLicense', 'Giấy phép kinh doanh')}
+        <Typography component="span" color="error"> *</Typography>
+      </Typography>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.jpg,.jpeg,.png,.webp"
+        style={{ display: 'none' }}
+        onChange={handleFileUpload}
+      />
+      {currentUrl ? (
+        <Stack direction="row" alignItems="center" spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
+          <Typography variant="body2" sx={{ flex: 1, wordBreak: 'break-all' }} color="success.main" fontWeight={500}>
+            File đã tải lên: {currentUrl.split('/').pop()?.substring(0, 40) || 'file'}
+          </Typography>
+          <Button size="small" color="error" onClick={onRemove}>
+            Xóa
+          </Button>
+        </Stack>
+      ) : (
+        <Button
+          variant="outlined"
+          startIcon={isUploading ? <CircularProgress size={16} /> : <CloudUpload />}
+          onClick={() => fileInputRef.current?.click()}
+          disabled={isUploading}
+          sx={{ borderRadius: 3 }}
+        >
+          {isUploading ? 'Đang tải lên...' : 'Tải giấy phép kinh doanh (PDF/JPG/PNG)'}
+        </Button>
+      )}
+      {isUploading && <LinearProgress sx={{ borderRadius: 1 }} />}
+    </Stack>
+  );
+}
 
 interface JobIndustry { id: string; name: string; }
 
@@ -87,12 +177,16 @@ export default function CompanyProfileRightSection({
         {isEditing ? (
           <Stack spacing={2.5}>
             <TextField fullWidth label={t('companyProfile.taxCode', 'Mã số thuế')} value={legalDocs.tax_code || ''} onChange={(e) => handleFieldChange('legalDocs', { ...legalDocs, tax_code: e.target.value })} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }} />
-            <TextField fullWidth label={t('companyProfile.businessLicense', 'URL giấy phép kinh doanh')} value={legalDocs.business_license_url || ''} onChange={(e) => handleFieldChange('legalDocs', { ...legalDocs, business_license_url: e.target.value })} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }} />
+            <BusinessLicenseUploadField
+              currentUrl={legalDocs.business_license_url || ''}
+              onUploaded={(url) => handleFieldChange('legalDocs', { ...legalDocs, business_license_url: url })}
+              onRemove={() => handleFieldChange('legalDocs', { ...legalDocs, business_license_url: '' })}
+            />
           </Stack>
         ) : (
           <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
             <InfoRow icon={<DescriptionIcon sx={{ fontSize: 20 }} />} label={t('companyProfile.taxCode', 'Mã số thuế')} value={legalDocsView.tax_code} />
-            <InfoRow icon={<LinkIcon sx={{ fontSize: 20 }} />} label={t('companyProfile.businessLicense', 'URL giấy phép kinh doanh')} value={legalDocsView.business_license_url} link />
+            <InfoRow icon={<LinkIcon sx={{ fontSize: 20 }} />} label={t('companyProfile.businessLicense', 'Giấy phép kinh doanh')} value={legalDocsView.business_license_url} link />
           </Stack>
         )}
       </SectionCard>

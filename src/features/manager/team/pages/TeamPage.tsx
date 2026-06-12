@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useTranslation } from 'react-i18next';
 
 // Mock data
 const teamMembers = [
@@ -26,17 +27,21 @@ const teamMembers = [
 ];
 
 export default function TeamPage() {
+  const { t } = useTranslation();
   return (
-    <PageShell eyebrow="Quản lý đội ngũ" title="Thành viên nhóm" subtitle="Danh sách thành viên và phân công vai trò.">
+    <PageShell
+      eyebrow={t('manager.team.eyebrow')}
+      title={t('manager.team.title')}
+      subtitle={t('manager.team.subtitle')}
+    >
       <SectionCard>
       <TableContainer sx={{ boxShadow: 'none' }}>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Thành viên</TableCell>
-              <TableCell>Vai trò</TableCell>
-              <TableCell>Trạng thái</TableCell>
-              <TableCell align="right">Hành động</TableCell>
+              <TableCell>{t('manager.team.colRole')}</TableCell>
+              <TableCell>{t('manager.team.colStatus')}</TableCell>
+              <TableCell align="right">{t('manager.team.colActions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -51,7 +56,7 @@ export default function TeamPage() {
                 <TableCell>{member.role}</TableCell>
                 <TableCell>
                   <Chip
-                    label={member.status === 'Active' ? 'Đang hoạt động' : member.status === 'On Leave' ? 'Vắng mặt' : 'Ngoại tuyến'}
+                    label={member.status === 'Active' ? t('manager.team.statusActive') : member.status === 'On Leave' ? t('manager.team.statusOnLeave') : t('manager.team.statusOffline')}
                     color={member.status === 'Active' ? 'success' : member.status === 'On Leave' ? 'warning' : 'default'}
                     size="small"
                   />

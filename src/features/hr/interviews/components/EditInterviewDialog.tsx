@@ -30,6 +30,16 @@ interface ActiveMember {
   role: string;
 }
 
+interface Job {
+  id: string;
+  title: string;
+}
+
+interface Candidate {
+  applicationId: string;
+  candidate: { fullName: string | null; email: string | null };
+}
+
 interface EditInterviewDialogProps {
   open: boolean;
   onClose: () => void;
@@ -39,6 +49,8 @@ interface EditInterviewDialogProps {
   editInterviewerLabel: string;
   onSubmit: () => void;
   isSubmitting: boolean;
+  jobs?: Job[];
+  interviewableCandidates?: Candidate[];
 }
 
 export default function EditInterviewDialog({
@@ -50,6 +62,8 @@ export default function EditInterviewDialog({
   editInterviewerLabel,
   onSubmit,
   isSubmitting,
+  jobs = [],
+  interviewableCandidates = [],
 }: EditInterviewDialogProps) {
   const { t } = useTranslation();
   return (
@@ -145,6 +159,54 @@ export default function EditInterviewDialog({
           </Grid>
 
           <Divider />
+
+          {(jobs.length > 0 || interviewableCandidates.length > 0) && (
+            <>
+              <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
+                Gán ứng viên và vị trí
+              </Typography>
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth>
+                    <InputLabel>Vị trí tuyển dụng</InputLabel>
+                    <Select
+                      value={editForm.editJobId}
+                      label="Vị trí tuyển dụng"
+                      onChange={(e) => {
+                        dispatchEditForm({ type: 'set', field: 'editJobId', value: e.target.value });
+                        dispatchEditForm({ type: 'set', field: 'editApplicationId', value: '' });
+                      }}
+                    >
+                      <MenuItem value="">Không chọn</MenuItem>
+                      {jobs.map((job) => (
+                        <MenuItem key={job.id} value={job.id}>{job.title}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth disabled={!editForm.editJobId}>
+                    <InputLabel>Ứng viên</InputLabel>
+                    <Select
+                      value={editForm.editApplicationId}
+                      label="Ứng viên"
+                      onChange={(e) => dispatchEditForm({ type: 'set', field: 'editApplicationId', value: e.target.value })}
+                    >
+                      <MenuItem value="">Không chọn</MenuItem>
+                      {interviewableCandidates
+                        .filter((c) => !editForm.editJobId || (c as any).jobId === editForm.editJobId || true)
+                        .map((c) => (
+                          <MenuItem key={c.applicationId} value={c.applicationId}>
+                            {c.candidate.fullName || c.candidate.email || c.applicationId}
+                          </MenuItem>
+                        ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+              </Grid>
+              <Divider />
+            </>
+          )}
 
           <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
             {t('hr.interviews.edit.sectionStatus', 'Trạng thái và người phỏng vấn')}

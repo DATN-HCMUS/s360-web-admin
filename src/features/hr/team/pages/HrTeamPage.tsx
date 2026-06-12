@@ -9,8 +9,10 @@ import TeamMembersTab from '../components/TeamMembersTab';
 import TeamInvitesTab from '../components/TeamInvitesTab';
 import TeamDomainsTab from '../components/TeamDomainsTab';
 import DeactivateMemberDialog from '../components/DeactivateMemberDialog';
+import { useTranslation } from 'react-i18next';
 
 export default function HrTeamPage() {
+  const { t } = useTranslation();
   const {
     activeTab, setActiveTab, tabItems,
     inviteEmail, setInviteEmail, inviteRole, setInviteRole, lastInvite,
@@ -33,9 +35,9 @@ export default function HrTeamPage() {
 
   return (
     <PageShell
-      eyebrow="Vận hành tổ chức"
-      title="Đội ngũ & Lời mời"
-      subtitle="Quản lý vòng đời thành viên, lời mời và chính sách tên miền dành cho chủ sở hữu."
+      eyebrow={t("team.eyebrow")}
+      title={t("team.title")}
+      subtitle={t("team.subtitle")}
     >
       <SectionCard contentSx={{ p: 0 }} showDivider={false}>
         <Stack sx={{ p: 2 }} spacing={2}>

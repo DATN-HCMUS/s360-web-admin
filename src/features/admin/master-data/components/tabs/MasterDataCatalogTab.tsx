@@ -29,6 +29,7 @@ import SummaryMetricCard from '../SummaryMetricCard';
 import { STATUS_OPTIONS } from '../../hooks/useMasterDataCatalog';
 import type { useMasterDataCatalog } from '../../hooks/useMasterDataCatalog';
 import type { AdminMasterDataItem, MasterDataStatus } from '../../index';
+import { useTranslation } from 'react-i18next';
 
 const UI_RADIUS = { panel: 4, control: 2, pill: 999 } as const;
 
@@ -37,6 +38,7 @@ type CatalogProps = ReturnType<typeof useMasterDataCatalog> & {
 };
 
 export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProps) {
+  const { t } = useTranslation();
   return (
     <>
       {/* Stats Row */}
@@ -47,10 +49,10 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
           gap: 1.5
         }}
       >
-        <SummaryMetricCard label="Tổng bản ghi" value={c.summary.total} helper={`Toàn bộ ${resourceMeta.plural.toLowerCase()}`} />
-        <SummaryMetricCard label="Đang hoạt động" value={c.summary.active} helper="Đang được sử dụng" />
-        <SummaryMetricCard label="Ngừng hoạt động" value={c.summary.inactive} helper="Ẩn khỏi gán dữ liệu" />
-        <SummaryMetricCard label="Ngừng sử dụng" value={c.summary.deprecated} helper="Được lên lịch thay thế" />
+        <SummaryMetricCard label={t("fields.totalRecords")} value={c.summary.total} helper={`Toàn bộ ${resourceMeta.plural.toLowerCase()}`} />
+        <SummaryMetricCard label={t("job.active")} value={c.summary.active} helper="Đang được sử dụng" />
+        <SummaryMetricCard label={t("fields.inactive")} value={c.summary.inactive} helper="Ẩn khỏi gán dữ liệu" />
+        <SummaryMetricCard label={t("fields.deprecated")} value={c.summary.deprecated} helper="Được lên lịch thay thế" />
       </Box>
 
       {/* Active coverage bar */}
@@ -68,7 +70,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
           sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { md: 'center' } }}
         >
           <TextField
-            placeholder="Tìm theo mã hoặc tên..."
+            placeholder={t("admin.masterData.catalog.searchPlaceholder")}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -91,7 +93,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
             }}
           />
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-            <Chip label="Tất cả" clickable size="small"
+            <Chip label={t("job.all")} clickable size="small"
               variant={c.statusFilter === '' ? 'filled' : 'outlined'}
               color={c.statusFilter === '' ? 'primary' : 'default'}
               onClick={() => c.setStatusFilter('')}
@@ -155,7 +157,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                     </TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        <Tooltip title="Chỉnh sửa">
+                        <Tooltip title={t("job.edit")}>
                           <IconButton size="small" onClick={() => c.openEdit(item)}>
                             <EditOutlinedIcon fontSize="small" />
                           </IconButton>

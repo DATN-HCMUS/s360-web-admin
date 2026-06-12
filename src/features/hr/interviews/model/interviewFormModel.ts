@@ -77,6 +77,8 @@ export interface EditInterviewFormState {
   editStatus: InterviewStatus;
   editSourceStatus: InterviewStatus;
   editError: string | null;
+  editJobId: string;
+  editApplicationId: string;
 }
 
 export type EditInterviewFormAction =
@@ -102,6 +104,8 @@ export function createEditInterviewFormState(now: Date): EditInterviewFormState 
     editStatus: 'pending_confirmation',
     editSourceStatus: 'pending_confirmation',
     editError: null,
+    editJobId: '',
+    editApplicationId: '',
   };
 }
 
@@ -123,6 +127,8 @@ export function toEditInterviewFormState(item: InterviewItem): EditInterviewForm
     editStatus: item.status,
     editSourceStatus: item.status,
     editError: null,
+    editJobId: (item as any).jobId ?? '',
+    editApplicationId: (item as any).applicationId ?? '',
   };
 }
 

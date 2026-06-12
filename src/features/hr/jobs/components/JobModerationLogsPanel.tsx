@@ -5,6 +5,7 @@ import { useJobModerationLogs } from 'features/hr/jobs';
 import type { HrJobLifecycleStatus } from '../model/types';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
+import { useTranslation } from 'react-i18next';
 
 interface JobModerationLogsPanelProps {
   jobId: string;
@@ -33,6 +34,7 @@ const STATUS_COLOR_MAP: Record<HrJobLifecycleStatus, 'default' | 'success' | 'wa
 const getStatusLabel = (status: HrJobLifecycleStatus): string => STATUS_LABEL_MAP[status] ?? status;
 
 const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { data, isLoading, isError } = useJobModerationLogs(jobId);
 
@@ -48,7 +50,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   }
 
   if (isError) {
-    return <DataErrorState message="Không thể tải lịch sử kiểm duyệt của tin tuyển dụng này." sx={{ p: 0 }} />;
+    return <DataErrorState message={t("jobs.moderationLoadError")} sx={{ p: 0 }} />;
   }
 
   const logs = data?.logs ?? [];

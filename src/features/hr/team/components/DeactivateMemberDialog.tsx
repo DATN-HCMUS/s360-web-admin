@@ -2,6 +2,7 @@ import { Alert, Button, Dialog, DialogActions, DialogContent, Divider, MenuItem,
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import type { ActiveMember } from '../model/types';
 import { formatRole } from '../model/teamHelpers';
+import { useTranslation } from 'react-i18next';
 
 interface DeactivateMemberDialogProps {
   target: ActiveMember | null;
@@ -26,9 +27,10 @@ export default function DeactivateMemberDialog({
   onClose,
   onConfirm
 }: DeactivateMemberDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog open={Boolean(target)} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogHeader title="Vô hiệu hóa thành viên" subtitle={target?.email} onClose={onClose} tone="error" />
+      <DialogHeader title={t("team.deactivateTitle")} subtitle={target?.email} onClose={onClose} tone="error" />
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Alert severity="warning" sx={{ borderRadius: 2 }}>
@@ -42,11 +44,11 @@ export default function DeactivateMemberDialog({
 
           <TextField
             select
-            label="Chuyển bản ghi đang mở cho"
+            label={t("fields.reassignTo")}
             value={reassignToMemberId}
             onChange={(e) => onReassignChange(e.target.value)}
             fullWidth
-            helperText="Tùy chọn nếu thành viên này không sở hữu bản ghi đang mở"
+            helperText={t("team.deactivateHelper")}
           >
             <MenuItem value="">Không chuyển</MenuItem>
             {activeMembers
@@ -59,7 +61,7 @@ export default function DeactivateMemberDialog({
           </TextField>
 
           <TextField
-            label="Lý do (tùy chọn)"
+            label={t("fields.reasonOptional")}
             value={reason}
             onChange={(e) => onReasonChange(e.target.value)}
             fullWidth

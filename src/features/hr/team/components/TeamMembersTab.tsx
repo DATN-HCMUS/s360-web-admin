@@ -3,6 +3,7 @@ import { DataEmptyState, DataErrorState, DataLoadingState } from 'shared/ui/comp
 import SectionCard from 'shared/ui/components/SectionCard';
 import type { ActiveMember } from '../model/types';
 import { formatRole, formatStatus, statusColor } from '../model/teamHelpers';
+import { useTranslation } from 'react-i18next';
 
 interface TeamMembersTabProps {
   members: ActiveMember[];
@@ -33,6 +34,7 @@ export default function TeamMembersTab({
   onOpenDeactivate,
   onReactivate
 }: TeamMembersTabProps) {
+  const { t } = useTranslation();
   const getErrorMessage = (err: unknown) => {
     const axiosErr = err as import('axios').AxiosError<{ message?: string }>;
     return axiosErr?.response?.data?.message ?? axiosErr?.message ?? 'Không thể tải danh sách thành viên.';
@@ -40,9 +42,9 @@ export default function TeamMembersTab({
 
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
-      <SectionCard title="Thành viên đội ngũ">
+      <SectionCard title={t("team.teamMembers")}>
         <Stack spacing={1.5}>
-          {isLoading && <DataLoadingState message="Đang tải danh sách thành viên..." sx={{ py: 3 }} />}
+          {isLoading && <DataLoadingState message={t("team.loadingMembers")} sx={{ py: 3 }} />}
 
           {!isLoading && isError && (
             <DataErrorState
@@ -57,7 +59,7 @@ export default function TeamMembersTab({
           )}
 
           {!isLoading && !isError && members.length === 0 && (
-            <DataEmptyState title="Chưa có thành viên" message="Không tìm thấy thành viên nào." sx={{ py: 3 }} />
+            <DataEmptyState title={t("team.noMembers")} message="Không tìm thấy thành viên nào." sx={{ py: 3 }} />
           )}
 
           {!isLoading && !isError && members.length > 0 && (

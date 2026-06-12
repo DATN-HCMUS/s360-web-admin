@@ -28,6 +28,7 @@ import FilterBar from 'shared/ui/components/FilterBar';
 import MappingOverviewCard from '../MappingOverviewCard';
 import type { useIndustryFunctionMappingTab } from '../../hooks/useIndustryFunctionMappingTab';
 import type { AdminMasterDataItem } from '../../index';
+import { useTranslation } from 'react-i18next';
 
 const UI_RADIUS = { panel: 4, control: 2 } as const;
 
@@ -37,10 +38,11 @@ type IFTabProps = ReturnType<typeof useIndustryFunctionMappingTab> & {
 };
 
 export default function IndustryFunctionMappingTab({ industryOptions, functionOptions, ...c }: IFTabProps) {
+  const { t } = useTranslation();
   return (
     <Stack spacing={2.5}>
       <MappingOverviewCard
-        title="Liên kết ngành nghề - vị trí"
+        title={t("admin.masterData.industryFunction.title")}
         description="Theo dõi độ phủ phân loại và quản lý liên kết ngành nghề với vị trí công việc."
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
@@ -64,7 +66,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
           sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { lg: 'center' } }}
         >
           <TextField
-            placeholder="Tìm theo ngành nghề hoặc vị trí..."
+            placeholder={t("admin.masterData.industryFunction.searchPlaceholder")}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -79,12 +81,12 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
               }
             }}
           />
-          <TextField select label="Ngành nghề" value={c.industryFilter}
+          <TextField select label={t("fields.industry")} value={c.industryFilter}
             onChange={(e) => c.setIndustryFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
             <MenuItem value="">Tất cả ngành nghề</MenuItem>
             {industryOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
           </TextField>
-          <TextField select label="Vị trí công việc" value={c.functionFilter}
+          <TextField select label={t("fields.jobFunction")} value={c.functionFilter}
             onChange={(e) => c.setFunctionFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
             <MenuItem value="">Tất cả vị trí</MenuItem>
             {functionOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
@@ -97,10 +99,10 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
           <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
-        {c.isLoading && <DataLoadingState message="Đang tải liên kết ngành nghề - vị trí..." />}
-        {c.isError && <DataErrorState message="Không thể tải liên kết ngành nghề - vị trí." />}
+        {c.isLoading && <DataLoadingState message={t("admin.masterData.industryFunction.loading")} />}
+        {c.isError && <DataErrorState message={t("admin.masterData.industryFunction.loadError")} />}
         {!c.isLoading && c.items.length === 0 && (
-          <DataEmptyState message="Không tìm thấy liên kết theo bộ lọc hiện tại." />
+          <DataEmptyState message={t("admin.masterData.industryFunction.noLinks")} />
         )}
         {!c.isLoading && c.items.length > 0 && (
           <>
@@ -147,7 +149,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                         <Typography variant="caption" color="text.secondary">{formatDateTimeSafe(item.createdAt)}</Typography>
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title="Xóa liên kết">
+                        <Tooltip title={t("admin.masterData.functionSkill.tooltipDelete")}>
                           <IconButton size="small" color="error"
                             onClick={() => c.setDeleteTarget(item)}
                             disabled={c.deleteMutation.isPending}>

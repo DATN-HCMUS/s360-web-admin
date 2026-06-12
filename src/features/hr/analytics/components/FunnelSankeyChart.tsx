@@ -6,7 +6,7 @@ import ErrorBoundary from 'components/ErrorBoundary';
 export interface SankeyStage {
   stage: string;
   count: number;
-  conversionRate: number;
+  conversionRate: number | null;
   dropOff: number;
 }
 
@@ -204,7 +204,9 @@ function FunnelSankeyChartCore({ stages }: Props) {
                 fontSize={10.5}
                 fill={subColor}
               >
-                {t('hr.analytics.funnel.conversionFromApplied', '{{rate}}% từ Applied', { rate: node.conversionRate.toFixed(0) })}
+                {node.conversionRate != null
+                  ? t('hr.analytics.funnel.conversionFromApplied', '{{rate}}% từ Applied', { rate: node.conversionRate.toFixed(0) })
+                  : '—'}
               </text>
             </g>
           );

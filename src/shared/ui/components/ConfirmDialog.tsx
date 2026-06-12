@@ -6,9 +6,9 @@
  * Usage:
  *   <ConfirmDialog
  *     open={deleteOpen}
- *     title="Xóa việc làm?"
+ *     title={t("confirm.deleteJob")}
  *     description={<>Thao tác này sẽ xóa <strong>{job.title}</strong> vĩnh viễn.</>}
- *     confirmLabel="Xóa"
+ *     confirmLabel={t("job.delete")}
  *     onConfirm={handleDelete}
  *     onClose={() => setDeleteOpen(false)}
  *     loading={deleteJobMutation.isPending}
@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import { WarningAmber } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 
 export type ConfirmDialogVariant = 'danger' | 'warning' | 'info';
 
@@ -36,9 +37,9 @@ export interface ConfirmDialogProps {
   title: string;
   /** Body copy — accepts string or JSX */
   description?: ReactNode;
-  /** Label for the confirm button (default: "Xác nhận") */
+  /** Label for the confirm button (defaults to translated "Confirm") */
   confirmLabel?: string;
-  /** Label for the cancel button (default: "Hủy") */
+  /** Label for the cancel button (defaults to translated "Cancel") */
   cancelLabel?: string;
   /** Visual variant driving confirm button color */
   variant?: ConfirmDialogVariant;
@@ -58,13 +59,16 @@ export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Xác nhận',
-  cancelLabel = 'Hủy',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   loading = false,
   onConfirm,
   onClose
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
+  const resolvedConfirmLabel = confirmLabel ?? t('common.confirm');
+  const resolvedCancelLabel = cancelLabel ?? t('common.cancel');
   const color = variantColor[variant];
 
   return (
@@ -130,7 +134,7 @@ export default function ConfirmDialog({
           variant="outlined"
           sx={{ flex: 1, borderRadius: 2.5, fontWeight: 600 }}
         >
-          {cancelLabel}
+          {resolvedCancelLabel}
         </Button>
         <Button
           onClick={onConfirm}
@@ -140,7 +144,7 @@ export default function ConfirmDialog({
           startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
           sx={{ flex: 1, borderRadius: 2.5, fontWeight: 700 }}
         >
-          {confirmLabel}
+          {resolvedConfirmLabel}
         </Button>
       </DialogActions>
     </Dialog>

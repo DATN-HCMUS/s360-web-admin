@@ -30,28 +30,6 @@ export default function CreateJobStep3({
       <Typography variant="subtitle1" fontWeight={600}>
         {t('createJob.reviewBeforeSubmit')}
       </Typography>
-
-      <Box
-        sx={{
-          p: 2,
-          borderRadius: 1.5,
-          bgcolor: formData.publishDate ? alpha(theme.palette.info.main, 0.1) : alpha(theme.palette.success.main, 0.1),
-          border: '1px solid',
-          borderColor: formData.publishDate ? theme.palette.info.light : theme.palette.success.light
-        }}
-      >
-        {formData.publishDate ? (
-          <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
-            <strong>📅 Tạo &amp; Lên lịch đăng:</strong> Tin tuyển dụng sẽ được tạo và lưu vào hệ thống. Tin sẽ ẩn và chỉ hiển
-            thị trên bảng tin công khai bắt đầu từ ngày lên lịch đăng.
-          </Typography>
-        ) : (
-          <Typography variant="caption" sx={{ color: 'success.dark', lineHeight: 1.6, display: 'block' }}>
-            <strong>✓ Đăng tin ngay:</strong> Tin tuyển dụng sẽ được tạo và đăng ngay lên bảng tin công khai để ứng viên tìm thấy.
-          </Typography>
-        )}
-      </Box>
-
       <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
         <Stack spacing={1.5}>
           <Box>

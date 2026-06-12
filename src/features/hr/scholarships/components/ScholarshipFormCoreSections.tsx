@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors, type FieldValues, type Path } from 'react-hook-form';
 import { Grid, InputAdornment, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 interface ScholarshipStatusOption {
   value: string;
@@ -17,6 +18,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
   errors,
   statusOptions
 }: ScholarshipFormCoreSectionsProps<TForm>) => {
+  const { t } = useTranslation();
   return (
     <>
       <Stack>
@@ -33,7 +35,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label="Tiêu đề học bổng"
+                  label={t("scholarships.formTitle")}
                   error={Boolean(errors.title)}
                   helperText={errors.title?.message as string | undefined}
                 />
@@ -48,10 +50,10 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label="Tên công ty"
+                  label={t("scholarships.formCompanyName")}
                   disabled
                   error={Boolean(errors.company)}
-                  helperText="Tự động điền theo công ty đang đăng nhập"
+                  helperText={t("scholarships.formCompanyHelper")}
                 />
               )}
             />
@@ -64,7 +66,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label="Mô tả"
+                  label={t("scholarships.formDescription")}
                   multiline
                   rows={3}
                   error={Boolean(errors.description)}
@@ -101,7 +103,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   <TextField
                     {...field}
                     fullWidth
-                    label="Số tiền"
+                    label={t("scholarships.formAmount")}
                     type="text"
                     value={displayValue}
                     onChange={handleInputChange}
@@ -119,7 +121,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
             <Controller
               name={'amountCurrency' as Path<TForm>}
               control={control}
-              render={({ field }) => <TextField {...field} fullWidth label="Tiền tệ" defaultValue="VND" />}
+              render={({ field }) => <TextField {...field} fullWidth label={t("scholarships.formCurrency")} defaultValue="VND" />}
             />
           </Grid>
         </Grid>
@@ -140,7 +142,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   fullWidth
                   type="number"
                   inputProps={{ step: 0.1, min: 0, max: 4 }}
-                  label="GPA tối thiểu"
+                  label={t("scholarships.formMinGpa")}
                   error={Boolean(errors.minGPA)}
                   helperText={errors.minGPA?.message as string | undefined}
                 />
@@ -156,7 +158,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="number"
-                  label="Tổng số suất"
+                  label={t("scholarships.formTotalSlots")}
                   error={Boolean(errors.totalSlots)}
                   helperText={errors.totalSlots?.message as string | undefined}
                 />
@@ -180,7 +182,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="date"
-                  label="Hạn nộp"
+                  label={t("scholarships.formDeadline")}
                   InputLabelProps={{ shrink: true }}
                   error={Boolean(errors.deadline)}
                   helperText={errors.deadline?.message as string | undefined}
@@ -197,7 +199,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   select
-                  label="Trạng thái"
+                  label={t("scholarships.formStatus")}
                   error={Boolean(errors.status)}
                   helperText={errors.status?.message as string | undefined}
                 >

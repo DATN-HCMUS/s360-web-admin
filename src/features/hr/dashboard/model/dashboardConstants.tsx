@@ -17,11 +17,11 @@ export const MARKET_INDUSTRIES = [
 ];
 
 export const IT_ROLES = [
-  { role: 'Backend Developer',  pct: 28 },
-  { role: 'Frontend Developer', pct: 21 },
-  { role: 'Data Engineer / AI', pct: 17 },
-  { role: 'DevOps / Cloud',     pct: 14 },
-  { role: 'Mobile Developer',   pct: 11 },
+  { role: 'Lập trình viên Backend',  pct: 28 },
+  { role: 'Lập trình viên Frontend', pct: 21 },
+  { role: 'Kỹ sư dữ liệu / AI', pct: 17 },
+  { role: 'Kỹ sư DevOps / Cloud',     pct: 14 },
+  { role: 'Lập trình viên di động',   pct: 11 },
 ];
 
 export const HOT_ROLES_BY_INDUSTRY = {
@@ -43,12 +43,12 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Giám sát chuyền', pct: 9 },
   ],
   'Marketing & Truyền thông': [
-    { role: 'Digital Marketing', pct: 27 },
-    { role: 'Content Marketing', pct: 22 },
-    { role: 'Performance Marketing', pct: 18 },
-    { role: 'Social Media Executive', pct: 14 },
-    { role: 'PR Executive', pct: 11 },
-    { role: 'Brand Executive', pct: 8 },
+    { role: 'Chuyên viên tiếp thị số', pct: 27 },
+    { role: 'Chuyên viên tiếp thị nội dung', pct: 22 },
+    { role: 'Chuyên viên tiếp thị hiệu suất', pct: 18 },
+    { role: 'Chuyên viên mạng xã hội', pct: 14 },
+    { role: 'Chuyên viên quan hệ công chúng', pct: 11 },
+    { role: 'Chuyên viên thương hiệu', pct: 8 },
   ],
   'Giáo dục & Đào tạo': [
     { role: 'Giảng viên/Trainer', pct: 29 },
@@ -67,16 +67,16 @@ export interface TopViewedJobMockItem {
 }
 
 export const TOP_VIEWED_JOBS_MOCK: TopViewedJobMockItem[] = [
-  { id: 'mock-1', title: 'Frontend Developer (React)', views: 3520 },
-  { id: 'mock-2', title: 'Backend Developer (Node.js)', views: 3380 },
-  { id: 'mock-3', title: 'Data Engineer', views: 3140 },
-  { id: 'mock-4', title: 'QA Engineer', views: 2910 },
-  { id: 'mock-5', title: 'Product Owner', views: 2760 },
-  { id: 'mock-6', title: 'Business Analyst', views: 2630 },
-  { id: 'mock-7', title: 'DevOps Engineer', views: 2495 },
-  { id: 'mock-8', title: 'UI/UX Designer', views: 2330 },
-  { id: 'mock-9', title: 'Mobile Developer (Flutter)', views: 2190 },
-  { id: 'mock-10', title: 'AI Engineer', views: 2050 }
+  { id: 'mock-1', title: 'Lập trình viên Frontend (React)', views: 3520 },
+  { id: 'mock-2', title: 'Lập trình viên Backend (Node.js)', views: 3380 },
+  { id: 'mock-3', title: 'Kỹ sư dữ liệu', views: 3140 },
+  { id: 'mock-4', title: 'Kỹ sư kiểm thử phần mềm', views: 2910 },
+  { id: 'mock-5', title: 'Chủ sở hữu sản phẩm', views: 2760 },
+  { id: 'mock-6', title: 'Chuyên viên phân tích nghiệp vụ', views: 2630 },
+  { id: 'mock-7', title: 'Kỹ sư DevOps', views: 2495 },
+  { id: 'mock-8', title: 'Nhà thiết kế UI/UX', views: 2330 },
+  { id: 'mock-9', title: 'Lập trình viên di động (Flutter)', views: 2190 },
+  { id: 'mock-10', title: 'Kỹ sư AI', views: 2050 }
 ];
 
 export const deriveJobStatus = (job: JobListItem): 'active' | 'pending' | 'expired' | 'draft' => {

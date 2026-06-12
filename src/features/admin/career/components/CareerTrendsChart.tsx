@@ -6,6 +6,7 @@ import useCareerTrends from '../hooks/useCareerTrends';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 
 const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any): ApexOptions => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false } },
@@ -19,12 +20,13 @@ const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palet
 });
 
 export default function CareerTrendsChart({ metric = 'applications' }: { metric?: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { data, isLoading } = useCareerTrends(metric);
 
   if (isLoading) {
     return (
-      <MainCard title="Career Trends" darkTitle>
+      <MainCard title={t("admin.career.careerTrends")} darkTitle>
         <Typography>Loading...</Typography>
       </MainCard>
     );
@@ -41,7 +43,7 @@ export default function CareerTrendsChart({ metric = 'applications' }: { metric?
   const options = defaultOptions(categories, theme.palette.mode as any, theme.palette);
 
   return (
-    <MainCard title="Career Trends" darkTitle>
+    <MainCard title={t("admin.career.careerTrends")} darkTitle>
       <Box sx={{ p: 2 }}>
         <Chart options={options} series={series} type="area" height={420} />
       </Box>

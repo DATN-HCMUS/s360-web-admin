@@ -84,7 +84,7 @@ export default function LoginCard() {
           <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
             {t('auth.welcomeBack')}
           </Typography>
-          <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
+          <Typography variant="body2" sx={(theme) => ({ color: alpha(theme.palette.common.white, 0.72), mt: 0.5 })}>
             {t('auth.portalSubtitle')}
           </Typography>
         </Stack>
@@ -141,7 +141,7 @@ export default function LoginCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label="toggle password visibility">
+                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t("auth.togglePassword")}>
                         {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>

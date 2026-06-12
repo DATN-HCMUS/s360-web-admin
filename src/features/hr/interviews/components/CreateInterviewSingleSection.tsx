@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import type { CreateInterviewFormState, CreateInterviewFormAction } from '../model/interviewFormModel';
+import { useTranslation } from 'react-i18next';
 
 interface Job {
   id: string;
@@ -42,6 +43,7 @@ export default function CreateInterviewSingleSection({
   isCandidatesError,
   candidateStatusesLabel,
 }: CreateInterviewSingleSectionProps) {
+  const { t } = useTranslation();
   return (
     <>
       <Divider />
@@ -53,7 +55,7 @@ export default function CreateInterviewSingleSection({
         <InputLabel>Vị trí tuyển dụng</InputLabel>
         <Select
           value={createForm.selectedJobId}
-          label="Vị trí tuyển dụng"
+          label={t("fields.jobPosition")}
           onChange={(e) =>
             dispatchCreateForm({ type: 'patch', payload: { selectedJobId: e.target.value, selectedApplicationId: '' } })
           }
@@ -72,7 +74,7 @@ export default function CreateInterviewSingleSection({
         <InputLabel>Ứng viên</InputLabel>
         <Select
           value={createForm.selectedApplicationId}
-          label="Ứng viên"
+          label={t("fields.candidate")}
           onChange={(e) =>
             dispatchCreateForm({ type: 'set', field: 'selectedApplicationId', value: e.target.value })
           }
@@ -90,7 +92,7 @@ export default function CreateInterviewSingleSection({
       )}
       {createForm.selectedJobId && isCandidatesError && (
         <DataErrorState
-          message="Không tải được danh sách ứng viên cho vị trí này. Vui lòng kiểm tra lại API candidates."
+          message={t("interviews.candidateLoadError")}
           sx={{ p: 0 }}
         />
       )}
@@ -104,7 +106,7 @@ export default function CreateInterviewSingleSection({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             type="date"
-            label="Ngày phỏng vấn"
+            label={t("fields.interviewDate")}
             value={createForm.interviewDate}
             onChange={(e) => dispatchCreateForm({ type: 'set', field: 'interviewDate', value: e.target.value })}
             fullWidth
@@ -114,7 +116,7 @@ export default function CreateInterviewSingleSection({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             type="time"
-            label="Giờ bắt đầu"
+            label={t("fields.startTime")}
             value={createForm.interviewTime}
             onChange={(e) => dispatchCreateForm({ type: 'set', field: 'interviewTime', value: e.target.value })}
             fullWidth

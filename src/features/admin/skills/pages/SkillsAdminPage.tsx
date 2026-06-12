@@ -10,8 +10,10 @@ import { dataHealthApi } from '../api/dataHealthApi';
 import { skillsApi } from '../api/skillsApi';
 import { adminSkillKeys } from '../model/queryKeys';
 import type { SkillFilters } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 export default function SkillsAdminPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 400);
 
@@ -35,16 +37,16 @@ export default function SkillsAdminPage() {
   });
 
   return (
-    <PageShell eyebrow="Quản trị dữ liệu" title="Kỹ năng" subtitle="Kiểm tra sẵn sàng phân loại trước khi kích hoạt quy trình quản lý kỹ năng.">
+    <PageShell eyebrow={t("admin.skills.eyebrow")} title={t("admin.skills.title")} subtitle={t("admin.skills.subtitle")}>
 
       <DataHealthPanel query={dataHealthQuery} />
 
       <SectionCard
-        title="Danh mục kỹ năng"
+        title={t("admin.skills.sectionTitle")}
         description="Nền tảng tra cứu trước khi kích hoạt quy trình chỉnh sửa."
         actions={
           <TextField
-            label="Tìm kỹ năng"
+            label={t("admin.skills.searchPlaceholder")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             size="small"

@@ -2,6 +2,7 @@ import { Button, Dialog, DialogActions, DialogContent, Divider, MenuItem, Select
 import type { SelectChangeEvent } from '@mui/material';
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import type { HrScholarshipStatus } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface ScholarshipAdvancedFilterDialogProps {
   open: boolean;
@@ -23,9 +24,11 @@ const ScholarshipAdvancedFilterDialog = ({
   onSortFieldChange,
   sortOrder,
   onSortOrderChange
-}: ScholarshipAdvancedFilterDialogProps) => (
+}: ScholarshipAdvancedFilterDialogProps) => {
+  const { t } = useTranslation();
+  return (
   <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-    <DialogHeader title="Lọc nâng cao" onClose={onClose} />
+    <DialogHeader title={t("scholarships.advancedFilter")} onClose={onClose} />
     <DialogContent sx={{ pt: 2.5 }}>
       <Stack sx={{ pt: 2 }} spacing={2}>
         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
@@ -67,6 +70,7 @@ const ScholarshipAdvancedFilterDialog = ({
       <Button onClick={onClose}>Đóng</Button>
     </DialogActions>
   </Dialog>
-);
+  );
+};
 
 export default ScholarshipAdvancedFilterDialog;

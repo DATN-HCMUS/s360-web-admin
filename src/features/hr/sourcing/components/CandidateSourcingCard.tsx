@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material';
 import type { SourcingCandidate } from '../model/types';
 import { RevealContactButton } from './RevealContactButton';
+import { useTranslation } from 'react-i18next';
 
 interface CandidateSourcingCardProps {
   candidate: SourcingCandidate;
@@ -25,6 +26,7 @@ const getScoreInfo = (score: number) => {
 };
 
 export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: CandidateSourcingCardProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const displayName = candidate.fullName?.trim() || 'Ứng viên ẩn danh';
 
@@ -200,7 +202,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
         {/* Right: Action */}
         <Stack justifyContent="center" alignItems="center" spacing={1} sx={{ minWidth: { sm: 120 } }}>
           {candidate.resumeUrl && (
-            <Tooltip title="Xem CV" arrow>
+            <Tooltip title={t("sourcing.viewCV")} arrow>
               <IconButton
                 size="small"
                 component="a"
@@ -217,7 +219,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
             </Tooltip>
           )}
           {jobId && onExplain && (
-            <Tooltip title="Xem lý do phù hợp" arrow>
+            <Tooltip title={t("sourcing.viewMatchReason")} arrow>
               <IconButton
                 size="small"
                 onClick={() => onExplain(candidate.userId, candidate.fullName)}

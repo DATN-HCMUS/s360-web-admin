@@ -77,7 +77,7 @@ export default function CreateInterviewDialog({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogHeader title={t('hr.interviews.create.dialogTitle', 'Tạo lịch phỏng vấn mới')} onClose={onClose} />
-      <DialogContent sx={{ pt: 2.5 }}>
+      <DialogContent sx={{ pt: 0 }}>
         <Stack spacing={2} mt={1}>
           {createForm.createError && <DataErrorState message={createForm.createError} sx={{ p: 0 }} />}
 
@@ -86,10 +86,6 @@ export default function CreateInterviewDialog({
               {t('hr.interviews.create.noMembersWarning', 'Không có thành viên active trong công ty. Bạn cần thêm thành viên trước khi tạo lịch.')}
             </Alert>
           )}
-
-          <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
-          {t('hr.interviews.create.typeLabel', 'Kiểu lịch hẹn')}
-          </Typography>
 
           <Tabs
             value={createForm.createMode}

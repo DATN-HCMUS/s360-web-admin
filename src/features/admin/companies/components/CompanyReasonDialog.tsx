@@ -1,6 +1,7 @@
 import { Button, Divider, Dialog, DialogActions, DialogContent, TextField } from '@mui/material';
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import type { ReasonDialog } from '../hooks/useCompanyReview';
+import { useTranslation } from 'react-i18next';
 
 interface CompanyReasonDialogProps {
   dialog: ReasonDialog | null;
@@ -19,6 +20,7 @@ export default function CompanyReasonDialog({
   onClose,
   onConfirm,
 }: CompanyReasonDialogProps) {
+  const { t } = useTranslation();
   const isProfileUpdate = dialog?.company.reviewContext?.type === 'profile_update_after_approved';
 
   const title = !dialog
@@ -37,14 +39,14 @@ export default function CompanyReasonDialog({
       />
       <DialogContent sx={{ pt: 2.5 }}>
         <TextField
-          label="Lý do"
+          label={t("common.reason")}
           value={reasonInput}
           onChange={(e) => onReasonChange(e.target.value)}
           multiline
           minRows={3}
           required
           fullWidth
-          helperText="Tối thiểu 5 ký tự. Ghi chú này sẽ hiển thị cho HR."
+          helperText={t("admin.companies.reasonHelper")}
           autoFocus
         />
       </DialogContent>

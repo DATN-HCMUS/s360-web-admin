@@ -7,8 +7,10 @@ import { useScholarshipDetail, useDeleteScholarship, useDuplicateScholarship } f
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import { ScholarshipDeleteDialog, ScholarshipDetailContent, ScholarshipStatsSidebar } from '../components';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function ScholarshipDetail() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
@@ -37,7 +39,7 @@ export default function ScholarshipDetail() {
   };
 
   if (isLoading) {
-    return <DataLoadingState message="Đang tải chi tiết học bổng..." sx={{ minHeight: '70vh' }} />;
+    return <DataLoadingState message={t("scholarships.loadingDetail")} sx={{ minHeight: '70vh' }} />;
   }
 
   if (!scholarship) {
@@ -46,7 +48,7 @@ export default function ScholarshipDetail() {
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} sx={{ mb: 2 }}>
           Quay lại danh sách học bổng
         </Button>
-        <DataErrorState message="Không tìm thấy học bổng" sx={{ p: 0 }} />
+        <DataErrorState message={t("scholarships.notFound")} sx={{ p: 0 }} />
       </Stack>
     );
   }

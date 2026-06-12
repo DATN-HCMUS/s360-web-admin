@@ -19,6 +19,7 @@ import { Search as SearchIcon, Tune as TuneIcon, HelpOutline as HelpIcon } from 
 import { useForm, Controller } from 'react-hook-form';
 import { useJobOptions } from '../hooks/useJobOptions';
 import { SourcingSearchParams } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface SourcingSearchFormProps {
   onSearch: (params: SourcingSearchParams) => void;
@@ -26,6 +27,7 @@ interface SourcingSearchFormProps {
 }
 
 export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch, isLoading }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { jobs, isLoading: isLoadingJobs } = useJobOptions();
 
@@ -88,7 +90,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
               </Typography>
             </Box>
             <Box sx={{ flex: 1 }} />
-            <Tooltip title="AI sẽ phân tích yêu cầu của bạn để tìm ứng viên phù hợp nhất">
+            <Tooltip title={t("sourcing.aiHint")}>
               <IconButton size="small">
                 <HelpIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
               </IconButton>
@@ -157,7 +159,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                     {...field}
                     fullWidth
                     multiline
-                    placeholder="Nhập yêu cầu ứng viên lý tưởng của bạn..."
+                    placeholder={t("sourcing.searchPlaceholder")}
                     variant="standard"
                     InputProps={{
                       disableUnderline: true,

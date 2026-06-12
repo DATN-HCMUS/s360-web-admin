@@ -133,6 +133,43 @@ export function CandidateProfileDetails({ candidate }: DetailsProps) {
           </Stack>
         </Box>
       )}
+      <CandidateCvSection candidate={candidate} />
+    </>
+  );
+}
+
+export function CandidateCvSection({ candidate }: DetailsProps) {
+  const { candidate: profile } = candidate;
+  const { workExperience, projects, awards, volunteerExperience } = profile;
+
+  const renderCvList = (items: Record<string, unknown>[] | undefined, label: string) => {
+    if (!items || items.length === 0) return null;
+    return (
+      <Box>
+        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mb: 0.75, display: 'block' }}>{label}</Typography>
+        <Stack spacing={1}>
+          {items.map((item, idx) => {
+            const lines = Object.entries(item).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+            return (
+              <Typography key={idx} variant="body2" color="text.primary">
+                • {lines.join(' | ')}
+              </Typography>
+            );
+          })}
+        </Stack>
+      </Box>
+    );
+  };
+
+  const hasAny = (workExperience?.length ?? 0) > 0 || (projects?.length ?? 0) > 0 || (awards?.length ?? 0) > 0 || (volunteerExperience?.length ?? 0) > 0;
+  if (!hasAny) return null;
+
+  return (
+    <>
+      {renderCvList(workExperience, '💼 Kinh nghiệm làm việc')}
+      {renderCvList(projects, '📁 Dự án')}
+      {renderCvList(awards, '🏆 Giải thưởng')}
+      {renderCvList(volunteerExperience, '🤝 Hoạt động ngoại khóa / Tình nguyện')}
     </>
   );
 }

@@ -30,6 +30,7 @@ import FilterBar from 'shared/ui/components/FilterBar';
 import MappingOverviewCard from '../MappingOverviewCard';
 import type { useFunctionSkillMappingTab } from '../../hooks/useFunctionSkillMappingTab';
 import type { AdminMasterDataItem, FunctionSkillType } from '../../index';
+import { useTranslation } from 'react-i18next';
 
 const UI_RADIUS = { panel: 4 } as const;
 const FUNCTION_SKILL_TYPE_OPTIONS: FunctionSkillType[] = ['core', 'support'];
@@ -40,10 +41,11 @@ type FSTabProps = ReturnType<typeof useFunctionSkillMappingTab> & {
 };
 
 export default function FunctionSkillMappingTab({ functionOptions, skillOptions, ...c }: FSTabProps) {
+  const { t } = useTranslation();
   return (
     <Stack spacing={2.5}>
       <MappingOverviewCard
-        title="Liên kết vị trí - kỹ năng"
+        title={t("admin.masterData.functionSkill.title")}
         description="Phân loại kỹ năng cốt lõi/hỗ trợ cho từng vị trí công việc."
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
@@ -67,7 +69,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
           sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { lg: 'center' } }}
         >
           <TextField
-            placeholder="Tìm theo vị trí hoặc kỹ năng..."
+            placeholder={t("admin.masterData.functionSkill.searchPlaceholder")}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -82,17 +84,17 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
               }
             }}
           />
-          <TextField select label="Vị trí công việc" value={c.functionFilter}
+          <TextField select label={t("fields.jobFunction")} value={c.functionFilter}
             onChange={(e) => c.setFunctionFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
             <MenuItem value="">Tất cả vị trí</MenuItem>
             {functionOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
           </TextField>
-          <TextField select label="Kỹ năng" value={c.skillFilter}
+          <TextField select label={t("admin.skills.title")} value={c.skillFilter}
             onChange={(e) => c.setSkillFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
             <MenuItem value="">Tất cả kỹ năng</MenuItem>
             {skillOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
           </TextField>
-          <TextField select label="Loại" value={c.typeFilter}
+          <TextField select label={t("fields.type")} value={c.typeFilter}
             onChange={(e) => c.setTypeFilter(e.target.value as FunctionSkillType | '')} size="small" sx={{ minWidth: 140 }}>
             <MenuItem value="">Tất cả loại</MenuItem>
             {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
@@ -107,10 +109,10 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
           <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
-        {c.isLoading && <DataLoadingState message="Đang tải liên kết vị trí - kỹ năng..." />}
-        {c.isError && <DataErrorState message="Không thể tải liên kết vị trí - kỹ năng." />}
+        {c.isLoading && <DataLoadingState message={t("admin.masterData.functionSkill.loading")} />}
+        {c.isError && <DataErrorState message={t("admin.masterData.functionSkill.loadError")} />}
         {!c.isLoading && c.items.length === 0 && (
-          <DataEmptyState message="Không tìm thấy liên kết theo bộ lọc hiện tại." />
+          <DataEmptyState message={t("admin.masterData.functionSkill.noLinks")} />
         )}
         {!c.isLoading && c.items.length > 0 && (
           <>
@@ -185,7 +187,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                                 </IconButton>
                               </span>
                             </Tooltip>
-                            <Tooltip title="Xóa liên kết">
+                            <Tooltip title={t("admin.masterData.functionSkill.tooltipDelete")}>
                               <IconButton size="small" color="error"
                                 onClick={() => c.setDeleteTarget(item)}
                                 disabled={c.deleteMutation.isPending}>

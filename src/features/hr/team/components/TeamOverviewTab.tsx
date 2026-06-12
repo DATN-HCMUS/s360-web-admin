@@ -4,6 +4,7 @@ import { alpha } from '@mui/material/styles';
 import SectionCard from 'shared/ui/components/SectionCard';
 import type { CompanyInvite, CompanyInviteRole, InviteDomainPolicy } from '../model/types';
 import { formatRole, roleOptions } from '../model/teamHelpers';
+import { useTranslation } from 'react-i18next';
 
 interface TeamOverviewTabProps {
   isOwner: boolean;
@@ -38,6 +39,7 @@ export default function TeamOverviewTab({
   onCopyToken,
   onCopyAcceptLink
 }: TeamOverviewTabProps) {
+  const { t } = useTranslation();
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
       {isAnyLoading && <LinearProgress />}
@@ -69,19 +71,19 @@ export default function TeamOverviewTab({
         {isOwner ? (
           <>
             <Grid size={{ xs: 12, lg: 7 }}>
-              <SectionCard title="Mời nhanh">
+              <SectionCard title={t("team.quickInvite")}>
                 <Stack spacing={2}>
                   <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                     <TextField
-                      label="Email mời"
+                      label={t("fields.inviteEmail")}
                       value={inviteEmail}
                       onChange={(e) => onInviteEmailChange(e.target.value)}
                       fullWidth
-                      helperText="Dùng domain chính hoặc domain whitelist đã cấu hình"
+                      helperText={t("team.quickInviteHelper")}
                     />
                     <TextField
                       select
-                      label="Vai trò mời"
+                      label={t("fields.inviteRole")}
                       value={inviteRole}
                       onChange={(e) => onInviteRoleChange(e.target.value as CompanyInviteRole)}
                       fullWidth
@@ -116,7 +118,7 @@ export default function TeamOverviewTab({
             </Grid>
 
             <Grid size={{ xs: 12, lg: 5 }}>
-              <SectionCard title="Tóm tắt chính sách truy cập">
+              <SectionCard title={t("team.accessPolicySummary")}>
                 <Stack spacing={1.5}>
                   <Stack direction="row" spacing={1.25} alignItems="center">
                     <ShieldOutlined color="primary" fontSize="small" />

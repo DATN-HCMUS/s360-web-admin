@@ -7,6 +7,7 @@ import { parseApiError } from 'shared/api/error';
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import { datetimeLocalToISO, isoToDatetimeLocal } from '../utils/publishDateUtils';
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
+import { useTranslation } from 'react-i18next';
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -29,6 +30,7 @@ const normalizeApplicationMethod = (value: string): string => {
 };
 
 const JobEditPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: job, isLoading, isError } = useJob(id ?? '');
@@ -175,19 +177,19 @@ const JobEditPage = () => {
   };
 
   if (isLoading) {
-    return <DataLoadingState message="Đang tải chi tiết tin tuyển dụng..." sx={{ py: 10 }} />;
+    return <DataLoadingState message={t("jobs.loadingDetail")} sx={{ py: 10 }} />;
   }
 
   if (isError || !job) {
     return (
       <Stack spacing={2}>
-        <DataErrorState message="Không tìm thấy tin tuyển dụng." sx={{ p: 0 }} />
+        <DataErrorState message={t("jobs.notFound")} sx={{ p: 0 }} />
       </Stack>
     );
   }
 
   return (
-    <PageShell eyebrow="Tin tuyển dụng" title="Chỉnh sửa tin tuyển dụng">
+    <PageShell eyebrow={t("mod.jobsQueue.eyebrow")} title="Chỉnh sửa tin tuyển dụng">
 
       <CreateJobDialog
         open

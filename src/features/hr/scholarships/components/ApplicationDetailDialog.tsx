@@ -15,6 +15,7 @@ import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataEmptyState, DataLoadingState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import type { HrApplicationActionStatus, HrScholarshipApplicationDetail } from 'features/hr/scholarships';
+import { useTranslation } from 'react-i18next';
 import {
   applicationActionStatusOptions,
   getApplicationStatusColor,
@@ -45,14 +46,16 @@ const ApplicationDetailDialog = ({
   onStatusFeedbackChange,
   onSubmit,
   isSubmitting
-}: ApplicationDetailDialogProps) => (
+}: ApplicationDetailDialogProps) => {
+  const { t } = useTranslation();
+  return (
   <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-    <DialogHeader title="Chi tiết đơn ứng tuyển" onClose={onClose} />
+    <DialogHeader title={t("scholarships.applicationTitle")} onClose={onClose} />
     <DialogContent dividers sx={{ pt: 2 }}>
       {isLoading ? (
-        <DataLoadingState message="Đang tải chi tiết đơn ứng tuyển..." sx={{ py: 2 }} />
+        <DataLoadingState message={t("scholarships.loadingApplication")} sx={{ py: 2 }} />
       ) : !applicationDetail ? (
-        <DataEmptyState title="Không tìm thấy đơn ứng tuyển" message="Không tìm thấy đơn ứng tuyển." sx={{ py: 2 }} />
+        <DataEmptyState title={t("scholarships.applicationNotFound")} message="Không tìm thấy đơn ứng tuyển." sx={{ py: 2 }} />
       ) : (
         <Stack spacing={2} sx={{ pt: 0.5 }}>
           <Stack spacing={0.5}>
@@ -96,7 +99,7 @@ const ApplicationDetailDialog = ({
 
           <TextField
             select
-            label="Trạng thái mới"
+            label={t("scholarships.newStatus")}
             value={nextStatus}
             onChange={(event) => onNextStatusChange(event.target.value as HrApplicationActionStatus)}
             size="small"
@@ -110,7 +113,7 @@ const ApplicationDetailDialog = ({
           </TextField>
 
           <TextField
-            label="Phản hồi"
+            label={t("scholarships.feedback")}
             value={statusFeedback}
             onChange={(event) => onStatusFeedbackChange(event.target.value)}
             multiline
@@ -130,6 +133,7 @@ const ApplicationDetailDialog = ({
       </Button>
     </DialogActions>
   </Dialog>
-);
+  );
+};
 
 export default ApplicationDetailDialog;

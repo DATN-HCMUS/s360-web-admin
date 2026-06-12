@@ -15,6 +15,7 @@ import { useJobQuestions, useUpsertJobQuestions } from 'features/hr/jobs';
 import type { HrScreeningQuestion, HrScreeningQuestionType } from '../model/types';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import JobScreeningQuestionItem from './JobScreeningQuestionItem';
+import { useTranslation } from 'react-i18next';
 import {
   MAX_QUESTIONS,
   createEmptyQuestion,
@@ -31,6 +32,7 @@ interface JobScreeningQuestionsPanelProps {
 type NoticeState = { severity: 'success' | 'error'; message: string } | null;
 
 const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) => {
+  const { t } = useTranslation();
   const { data, isLoading, isError } = useJobQuestions(jobId);
   const upsertQuestionsMutation = useUpsertJobQuestions(jobId);
 
@@ -163,7 +165,7 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
   }
 
   if (isError) {
-    return <DataErrorState message="Không thể tải bộ câu hỏi sàng lọc của job này." sx={{ p: 0 }} />;
+    return <DataErrorState message={t("jobs.screeningLoadError")} sx={{ p: 0 }} />;
   }
 
   return (

@@ -3,6 +3,7 @@ import { LockOutlined } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 import { useAccessControl } from '../hooks';
 import type { Permission, PermissionAction, PermissionResource } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface PermissionGuardProps {
   children: ReactNode;
@@ -21,6 +22,7 @@ export default function PermissionGuard({
   fallback,
   hideIfNoPermission = false
 }: PermissionGuardProps) {
+  const { t } = useTranslation();
   const { hasPermission, can } = useAccessControl();
 
   let hasAccess = false;
@@ -41,7 +43,7 @@ export default function PermissionGuard({
     }
 
     return (
-      <Tooltip title="No permission" placement="top" arrow>
+      <Tooltip title={t("permission.noPermission")} placement="top" arrow>
         <Box
           sx={{
             display: 'inline-flex',

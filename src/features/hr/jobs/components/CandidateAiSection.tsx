@@ -90,7 +90,6 @@ export default function CandidateAiSection({ candidate, onRetryAi, isRetryingAi 
         </Stack>
       )}
 
-      {candidate.aiStatus === 'PENDING' && <Typography variant="body2" color="text.secondary" fontSize="0.8rem">Đang chờ AI chấm điểm...</Typography>}
       {candidate.aiStatus === 'PROCESSING' && <Typography variant="body2" color="text.secondary" fontSize="0.8rem">AI đang phân tích hồ sơ...</Typography>}
       {candidate.aiStatus === 'FAILED' && (
         <Typography variant="body2" color="text.secondary" fontSize="0.8rem">

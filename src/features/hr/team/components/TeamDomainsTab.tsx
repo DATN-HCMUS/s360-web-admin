@@ -3,6 +3,7 @@ import { Button, Chip, IconButton, Stack, TextField, Tooltip, Typography } from 
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import SectionCard from 'shared/ui/components/SectionCard';
 import type { InviteDomainPolicy } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface TeamDomainsTabProps {
   domainPolicy: InviteDomainPolicy | undefined;
@@ -31,6 +32,7 @@ export default function TeamDomainsTab({
   onRemoveDomain,
   isRemovingDomain
 }: TeamDomainsTabProps) {
+  const { t } = useTranslation();
   const getErrorMessage = (err: unknown) => {
     const axiosErr = err as import('axios').AxiosError<{ message?: string }>;
     return axiosErr?.response?.data?.message ?? axiosErr?.message ?? 'Không thể tải chính sách lời mời.';
@@ -38,10 +40,10 @@ export default function TeamDomainsTab({
 
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
-      <SectionCard title="Chính sách lời mời">
+      <SectionCard title={t("team.invitePolicy")}>
         <Stack spacing={2}>
           {isPolicyLoading ? (
-            <DataLoadingState message="Đang tải chính sách lời mời..." sx={{ py: 3 }} />
+            <DataLoadingState message={t("team.loadingPolicy")} sx={{ py: 3 }} />
           ) : isPolicyError ? (
             <DataErrorState
               message={getErrorMessage(policyError)}
@@ -60,7 +62,7 @@ export default function TeamDomainsTab({
                   Chỉ cho phép mời bằng tên miền chính hoặc tên miền whitelist. Tài khoản hiện có phải dùng mật khẩu
                   hiện tại khi chấp nhận lời mời.
                 </Typography>
-                <Tooltip title="Tải lại chính sách tên miền">
+                <Tooltip title={t("team.reloadPolicy")}>
                   <IconButton size="small" onClick={onRefetchPolicy}>
                     <Refresh fontSize="small" />
                   </IconButton>
@@ -95,12 +97,12 @@ export default function TeamDomainsTab({
 
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <TextField
-                  label="Thêm tên miền whitelist"
+                  label={t("fields.domainWhitelist")}
                   value={newDomain}
                   onChange={(e) => onNewDomainChange(e.target.value)}
                   fullWidth
-                  placeholder="partner-company.com"
-                  helperText="Bạn có thể nhập domain (partner-company.com) hoặc email (user@partner-company.com)"
+                  placeholder={t("team.domainPlaceholder")}
+                  helperText={t("team.domainHelper")}
                 />
                 <Button
                   variant="outlined"

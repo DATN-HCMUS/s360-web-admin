@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import { useTranslation } from 'react-i18next';
 
 interface DarkModeToggleProps {
   /** Extra sx forwarded to the IconButton */
@@ -15,6 +16,7 @@ interface DarkModeToggleProps {
 }
 
 export default function DarkModeToggle({ sx, size = 'medium' }: DarkModeToggleProps) {
+  const { t } = useTranslation();
   const { mode, systemMode, setMode } = useColorScheme();
 
   // 'system' defers to OS preference — resolve to actual applied value
@@ -24,7 +26,7 @@ export default function DarkModeToggle({ sx, size = 'medium' }: DarkModeTogglePr
   const toggle = () => setMode(isDark ? 'light' : 'dark');
 
   return (
-    <Tooltip title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+    <Tooltip title={isDark ? t('common.lightMode') : t('common.darkMode')}>
       <IconButton
         onClick={toggle}
         size={size}

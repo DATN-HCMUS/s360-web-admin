@@ -1,5 +1,5 @@
 import { Box, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material';
-import { ArrowUpward } from '@mui/icons-material';
+import { ArrowDownward, ArrowUpward } from '@mui/icons-material';
 
 const formatNum = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
 
@@ -12,9 +12,10 @@ interface StatCardProps {
   bgColor: string;
   badge?: string;
   isLoading?: boolean;
+  badgeIsPositive?: boolean;
 }
 
-const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoading }: StatCardProps) => (
+const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoading, badgeIsPositive = true }: StatCardProps) => (
   <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
     {isLoading ? (
       <Stack spacing={1.5}>
@@ -29,9 +30,9 @@ const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoadi
           {badge && (
             <Chip
               size="small"
-              icon={<ArrowUpward sx={{ fontSize: '12px !important' }} />}
+              icon={badgeIsPositive ? <ArrowUpward sx={{ fontSize: '12px !important' }} /> : <ArrowDownward sx={{ fontSize: '12px !important' }} />}
               label={badge}
-              color="success"
+              color={badgeIsPositive ? 'success' : 'error'}
               variant="outlined"
               sx={{ height: 22, fontSize: '0.7rem' }}
             />

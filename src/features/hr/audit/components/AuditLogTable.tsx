@@ -16,6 +16,7 @@ import { DataEmptyState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import { ACTION_COLOR_MAP, ACTION_LABEL_MAP } from '../constants/auditLogUi';
 import type { AuditLogItem } from '../hooks/useHrAuditLogsPage';
+import { useTranslation } from 'react-i18next';
 
 interface AuditLogTableProps {
   rows: AuditLogItem[];
@@ -28,6 +29,7 @@ interface AuditLogTableProps {
 }
 
 export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPage, handleRowsPerPageChange }: AuditLogTableProps) {
+  const { t } = useTranslation();
   return (
     <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
       <TableContainer>
@@ -84,7 +86,7 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
             {rows.length === 0 && !isLoading && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <DataEmptyState message="Chưa có nhật ký hoạt động nào." sx={{ py: 4 }} />
+                  <DataEmptyState message={t("admin.auditLogs.noLogs")} sx={{ py: 4 }} />
                 </TableCell>
               </TableRow>
             )}

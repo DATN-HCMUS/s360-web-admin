@@ -23,51 +23,10 @@ import { alpha } from '@mui/material/styles';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
-
-const navGroups: NavGroup[] = [
-  {
-    id: 'dashboard',
-    title: 'Dashboard',
-    items: [
-      { label: 'Overview', icon: <Dashboard />, path: '/admin/dashboard' },
-      { label: 'Analytics', icon: <Assessment />, path: '/admin/analytics' }
-    ]
-  },
-  {
-    id: 'management',
-    title: 'Management',
-    items: [
-      { label: 'Users', icon: <People />, path: '/admin/users' },
-      { label: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
-      { label: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
-      { label: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
-      { label: 'Skills', icon: <Hub />, path: '/admin/skills' },
-      { label: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
-      { label: 'Audit Logs', icon: <ManageSearch />, path: '/admin/audit-logs' },
-      { label: 'Products', icon: <LocalOffer />, path: '/admin/products' },
-      { label: 'Orders', icon: <ShoppingCart />, path: '/admin/orders' }
-    ]
-  },
-  {
-    id: 'apps',
-    title: 'Apps',
-    items: [
-      { label: 'Mail', icon: <Mail />, path: '/admin/mail', badge: 2 },
-      { label: 'Chat', icon: <Chat />, path: '/admin/chat' },
-      { label: 'Tasks', icon: <Assignment />, path: '/admin/tasks' }
-    ]
-  },
-  {
-    id: 'other',
-    title: 'Other',
-    items: [
-      { label: 'Files', icon: <Folder />, path: '/admin/files' },
-      { label: 'Reports', icon: <Description />, path: '/admin/reports' }
-    ]
-  }
-];
+import { useTranslation } from 'react-i18next';
 
 function PermissionDemoLink() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const isActive = location.pathname === '/admin/permission-demo';
@@ -88,7 +47,7 @@ function PermissionDemoLink() {
         <Settings fontSize="small" />
       </ListItemIcon>
       <ListItemText
-        primary="Permission Demo"
+        primary={t("layout.admin.permissionDemo")}
         primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }}
       />
     </ListItemButton>
@@ -96,16 +55,60 @@ function PermissionDemoLink() {
 }
 
 export default function AdminLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { adminLogout } = useAdminAuth();
   const { role } = useAppSelector((state) => state.adminAuth);
 
+  const navGroups: NavGroup[] = [
+    {
+      id: 'dashboard',
+      title: t('layout.admin.dashboard'),
+      items: [
+        { label: t('layout.admin.overview'), icon: <Dashboard />, path: '/admin/dashboard' },
+        { label: t('layout.admin.analytics'), icon: <Assessment />, path: '/admin/analytics' }
+      ]
+    },
+    {
+      id: 'management',
+      title: t('layout.admin.management'),
+      items: [
+        { label: t('layout.admin.users'), icon: <People />, path: '/admin/users' },
+        { label: t('layout.admin.companyReviews'), icon: <Business />, path: '/admin/companies/review' },
+        { label: t('layout.admin.provisionAccounts'), icon: <Person />, path: '/admin/companies/provision' },
+        { label: t('layout.admin.jobModeration'), icon: <WorkOutline />, path: '/admin/moderation/jobs' },
+        { label: t('layout.admin.skills'), icon: <Hub />, path: '/admin/skills' },
+        { label: t('layout.admin.masterData'), icon: <Tune />, path: '/admin/master-data/job-industries' },
+        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' },
+        { label: t('layout.admin.products'), icon: <LocalOffer />, path: '/admin/products' },
+        { label: t('layout.admin.orders'), icon: <ShoppingCart />, path: '/admin/orders' }
+      ]
+    },
+    {
+      id: 'apps',
+      title: t('layout.admin.apps'),
+      items: [
+        { label: t('layout.admin.mail'), icon: <Mail />, path: '/admin/mail', badge: 2 },
+        { label: t('layout.admin.chat'), icon: <Chat />, path: '/admin/chat' },
+        { label: t('layout.admin.tasks'), icon: <Assignment />, path: '/admin/tasks' }
+      ]
+    },
+    {
+      id: 'other',
+      title: t('layout.admin.other'),
+      items: [
+        { label: t('layout.admin.files'), icon: <Folder />, path: '/admin/files' },
+        { label: t('layout.admin.reports'), icon: <Description />, path: '/admin/reports' }
+      ]
+    }
+  ];
+
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel="Student360"
-      brandSubtitle="Admin Portal"
-      userDisplayName="Admin User"
+      brandLabel={t("layout.admin.brandLabel")}
+      brandSubtitle={t("auth.adminPortal")}
+      userDisplayName={t("layout.admin.userDisplayName")}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'A'}
       onLogout={() => { adminLogout(); navigate('/auth/login'); }}

@@ -21,6 +21,7 @@ import { useMatchExplanationStream, useMatchChatStream, type ChatMessage } from 
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import RenderedText from './RenderedText';
 import { extractSuggestedQuestions, FALLBACK_QUESTIONS } from '../utils/explanationParser';
+import { useTranslation } from 'react-i18next';
 
 interface ExplanationModalProps {
   open: boolean;
@@ -31,6 +32,7 @@ interface ExplanationModalProps {
 }
 
 const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: ExplanationModalProps) => {
+  const { t } = useTranslation();
   // Initial AI explanation (auto-fires on open)
   const {
     metadata,
@@ -132,7 +134,7 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
             <LinearProgress sx={{ width: '100%' }} />
           </Stack>
         ) : initialError && !initialText ? (
-          <DataErrorState message="Không thể tạo giải thích. Vui lòng kiểm tra AI service và thử lại." sx={{ p: 0 }} />
+          <DataErrorState message={t("explanation.createError")} sx={{ p: 0 }} />
         ) : (
           <Stack spacing={2}>
             {metadata && metadata.matched_skills.length > 0 && (

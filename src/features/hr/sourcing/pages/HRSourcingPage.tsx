@@ -12,12 +12,14 @@ import { useSourcingSearch } from '../hooks/useSourcing';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
 import type { SourcingCandidate, SourcingSearchParams } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 const ExplanationModal = lazy(() => import('features/hr/candidates/components/ExplanationModal'));
 
 // ==============================|| HR SOURCING PAGE ||============================== //
 
 export default function HRSourcingPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [results, setResults] = useState<SourcingCandidate[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
@@ -167,8 +169,8 @@ export default function HRSourcingPage() {
           ) : hasSearched ? (
             <motion.div key="no-results" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <DataEmptyState
-                title="Không tìm thấy ứng viên phù hợp"
-                message="Thử điều chỉnh tiêu chí tìm kiếm hoặc chọn vị trí khác."
+                title={t("sourcing.noMatches")}
+                message={t("sourcing.noMatchesDesc")}
                 icon={<AiIcon fontSize="small" />}
                 sx={{ py: 7 }}
               />

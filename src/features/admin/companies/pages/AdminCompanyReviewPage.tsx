@@ -5,8 +5,10 @@ import CompanyFilterBar from '../components/CompanyFilterBar';
 import CompanyReviewTable from '../components/CompanyReviewTable';
 import CompanyReasonDialog from '../components/CompanyReasonDialog';
 import CompanyDetailDialog from '../components/CompanyDetailDialog';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminCompanyReviewPage() {
+  const { t } = useTranslation();
   const {
     companies,
     isLoading,
@@ -34,9 +36,9 @@ export default function AdminCompanyReviewPage() {
 
   return (
     <PageShell
-      eyebrow="Quản trị nền tảng"
-      title="Duyệt hồ sơ công ty"
-      subtitle="Xét duyệt onboarding và cập nhật hồ sơ theo hàng đợi kiểm duyệt."
+      eyebrow={t("admin.companies.eyebrow")}
+      title={t("admin.companies.title")}
+      subtitle={t("admin.companies.subtitle")}
     >
       <CompanyFilterBar
         companies={companies}
@@ -50,8 +52,8 @@ export default function AdminCompanyReviewPage() {
         onSortChange={setSortBy}
       />
 
-      {isLoading && <DataLoadingState message="Đang tải hàng đợi duyệt công ty..." />}
-      {isError && <DataErrorState message="Không thể tải hàng đợi duyệt công ty." />}
+      {isLoading && <DataLoadingState message={t("admin.companies.loading")} />}
+      {isError && <DataErrorState message={t("admin.companies.loadError")} />}
 
       {!isLoading && !isError && (
         <CompanyReviewTable

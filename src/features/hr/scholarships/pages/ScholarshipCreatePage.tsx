@@ -16,10 +16,12 @@ import {
 } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
 import { DataErrorState } from 'shared/ui/components/DataStates';
+import { useTranslation } from 'react-i18next';
 
 type ScholarshipFormData = z.input<typeof scholarshipFormSchema>;
 
 export default function ScholarshipCreate() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [benefitsInput, setBenefitsInput] = useState('');
   const [requirementsInput, setRequirementsInput] = useState('');
@@ -166,8 +168,8 @@ export default function ScholarshipCreate() {
           Quay lại học bổng
         </Button>
       }
-      title="Tạo học bổng mới"
-      subtitle="Điền thông tin học bổng và đăng khi sẵn sàng."
+      title={t("scholarships.createTitle")}
+      subtitle={t("scholarships.createSubtitle")}
     >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(createMutation.isError || submitError) && (
@@ -189,7 +191,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Ngành mục tiêu"
+              title={t("scholarships.targetIndustries")}
               inputLabel="Thêm ngành"
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
@@ -199,7 +201,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Yêu cầu"
+              title={t("scholarships.requirements")}
               inputLabel="Thêm yêu cầu"
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
@@ -209,7 +211,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Quyền lợi"
+              title={t("createJob.benefits")}
               inputLabel="Thêm quyền lợi"
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}

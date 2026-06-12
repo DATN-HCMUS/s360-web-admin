@@ -16,6 +16,7 @@ import {
 import type { HrJobDetail } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
 import { getPublishStatusState } from '../utils/publishDateUtils';
+import { useTranslation } from 'react-i18next';
 
 interface JobDetailHeaderProps {
   job: HrJobDetail;
@@ -54,6 +55,7 @@ export default function JobDetailHeader({
   lifecycleStatusLabel,
   lifecycleStatusColor
 }: JobDetailHeaderProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const statusStyleMap = {
@@ -115,7 +117,7 @@ export default function JobDetailHeader({
               {job.company?.name}
               {job.company?.isVerified && (
                 <Chip
-                  label="Đã xác thực"
+                  label={t("fields.verified")}
                   size="small"
                   icon={<CheckCircle sx={{ fontSize: '12px !important' }} />}
                   sx={{
@@ -181,7 +183,7 @@ export default function JobDetailHeader({
             >
               Chỉnh sửa
             </Button>
-            <Tooltip title="Sao chép tin">
+            <Tooltip title={t("jobs.duplicate")}>
               <IconButton
                 onClick={onDuplicate}
                 disabled={isDuplicating}
@@ -190,7 +192,7 @@ export default function JobDetailHeader({
                 <ContentCopy fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Xóa tin">
+            <Tooltip title={t("jobs.deletePost")}>
               <IconButton
                 onClick={onDelete}
                 disabled={isDeleting}

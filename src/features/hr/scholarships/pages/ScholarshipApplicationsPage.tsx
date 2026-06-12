@@ -36,8 +36,10 @@ import {
   getApplicationStatusLabel
 } from '../constants/applicationStatus';
 import ApplicationDetailDialog from '../components/ApplicationDetailDialog';
+import { useTranslation } from 'react-i18next';
 
 export default function ScholarshipApplications() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
@@ -128,12 +130,12 @@ export default function ScholarshipApplications() {
           Quay lại học bổng
         </Button>
       }
-      title="Đơn ứng tuyển học bổng"
+      title={t("scholarships.applicationsTitle")}
       subtitle={scholarship ? `Ứng tuyển cho: ${scholarship.title}` : 'Đang tải...'}
     >
       <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             {isLoading ? (
-              <DataLoadingState message="Đang tải danh sách ứng tuyển..." sx={{ py: 4 }} />
+              <DataLoadingState message={t("scholarships.loadingApplications")} sx={{ py: 4 }} />
             ) : (
               <Stack spacing={2}>
                 <Typography variant="body2" color="text.secondary">
@@ -142,7 +144,7 @@ export default function ScholarshipApplications() {
                 {/* Filter */}
                 <TextField
                   select
-                  label="Lọc theo trạng thái"
+                  label={t("fields.filterByStatus")}
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
@@ -226,7 +228,7 @@ export default function ScholarshipApplications() {
                     />
                   </>
                 ) : (
-                  <DataEmptyState title="Chưa có đơn ứng tuyển" message="Không tìm thấy đơn ứng tuyển" sx={{ py: 4 }} />
+                  <DataEmptyState title={t("scholarships.noApplications")} message="Không tìm thấy đơn ứng tuyển" sx={{ py: 4 }} />
                 )}
               </Stack>
             )}

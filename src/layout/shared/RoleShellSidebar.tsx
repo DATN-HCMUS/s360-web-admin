@@ -19,6 +19,7 @@ import { alpha } from '@mui/material/styles';
 import { Logout } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { type NavGroup } from './RoleShell';
+import { useTranslation } from 'react-i18next';
 
 interface RoleShellSidebarProps {
   navGroups: NavGroup[];
@@ -48,6 +49,7 @@ export default function RoleShellSidebar({
   sidebarFooterExtra,
   onItemClick
 }: RoleShellSidebarProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -138,7 +140,7 @@ export default function RoleShellSidebar({
               <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', lineHeight: 1.3 }}>{userSubLabel}</Typography>
             ) : null}
           </Box>
-          <Tooltip title="Đăng xuất">
+          <Tooltip title={t("common.logout")}>
             <IconButton size="small" onClick={onLogout} sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}>
               <Logout fontSize="small" />
             </IconButton>

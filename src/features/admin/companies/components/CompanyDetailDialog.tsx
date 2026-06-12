@@ -3,6 +3,7 @@ import DialogHeader from 'shared/ui/components/DialogHeader';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import { getCompanyVerificationStatusMeta, normalizeCompanyVerificationStatus } from 'shared/status/companyVerificationStatus';
 import type { AdminCompanyItem } from '../model/types';
+import { useTranslation } from 'react-i18next';
 import {
   extractLegalDocValue,
   formatChangedField,
@@ -39,6 +40,7 @@ function FieldRow({
   href?: string | null;
   mailTo?: string | null;
 }) {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -74,6 +76,7 @@ export default function CompanyDetailDialog({
   onToggleSocialLinks,
   onToggleReviewNote,
 }: CompanyDetailDialogProps) {
+  const { t } = useTranslation();
   if (!company) return null;
 
   const highlightEnabled = shouldShowResubmissionHighlight(company);
@@ -116,7 +119,7 @@ export default function CompanyDetailDialog({
 
   return (
     <Dialog open={Boolean(company)} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogHeader title="Chi tiết công ty" onClose={onClose} />
+      <DialogHeader title={t("admin.companyDetail.title")} onClose={onClose} />
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2.9} sx={{ pt: 1, pb: 0.75 }}>
 

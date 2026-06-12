@@ -24,10 +24,12 @@ import { useDebouncedValue } from 'shared/hooks';
 import ScholarshipDeleteDialog from '../components/ScholarshipDeleteDialog';
 import ScholarshipAdvancedFilterDialog from '../components/ScholarshipAdvancedFilterDialog';
 import ScholarshipStatsOverview from '../components/ScholarshipStatsOverview';
+import { useTranslation } from 'react-i18next';
 
 // ==============================|| SCHOLARSHIPS PAGE ||============================== //
 
 const Scholarships = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -181,9 +183,9 @@ const Scholarships = () => {
 
   return (
     <PageShell
-      eyebrow="Điều phối học bổng"
-      title="Quản lý Học bổng"
-      subtitle="Tạo và quản lý các chương trình học bổng cho sinh viên"
+      eyebrow={t("scholarships.eyebrow")}
+      title={t("scholarships.title")}
+      subtitle={t("scholarships.subtitle")}
       actions={
         <Button variant="contained" startIcon={<Add />} onClick={handleCreateScholarship} sx={{ whiteSpace: 'nowrap' }}>
           Tạo học bổng
@@ -193,7 +195,7 @@ const Scholarships = () => {
       {/* Error Alert */}
       {isError ? (
         <DataErrorState
-          message="Không thể tải dữ liệu học bổng. Vui lòng kiểm tra kết nối hoặc thử lại sau."
+          message={t("scholarships.loadError")}
           sx={{ p: 0 }}
         />
       ) : null}
@@ -205,7 +207,7 @@ const Scholarships = () => {
         <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 250, px: 1 }}>
           <Search color="action" />
           <InputBase
-            placeholder="Tìm kiếm học bổng..."
+            placeholder={t("scholarships.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -285,7 +287,7 @@ const Scholarships = () => {
       <SectionCard tone="muted" contentSx={{ p: { xs: 2, md: 2.5 } }}>
         <Stack>
           {isLoading ? (
-            <DataLoadingState message="Đang tải danh sách học bổng..." sx={{ py: 5 }} />
+            <DataLoadingState message={t("scholarships.loadingList")} sx={{ py: 5 }} />
           ) : scholarships.length > 0 ? (
             <>
               {scholarships.map((scholarship) => (
@@ -315,8 +317,8 @@ const Scholarships = () => {
             </>
           ) : (
             <DataEmptyState
-              title="Chưa có dữ liệu phù hợp"
-              message="Không có học bổng nào phù hợp với tiêu chí tìm kiếm."
+              title={t("scholarships.noMatchingData")}
+              message={t("scholarships.noMatchingDesc")}
               sx={{ py: 5 }}
             />
           )}

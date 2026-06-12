@@ -98,8 +98,8 @@ const CreateJobDialog = ({ open, onClose, onSubmit, serverErrors = {}, initialDa
           {t('createJob.next')}
         </Button>
       ) : (
-        <Button variant="contained" onClick={handleSubmit} color={formData.publishDate ? 'primary' : 'success'}>
-          {submitLabel || (formData.publishDate ? 'Táº¡o tin tuyá»ƒn dá»¥ng' : 'ÄÄƒng tin tuyá»ƒn dá»¥ng')}
+        <Button variant="contained" onClick={handleSubmit}>
+          {submitLabel || (formData.publishDate ? 'Tạo tin tuyển dụng' : 'Đăng tin tuyển dụng')}
         </Button>
       )}
     </>

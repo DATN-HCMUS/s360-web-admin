@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { CandidateItem } from '../model/types';
 import { AiScoreChip } from './AiScoreChip';
 import { formatCandidateDate } from '../model/candidatesConfig';
+import { useTranslation } from 'react-i18next';
 
 interface KanbanCardProps {
   item: CandidateItem;
@@ -18,6 +19,7 @@ interface KanbanCardProps {
 }
 
 const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating, isRetryingAi, overlay = false }: KanbanCardProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { candidate, appliedAt } = item;
 
@@ -91,7 +93,7 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
           )}
         </Box>
         {!overlay && (
-          <Tooltip title="Cập nhật trạng thái">
+          <Tooltip title={t("jobs.updateStatus")}>
             <IconButton
               size="small"
               onClick={(e) => { e.stopPropagation(); onUpdateStatus(); }}
