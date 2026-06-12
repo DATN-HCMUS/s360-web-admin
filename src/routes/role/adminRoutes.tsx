@@ -9,6 +9,8 @@ const PermissionDemo = Loadable(lazy(() => import('features/admin/permission-dem
 const AdminCompanyReview = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyReviewPage')));
 const AdminCompanyProvision = Loadable(lazy(() => import('features/admin/companies/pages/AdminCompanyProvisionPage')));
 const AdminJobIndustries = Loadable(lazy(() => import('features/admin/master-data/pages/AdminJobIndustriesPage')));
+const AdminSchools = Loadable(lazy(() => import('features/admin/schools/pages/AdminSchoolsPage')));
+const AdminSchoolSubjects = Loadable(lazy(() => import('features/admin/schools/pages/AdminSchoolSubjectsPage')));
 const SkillsAdmin = Loadable(lazy(() => import('features/admin/skills/pages/SkillsAdminPage')));
 const AdminAuditLogs = Loadable(lazy(() => import('features/admin/audit-logs/pages/AdminAuditLogsPage')));
 const ModJobsQueue = Loadable(lazy(() => import('features/mod/queue/pages/JobsQueuePage')));
@@ -29,6 +31,8 @@ export const adminRoutes: RouteObject = {
     { path: 'companies/review', element: <AdminCompanyReview /> },
     { path: 'companies/provision', element: <AdminCompanyProvision /> },
     { path: 'master-data/job-industries', element: <AdminJobIndustries /> },
+    { path: 'schools', element: <AdminSchools /> },
+    { path: 'schools/:schoolId', element: <AdminSchoolSubjects /> },
     { path: 'skills', element: <SkillsAdmin /> },
     { path: 'audit-logs', element: <AdminAuditLogs /> },
     { path: 'moderation/jobs', element: <ModJobsQueue /> },

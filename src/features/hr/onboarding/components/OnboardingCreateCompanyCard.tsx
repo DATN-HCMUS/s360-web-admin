@@ -124,7 +124,7 @@ export default function OnboardingCreateCompanyCard({
           {createForm.businessLicenseUrl ? (
             <Stack direction="row" alignItems="center" spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
               <Typography variant="body2" sx={{ flex: 1, wordBreak: 'break-all' }} color="success.main" fontWeight={500}>
-                ✅ {t('onboarding.fileUploaded', 'File đã tải lên')}: {createForm.businessLicenseUrl.split('/').pop()?.substring(0, 40) || 'file'}
+                {t('onboarding.fileUploaded', 'File đã tải lên')}: {createForm.businessLicenseUrl.split('/').pop()?.substring(0, 40) || 'file'}
               </Typography>
               <Button
                 size="small"
