@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ApexOptions } from 'apexcharts';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';

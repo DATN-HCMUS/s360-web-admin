@@ -113,7 +113,7 @@ export default function JobDetailHeader({
               />
               <Chip label={`Trạng thái: ${lifecycleStatusLabel}`} size="small" color={lifecycleStatusColor} variant="outlined" />
             </Stack>
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
+            <Typography component="div" variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
               {job.company?.name}
               {job.company?.isVerified && (
                 <Chip

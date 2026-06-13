@@ -296,5 +296,25 @@ export const hrJobsApi = {
       payload,
     );
     return mapCandidateItem((data as any).data ?? {});
+  },
+
+  getApplicationResumeUrl: async (applicationId: string): Promise<{ presignedUrl: string; expiresAt: string; contentType: string }> => {
+    const { data } = await apiClient.get<
+      ApiResponse<{
+        presigned_url?: string;
+        presignedUrl?: string;
+        expires_at?: string;
+        expiresAt?: string;
+        content_type?: string;
+        contentType?: string;
+      }>
+    >(`/admin/hr/applications/${applicationId}/resume-url`);
+    // TransformInterceptor converts camelCase → snake_case; handle both
+    const result = (data as any).data ?? {};
+    return {
+      presignedUrl: result.presigned_url ?? result.presignedUrl ?? '',
+      expiresAt: result.expires_at ?? result.expiresAt ?? '',
+      contentType: result.content_type ?? result.contentType ?? 'application/pdf'
+    };
   }
 };

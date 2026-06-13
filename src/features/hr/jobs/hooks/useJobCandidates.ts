@@ -41,3 +41,14 @@ export const useUpdateCandidateStatusMutation = (jobId: string) => {
     }
   });
 };
+
+export const useApplicationResumeUrlQuery = (applicationId: string | null) => {
+  return useQuery({
+    queryKey: hrJobKeys.resumeUrl(applicationId ?? ''),
+    queryFn: () => hrJobsApi.getApplicationResumeUrl(applicationId!),
+    enabled: Boolean(applicationId),
+    staleTime: 0, // always treat as stale so the inline-flagged URL is fetched fresh
+    gcTime: 5 * 60 * 1000, // keep in memory for 5 min to avoid duplicate requests
+    refetchOnMount: true
+  });
+};

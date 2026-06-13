@@ -16,7 +16,7 @@ const formatNumber = (v: number | string | null) => {
 
 const MetricItem = ({ label, value, color }: { label: string; value: number | string | null; color?: string }) => {
   const theme = useTheme();
-  const bg = color ? ((theme.palette as any)[color] ?? color) : theme.palette.background.paper;
+  const bg = color ? ((theme.palette as unknown as Record<string, unknown>)[color] ?? color) : theme.palette.background.paper;
   const background = color ? bg : theme.palette.mode === 'dark' ? alpha(theme.palette.primary.main, 0.08) : '#fff';
 
   return (
