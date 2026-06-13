@@ -21,15 +21,17 @@ const DashboardStatCard = ({ icon, label, value, color, bgColor, subtitle, isLoa
       </Stack>
     ) : (
       <Stack spacing={2}>
-        <Stack sx={{ p: 1.25, borderRadius: 2.5, bgcolor: bgColor, color, display: 'inline-flex', width: 'fit-content' }}>
-          {icon}
-        </Stack>
+        <Stack sx={{ p: 1.25, borderRadius: 2.5, bgcolor: bgColor, color, display: 'inline-flex', width: 'fit-content' }}>{icon}</Stack>
         <Box>
           <Typography variant="h3" fontWeight={700} sx={{ mb: 0.25, lineHeight: 1.2 }}>
             {value.toLocaleString()}
           </Typography>
-          <Typography variant="body2" fontWeight={600} sx={{ mb: 0.25 }}>{label}</Typography>
-          <Typography variant="caption" color="text.secondary">{subtitle}</Typography>
+          <Typography variant="body2" fontWeight={600} sx={{ mb: 0.25 }}>
+            {label}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {subtitle}
+          </Typography>
         </Box>
       </Stack>
     )}

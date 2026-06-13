@@ -42,9 +42,9 @@ export default function TeamMembersTab({
 
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
-      <SectionCard title={t("team.teamMembers")}>
+      <SectionCard title={t('team.teamMembers')}>
         <Stack spacing={1.5}>
-          {isLoading && <DataLoadingState message={t("team.loadingMembers")} sx={{ py: 3 }} />}
+          {isLoading && <DataLoadingState message={t('team.loadingMembers')} sx={{ py: 3 }} />}
 
           {!isLoading && isError && (
             <DataErrorState
@@ -59,7 +59,7 @@ export default function TeamMembersTab({
           )}
 
           {!isLoading && !isError && members.length === 0 && (
-            <DataEmptyState title={t("team.noMembers")} message="Không tìm thấy thành viên nào." sx={{ py: 3 }} />
+            <DataEmptyState title={t('team.noMembers')} message="Không tìm thấy thành viên nào." sx={{ py: 3 }} />
           )}
 
           {!isLoading && !isError && members.length > 0 && (

@@ -26,5 +26,4 @@ export const getModerationAppealStatusColor = (status: ModerationAppealStatus): 
 export const getAppealDecisionTitle = (decision: AppealDecision): string =>
   decision === 'approve' ? 'Duyệt kháng nghị' : 'Từ chối kháng nghị';
 
-export const getAppealDecisionButtonLabel = (decision: AppealDecision): string =>
-  decision === 'approve' ? 'Duyệt' : 'Từ chối';
+export const getAppealDecisionButtonLabel = (decision: AppealDecision): string => (decision === 'approve' ? 'Duyệt' : 'Từ chối');

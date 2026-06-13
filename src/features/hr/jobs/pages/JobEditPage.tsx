@@ -177,20 +177,19 @@ const JobEditPage = () => {
   };
 
   if (isLoading) {
-    return <DataLoadingState message={t("jobs.loadingDetail")} sx={{ py: 10 }} />;
+    return <DataLoadingState message={t('jobs.loadingDetail')} sx={{ py: 10 }} />;
   }
 
   if (isError || !job) {
     return (
       <Stack spacing={2}>
-        <DataErrorState message={t("jobs.notFound")} sx={{ p: 0 }} />
+        <DataErrorState message={t('jobs.notFound')} sx={{ p: 0 }} />
       </Stack>
     );
   }
 
   return (
-    <PageShell eyebrow={t("mod.jobsQueue.eyebrow")} title="Chỉnh sửa tin tuyển dụng">
-
+    <PageShell eyebrow={t('mod.jobsQueue.eyebrow')} title="Chỉnh sửa tin tuyển dụng">
       <CreateJobDialog
         open
         onClose={() => navigate(`/hr/jobs/${id}`)}

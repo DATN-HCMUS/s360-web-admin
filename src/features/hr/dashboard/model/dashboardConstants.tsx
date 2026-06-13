@@ -2,26 +2,26 @@ import type { HrJobListItem as JobListItem } from 'features/hr/jobs';
 import { CheckCircle, HourglassEmpty, Block, DraftsOutlined } from '@mui/icons-material';
 
 export const STATUS_CONFIG: Record<string, { label: string; icon: React.ReactNode }> = {
-  active:  { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 20 }} /> },
-  pending: { label: 'Chờ duyệt',      icon: <HourglassEmpty sx={{ fontSize: 20 }} /> },
-  expired: { label: 'Hết hạn',        icon: <Block sx={{ fontSize: 20 }} /> },
-  draft:   { label: 'Nháp',           icon: <DraftsOutlined sx={{ fontSize: 20 }} /> }
+  active: { label: 'Đang hoạt động', icon: <CheckCircle sx={{ fontSize: 20 }} /> },
+  pending: { label: 'Chờ duyệt', icon: <HourglassEmpty sx={{ fontSize: 20 }} /> },
+  expired: { label: 'Hết hạn', icon: <Block sx={{ fontSize: 20 }} /> },
+  draft: { label: 'Nháp', icon: <DraftsOutlined sx={{ fontSize: 20 }} /> }
 };
 
 export const MARKET_INDUSTRIES = [
-  { name: 'Công nghệ thông tin',        applications: 4820, growth: 24 },
-  { name: 'Tài chính – Ngân hàng',      applications: 3210, growth: 11 },
-  { name: 'Kỹ thuật & Sản xuất',        applications: 2590, growth: 8 },
-  { name: 'Marketing & Truyền thông',   applications: 2140, growth: 16 },
-  { name: 'Giáo dục & Đào tạo',         applications: 1540, growth: 19 },
+  { name: 'Công nghệ thông tin', applications: 4820, growth: 24 },
+  { name: 'Tài chính – Ngân hàng', applications: 3210, growth: 11 },
+  { name: 'Kỹ thuật & Sản xuất', applications: 2590, growth: 8 },
+  { name: 'Marketing & Truyền thông', applications: 2140, growth: 16 },
+  { name: 'Giáo dục & Đào tạo', applications: 1540, growth: 19 }
 ];
 
 export const IT_ROLES = [
-  { role: 'Lập trình viên Backend',  pct: 28 },
+  { role: 'Lập trình viên Backend', pct: 28 },
   { role: 'Lập trình viên Frontend', pct: 21 },
   { role: 'Kỹ sư dữ liệu / AI', pct: 17 },
-  { role: 'Kỹ sư DevOps / Cloud',     pct: 14 },
-  { role: 'Lập trình viên di động',   pct: 11 },
+  { role: 'Kỹ sư DevOps / Cloud', pct: 14 },
+  { role: 'Lập trình viên di động', pct: 11 }
 ];
 
 export const HOT_ROLES_BY_INDUSTRY = {
@@ -32,7 +32,7 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Giao dịch viên', pct: 17 },
     { role: 'Quản trị rủi ro', pct: 15 },
     { role: 'Kế toán tổng hợp', pct: 13 },
-    { role: 'Kiểm toán nội bộ', pct: 11 },
+    { role: 'Kiểm toán nội bộ', pct: 11 }
   ],
   'Kỹ thuật & Sản xuất': [
     { role: 'Kỹ sư sản xuất', pct: 26 },
@@ -40,7 +40,7 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Quản lý chất lượng (QA/QC)', pct: 18 },
     { role: 'Kỹ sư bảo trì', pct: 14 },
     { role: 'Lập kế hoạch sản xuất', pct: 12 },
-    { role: 'Giám sát chuyền', pct: 9 },
+    { role: 'Giám sát chuyền', pct: 9 }
   ],
   'Marketing & Truyền thông': [
     { role: 'Chuyên viên tiếp thị số', pct: 27 },
@@ -48,7 +48,7 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Chuyên viên tiếp thị hiệu suất', pct: 18 },
     { role: 'Chuyên viên mạng xã hội', pct: 14 },
     { role: 'Chuyên viên quan hệ công chúng', pct: 11 },
-    { role: 'Chuyên viên thương hiệu', pct: 8 },
+    { role: 'Chuyên viên thương hiệu', pct: 8 }
   ],
   'Giáo dục & Đào tạo': [
     { role: 'Giảng viên/Trainer', pct: 29 },
@@ -56,8 +56,8 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Tư vấn tuyển sinh', pct: 17 },
     { role: 'Thiết kế chương trình', pct: 13 },
     { role: 'Điều phối đào tạo', pct: 12 },
-    { role: 'Chuyên viên khảo thí', pct: 9 },
-  ],
+    { role: 'Chuyên viên khảo thí', pct: 9 }
+  ]
 } as const;
 
 export interface TopViewedJobMockItem {

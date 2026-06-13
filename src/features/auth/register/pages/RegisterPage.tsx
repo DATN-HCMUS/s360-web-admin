@@ -9,7 +9,10 @@ export default function RegisterPage() {
     <AuthWorkspaceShell
       badgeLabel={t('auth.adminPortal', 'Admin Portal')}
       title={t('auth.registerHeroTitle', 'Create your HR workspace access')}
-      subtitle={t('auth.registerHeroSubtitle', 'Provision a secure HR operator account to manage jobs, candidates, and hiring operations at scale.')}
+      subtitle={t(
+        'auth.registerHeroSubtitle',
+        'Provision a secure HR operator account to manage jobs, candidates, and hiring operations at scale.'
+      )}
     >
       <RegisterCard />
     </AuthWorkspaceShell>

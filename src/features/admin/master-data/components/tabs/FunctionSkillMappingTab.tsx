@@ -45,7 +45,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
   return (
     <Stack spacing={2.5}>
       <MappingOverviewCard
-        title={t("admin.masterData.functionSkill.title")}
+        title={t('admin.masterData.functionSkill.title')}
         description="Phân loại kỹ năng cốt lõi/hỗ trợ cho từng vị trí công việc."
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
@@ -66,10 +66,18 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
 
       <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
         <FilterBar
-          sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { lg: 'center' } }}
+          sx={{
+            border: 'none',
+            borderRadius: 0,
+            p: 2,
+            gap: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            alignItems: { lg: 'center' }
+          }}
         >
           <TextField
-            placeholder={t("admin.masterData.functionSkill.searchPlaceholder")}
+            placeholder={t('admin.masterData.functionSkill.searchPlaceholder')}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -84,21 +92,49 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
               }
             }}
           />
-          <TextField select label={t("fields.jobFunction")} value={c.functionFilter}
-            onChange={(e) => c.setFunctionFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
+          <TextField
+            select
+            label={t('fields.jobFunction')}
+            value={c.functionFilter}
+            onChange={(e) => c.setFunctionFilter(e.target.value)}
+            size="small"
+            sx={{ minWidth: 200 }}
+          >
             <MenuItem value="">Tất cả vị trí</MenuItem>
-            {functionOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
+            {functionOptions.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {item.name}
+              </MenuItem>
+            ))}
           </TextField>
-          <TextField select label={t("admin.skills.title")} value={c.skillFilter}
-            onChange={(e) => c.setSkillFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
+          <TextField
+            select
+            label={t('admin.skills.title')}
+            value={c.skillFilter}
+            onChange={(e) => c.setSkillFilter(e.target.value)}
+            size="small"
+            sx={{ minWidth: 200 }}
+          >
             <MenuItem value="">Tất cả kỹ năng</MenuItem>
-            {skillOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
+            {skillOptions.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {item.name}
+              </MenuItem>
+            ))}
           </TextField>
-          <TextField select label={t("fields.type")} value={c.typeFilter}
-            onChange={(e) => c.setTypeFilter(e.target.value as FunctionSkillType | '')} size="small" sx={{ minWidth: 140 }}>
+          <TextField
+            select
+            label={t('fields.type')}
+            value={c.typeFilter}
+            onChange={(e) => c.setTypeFilter(e.target.value as FunctionSkillType | '')}
+            size="small"
+            sx={{ minWidth: 140 }}
+          >
             <MenuItem value="">Tất cả loại</MenuItem>
             {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
-              <MenuItem key={type} value={type}>{getFunctionSkillTypeLabel(type)}</MenuItem>
+              <MenuItem key={type} value={type}>
+                {getFunctionSkillTypeLabel(type)}
+              </MenuItem>
             ))}
           </TextField>
           {(c.search || c.functionFilter || c.skillFilter || c.typeFilter) && (
@@ -109,11 +145,9 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
           <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
-        {c.isLoading && <DataLoadingState message={t("admin.masterData.functionSkill.loading")} />}
-        {c.isError && <DataErrorState message={t("admin.masterData.functionSkill.loadError")} />}
-        {!c.isLoading && c.items.length === 0 && (
-          <DataEmptyState message={t("admin.masterData.functionSkill.noLinks")} />
-        )}
+        {c.isLoading && <DataLoadingState message={t('admin.masterData.functionSkill.loading')} />}
+        {c.isError && <DataErrorState message={t('admin.masterData.functionSkill.loadError')} />}
+        {!c.isLoading && c.items.length === 0 && <DataEmptyState message={t('admin.masterData.functionSkill.noLinks')} />}
         {!c.isLoading && c.items.length > 0 && (
           <>
             <TableContainer>
@@ -121,30 +155,38 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                 <TableHead>
                   <TableRow>
                     <TableCell sortDirection={c.sortBy === 'jobFunction' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'jobFunction'}
+                      <TableSortLabel
+                        active={c.sortBy === 'jobFunction'}
                         direction={c.sortBy === 'jobFunction' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('jobFunction')}>
+                        onClick={() => c.handleSort('jobFunction')}
+                      >
                         Vị trí công việc
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'skill' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'skill'}
+                      <TableSortLabel
+                        active={c.sortBy === 'skill'}
                         direction={c.sortBy === 'skill' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('skill')}>
+                        onClick={() => c.handleSort('skill')}
+                      >
                         Kỹ năng
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'type' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'type'}
+                      <TableSortLabel
+                        active={c.sortBy === 'type'}
                         direction={c.sortBy === 'type' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('type')}>
+                        onClick={() => c.handleSort('type')}
+                      >
                         Loại
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'createdAt' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'createdAt'}
+                      <TableSortLabel
+                        active={c.sortBy === 'createdAt'}
                         direction={c.sortBy === 'createdAt' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('createdAt')}>
+                        onClick={() => c.handleSort('createdAt')}
+                      >
                         Ngày tạo
                       </TableSortLabel>
                     </TableCell>
@@ -157,40 +199,60 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                     return (
                       <TableRow key={item.id} hover>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={600}>{item.jobFunction?.name ?? item.functionId}</Typography>
-                          <Typography variant="caption" color="text.secondary">{item.jobFunction?.code ?? ''}</Typography>
+                          <Typography variant="body2" fontWeight={600}>
+                            {item.jobFunction?.name ?? item.functionId}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {item.jobFunction?.code ?? ''}
+                          </Typography>
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2">{item.skill?.name ?? item.skillId}</Typography>
-                          <Typography variant="caption" color="text.secondary">{item.skill?.code ?? ''}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {item.skill?.code ?? ''}
+                          </Typography>
                         </TableCell>
                         <TableCell>
-                          <TextField select size="small" value={currentType}
+                          <TextField
+                            select
+                            size="small"
+                            value={currentType}
                             onChange={(e) => c.setTypeDraft(item.id, e.target.value as FunctionSkillType)}
-                            sx={{ minWidth: 130 }}>
+                            sx={{ minWidth: 130 }}
+                          >
                             {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
-                              <MenuItem key={type} value={type}>{getFunctionSkillTypeLabel(type)}</MenuItem>
+                              <MenuItem key={type} value={type}>
+                                {getFunctionSkillTypeLabel(type)}
+                              </MenuItem>
                             ))}
                           </TextField>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="caption" color="text.secondary">{formatDateTimeSafe(item.createdAt)}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatDateTimeSafe(item.createdAt)}
+                          </Typography>
                         </TableCell>
                         <TableCell align="right">
                           <Stack direction="row" spacing={0.5} justifyContent="flex-end">
                             <Tooltip title={currentType === item.type ? 'Loại chưa thay đổi' : 'Lưu thay đổi loại'}>
                               <span>
-                                <IconButton size="small" color="primary"
+                                <IconButton
+                                  size="small"
+                                  color="primary"
                                   onClick={() => c.handleUpdateType(item)}
-                                  disabled={c.updateMutation.isPending || currentType === item.type}>
+                                  disabled={c.updateMutation.isPending || currentType === item.type}
+                                >
                                   <EditOutlinedIcon fontSize="small" />
                                 </IconButton>
                               </span>
                             </Tooltip>
-                            <Tooltip title={t("admin.masterData.functionSkill.tooltipDelete")}>
-                              <IconButton size="small" color="error"
+                            <Tooltip title={t('admin.masterData.functionSkill.tooltipDelete')}>
+                              <IconButton
+                                size="small"
+                                color="error"
                                 onClick={() => c.setDeleteTarget(item)}
-                                disabled={c.deleteMutation.isPending}>
+                                disabled={c.deleteMutation.isPending}
+                              >
                                 <DeleteOutlineIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>
@@ -208,7 +270,10 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
               page={c.page}
               rowsPerPage={c.rowsPerPage}
               onPageChange={(_, nextPage) => c.setPage(nextPage)}
-              onRowsPerPageChange={(e) => { c.setRowsPerPage(Number(e.target.value)); c.setPage(0); }}
+              onRowsPerPageChange={(e) => {
+                c.setRowsPerPage(Number(e.target.value));
+                c.setPage(0);
+              }}
               rowsPerPageOptions={[5, 10, 25, 50]}
             />
           </>

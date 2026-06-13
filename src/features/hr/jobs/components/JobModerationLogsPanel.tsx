@@ -50,7 +50,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   }
 
   if (isError) {
-    return <DataErrorState message={t("jobs.moderationLoadError")} sx={{ p: 0 }} />;
+    return <DataErrorState message={t('jobs.moderationLoadError')} sx={{ p: 0 }} />;
   }
 
   const logs = data?.logs ?? [];

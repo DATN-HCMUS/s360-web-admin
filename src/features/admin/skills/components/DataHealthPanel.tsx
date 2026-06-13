@@ -1,13 +1,4 @@
-import {
-  Alert,
-  Box,
-  Card,
-  Chip,
-  CircularProgress,
-  Grid,
-  Stack,
-  Typography
-} from '@mui/material';
+import { Alert, Box, Card, Chip, CircularProgress, Grid, Stack, Typography } from '@mui/material';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { DataHealthMetric, DataHealthStatus, DataHealthSummary } from '../model/types';
 

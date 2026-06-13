@@ -14,11 +14,7 @@ interface AuthWorkspaceShellProps {
 export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, children }: AuthWorkspaceShellProps) {
   const { t } = useTranslation();
 
-  const shellHighlights = [
-    t('auth.shellHighlight1'),
-    t('auth.shellHighlight2'),
-    t('auth.shellHighlight3')
-  ];
+  const shellHighlights = [t('auth.shellHighlight1'), t('auth.shellHighlight2'), t('auth.shellHighlight3')];
 
   return (
     <Box

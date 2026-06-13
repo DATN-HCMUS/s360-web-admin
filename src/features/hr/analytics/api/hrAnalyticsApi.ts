@@ -14,15 +14,15 @@ const BASE = '/admin/hr/analytics';
 export const hrAnalyticsApi = {
   async getFunnel(params: AnalyticsFilterParams): Promise<FunnelAnalyticsResponse> {
     const { data } = await apiClient.get<ApiResponse<FunnelAnalyticsResponse>>(`${BASE}/funnel`, {
-      params,
+      params
     });
     return data.data;
   },
 
   async getPerformance(params: AnalyticsFilterParams): Promise<HrPerformanceResponse> {
     const { data } = await apiClient.get<ApiResponse<HrPerformanceResponse>>(`${BASE}/performance`, {
-      params,
+      params
     });
     return data.data;
-  },
+  }
 };

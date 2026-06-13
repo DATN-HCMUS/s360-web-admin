@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Analytics,
   Business,
@@ -93,20 +93,23 @@ export default function HRLayout() {
 
   const brandLogo = (
     <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-      <Box component="img" src="/s360.svg" alt={t("layout.hr.brandLabel")} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+      <Box component="img" src="/s360.svg" alt={t('layout.hr.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
     </Box>
   );
 
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel={t("layout.hr.brandLabel")}
+      brandLabel={t('layout.hr.brandLabel')}
       brandSubtitle={t('hr.sidebar.brandSubtitle')}
       brandLogo={brandLogo}
       userDisplayName={currentEmail}
       userSubLabel={companyRoleLabel}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'H'}
-      onLogout={() => { adminLogout(); navigate('/auth/login'); }}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
     />
   );
 }

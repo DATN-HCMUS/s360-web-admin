@@ -1,4 +1,4 @@
-﻿import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Assessment,
   Assignment,
@@ -91,7 +91,10 @@ function PermissionDemoLink() {
       <ListItemIcon sx={{ minWidth: 34, color: 'secondary.main', '& svg': { fontSize: '1.2rem' } }}>
         <Settings fontSize="small" />
       </ListItemIcon>
-      <ListItemText primary={t("layout.admin.permissionDemo")} primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }} />
+      <ListItemText
+        primary={t('layout.admin.permissionDemo')}
+        primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }}
+      />
     </ListItemButton>
   );
 }
@@ -148,9 +151,9 @@ export default function AdminLayout() {
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel={t("layout.admin.brandLabel")}
-      brandSubtitle={t("auth.adminPortal")}
-      userDisplayName={t("layout.admin.userDisplayName")}
+      brandLabel={t('layout.admin.brandLabel')}
+      brandSubtitle={t('auth.adminPortal')}
+      userDisplayName={t('layout.admin.userDisplayName')}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'A'}
       onLogout={() => {

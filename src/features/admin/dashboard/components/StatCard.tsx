@@ -30,7 +30,13 @@ const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoadi
           {badge && (
             <Chip
               size="small"
-              icon={badgeIsPositive ? <ArrowUpward sx={{ fontSize: '12px !important' }} /> : <ArrowDownward sx={{ fontSize: '12px !important' }} />}
+              icon={
+                badgeIsPositive ? (
+                  <ArrowUpward sx={{ fontSize: '12px !important' }} />
+                ) : (
+                  <ArrowDownward sx={{ fontSize: '12px !important' }} />
+                )
+              }
               label={badge}
               color={badgeIsPositive ? 'success' : 'error'}
               variant="outlined"

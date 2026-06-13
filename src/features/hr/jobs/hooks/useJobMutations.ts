@@ -85,8 +85,7 @@ export const useCreateModerationAppealMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ jobId, reason }: { jobId: string; reason: string }) =>
-      hrJobsApi.createModerationAppeal({ jobId, reason }),
+    mutationFn: ({ jobId, reason }: { jobId: string; reason: string }) => hrJobsApi.createModerationAppeal({ jobId, reason }),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(variables.jobId) });
       queryClient.invalidateQueries({ queryKey: hrJobKeys.moderationLogs(variables.jobId) });

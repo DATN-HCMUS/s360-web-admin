@@ -16,7 +16,7 @@ export default function CareerTopChart({ metric = 'companies' }: { metric?: stri
 
   if (isLoading) {
     return (
-      <MainCard title={t("admin.career.topPerformers")} darkTitle>
+      <MainCard title={t('admin.career.topPerformers')} darkTitle>
         <Typography>Loading...</Typography>
       </MainCard>
     );
@@ -26,7 +26,7 @@ export default function CareerTopChart({ metric = 'companies' }: { metric?: stri
   const max = items.length ? Math.max(...items.map((i) => i.value)) : 1;
 
   return (
-    <MainCard title={t("admin.career.topPerformers")} darkTitle>
+    <MainCard title={t('admin.career.topPerformers')} darkTitle>
       <Box sx={{ p: 1 }}>
         {/* <Typography variant="caption" color="text.secondary">
           Values represent counts (higher is better)

@@ -117,7 +117,7 @@ export default function JobDetailHeader({
               {job.company?.name}
               {job.company?.isVerified && (
                 <Chip
-                  label={t("fields.verified")}
+                  label={t('fields.verified')}
                   size="small"
                   icon={<CheckCircle sx={{ fontSize: '12px !important' }} />}
                   sx={{
@@ -183,7 +183,7 @@ export default function JobDetailHeader({
             >
               Chỉnh sửa
             </Button>
-            <Tooltip title={t("jobs.duplicate")}>
+            <Tooltip title={t('jobs.duplicate')}>
               <IconButton
                 onClick={onDuplicate}
                 disabled={isDuplicating}
@@ -192,7 +192,7 @@ export default function JobDetailHeader({
                 <ContentCopy fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title={t("jobs.deletePost")}>
+            <Tooltip title={t('jobs.deletePost')}>
               <IconButton
                 onClick={onDelete}
                 disabled={isDeleting}

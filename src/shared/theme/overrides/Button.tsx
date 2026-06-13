@@ -17,7 +17,8 @@ export default function Button(theme) {
           fontWeight: 700,
           letterSpacing: '0.01em',
           textTransform: 'none',
-          transition: 'background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), color var(--speed) var(--ease), transform 120ms ease',
+          transition:
+            'background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), color var(--speed) var(--ease), transform 120ms ease',
           '&.Mui-disabled': {
             opacity: 0.5
           },

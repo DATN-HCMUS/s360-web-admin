@@ -65,7 +65,7 @@ export default function PermissionDemoPage() {
       {/* Row 1: Current User + All Permissions */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 4 }}>
-          <MainCard title={t("admin.permission.currentUser")} sx={{ height: '100%' }}>
+          <MainCard title={t('admin.permission.currentUser')} sx={{ height: '100%' }}>
             <Stack spacing={2}>
               <Box>
                 <Typography variant="caption" color="text.secondary">
@@ -117,7 +117,7 @@ export default function PermissionDemoPage() {
           </MainCard>
         </Grid>
         <Grid size={{ xs: 12, md: 8 }}>
-          <MainCard title={t("admin.permission.allPermissions")} sx={{ height: '100%' }}>
+          <MainCard title={t('admin.permission.allPermissions')} sx={{ height: '100%' }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               <Typography variant="body2" color="text.secondary">
                 Permissions are derived dynamically from your current role: <b>{role || 'UNKNOWN'}</b>. Check the interaction below for
@@ -132,7 +132,7 @@ export default function PermissionDemoPage() {
       <Grid container spacing={3} alignItems="flex-start">
         <Grid size={{ xs: 12, md: 6 }}>
           <MainCard
-            title={t("admin.permission.permissionTests")}
+            title={t('admin.permission.permissionTests')}
             secondary={
               <Typography variant="caption" color="text.secondary">
                 hasPermission() hook
@@ -185,7 +185,7 @@ export default function PermissionDemoPage() {
           <Stack spacing={3}>
             {/* Helper Methods */}
             <MainCard
-              title={t("admin.permission.helperMethods")}
+              title={t('admin.permission.helperMethods')}
               secondary={
                 <Typography variant="caption" color="text.secondary">
                   canCreate, canRead, canUpdate…
@@ -251,7 +251,7 @@ export default function PermissionDemoPage() {
 
             {/* Component Protection */}
             <MainCard
-              title={t("admin.permission.componentProtection")}
+              title={t('admin.permission.componentProtection')}
               secondary={
                 <Typography variant="caption" color="text.secondary">
                   PermissionGuard HOC
@@ -314,7 +314,7 @@ export default function PermissionDemoPage() {
 
       {/* Row 3: Interactive Actions (full width, 2-col internal) */}
       <MainCard
-        title={t("admin.permission.interactiveActions")}
+        title={t('admin.permission.interactiveActions')}
         secondary={
           <Typography variant="caption" color="text.secondary">
             Buttons only shown if user has the corresponding permission

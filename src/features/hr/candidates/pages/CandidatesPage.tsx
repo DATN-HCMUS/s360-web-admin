@@ -53,8 +53,11 @@ const CandidatesPage = () => {
   const canSuggestCandidates = !jobsError && jobs.length > 0;
 
   return (
-    <PageShell eyebrow="Tuyển dụng AI" title={t("fields.candidate")} subtitle="Gợi ý ứng viên phù hợp dựa trên AI cho từng vị trí tuyển dụng.">
-
+    <PageShell
+      eyebrow="Tuyển dụng AI"
+      title={t('fields.candidate')}
+      subtitle="Gợi ý ứng viên phù hợp dựa trên AI cho từng vị trí tuyển dụng."
+    >
       <Paper sx={{ p: 2.5, borderRadius: 3 }}>
         <FormControl fullWidth size="small">
           <InputLabel>{loadingJobs ? 'Đang tải...' : 'Chọn vị trí tuyển dụng'}</InputLabel>
@@ -82,16 +85,14 @@ const CandidatesPage = () => {
           </Select>
         </FormControl>
 
-        {jobsError && (
-          <DataErrorState message={t("candidates.loadError")} sx={{ p: 0, mt: 2 }} />
-        )}
+        {jobsError && <DataErrorState message={t('candidates.loadError')} sx={{ p: 0, mt: 2 }} />}
       </Paper>
 
       {!loadingJobs && !jobsError && jobs.length === 0 && (
         <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
           <DataEmptyState
-            title={t("candidates.noJobs")}
-            message={t("candidates.noJobsDesc")}
+            title={t('candidates.noJobs')}
+            message={t('candidates.noJobsDesc')}
             icon={<EmojiObjectsOutlined fontSize="small" />}
             sx={{ py: 0 }}
           />
@@ -101,8 +102,8 @@ const CandidatesPage = () => {
       {canSuggestCandidates && !selectedJobId && (
         <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
           <DataEmptyState
-            title={t("candidates.noPositionSelected")}
-            message={t("candidates.noPositionSelectedDesc")}
+            title={t('candidates.noPositionSelected')}
+            message={t('candidates.noPositionSelectedDesc')}
             icon={<EmojiObjectsOutlined fontSize="small" />}
             sx={{ py: 0 }}
           />
@@ -117,7 +118,7 @@ const CandidatesPage = () => {
               iconPosition="start"
               label={`AI Gợi ý${candidates.length > 0 ? ` (${candidates.length})` : ''}`}
             />
-            <Tab icon={<HowToReg sx={{ fontSize: 18 }} />} iconPosition="start" label={t("fields.applied")} />
+            <Tab icon={<HowToReg sx={{ fontSize: 18 }} />} iconPosition="start" label={t('fields.applied')} />
           </Tabs>
 
           <Box sx={{ p: 3 }}>
@@ -138,11 +139,11 @@ const CandidatesPage = () => {
                     ))}
                   </Stack>
                 ) : suggestionsError ? (
-                  <DataErrorState message={t("candidates.suggestionsLoadError")} sx={{ p: 0 }} />
+                  <DataErrorState message={t('candidates.suggestionsLoadError')} sx={{ p: 0 }} />
                 ) : candidates.length === 0 ? (
                   <DataEmptyState
-                    title={t("candidates.noMatches")}
-                    message={t("candidates.noMatchesDesc")}
+                    title={t('candidates.noMatches')}
+                    message={t('candidates.noMatchesDesc')}
                     icon={<PeopleAlt fontSize="small" />}
                     sx={{ py: 4 }}
                   />

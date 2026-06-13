@@ -40,10 +40,10 @@ export default function TeamDomainsTab({
 
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
-      <SectionCard title={t("team.invitePolicy")}>
+      <SectionCard title={t('team.invitePolicy')}>
         <Stack spacing={2}>
           {isPolicyLoading ? (
-            <DataLoadingState message={t("team.loadingPolicy")} sx={{ py: 3 }} />
+            <DataLoadingState message={t('team.loadingPolicy')} sx={{ py: 3 }} />
           ) : isPolicyError ? (
             <DataErrorState
               message={getErrorMessage(policyError)}
@@ -59,10 +59,10 @@ export default function TeamDomainsTab({
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', md: 'center' }}>
                 <ShieldOutlined color="primary" fontSize="small" />
                 <Typography variant="body2" color="text.secondary">
-                  Chỉ cho phép mời bằng tên miền chính hoặc tên miền whitelist. Tài khoản hiện có phải dùng mật khẩu
-                  hiện tại khi chấp nhận lời mời.
+                  Chỉ cho phép mời bằng tên miền chính hoặc tên miền whitelist. Tài khoản hiện có phải dùng mật khẩu hiện tại khi chấp nhận
+                  lời mời.
                 </Typography>
-                <Tooltip title={t("team.reloadPolicy")}>
+                <Tooltip title={t('team.reloadPolicy')}>
                   <IconButton size="small" onClick={onRefetchPolicy}>
                     <Refresh fontSize="small" />
                   </IconButton>
@@ -70,11 +70,7 @@ export default function TeamDomainsTab({
               </Stack>
 
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                <Chip
-                  color="primary"
-                  variant="outlined"
-                  label={`Tên miền chính: ${domainPolicy?.primaryDomain ?? 'Chưa cấu hình'}`}
-                />
+                <Chip color="primary" variant="outlined" label={`Tên miền chính: ${domainPolicy?.primaryDomain ?? 'Chưa cấu hình'}`} />
               </Stack>
 
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -97,19 +93,14 @@ export default function TeamDomainsTab({
 
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <TextField
-                  label={t("fields.domainWhitelist")}
+                  label={t('fields.domainWhitelist')}
                   value={newDomain}
                   onChange={(e) => onNewDomainChange(e.target.value)}
                   fullWidth
-                  placeholder={t("team.domainPlaceholder")}
-                  helperText={t("team.domainHelper")}
+                  placeholder={t('team.domainPlaceholder')}
+                  helperText={t('team.domainHelper')}
                 />
-                <Button
-                  variant="outlined"
-                  startIcon={<Add />}
-                  onClick={onAddDomain}
-                  disabled={isAddingDomain}
-                >
+                <Button variant="outlined" startIcon={<Add />} onClick={onAddDomain} disabled={isAddingDomain}>
                   Thêm tên miền
                 </Button>
               </Stack>

@@ -13,7 +13,7 @@ const ScholarshipDeleteDialog = ({ open, onClose, onConfirm, isPending }: Schola
   const { t } = useTranslation();
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogHeader title={t("scholarships.deleteTitle")} onClose={onClose} tone="error" />
+      <DialogHeader title={t('scholarships.deleteTitle')} onClose={onClose} tone="error" />
       <DialogContent sx={{ pt: 2.5 }}>
         <Typography>Bạn có chắc chắn muốn xóa học bổng này không? Hành động này không thể hoàn tác.</Typography>
       </DialogContent>

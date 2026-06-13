@@ -44,7 +44,7 @@ export default function TaxonomyIndustryPanel({
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder={t("taxonomy.search")}
+          placeholder={t('taxonomy.search')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -101,12 +101,7 @@ export default function TaxonomyIndustryPanel({
               }}
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  variant="body2"
-                  fontWeight={isSelected ? 700 : 400}
-                  noWrap
-                  color={isSelected ? 'primary.main' : 'text.primary'}
-                >
+                <Typography variant="body2" fontWeight={isSelected ? 700 : 400} noWrap color={isSelected ? 'primary.main' : 'text.primary'}>
                   {item.name}
                 </Typography>
                 <Typography variant="caption" color="text.disabled" noWrap>

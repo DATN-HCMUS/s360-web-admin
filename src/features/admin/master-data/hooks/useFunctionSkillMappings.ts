@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminMasterDataApi } from '../api/adminMasterDataApi';
 import { adminMasterDataKeys } from '../model/queryKeys';
-import type {
-  AdminCreateFunctionSkillInput,
-  AdminFunctionSkillFilters,
-  AdminUpdateFunctionSkillInput
-} from '../model/types';
+import type { AdminCreateFunctionSkillInput, AdminFunctionSkillFilters, AdminUpdateFunctionSkillInput } from '../model/types';
 
 export const useFunctionSkillMappings = (filters?: AdminFunctionSkillFilters) => {
   return useQuery({

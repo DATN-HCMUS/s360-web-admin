@@ -1,14 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Alert, Card, CardContent, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
-import {
-  CalendarToday,
-  CheckCircleOutline,
-  DeleteOutline,
-  EditOutlined,
-  PersonOutline,
-  Place,
-  VideoCall,
-} from '@mui/icons-material';
+import { CalendarToday, CheckCircleOutline, DeleteOutline, EditOutlined, PersonOutline, Place, VideoCall } from '@mui/icons-material';
 import { formatTimeRange, statusColorMap, statusLabelMap } from '../model/interviewHelpers';
 import type { InterviewItem } from '../model/types';
 
@@ -68,7 +60,13 @@ export default function InterviewCard({ item, onEdit, onDelete, onComplete }: In
               </Typography>
             </Stack>
           ) : (
-            <Chip label={t('hr.interviews.card.slotEmpty', 'Slot trống')} size="small" variant="outlined" color="success" sx={{ width: 'fit-content' }} />
+            <Chip
+              label={t('hr.interviews.card.slotEmpty', 'Slot trống')}
+              size="small"
+              variant="outlined"
+              color="success"
+              sx={{ width: 'fit-content' }}
+            />
           )}
 
           {locationType === 'online' ? (

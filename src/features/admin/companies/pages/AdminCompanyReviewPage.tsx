@@ -16,30 +16,34 @@ export default function AdminCompanyReviewPage() {
     sortedCompanies,
     statusCounts,
     contextCounts,
-    statusFilter, setStatusFilter,
-    contextFilter, setContextFilter,
-    sortBy, setSortBy,
-    selectedCompany, setSelectedCompany,
+    statusFilter,
+    setStatusFilter,
+    contextFilter,
+    setContextFilter,
+    sortBy,
+    setSortBy,
+    selectedCompany,
+    setSelectedCompany,
     reasonDialog,
-    reasonInput, setReasonInput,
-    isDescriptionExpanded, setIsDescriptionExpanded,
-    isSocialLinksExpanded, setIsSocialLinksExpanded,
-    expandedReviewNotes, setExpandedReviewNotes,
+    reasonInput,
+    setReasonInput,
+    isDescriptionExpanded,
+    setIsDescriptionExpanded,
+    isSocialLinksExpanded,
+    setIsSocialLinksExpanded,
+    expandedReviewNotes,
+    setExpandedReviewNotes,
     approveMutation,
     isActionPending,
     openReasonDialog,
     closeReasonDialog,
     closeDetailsDialog,
     handleApprove,
-    handleConfirmReasonAction,
+    handleConfirmReasonAction
   } = useCompanyReview();
 
   return (
-    <PageShell
-      eyebrow={t("admin.companies.eyebrow")}
-      title={t("admin.companies.title")}
-      subtitle={t("admin.companies.subtitle")}
-    >
+    <PageShell eyebrow={t('admin.companies.eyebrow')} title={t('admin.companies.title')} subtitle={t('admin.companies.subtitle')}>
       <CompanyFilterBar
         companies={companies}
         statusFilter={statusFilter}
@@ -52,8 +56,8 @@ export default function AdminCompanyReviewPage() {
         onSortChange={setSortBy}
       />
 
-      {isLoading && <DataLoadingState message={t("admin.companies.loading")} />}
-      {isError && <DataErrorState message={t("admin.companies.loadError")} />}
+      {isLoading && <DataLoadingState message={t('admin.companies.loading')} />}
+      {isError && <DataErrorState message={t('admin.companies.loadError')} />}
 
       {!isLoading && !isError && (
         <CompanyReviewTable

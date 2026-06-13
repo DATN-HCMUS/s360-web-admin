@@ -20,8 +20,12 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
           <Stack direction="row" spacing={1} alignItems="center">
             <Lightbulb color="warning" />
             <Box>
-              <Typography variant="h5" fontWeight={700}>Ngành nghề nóng theo lượt ứng tuyển</Typography>
-              <Typography variant="caption" color="text.secondary">Chưa có dữ liệu</Typography>
+              <Typography variant="h5" fontWeight={700}>
+                Ngành nghề nóng theo lượt ứng tuyển
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Chưa có dữ liệu
+              </Typography>
             </Box>
           </Stack>
         }
@@ -42,8 +46,12 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
         <Stack direction="row" spacing={1} alignItems="center">
           <Lightbulb color="warning" />
           <Box>
-            <Typography variant="h5" fontWeight={700}>Ngành nghề nóng theo lượt ứng tuyển</Typography>
-            <Typography variant="caption" color="text.secondary">Dữ liệu 30 ngày gần nhất</Typography>
+            <Typography variant="h5" fontWeight={700}>
+              Ngành nghề nóng theo lượt ứng tuyển
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Dữ liệu 30 ngày gần nhất
+            </Typography>
           </Box>
         </Stack>
       }
@@ -58,7 +66,7 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
             theme.palette.info.main,
             theme.palette.warning.main,
             theme.palette.secondary.main,
-            theme.palette.error.main,
+            theme.palette.error.main
           ];
           const color = colors[idx % colors.length];
           return (
@@ -67,16 +75,24 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
                 <Stack direction="row" spacing={1.5} alignItems="center">
                   <Box
                     sx={{
-                      width: 28, height: 28, borderRadius: 1.5,
-                      bgcolor: alpha(color, 0.15), color,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '0.7rem', fontWeight: 700,
+                      width: 28,
+                      height: 28,
+                      borderRadius: 1.5,
+                      bgcolor: alpha(color, 0.15),
+                      color,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.7rem',
+                      fontWeight: 700
                     }}
                   >
                     {idx + 1}
                   </Box>
                   <Box>
-                    <Typography variant="body2" fontWeight={600}>{ind.name}</Typography>
+                    <Typography variant="body2" fontWeight={600}>
+                      {ind.name}
+                    </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {formatNum(ind.jobs)} tin tuyển dụng
                     </Typography>
@@ -88,7 +104,13 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
                   </Typography>
                   <Chip
                     size="small"
-                    icon={ind.growth >= 0 ? <ArrowUpward sx={{ fontSize: '11px !important' }} /> : <ArrowDownward sx={{ fontSize: '11px !important' }} />}
+                    icon={
+                      ind.growth >= 0 ? (
+                        <ArrowUpward sx={{ fontSize: '11px !important' }} />
+                      ) : (
+                        <ArrowDownward sx={{ fontSize: '11px !important' }} />
+                      )
+                    }
                     label={`${ind.growth >= 0 ? '+' : ''}${ind.growth}%`}
                     color={ind.growth >= 0 ? 'success' : 'error'}
                     variant="outlined"
@@ -100,9 +122,10 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
                 variant="determinate"
                 value={pct}
                 sx={{
-                  height: 8, borderRadius: 4,
+                  height: 8,
+                  borderRadius: 4,
                   bgcolor: alpha(color, 0.1),
-                  '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 },
+                  '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
                 }}
               />
             </Box>

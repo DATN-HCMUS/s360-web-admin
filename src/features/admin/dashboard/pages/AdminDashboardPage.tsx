@@ -1,24 +1,7 @@
 import Grid from '@mui/material/Grid';
-import {
-  Box,
-  FormControl,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Select,
-  Skeleton,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Box, FormControl, InputLabel, LinearProgress, MenuItem, Paper, Select, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
-import {
-  Business,
-  Group,
-  PeopleAlt,
-  TrendingUp,
-  WorkOutline,
-} from '@mui/icons-material';
+import { Business, Group, PeopleAlt, TrendingUp, WorkOutline } from '@mui/icons-material';
 import PageShell from 'shared/ui/components/PageShell';
 import ReactApexChart from 'react-apexcharts';
 import StatCard from '../components/StatCard';
@@ -51,8 +34,8 @@ const AdminDashboardPage = () => {
   }, [selectedIndustryId, firstIndustryId, hotRolesByIndustry]);
 
   const rolesByIndustry: HotRoleItem[] = useMemo(
-    () => (actualIndustryId ? hotRolesByIndustry[actualIndustryId] ?? [] : []),
-    [actualIndustryId, hotRolesByIndustry],
+    () => (actualIndustryId ? (hotRolesByIndustry[actualIndustryId] ?? []) : []),
+    [actualIndustryId, hotRolesByIndustry]
   );
 
   const totalJobs = dashboardStats?.totalJobs ?? 0;
@@ -72,14 +55,13 @@ const AdminDashboardPage = () => {
     () =>
       marketIndustries.map((ind) => ({
         id: ind.id,
-        name: ind.name,
+        name: ind.name
       })),
-    [marketIndustries],
+    [marketIndustries]
   );
 
   return (
-    <PageShell eyebrow={t("admin.auditLogs.eyebrow")} title="Tổng quan nền tảng">
-
+    <PageShell eyebrow={t('admin.auditLogs.eyebrow')} title="Tổng quan nền tảng">
       {/* ── KPI Cards ─────────────────────────────────────────────── */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {[
@@ -92,7 +74,7 @@ const AdminDashboardPage = () => {
             bgColor: alpha(theme.palette.primary.main, 0.14),
             badge: `${activeJobsGrowthPct >= 0 ? '+' : ''}${activeJobsGrowthPct}% tháng này`,
             badgeIsPositive: activeJobsGrowthPct >= 0,
-            isLoading: isLoadingStats,
+            isLoading: isLoadingStats
           },
           {
             icon: <Business sx={{ fontSize: 22 }} />,
@@ -103,7 +85,7 @@ const AdminDashboardPage = () => {
             bgColor: alpha(theme.palette.info.main, 0.14),
             badge: `${companiesGrowthPct >= 0 ? '+' : ''}${companiesGrowthPct}% tháng này`,
             badgeIsPositive: companiesGrowthPct >= 0,
-            isLoading: isLoadingStats,
+            isLoading: isLoadingStats
           },
           {
             icon: <PeopleAlt sx={{ fontSize: 22 }} />,
@@ -114,7 +96,7 @@ const AdminDashboardPage = () => {
             bgColor: alpha(theme.palette.success.main, 0.14),
             badge: `${appGrowthPct >= 0 ? '+' : ''}${appGrowthPct}% so với tháng trước`,
             badgeIsPositive: appGrowthPct >= 0,
-            isLoading: isLoadingStats,
+            isLoading: isLoadingStats
           },
           {
             icon: <Group sx={{ fontSize: 22 }} />,
@@ -125,8 +107,8 @@ const AdminDashboardPage = () => {
             bgColor: alpha(theme.palette.warning.main, 0.14),
             badge: `${studentsGrowthPct >= 0 ? '+' : ''}${studentsGrowthPct}% tháng này`,
             badgeIsPositive: studentsGrowthPct >= 0,
-            isLoading: isLoadingStats,
-          },
+            isLoading: isLoadingStats
+          }
         ].map((card) => (
           <Grid key={card.label} size={{ xs: 12, sm: 6, xl: 3 }}>
             <StatCard {...card} />
@@ -140,8 +122,12 @@ const AdminDashboardPage = () => {
           <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
               <Box>
-                <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>Xu hướng nền tảng (12 tháng qua)</Typography>
-                <Typography variant="body2" color="text.secondary">Theo dõi tăng trưởng theo tháng</Typography>
+                <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
+                  Xu hướng nền tảng (12 tháng qua)
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Theo dõi tăng trưởng theo tháng
+                </Typography>
               </Box>
             </Stack>
             {isTrendLoading ? (
@@ -158,8 +144,12 @@ const AdminDashboardPage = () => {
               <Stack direction="row" spacing={1} alignItems="center">
                 <TrendingUp color="primary" />
                 <Box>
-                  <Typography variant="h6" fontWeight={700}>Top vai trò theo ngành</Typography>
-                  <Typography variant="caption" color="text.secondary">% đơn ứng tuyển tháng này</Typography>
+                  <Typography variant="h6" fontWeight={700}>
+                    Top vai trò theo ngành
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    % đơn ứng tuyển tháng này
+                  </Typography>
                 </Box>
               </Stack>
               <FormControl size="small" sx={{ minWidth: 170 }}>
@@ -167,11 +157,13 @@ const AdminDashboardPage = () => {
                 <Select
                   labelId="industry-select-label"
                   value={actualIndustryId}
-                  label={t("admin.dashboard.industry")}
+                  label={t('admin.dashboard.industry')}
                   onChange={(event) => setSelectedIndustryId(event.target.value)}
                 >
                   {industryOptions.map((ind) => (
-                    <MenuItem key={ind.id} value={ind.id}>{ind.name}</MenuItem>
+                    <MenuItem key={ind.id} value={ind.id}>
+                      {ind.name}
+                    </MenuItem>
                   ))}
                 </Select>
               </FormControl>
@@ -180,8 +172,12 @@ const AdminDashboardPage = () => {
               {rolesByIndustry.map((item) => (
                 <Box key={item.id}>
                   <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
-                    <Typography variant="caption" fontWeight={500}>{item.name}</Typography>
-                    <Typography variant="caption" fontWeight={700} color="primary.main">{item.pct}%</Typography>
+                    <Typography variant="caption" fontWeight={500}>
+                      {item.name}
+                    </Typography>
+                    <Typography variant="caption" fontWeight={700} color="primary.main">
+                      {item.pct}%
+                    </Typography>
                   </Stack>
                   <LinearProgress
                     variant="determinate"
@@ -190,7 +186,7 @@ const AdminDashboardPage = () => {
                       height: 7,
                       borderRadius: 4,
                       bgcolor: alpha(theme.palette.primary.main, 0.12),
-                      '& .MuiLinearProgress-bar': { bgcolor: theme.palette.primary.main, borderRadius: 4 },
+                      '& .MuiLinearProgress-bar': { bgcolor: theme.palette.primary.main, borderRadius: 4 }
                     }}
                   />
                 </Box>
@@ -207,7 +203,6 @@ const AdminDashboardPage = () => {
 
       {/* ── Hot Industries ────────────────────────────────────────── */}
       <AdminHotIndustriesSection industries={marketIndustries} />
-
     </PageShell>
   );
 };

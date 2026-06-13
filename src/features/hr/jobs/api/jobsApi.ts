@@ -291,10 +291,7 @@ export const hrJobsApi = {
     const payload: Record<string, unknown> = { status };
     if (offerExpiresAt) payload.offerExpiresAt = offerExpiresAt;
     if (note && note.trim()) payload.note = note.trim();
-    const { data } = await apiClient.patch<ApiResponse<any>>(
-      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
-      payload,
-    );
+    const { data } = await apiClient.patch<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`, payload);
     return mapCandidateItem((data as any).data ?? {});
   },
 

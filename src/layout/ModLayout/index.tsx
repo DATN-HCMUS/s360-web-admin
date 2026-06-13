@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Article, CheckCircle, Comment, Dashboard, Flag, Gavel, History, Shield, WorkOutline } from '@mui/icons-material';
 import { Box } from '@mui/material';
 import { useAppSelector } from 'app/store/hooks';
@@ -16,9 +16,7 @@ export default function ModLayout() {
     {
       id: 'start',
       title: t('layout.mod.start'),
-      items: [
-        { label: t('layout.mod.dashboard'), icon: <Dashboard />, path: '/mod/dashboard' }
-      ]
+      items: [{ label: t('layout.mod.dashboard'), icon: <Dashboard />, path: '/mod/dashboard' }]
     },
     {
       id: 'queues',
@@ -44,10 +42,15 @@ export default function ModLayout() {
   const brandLogo = (
     <Box
       sx={{
-        width: 38, height: 38, borderRadius: 2.5,
-        bgcolor: 'success.main', display: 'flex',
-        alignItems: 'center', justifyContent: 'center',
-        color: 'common.white', flexShrink: 0
+        width: 38,
+        height: 38,
+        borderRadius: 2.5,
+        bgcolor: 'success.main',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'common.white',
+        flexShrink: 0
       }}
     >
       <Shield sx={{ fontSize: '1.3rem' }} />
@@ -57,14 +60,17 @@ export default function ModLayout() {
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel={t("layout.mod.brandLabel")}
-      brandSubtitle={t("layout.mod.brandSubtitle")}
+      brandLabel={t('layout.mod.brandLabel')}
+      brandSubtitle={t('layout.mod.brandSubtitle')}
       brandLogo={brandLogo}
       accentColor="#22c55e"
-      userDisplayName={t("layout.mod.userDisplayName")}
+      userDisplayName={t('layout.mod.userDisplayName')}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'M'}
-      onLogout={() => { adminLogout(); navigate('/auth/login'); }}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
       showNotifications={false}
     />
   );

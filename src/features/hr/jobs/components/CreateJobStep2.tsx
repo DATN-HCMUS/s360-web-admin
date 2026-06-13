@@ -39,7 +39,11 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       <Stack direction="row" spacing={2}>
         <FormControl fullWidth size="small">
           <InputLabel>{t('createJob.applicationMethod')}</InputLabel>
-          <Select value={formData.applicationMethod} onChange={onSelectChange('applicationMethod')} label={t('createJob.applicationMethod')}>
+          <Select
+            value={formData.applicationMethod}
+            onChange={onSelectChange('applicationMethod')}
+            label={t('createJob.applicationMethod')}
+          >
             <MenuItem value="internal">{t('createJob.methodInternal')}</MenuItem>
             <MenuItem value="external">{t('createJob.methodExternal')}</MenuItem>
             <MenuItem value="email">{t('createJob.methodEmail')}</MenuItem>
@@ -61,7 +65,7 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       </Stack>
 
       <TextField
-        label={t("jobs.scheduleDate")}
+        label={t('jobs.scheduleDate')}
         type="datetime-local"
         value={formData.publishDate}
         onChange={onTextChange('publishDate')}
@@ -88,7 +92,7 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       {formData.applicationMethod === 'email' && (
         <TextField
           label={t('createJob.applicationEmail')}
-          placeholder={t("jobs.emailPlaceholder")}
+          placeholder={t('jobs.emailPlaceholder')}
           value={formData.applicationEmail}
           onChange={onTextChange('applicationEmail')}
           error={!!errors.applicationEmail}

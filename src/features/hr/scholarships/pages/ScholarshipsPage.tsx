@@ -1,15 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  InputBase,
-  Select,
-  MenuItem,
-  Button,
-  Stack,
-  type SelectChangeEvent
-} from '@mui/material';
+import { Box, Typography, InputBase, Select, MenuItem, Button, Stack, type SelectChangeEvent } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Search, Tune, Add } from '@mui/icons-material';
 
@@ -183,9 +174,9 @@ const Scholarships = () => {
 
   return (
     <PageShell
-      eyebrow={t("scholarships.eyebrow")}
-      title={t("scholarships.title")}
-      subtitle={t("scholarships.subtitle")}
+      eyebrow={t('scholarships.eyebrow')}
+      title={t('scholarships.title')}
+      subtitle={t('scholarships.subtitle')}
       actions={
         <Button variant="contained" startIcon={<Add />} onClick={handleCreateScholarship} sx={{ whiteSpace: 'nowrap' }}>
           Tạo học bổng
@@ -193,12 +184,7 @@ const Scholarships = () => {
       }
     >
       {/* Error Alert */}
-      {isError ? (
-        <DataErrorState
-          message={t("scholarships.loadError")}
-          sx={{ p: 0 }}
-        />
-      ) : null}
+      {isError ? <DataErrorState message={t('scholarships.loadError')} sx={{ p: 0 }} /> : null}
 
       <ScholarshipStatsOverview theme={theme} statsData={statsData} />
 
@@ -207,7 +193,7 @@ const Scholarships = () => {
         <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 250, px: 1 }}>
           <Search color="action" />
           <InputBase
-            placeholder={t("scholarships.searchPlaceholder")}
+            placeholder={t('scholarships.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -287,7 +273,7 @@ const Scholarships = () => {
       <SectionCard tone="muted" contentSx={{ p: { xs: 2, md: 2.5 } }}>
         <Stack>
           {isLoading ? (
-            <DataLoadingState message={t("scholarships.loadingList")} sx={{ py: 5 }} />
+            <DataLoadingState message={t('scholarships.loadingList')} sx={{ py: 5 }} />
           ) : scholarships.length > 0 ? (
             <>
               {scholarships.map((scholarship) => (
@@ -316,11 +302,7 @@ const Scholarships = () => {
               </Stack>
             </>
           ) : (
-            <DataEmptyState
-              title={t("scholarships.noMatchingData")}
-              message={t("scholarships.noMatchingDesc")}
-              sx={{ py: 5 }}
-            />
+            <DataEmptyState title={t('scholarships.noMatchingData')} message={t('scholarships.noMatchingDesc')} sx={{ py: 5 }} />
           )}
         </Stack>
       </SectionCard>

@@ -60,10 +60,10 @@ const CandidateCard = ({ candidate, jobId, onExplain }: CandidateCardProps) => {
             />
 
             {candidate.location_match && (
-              <Tooltip title={t("candidates.sameProvince")}>
+              <Tooltip title={t('candidates.sameProvince')}>
                 <Chip
                   icon={<LocationOn sx={{ fontSize: '14px !important' }} />}
-                  label={t("candidates.locationMatch")}
+                  label={t('candidates.locationMatch')}
                   size="small"
                   color="info"
                   variant="outlined"
@@ -118,18 +118,18 @@ const CandidateCard = ({ candidate, jobId, onExplain }: CandidateCardProps) => {
 
         <Stack spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
           {candidate.resume_url && (
-            <Tooltip title={t("candidates.viewCV")}>
+            <Tooltip title={t('candidates.viewCV')}>
               <IconButton size="small" onClick={handleView} color="primary">
                 <OpenInNew fontSize="small" />
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title={t("candidates.markContacted")}>
+          <Tooltip title={t('candidates.markContacted')}>
             <IconButton size="small" onClick={handleContact} color="success">
               <CheckCircle fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t("candidates.viewMatchReason")}>
+          <Tooltip title={t('candidates.viewMatchReason')}>
             <Button
               size="small"
               variant="outlined"

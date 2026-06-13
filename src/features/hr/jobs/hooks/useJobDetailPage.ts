@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  useJob, useDeleteJob, useDuplicateJob, usePublishJobNow,
-  useUpdateJobStatus, useCreateModerationAppealMutation, useJobModerationLogs
+  useJob,
+  useDeleteJob,
+  useDuplicateJob,
+  usePublishJobNow,
+  useUpdateJobStatus,
+  useCreateModerationAppealMutation,
+  useJobModerationLogs
 } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
@@ -38,8 +43,7 @@ export const useJobDetailPage = (id: string) => {
   }, [moderationLogsData?.logs]);
 
   const isModerationDeleted =
-    !!latestDeletionLog &&
-    (latestDeletionLog.fromStatus === 'hidden_by_report' || latestDeletionLog.fromStatus === 'pending_moderation');
+    !!latestDeletionLog && (latestDeletionLog.fromStatus === 'hidden_by_report' || latestDeletionLog.fromStatus === 'pending_moderation');
 
   const canCreateAppeal = Boolean(id) && currentLifecycleStatus === 'deleted' && isModerationDeleted;
 
@@ -47,12 +51,14 @@ export const useJobDetailPage = (id: string) => {
   const isApprovedForPublishNow = currentLifecycleStatus === 'active' || job?.isActive === true;
   const canPublishNow = Boolean(id) && isApprovedForPublishNow && Number.isFinite(publishDateMs) && publishDateMs > Date.now();
 
-  const handleBack   = () => navigate('/hr/jobs');
-  const handleEdit   = () => navigate(`/hr/jobs/${id}/edit`);
+  const handleBack = () => navigate('/hr/jobs');
+  const handleEdit = () => navigate(`/hr/jobs/${id}/edit`);
 
   const handleDuplicate = () => {
     duplicateJobMutation.mutate(id, {
-      onSuccess: (newJob: { id?: string }) => { if (newJob?.id) navigate(`/hr/jobs/${newJob.id}`); }
+      onSuccess: (newJob: { id?: string }) => {
+        if (newJob?.id) navigate(`/hr/jobs/${newJob.id}`);
+      }
     });
   };
 
@@ -68,7 +74,9 @@ export const useJobDetailPage = (id: string) => {
     setStatusDialogOpen(true);
   };
 
-  const handleCloseStatusDialog = () => { if (!updateStatusMutation.isPending) setStatusDialogOpen(false); };
+  const handleCloseStatusDialog = () => {
+    if (!updateStatusMutation.isPending) setStatusDialogOpen(false);
+  };
 
   const handleConfirmStatusUpdate = () => {
     if (!id || !selectedNextStatus) return;
@@ -100,32 +108,70 @@ export const useJobDetailPage = (id: string) => {
     });
   };
 
-  const handleOpenAppealDialog = () => { if (canCreateAppeal) { setAppealReason(''); setAppealDialogOpen(true); } };
-  const handleCloseAppealDialog = () => { if (!createAppealMutation.isPending) setAppealDialogOpen(false); };
+  const handleOpenAppealDialog = () => {
+    if (canCreateAppeal) {
+      setAppealReason('');
+      setAppealDialogOpen(true);
+    }
+  };
+  const handleCloseAppealDialog = () => {
+    if (!createAppealMutation.isPending) setAppealDialogOpen(false);
+  };
 
   const handleSubmitAppeal = () => {
     if (!id) return;
     const reason = appealReason.trim();
-    if (reason.length < 10) { notifyError('Lý do kháng nghị cần tối thiểu 10 ký tự.'); return; }
+    if (reason.length < 10) {
+      notifyError('Lý do kháng nghị cần tối thiểu 10 ký tự.');
+      return;
+    }
     createAppealMutation.mutate(
       { jobId: id, reason },
       {
-        onSuccess: () => { notifySuccess('Đã gửi kháng nghị kiểm duyệt thành công.'); setAppealDialogOpen(false); setAppealReason(''); },
+        onSuccess: () => {
+          notifySuccess('Đã gửi kháng nghị kiểm duyệt thành công.');
+          setAppealDialogOpen(false);
+          setAppealReason('');
+        },
         onError: (error) => notifyError(parseApiError(error, 'Không thể gửi kháng nghị lúc này.').message)
       }
     );
   };
 
   return {
-    job, isLoading, isError,
-    activeTab, setActiveTab,
-    statusDialogOpen, selectedNextStatus, setSelectedNextStatus, statusReason, setStatusReason,
-    appealDialogOpen, appealReason, setAppealReason,
-    currentLifecycleStatus, availableTransitions, canUpdateLifecycle,
-    canCreateAppeal, canPublishNow,
-    deleteJobMutation, duplicateJobMutation, publishNowMutation, updateStatusMutation, createAppealMutation,
-    handleBack, handleEdit, handleDuplicate, handleDelete,
-    handleOpenStatusDialog, handleCloseStatusDialog, handleConfirmStatusUpdate,
-    handlePublishNow, handleOpenAppealDialog, handleCloseAppealDialog, handleSubmitAppeal
+    job,
+    isLoading,
+    isError,
+    activeTab,
+    setActiveTab,
+    statusDialogOpen,
+    selectedNextStatus,
+    setSelectedNextStatus,
+    statusReason,
+    setStatusReason,
+    appealDialogOpen,
+    appealReason,
+    setAppealReason,
+    currentLifecycleStatus,
+    availableTransitions,
+    canUpdateLifecycle,
+    canCreateAppeal,
+    canPublishNow,
+    deleteJobMutation,
+    duplicateJobMutation,
+    publishNowMutation,
+    updateStatusMutation,
+    createAppealMutation,
+    handleBack,
+    handleEdit,
+    handleDuplicate,
+    handleDelete,
+    handleOpenStatusDialog,
+    handleCloseStatusDialog,
+    handleConfirmStatusUpdate,
+    handlePublishNow,
+    handleOpenAppealDialog,
+    handleCloseAppealDialog,
+    handleSubmitAppeal
   };
 };

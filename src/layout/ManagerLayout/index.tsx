@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { BarChart, Dashboard, FolderOpen, Group } from '@mui/icons-material';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
@@ -27,13 +27,16 @@ export default function ManagerLayout() {
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel={t("layout.manager.brandLabel")}
-      brandSubtitle={t("layout.manager.brandSubtitle")}
+      brandLabel={t('layout.manager.brandLabel')}
+      brandSubtitle={t('layout.manager.brandSubtitle')}
       accentColor="#667eea"
-      userDisplayName={t("layout.manager.userDisplayName")}
+      userDisplayName={t('layout.manager.userDisplayName')}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar="M"
-      onLogout={() => { adminLogout(); navigate('/auth/login'); }}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
       showNotifications={false}
     />
   );

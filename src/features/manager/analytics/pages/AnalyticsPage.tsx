@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 export default function AnalyticsPage() {
   const { t } = useTranslation();
   return (
-    <PageShell eyebrow={t("manager.analytics.eyebrow")} title="Phân tích & Báo cáo" subtitle="Thống kê và phân tích hiệu suất dự án.">
+    <PageShell eyebrow={t('manager.analytics.eyebrow')} title="Phân tích & Báo cáo" subtitle="Thống kê và phân tích hiệu suất dự án.">
       <Grid container spacing={gridSpacing}>
         <Grid size={{ xs: 12, md: 8 }}>
           <TotalGrowthBarChart isLoading={false} />

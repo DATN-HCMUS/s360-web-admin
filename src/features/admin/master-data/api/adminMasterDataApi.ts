@@ -120,10 +120,7 @@ export const adminMasterDataApi = {
   update: async (resource: MasterDataResource, input: AdminUpdateMasterDataInput): Promise<AdminMasterDataItem> => {
     const payload = normalizePayload(input);
 
-    const { data } = await apiClient.patch<ApiResponse<RawAdminMasterDataItem>>(
-      `/admin/master-data/${resource}/${input.id}`,
-      payload
-    );
+    const { data } = await apiClient.patch<ApiResponse<RawAdminMasterDataItem>>(`/admin/master-data/${resource}/${input.id}`, payload);
 
     return mapMasterDataItem(data.data);
   },
@@ -177,10 +174,9 @@ export const adminMasterDataApi = {
   },
 
   updateFunctionSkill: async (input: AdminUpdateFunctionSkillInput): Promise<AdminFunctionSkillMapping> => {
-    const { data } = await apiClient.patch<ApiResponse<RawAdminFunctionSkillMapping>>(
-      `/admin/master-data/function-skills/${input.id}`,
-      { type: input.type }
-    );
+    const { data } = await apiClient.patch<ApiResponse<RawAdminFunctionSkillMapping>>(`/admin/master-data/function-skills/${input.id}`, {
+      type: input.type
+    });
 
     return mapFunctionSkillMapping(data.data);
   },

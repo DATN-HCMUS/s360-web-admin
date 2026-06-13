@@ -36,6 +36,8 @@ export const skillsApi = {
     };
 
     const { data } = await apiClient.get<ApiResponse<RawSkill[]> | RawSkill[]>('/admin/skills', { params });
-    return unwrapSkills(data).map(mapSkill).filter((skill) => skill.id);
+    return unwrapSkills(data)
+      .map(mapSkill)
+      .filter((skill) => skill.id);
   }
 };

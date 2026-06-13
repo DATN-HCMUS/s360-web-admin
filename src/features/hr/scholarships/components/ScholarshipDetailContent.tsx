@@ -83,10 +83,10 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label={t("scholarships.value")} value={`${scholarship.amountCurrency} $${scholarship.amount.toLocaleString()}`} />
+            <DetailItem label={t('scholarships.value')} value={`${scholarship.amountCurrency} $${scholarship.amount.toLocaleString()}`} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label={t("scholarships.totalSlots")} value={scholarship.totalSlots} />
+            <DetailItem label={t('scholarships.totalSlots')} value={scholarship.totalSlots} />
           </Grid>
         </Grid>
       </Stack>
@@ -99,10 +99,10 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label={t("scholarships.deadline")} value={new Date(scholarship.deadline).toLocaleDateString('vi-VN')} />
+            <DetailItem label={t('scholarships.deadline')} value={new Date(scholarship.deadline).toLocaleDateString('vi-VN')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label={t("scholarships.createdDate")} value={new Date(scholarship.createdAt).toLocaleDateString('vi-VN')} />
+            <DetailItem label={t('scholarships.createdDate')} value={new Date(scholarship.createdAt).toLocaleDateString('vi-VN')} />
           </Grid>
         </Grid>
       </Stack>
@@ -115,7 +115,7 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label={t("scholarships.minGpa")} value={scholarship.minGPA} />
+            <DetailItem label={t('scholarships.minGpa')} value={scholarship.minGPA} />
           </Grid>
         </Grid>
         {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (

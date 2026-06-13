@@ -98,9 +98,9 @@ export default function AdminCompanyProvisionPage() {
   };
 
   return (
-    <PageShell eyebrow={t("admin.auditLogs.eyebrow")} title={t("admin.provision.title")} subtitle={t("admin.provision.subtitle")}>
+    <PageShell eyebrow={t('admin.auditLogs.eyebrow')} title={t('admin.provision.title')} subtitle={t('admin.provision.subtitle')}>
       <Stack spacing={3}>
-        <SectionCard title={t("admin.provision.sectionAccount")}>
+        <SectionCard title={t('admin.provision.sectionAccount')}>
           <Stack spacing={2.5}>
             {lastModeratorCredentials && (
               <Alert
@@ -121,7 +121,7 @@ export default function AdminCompanyProvisionPage() {
             )}
             <TextField
               select
-              label={t("fields.role")}
+              label={t('fields.role')}
               value={provisionForm.role ?? 'HR'}
               onChange={(e) => handleProvisionChange('role', e.target.value as 'HR' | 'MOD')}
               sx={{ maxWidth: 260 }}
@@ -131,7 +131,7 @@ export default function AdminCompanyProvisionPage() {
             </TextField>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
               <TextField
-                label={t("fields.email")}
+                label={t('fields.email')}
                 value={provisionForm.email}
                 onChange={(e) => handleProvisionChange('email', e.target.value)}
                 fullWidth
@@ -150,18 +150,18 @@ export default function AdminCompanyProvisionPage() {
         </SectionCard>
 
         {provisionForm.role !== 'MOD' && (
-          <SectionCard title={t("companyProfile.companyInfo")} tone="accent">
+          <SectionCard title={t('companyProfile.companyInfo')} tone="accent">
             <Stack spacing={2.5}>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label={t("fields.fullName")}
+                  label={t('fields.fullName')}
                   value={provisionForm.fullName}
                   onChange={(e) => handleProvisionChange('fullName', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label={t("fields.companyName")}
+                  label={t('fields.companyName')}
                   value={provisionForm.companyName}
                   onChange={(e) => handleProvisionChange('companyName', e.target.value)}
                   fullWidth
@@ -170,14 +170,14 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label={t("fields.industryCode")}
+                  label={t('fields.industryCode')}
                   value={provisionForm.jobIndustryId}
                   onChange={(e) => handleProvisionChange('jobIndustryId', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label={t("fields.domain")}
+                  label={t('fields.domain')}
                   value={provisionForm.domain ?? ''}
                   onChange={(e) => handleProvisionChange('domain', e.target.value)}
                   fullWidth
@@ -185,13 +185,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label={t("fields.contactEmail")}
+                  label={t('fields.contactEmail')}
                   value={provisionForm.contactEmail ?? ''}
                   onChange={(e) => handleProvisionChange('contactEmail', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label={t("fields.phone")}
+                  label={t('fields.phone')}
                   value={provisionForm.contactPhone ?? ''}
                   onChange={(e) => handleProvisionChange('contactPhone', e.target.value)}
                   fullWidth
@@ -199,13 +199,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label={t("companyProfile.website")}
+                  label={t('companyProfile.website')}
                   value={provisionForm.websiteUrl ?? ''}
                   onChange={(e) => handleProvisionChange('websiteUrl', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label={t("fields.address")}
+                  label={t('fields.address')}
                   value={provisionForm.address ?? ''}
                   onChange={(e) => handleProvisionChange('address', e.target.value)}
                   fullWidth
@@ -213,20 +213,20 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label={t("fields.provinceId")}
+                  label={t('fields.provinceId')}
                   value={provisionForm.provinceId ?? ''}
                   onChange={(e) => handleProvisionChange('provinceId', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label={t("fields.wardId")}
+                  label={t('fields.wardId')}
                   value={provisionForm.wardId ?? ''}
                   onChange={(e) => handleProvisionChange('wardId', e.target.value)}
                   fullWidth
                 />
               </Stack>
               <TextField
-                label={t("admin.provision.fieldDescription")}
+                label={t('admin.provision.fieldDescription')}
                 value={provisionForm.description ?? ''}
                 onChange={(e) => handleProvisionChange('description', e.target.value)}
                 fullWidth
@@ -240,7 +240,7 @@ export default function AdminCompanyProvisionPage() {
         <SectionCard>
           <Stack spacing={2}>
             <TextField
-              label={t("admin.provision.fieldReason")}
+              label={t('admin.provision.fieldReason')}
               value={provisionForm.reason}
               onChange={(e) => handleProvisionChange('reason', e.target.value)}
               fullWidth

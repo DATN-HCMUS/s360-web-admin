@@ -1,5 +1,4 @@
 import React from 'react';
-import type { ApexOptions } from 'apexcharts';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';
@@ -16,7 +15,7 @@ export default function CareerDistributionChart({ by = 'job_type' }: { by?: stri
 
   if (isLoading) {
     return (
-      <MainCard title={t("admin.career.distribution")} darkTitle>
+      <MainCard title={t('admin.career.distribution')} darkTitle>
         <Typography>Loading...</Typography>
       </MainCard>
     );
@@ -38,7 +37,7 @@ export default function CareerDistributionChart({ by = 'job_type' }: { by?: stri
   };
 
   return (
-    <MainCard title={t("admin.career.distribution")} darkTitle>
+    <MainCard title={t('admin.career.distribution')} darkTitle>
       <Box sx={{ p: 2 }}>
         <Chart options={options} series={series} type="pie" height={320} />
       </Box>

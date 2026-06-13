@@ -8,12 +8,7 @@ import { ArrowBack } from '@mui/icons-material';
 import PageShell from 'shared/ui/components/PageShell';
 import { useCreateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
 import { scholarshipFormSchema } from '../validation/scholarshipSchema';
-import {
-  ScholarshipFormCoreSections,
-  ScholarshipFormActions,
-  TagInputSection,
-  ImageUploadField
-} from '../components';
+import { ScholarshipFormCoreSections, ScholarshipFormActions, TagInputSection, ImageUploadField } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import { useTranslation } from 'react-i18next';
@@ -168,8 +163,8 @@ export default function ScholarshipCreate() {
           Quay lại học bổng
         </Button>
       }
-      title={t("scholarships.createTitle")}
-      subtitle={t("scholarships.createSubtitle")}
+      title={t('scholarships.createTitle')}
+      subtitle={t('scholarships.createSubtitle')}
     >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(createMutation.isError || submitError) && (
@@ -191,7 +186,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title={t("scholarships.targetIndustries")}
+              title={t('scholarships.targetIndustries')}
               inputLabel="Thêm ngành"
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
@@ -201,7 +196,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title={t("scholarships.requirements")}
+              title={t('scholarships.requirements')}
               inputLabel="Thêm yêu cầu"
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
@@ -211,7 +206,7 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title={t("createJob.benefits")}
+              title={t('createJob.benefits')}
               inputLabel="Thêm quyền lợi"
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}

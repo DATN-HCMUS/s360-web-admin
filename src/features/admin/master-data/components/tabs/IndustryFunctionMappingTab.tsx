@@ -42,7 +42,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
   return (
     <Stack spacing={2.5}>
       <MappingOverviewCard
-        title={t("admin.masterData.industryFunction.title")}
+        title={t('admin.masterData.industryFunction.title')}
         description="Theo dõi độ phủ phân loại và quản lý liên kết ngành nghề với vị trí công việc."
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
@@ -51,8 +51,16 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
         }
         summaryItems={[
           { label: 'Tổng liên kết', value: c.summary.totalMappings, helper: 'Liên kết ngành nghề với vị trí' },
-          { label: 'Ngành nghề đã liên kết', value: c.summary.linkedIndustries, helper: `Trên tổng ${industryOptions.length} ngành nghề đang hoạt động` },
-          { label: 'Vị trí đã liên kết', value: c.summary.linkedFunctions, helper: `Trên tổng ${functionOptions.length} vị trí đang hoạt động` },
+          {
+            label: 'Ngành nghề đã liên kết',
+            value: c.summary.linkedIndustries,
+            helper: `Trên tổng ${industryOptions.length} ngành nghề đang hoạt động`
+          },
+          {
+            label: 'Vị trí đã liên kết',
+            value: c.summary.linkedFunctions,
+            helper: `Trên tổng ${functionOptions.length} vị trí đang hoạt động`
+          },
           { label: 'Độ phủ', value: `${c.summary.industryCoverage}%`, helper: 'Độ phủ theo phía ngành nghề' }
         ]}
         coverageItems={[
@@ -63,10 +71,18 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
 
       <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
         <FilterBar
-          sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { lg: 'center' } }}
+          sx={{
+            border: 'none',
+            borderRadius: 0,
+            p: 2,
+            gap: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            alignItems: { lg: 'center' }
+          }}
         >
           <TextField
-            placeholder={t("admin.masterData.industryFunction.searchPlaceholder")}
+            placeholder={t('admin.masterData.industryFunction.searchPlaceholder')}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -81,15 +97,35 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
               }
             }}
           />
-          <TextField select label={t("fields.industry")} value={c.industryFilter}
-            onChange={(e) => c.setIndustryFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
+          <TextField
+            select
+            label={t('fields.industry')}
+            value={c.industryFilter}
+            onChange={(e) => c.setIndustryFilter(e.target.value)}
+            size="small"
+            sx={{ minWidth: 200 }}
+          >
             <MenuItem value="">Tất cả ngành nghề</MenuItem>
-            {industryOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
+            {industryOptions.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {item.name}
+              </MenuItem>
+            ))}
           </TextField>
-          <TextField select label={t("fields.jobFunction")} value={c.functionFilter}
-            onChange={(e) => c.setFunctionFilter(e.target.value)} size="small" sx={{ minWidth: 200 }}>
+          <TextField
+            select
+            label={t('fields.jobFunction')}
+            value={c.functionFilter}
+            onChange={(e) => c.setFunctionFilter(e.target.value)}
+            size="small"
+            sx={{ minWidth: 200 }}
+          >
             <MenuItem value="">Tất cả vị trí</MenuItem>
-            {functionOptions.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
+            {functionOptions.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {item.name}
+              </MenuItem>
+            ))}
           </TextField>
           {(c.search || c.industryFilter || c.functionFilter) && (
             <Button size="small" variant="text" startIcon={<ClearIcon fontSize="small" />} onClick={c.clearFilters}>
@@ -99,11 +135,9 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
           <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
-        {c.isLoading && <DataLoadingState message={t("admin.masterData.industryFunction.loading")} />}
-        {c.isError && <DataErrorState message={t("admin.masterData.industryFunction.loadError")} />}
-        {!c.isLoading && c.items.length === 0 && (
-          <DataEmptyState message={t("admin.masterData.industryFunction.noLinks")} />
-        )}
+        {c.isLoading && <DataLoadingState message={t('admin.masterData.industryFunction.loading')} />}
+        {c.isError && <DataErrorState message={t('admin.masterData.industryFunction.loadError')} />}
+        {!c.isLoading && c.items.length === 0 && <DataEmptyState message={t('admin.masterData.industryFunction.noLinks')} />}
         {!c.isLoading && c.items.length > 0 && (
           <>
             <TableContainer>
@@ -111,23 +145,29 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                 <TableHead>
                   <TableRow>
                     <TableCell sortDirection={c.sortBy === 'industry' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'industry'}
+                      <TableSortLabel
+                        active={c.sortBy === 'industry'}
                         direction={c.sortBy === 'industry' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('industry')}>
+                        onClick={() => c.handleSort('industry')}
+                      >
                         Ngành nghề
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'jobFunction' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'jobFunction'}
+                      <TableSortLabel
+                        active={c.sortBy === 'jobFunction'}
                         direction={c.sortBy === 'jobFunction' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('jobFunction')}>
+                        onClick={() => c.handleSort('jobFunction')}
+                      >
                         Vị trí công việc
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'createdAt' ? c.sortOrder : false}>
-                      <TableSortLabel active={c.sortBy === 'createdAt'}
+                      <TableSortLabel
+                        active={c.sortBy === 'createdAt'}
                         direction={c.sortBy === 'createdAt' ? c.sortOrder : 'asc'}
-                        onClick={() => c.handleSort('createdAt')}>
+                        onClick={() => c.handleSort('createdAt')}
+                      >
                         Ngày tạo
                       </TableSortLabel>
                     </TableCell>
@@ -138,21 +178,32 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                   {c.pagedItems.map((item) => (
                     <TableRow key={item.id} hover>
                       <TableCell>
-                        <Typography variant="body2" fontWeight={600}>{item.industry?.name ?? item.industryId}</Typography>
-                        <Typography variant="caption" color="text.secondary">{item.industry?.code ?? ''}</Typography>
+                        <Typography variant="body2" fontWeight={600}>
+                          {item.industry?.name ?? item.industryId}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {item.industry?.code ?? ''}
+                        </Typography>
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2">{item.jobFunction?.name ?? item.functionId}</Typography>
-                        <Typography variant="caption" color="text.secondary">{item.jobFunction?.code ?? ''}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {item.jobFunction?.code ?? ''}
+                        </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="caption" color="text.secondary">{formatDateTimeSafe(item.createdAt)}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {formatDateTimeSafe(item.createdAt)}
+                        </Typography>
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title={t("admin.masterData.functionSkill.tooltipDelete")}>
-                          <IconButton size="small" color="error"
+                        <Tooltip title={t('admin.masterData.functionSkill.tooltipDelete')}>
+                          <IconButton
+                            size="small"
+                            color="error"
                             onClick={() => c.setDeleteTarget(item)}
-                            disabled={c.deleteMutation.isPending}>
+                            disabled={c.deleteMutation.isPending}
+                          >
                             <DeleteOutlineIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -168,7 +219,10 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
               page={c.page}
               rowsPerPage={c.rowsPerPage}
               onPageChange={(_, nextPage) => c.setPage(nextPage)}
-              onRowsPerPageChange={(e) => { c.setRowsPerPage(Number(e.target.value)); c.setPage(0); }}
+              onRowsPerPageChange={(e) => {
+                c.setRowsPerPage(Number(e.target.value));
+                c.setPage(0);
+              }}
               rowsPerPageOptions={[5, 10, 25, 50]}
             />
           </>

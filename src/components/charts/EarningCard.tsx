@@ -88,7 +88,7 @@ function EarningCardCore({ isLoading }: { isLoading: boolean }) {
                   mt: 1
                 }}
               >
-                <CardMedia sx={{ width: 30, height: 30 }} component="img" src={EarningIcon} alt={t("notifications.title")} />
+                <CardMedia sx={{ width: 30, height: 30 }} component="img" src={EarningIcon} alt={t('notifications.title')} />
               </Avatar>
               <Avatar
                 variant="rounded"

@@ -8,18 +8,29 @@ import { useTranslation } from 'react-i18next';
 const HrAuditLogsPage = () => {
   const { t } = useTranslation();
   const {
-    page, rowsPerPage, filterAction, filterResourceType, filterFrom, filterTo,
-    setPage, handleRowsPerPageChange, setFilterAction, setFilterResourceType, setFilterFrom, setFilterTo,
-    handleResetFilters, hasActiveFilters,
-    rows, total, isLoading, isFetching, refetch,
+    page,
+    rowsPerPage,
+    filterAction,
+    filterResourceType,
+    filterFrom,
+    filterTo,
+    setPage,
+    handleRowsPerPageChange,
+    setFilterAction,
+    setFilterResourceType,
+    setFilterFrom,
+    setFilterTo,
+    handleResetFilters,
+    hasActiveFilters,
+    rows,
+    total,
+    isLoading,
+    isFetching,
+    refetch
   } = useHrAuditLogsPage();
 
   return (
-    <PageShell
-      eyebrow={t("hr.audit.eyebrow")}
-      title={t("hr.audit.title")}
-      subtitle={t("hr.audit.subtitle")}
-    >
+    <PageShell eyebrow={t('hr.audit.eyebrow')} title={t('hr.audit.title')} subtitle={t('hr.audit.subtitle')}>
       {(isLoading || isFetching) && <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />}
 
       <AuditLogFilterBar
@@ -51,4 +62,3 @@ const HrAuditLogsPage = () => {
 };
 
 export default HrAuditLogsPage;
-

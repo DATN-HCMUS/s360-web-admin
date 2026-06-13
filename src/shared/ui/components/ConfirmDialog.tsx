@@ -15,16 +15,7 @@
  *   />
  */
 import { type ReactNode } from 'react';
-import {
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Stack
-} from '@mui/material';
+import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack } from '@mui/material';
 import { WarningAmber } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
@@ -72,13 +63,7 @@ export default function ConfirmDialog({
   const color = variantColor[variant];
 
   return (
-    <Dialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{ sx: { borderRadius: 3.5, p: 0.5 } }}
-    >
+    <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3.5, p: 0.5 } }}>
       {/* Icon band */}
       <Stack
         alignItems="center"
@@ -128,12 +113,7 @@ export default function ConfirmDialog({
       ) : null}
 
       <DialogActions sx={{ px: 3, pb: 3, pt: 2, gap: 1, justifyContent: 'center' }}>
-        <Button
-          onClick={onClose}
-          disabled={loading}
-          variant="outlined"
-          sx={{ flex: 1, borderRadius: 2.5, fontWeight: 600 }}
-        >
+        <Button onClick={onClose} disabled={loading} variant="outlined" sx={{ flex: 1, borderRadius: 2.5, fontWeight: 600 }}>
           {resolvedCancelLabel}
         </Button>
         <Button

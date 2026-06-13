@@ -53,9 +53,7 @@ const JobsListSection = ({
           sx={{ py: 4 }}
         />
       ) : (
-        jobs.map((job) => (
-          <JobCard key={job.id} job={job} onView={onView} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} />
-        ))
+        jobs.map((job) => <JobCard key={job.id} job={job} onView={onView} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} />)
       )}
     </Stack>
   </SectionCard>

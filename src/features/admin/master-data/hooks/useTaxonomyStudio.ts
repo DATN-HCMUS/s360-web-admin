@@ -8,12 +8,7 @@ import {
   useDeleteIndustryFunctionMapping,
   useUpdateFunctionSkillMapping
 } from '../index';
-import type {
-  AdminFunctionSkillMapping,
-  AdminIndustryFunctionMapping,
-  AdminMasterDataItem,
-  FunctionSkillType
-} from '../index';
+import type { AdminFunctionSkillMapping, AdminIndustryFunctionMapping, AdminMasterDataItem, FunctionSkillType } from '../index';
 
 export type StudioSkillFilterMode = 'all' | 'linked' | 'unlinked';
 
@@ -162,10 +157,11 @@ export function useTaxonomyStudio({
   }, [studioIndustryId, studioFunctionId, linkedFunctionIdsByIndustry]);
 
   const handleToggleIndustryFunctionLink = async (functionId: string) => {
-    if (!studioIndustryId) { notifyError('Vui lòng chọn ngành nghề trước.'); return; }
-    const existing = allIndustryFunctionItems.find(
-      (item) => item.industryId === studioIndustryId && item.functionId === functionId
-    );
+    if (!studioIndustryId) {
+      notifyError('Vui lòng chọn ngành nghề trước.');
+      return;
+    }
+    const existing = allIndustryFunctionItems.find((item) => item.industryId === studioIndustryId && item.functionId === functionId);
     try {
       if (existing) {
         await deleteIndustryFunctionMutation.mutateAsync(existing.id);
@@ -182,7 +178,10 @@ export function useTaxonomyStudio({
   };
 
   const handleApplyStudioSkillType = async (skillId: string, nextType: FunctionSkillType | null) => {
-    if (!studioFunctionId) { notifyError('Vui lòng chọn một vị trí đã liên kết trước.'); return; }
+    if (!studioFunctionId) {
+      notifyError('Vui lòng chọn một vị trí đã liên kết trước.');
+      return;
+    }
     const existing = skillMappingBySkillId.get(skillId);
     try {
       if (nextType === null) {
@@ -204,20 +203,33 @@ export function useTaxonomyStudio({
     }
   };
 
-  const isMutating = isIndustryFunctionMutating || isFunctionSkillMutating ||
-    createIndustryFunctionMutation.isPending || deleteIndustryFunctionMutation.isPending ||
-    createFunctionSkillMutation.isPending || updateFunctionSkillMutation.isPending ||
+  const isMutating =
+    isIndustryFunctionMutating ||
+    isFunctionSkillMutating ||
+    createIndustryFunctionMutation.isPending ||
+    deleteIndustryFunctionMutation.isPending ||
+    createFunctionSkillMutation.isPending ||
+    updateFunctionSkillMutation.isPending ||
     deleteFunctionSkillMutation.isPending;
 
   return {
-    studioIndustryId, setStudioIndustryId,
-    studioFunctionId, setStudioFunctionId,
-    industrySearch, setIndustrySearch,
-    functionSearch, setFunctionSearch,
-    skillSearch, setSkillSearch,
-    skillFilterMode, setSkillFilterMode,
-    selectedIndustry, selectedFunction,
-    filteredIndustries, filteredFunctions, visibleSkills,
+    studioIndustryId,
+    setStudioIndustryId,
+    studioFunctionId,
+    setStudioFunctionId,
+    industrySearch,
+    setIndustrySearch,
+    functionSearch,
+    setFunctionSearch,
+    skillSearch,
+    setSkillSearch,
+    skillFilterMode,
+    setSkillFilterMode,
+    selectedIndustry,
+    selectedFunction,
+    filteredIndustries,
+    filteredFunctions,
+    visibleSkills,
     linkedFunctionIdsForIndustry,
     industryMappingCountByIndustry,
     skillMappingCountByFunction,
@@ -225,8 +237,10 @@ export function useTaxonomyStudio({
     coreSkillsCount: coreSkills.length,
     supportSkillsCount: supportSkills.length,
     isMutating,
-    isIndustryFunctionLoading, isIndustryFunctionError,
-    isFunctionSkillLoading, isFunctionSkillError,
+    isIndustryFunctionLoading,
+    isIndustryFunctionError,
+    isFunctionSkillLoading,
+    isFunctionSkillError,
     handleToggleIndustryFunctionLink,
     handleApplyStudioSkillType
   };

@@ -58,11 +58,27 @@ export default function RoleShellSidebar({
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Brand header */}
-      <Box sx={{ px: 2.5, pt: 2.5, pb: 2, display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box
+        sx={{ px: 2.5, pt: 2.5, pb: 2, display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}
+      >
         {brandLogo ? (
           brandLogo
         ) : (
-          <Box sx={{ width: 38, height: 38, borderRadius: 2.5, bgcolor: accentColor ?? 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'common.white', fontWeight: 800, fontSize: '1.1rem', flexShrink: 0 }}>
+          <Box
+            sx={{
+              width: 38,
+              height: 38,
+              borderRadius: 2.5,
+              bgcolor: accentColor ?? 'primary.main',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'common.white',
+              fontWeight: 800,
+              fontSize: '1.1rem',
+              flexShrink: 0
+            }}
+          >
             {brandLabel.charAt(0)}
           </Box>
         )}
@@ -82,7 +98,12 @@ export default function RoleShellSidebar({
       <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 2 }}>
         {navGroups.map((group) => (
           <Box key={group.id} sx={{ mb: 2.5 }}>
-            <Typography variant="overline" fontWeight={700} color="text.secondary" sx={{ px: 1.5, mb: 0.75, display: 'block', fontSize: '0.68rem', letterSpacing: '0.07em' }}>
+            <Typography
+              variant="overline"
+              fontWeight={700}
+              color="text.secondary"
+              sx={{ px: 1.5, mb: 0.75, display: 'block', fontSize: '0.68rem', letterSpacing: '0.07em' }}
+            >
               {group.title}
             </Typography>
 
@@ -95,20 +116,49 @@ export default function RoleShellSidebar({
                   <ListItem key={item.path} disablePadding sx={{ mb: 0.25 }}>
                     <ListItemButton
                       selected={active}
-                      onClick={() => { navigate(item.path); onItemClick(); }}
+                      onClick={() => {
+                        navigate(item.path);
+                        onItemClick();
+                      }}
                       sx={(theme) => ({
-                        borderRadius: 2.5, py: 1, px: 1.5, position: 'relative', overflow: 'hidden',
-                        ...(active && { '&::before': { content: '""', position: 'absolute', left: 0, top: '20%', bottom: '20%', width: 3, borderRadius: '0 2px 2px 0', bgcolor: itemAccent ?? theme.palette.primary.main } }),
+                        borderRadius: 2.5,
+                        py: 1,
+                        px: 1.5,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        ...(active && {
+                          '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            left: 0,
+                            top: '20%',
+                            bottom: '20%',
+                            width: 3,
+                            borderRadius: '0 2px 2px 0',
+                            bgcolor: itemAccent ?? theme.palette.primary.main
+                          }
+                        }),
                         bgcolor: active ? alpha(itemAccent ?? theme.palette.primary.main, 0.1) : 'transparent',
                         '&:hover': { bgcolor: active ? alpha(itemAccent ?? theme.palette.primary.main, 0.14) : 'action.hover' }
                       })}
                     >
-                      <ListItemIcon sx={{ minWidth: 34, color: active ? (accentColor ?? 'primary.main') : 'text.secondary', '& svg': { fontSize: '1.2rem' } }}>
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 34,
+                          color: active ? (accentColor ?? 'primary.main') : 'text.secondary',
+                          '& svg': { fontSize: '1.2rem' }
+                        }}
+                      >
                         {item.icon}
                       </ListItemIcon>
                       <ListItemText
                         primary={item.label}
-                        primaryTypographyProps={{ variant: 'body2', fontWeight: active ? 700 : 500, color: active ? (itemAccent ?? 'primary.main') : 'text.primary', noWrap: true }}
+                        primaryTypographyProps={{
+                          variant: 'body2',
+                          fontWeight: active ? 700 : 500,
+                          color: active ? (itemAccent ?? 'primary.main') : 'text.primary',
+                          noWrap: true
+                        }}
                       />
                       {item.badge != null && item.badge > 0 ? (
                         <Chip label={item.badge} size="small" color="error" sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }} />
@@ -121,26 +171,26 @@ export default function RoleShellSidebar({
           </Box>
         ))}
 
-        {sidebarFooterExtra ? (
-          <Box sx={{ pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>{sidebarFooterExtra}</Box>
-        ) : null}
+        {sidebarFooterExtra ? <Box sx={{ pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>{sidebarFooterExtra}</Box> : null}
       </Box>
 
       {/* User card */}
       <Box sx={{ p: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
         <Paper variant="outlined" sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 1.5, borderRadius: 3, boxShadow: 'none' }}>
-          <Avatar sx={{ width: 36, height: 36, border: '2px solid', borderColor: 'divider', fontSize: '0.9rem' }}>
-            {userAvatarChar}
-          </Avatar>
+          <Avatar sx={{ width: 36, height: 36, border: '2px solid', borderColor: 'divider', fontSize: '0.9rem' }}>{userAvatarChar}</Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             {userDisplayName ? (
-              <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ fontSize: '0.8rem' }}>{userDisplayName}</Typography>
+              <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ fontSize: '0.8rem' }}>
+                {userDisplayName}
+              </Typography>
             ) : null}
             {userSubLabel ? (
-              <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', lineHeight: 1.3 }}>{userSubLabel}</Typography>
+              <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', lineHeight: 1.3 }}>
+                {userSubLabel}
+              </Typography>
             ) : null}
           </Box>
-          <Tooltip title={t("common.logout")}>
+          <Tooltip title={t('common.logout')}>
             <IconButton size="small" onClick={onLogout} sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}>
               <Logout fontSize="small" />
             </IconButton>

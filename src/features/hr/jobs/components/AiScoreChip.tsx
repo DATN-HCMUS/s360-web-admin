@@ -28,7 +28,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
       <Chip
         size="small"
         icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-        label={t("fields.processing")}
+        label={t('fields.processing')}
         sx={{
           bgcolor: alpha(theme.palette.primary.main, 0.1),
           color: theme.palette.primary.main,
@@ -87,7 +87,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
     <Chip
       size="small"
       icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-      label={t("fields.pendingScore")}
+      label={t('fields.pendingScore')}
       sx={{
         bgcolor: alpha(theme.palette.text.disabled, 0.12),
         color: theme.palette.text.secondary,

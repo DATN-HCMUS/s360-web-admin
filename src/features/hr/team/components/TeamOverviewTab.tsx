@@ -71,19 +71,19 @@ export default function TeamOverviewTab({
         {isOwner ? (
           <>
             <Grid size={{ xs: 12, lg: 7 }}>
-              <SectionCard title={t("team.quickInvite")}>
+              <SectionCard title={t('team.quickInvite')}>
                 <Stack spacing={2}>
                   <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                     <TextField
-                      label={t("fields.inviteEmail")}
+                      label={t('fields.inviteEmail')}
                       value={inviteEmail}
                       onChange={(e) => onInviteEmailChange(e.target.value)}
                       fullWidth
-                      helperText={t("team.quickInviteHelper")}
+                      helperText={t('team.quickInviteHelper')}
                     />
                     <TextField
                       select
-                      label={t("fields.inviteRole")}
+                      label={t('fields.inviteRole')}
                       value={inviteRole}
                       onChange={(e) => onInviteRoleChange(e.target.value as CompanyInviteRole)}
                       fullWidth
@@ -96,12 +96,7 @@ export default function TeamOverviewTab({
                     </TextField>
                   </Stack>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} alignItems={{ sm: 'center' }}>
-                    <Button
-                      variant="contained"
-                      startIcon={<PersonAddAlt1 />}
-                      onClick={onCreateInvite}
-                      disabled={isCreatingInvite}
-                    >
+                    <Button variant="contained" startIcon={<PersonAddAlt1 />} onClick={onCreateInvite} disabled={isCreatingInvite}>
                       {isCreatingInvite ? 'Đang gửi...' : 'Gửi lời mời'}
                     </Button>
                     {lastInvite && (
@@ -118,7 +113,7 @@ export default function TeamOverviewTab({
             </Grid>
 
             <Grid size={{ xs: 12, lg: 5 }}>
-              <SectionCard title={t("team.accessPolicySummary")}>
+              <SectionCard title={t('team.accessPolicySummary')}>
                 <Stack spacing={1.5}>
                   <Stack direction="row" spacing={1.25} alignItems="center">
                     <ShieldOutlined color="primary" fontSize="small" />

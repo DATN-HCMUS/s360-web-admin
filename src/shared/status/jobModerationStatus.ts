@@ -1,9 +1,4 @@
-export type JobModerationStatus =
-  | 'pending_moderation'
-  | 'hidden_by_report'
-  | 'active'
-  | 'rejected'
-  | 'deleted';
+export type JobModerationStatus = 'pending_moderation' | 'hidden_by_report' | 'active' | 'rejected' | 'deleted';
 
 export type JobModerationStatusFilter = JobModerationStatus | 'all';
 

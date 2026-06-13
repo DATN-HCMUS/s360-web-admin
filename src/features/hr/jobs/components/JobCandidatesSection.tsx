@@ -74,12 +74,12 @@ const CandidateRow = ({
       </Stack>
 
       <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
-        <Tooltip title={t("jobs.viewMatchReason")}>
+        <Tooltip title={t('jobs.viewMatchReason')}>
           <IconButton size="small" color="primary" onClick={() => onExplain(candidate.user_id, candidate.full_name)}>
             <Psychology fontSize="small" />
           </IconButton>
         </Tooltip>
-        <Tooltip title={t("jobs.viewResume")}>
+        <Tooltip title={t('jobs.viewResume')}>
           <span>
             <IconButton
               size="small"

@@ -55,18 +55,12 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
         </Stack>
         <Stack direction="row" spacing={1} alignItems="center">
           {isMockData && (
-            <Chip
-              size="small"
-              label={t("fields.sampleData")}
-              color="warning"
-              variant="outlined"
-              sx={{ height: 24, fontSize: '0.7rem' }}
-            />
+            <Chip size="small" label={t('fields.sampleData')} color="warning" variant="outlined" sx={{ height: 24, fontSize: '0.7rem' }} />
           )}
           <Chip
             size="small"
             icon={<Visibility sx={{ fontSize: '14px !important' }} />}
-            label={t("fields.monthlyUpdate")}
+            label={t('fields.monthlyUpdate')}
             variant="outlined"
             sx={{ height: 24, fontSize: '0.7rem' }}
           />
@@ -96,13 +90,17 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
       ) : isError ? (
         <DataErrorState
           message={parseApiError(error, 'Không thể tải danh sách top tin tuyển dụng theo lượt xem.').message}
-          action={<Button color="inherit" size="small" onClick={onRefetch}>Thử lại</Button>}
+          action={
+            <Button color="inherit" size="small" onClick={onRefetch}>
+              Thử lại
+            </Button>
+          }
           sx={{ p: 0 }}
         />
       ) : jobs.length === 0 ? (
         <DataEmptyState
-          title={t("topJobs.noData")}
-          message={t("topJobs.noDataDesc")}
+          title={t('topJobs.noData')}
+          message={t('topJobs.noDataDesc')}
           icon={<Visibility fontSize="small" />}
           sx={{ py: 5 }}
         />

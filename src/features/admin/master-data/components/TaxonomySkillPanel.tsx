@@ -67,20 +67,8 @@ export default function TaxonomySkillPanel({
           </Typography>
           {selectedFunctionId && (
             <Stack direction="row" spacing={0.75}>
-              <Chip
-                size="small"
-                label={`${coreCount} core`}
-                color="success"
-                variant="outlined"
-                sx={{ height: 22, fontSize: 11 }}
-              />
-              <Chip
-                size="small"
-                label={`${supportCount} support`}
-                color="info"
-                variant="outlined"
-                sx={{ height: 22, fontSize: 11 }}
-              />
+              <Chip size="small" label={`${coreCount} core`} color="success" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
+              <Chip size="small" label={`${supportCount} support`} color="info" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
             </Stack>
           )}
         </Stack>
@@ -107,7 +95,7 @@ export default function TaxonomySkillPanel({
           <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Stack spacing={1}>
               <TextField
-                placeholder={t("taxonomy.searchSkills")}
+                placeholder={t('taxonomy.searchSkills')}
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
                 size="small"
@@ -143,8 +131,8 @@ export default function TaxonomySkillPanel({
             </Stack>
           </Box>
 
-          {isLoading && <DataLoadingState message={t("taxonomy.loadingMappings")} sx={{ py: 5 }} />}
-          {isError && <DataErrorState message={t("taxonomy.failedLoadMappings")} sx={{ p: 1.5 }} />}
+          {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings')} sx={{ py: 5 }} />}
+          {isError && <DataErrorState message={t('taxonomy.failedLoadMappings')} sx={{ p: 1.5 }} />}
 
           {!isLoading && (
             <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
@@ -168,8 +156,7 @@ export default function TaxonomySkillPanel({
                       px: 1.5,
                       py: 0.75,
                       borderLeft: '3px solid',
-                      borderLeftColor:
-                        currentType === 'core' ? 'success.main' : currentType === 'support' ? 'info.main' : 'transparent',
+                      borderLeftColor: currentType === 'core' ? 'success.main' : currentType === 'support' ? 'info.main' : 'transparent',
                       borderBottom: index === skills.length - 1 ? 'none' : '1px solid',
                       borderColor: 'divider',
                       transition: 'border-color 0.12s'

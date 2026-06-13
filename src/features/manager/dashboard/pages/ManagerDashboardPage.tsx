@@ -24,28 +24,28 @@ const ManagerDashboardPage = () => {
   return (
     <PageShell eyebrow={t('manager.dashboard.eyebrow')} title={t('manager.dashboard.title')}>
       <Grid container spacing={gridSpacing}>
-      <Grid size={12}>
-        <Grid container spacing={gridSpacing}>
-          <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
-            <EarningCard isLoading={isLoading} />
-          </Grid>
-          <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
-            <TotalOrderLineChartCard isLoading={isLoading} />
-          </Grid>
-        </Grid>
-      </Grid>
-      <Grid size={12}>
-        <Grid container spacing={gridSpacing}>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <TotalGrowthBarChart isLoading={isLoading} />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <SectionCard title={t('manager.dashboard.teamMorale')}>
-              <Typography variant="body1">{t('manager.dashboard.teamMoraleText')}</Typography>
-            </SectionCard>
+        <Grid size={12}>
+          <Grid container spacing={gridSpacing}>
+            <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
+              <EarningCard isLoading={isLoading} />
+            </Grid>
+            <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
+              <TotalOrderLineChartCard isLoading={isLoading} />
+            </Grid>
           </Grid>
         </Grid>
-      </Grid>
+        <Grid size={12}>
+          <Grid container spacing={gridSpacing}>
+            <Grid size={{ xs: 12, md: 8 }}>
+              <TotalGrowthBarChart isLoading={isLoading} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <SectionCard title={t('manager.dashboard.teamMorale')}>
+                <Typography variant="body1">{t('manager.dashboard.teamMoraleText')}</Typography>
+              </SectionCard>
+            </Grid>
+          </Grid>
+        </Grid>
       </Grid>
     </PageShell>
   );

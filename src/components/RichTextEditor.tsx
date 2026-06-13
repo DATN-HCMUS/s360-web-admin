@@ -156,40 +156,40 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           isActive={editor.isActive('bold')}
-          tooltip={t("editor.bold")}
+          tooltip={t('editor.bold')}
         >
           <FormatBold />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleItalic().run()}
           isActive={editor.isActive('italic')}
-          tooltip={t("editor.italic")}
+          tooltip={t('editor.italic')}
         >
           <FormatItalic />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           isActive={editor.isActive('underline')}
-          tooltip={t("editor.underline")}
+          tooltip={t('editor.underline')}
         >
           <FormatUnderlined />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleStrike().run()}
           isActive={editor.isActive('strike')}
-          tooltip={t("editor.strikethrough")}
+          tooltip={t('editor.strikethrough')}
         >
           <FormatStrikethrough />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHighlight().run()}
           isActive={editor.isActive('highlight')}
-          tooltip={t("editor.highlight")}
+          tooltip={t('editor.highlight')}
         >
           <HighlightIcon />
         </ToolbarButton>
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <ToolbarButton onClick={() => document.getElementById('tiptap-color-picker')?.click()} tooltip={t("editor.textColor")}>
+          <ToolbarButton onClick={() => document.getElementById('tiptap-color-picker')?.click()} tooltip={t('editor.textColor')}>
             <FormatColorText sx={{ color: editor.getAttributes('textStyle').color || 'inherit' }} />
           </ToolbarButton>
           <input
@@ -200,7 +200,11 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
             style={{ position: 'absolute', opacity: 0, width: 0, height: 0, overflow: 'hidden' }}
           />
         </Box>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} isActive={editor.isActive('code')} tooltip={t("editor.inlineCode")}>
+        <ToolbarButton
+          onClick={() => editor.chain().focus().toggleCode().run()}
+          isActive={editor.isActive('code')}
+          tooltip={t('editor.inlineCode')}
+        >
           <CodeIcon />
         </ToolbarButton>
       </Stack>
@@ -212,14 +216,14 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           isActive={editor.isActive('heading', { level: 2 })}
-          tooltip={t("editor.heading2")}
+          tooltip={t('editor.heading2')}
         >
           <HeadingIcon />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           isActive={editor.isActive('heading', { level: 3 })}
-          tooltip={t("editor.heading3")}
+          tooltip={t('editor.heading3')}
         >
           <Box component="span" sx={{ fontSize: 13, fontWeight: 700 }}>
             H3
@@ -234,21 +238,21 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           isActive={editor.isActive('bulletList')}
-          tooltip={t("editor.bulletList")}
+          tooltip={t('editor.bulletList')}
         >
           <FormatListBulleted />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           isActive={editor.isActive('orderedList')}
-          tooltip={t("editor.orderedList")}
+          tooltip={t('editor.orderedList')}
         >
           <FormatListNumbered />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           isActive={editor.isActive('blockquote')}
-          tooltip={t("editor.blockquote")}
+          tooltip={t('editor.blockquote')}
         >
           <FormatQuote />
         </ToolbarButton>
@@ -261,21 +265,21 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('left').run()}
           isActive={editor.isActive({ textAlign: 'left' })}
-          tooltip={t("editor.alignLeft")}
+          tooltip={t('editor.alignLeft')}
         >
           <FormatAlignLeft />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('center').run()}
           isActive={editor.isActive({ textAlign: 'center' })}
-          tooltip={t("editor.alignCenter")}
+          tooltip={t('editor.alignCenter')}
         >
           <FormatAlignCenter />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('right').run()}
           isActive={editor.isActive({ textAlign: 'right' })}
-          tooltip={t("editor.alignRight")}
+          tooltip={t('editor.alignRight')}
         >
           <FormatAlignRight />
         </ToolbarButton>
@@ -285,18 +289,18 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Insert */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} tooltip={t("editor.insertLink")}>
+        <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} tooltip={t('editor.insertLink')}>
           <LinkIcon />
         </ToolbarButton>
         {editor.isActive('link') && (
-          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} tooltip={t("editor.unlink")}>
+          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} tooltip={t('editor.unlink')}>
             <LinkOffIcon />
           </ToolbarButton>
         )}
-        <ToolbarButton onClick={addImage} tooltip={t("editor.insertImage")}>
+        <ToolbarButton onClick={addImage} tooltip={t('editor.insertImage')}>
           <ImageIcon />
         </ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} tooltip={t("editor.horizontalRule")}>
+        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} tooltip={t('editor.horizontalRule')}>
           <HrIcon />
         </ToolbarButton>
       </Stack>
@@ -305,10 +309,10 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Undo/Redo */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} tooltip={t("editor.undo")}>
+        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} tooltip={t('editor.undo')}>
           <Undo />
         </ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} tooltip={t("editor.redo")}>
+        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} tooltip={t('editor.redo')}>
           <Redo />
         </ToolbarButton>
       </Stack>

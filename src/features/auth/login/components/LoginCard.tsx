@@ -3,27 +3,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  Card,
-  TextField,
-  Typography,
-  Stack,
-  Divider,
-  InputAdornment,
-  IconButton,
-  Paper,
-  Collapse
-} from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Paper, Collapse } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  AdminPanelSettingsRounded,
-  EmailOutlined,
-  LockOutlined,
-  Visibility,
-  VisibilityOff,
-} from '@mui/icons-material';
+import { AdminPanelSettingsRounded, EmailOutlined, LockOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useAdminAuth } from 'features/auth';
 import { loginSchema, type LoginInput } from '../validation/loginSchema';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
@@ -34,7 +16,12 @@ export default function LoginCard() {
   const { adminLogin, isLoginLoading, isLoginError, loginErrorMessage, resetLoginError } = useAdminAuth();
   const [showPassword, setShowPassword] = useState(false);
 
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginInput>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors }
+  } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema)
   });
 
@@ -59,21 +46,35 @@ export default function LoginCard() {
         elevation={0}
         sx={(theme) => ({
           background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, ${theme.palette.secondary.main} 100%)`,
-          py: 4.5, px: 3,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5,
-          position: 'relative', overflow: 'hidden',
+          py: 4.5,
+          px: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 1.5,
+          position: 'relative',
+          overflow: 'hidden',
           '&::before': {
-            content: '""', position: 'absolute', top: -40, right: -40,
-            width: 160, height: 160, borderRadius: '50%',
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 160,
+            height: 160,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.06)
           }
         })}
       >
         <Box
           sx={(theme) => ({
-            width: 64, height: 64, borderRadius: '50%',
+            width: 64,
+            height: 64,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.18),
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             border: `1.5px solid ${alpha(theme.palette.common.white, 0.25)}`,
             zIndex: 1
           })}
@@ -141,7 +142,7 @@ export default function LoginCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t("auth.togglePassword")}>
+                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t('auth.togglePassword')}>
                         {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>

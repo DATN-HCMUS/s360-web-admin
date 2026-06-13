@@ -30,12 +30,11 @@ export default function DeactivateMemberDialog({
   const { t } = useTranslation();
   return (
     <Dialog open={Boolean(target)} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogHeader title={t("team.deactivateTitle")} subtitle={target?.email} onClose={onClose} tone="error" />
+      <DialogHeader title={t('team.deactivateTitle')} subtitle={target?.email} onClose={onClose} tone="error" />
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Alert severity="warning" sx={{ borderRadius: 2 }}>
-            Nếu thành viên này đang sở hữu lịch phỏng vấn hoặc hồ sơ học bổng đang mở, bạn phải chọn người thay thế
-            trước khi vô hiệu hóa.
+            Nếu thành viên này đang sở hữu lịch phỏng vấn hoặc hồ sơ học bổng đang mở, bạn phải chọn người thay thế trước khi vô hiệu hóa.
           </Alert>
 
           <Typography variant="body2" color="text.secondary">
@@ -44,11 +43,11 @@ export default function DeactivateMemberDialog({
 
           <TextField
             select
-            label={t("fields.reassignTo")}
+            label={t('fields.reassignTo')}
             value={reassignToMemberId}
             onChange={(e) => onReassignChange(e.target.value)}
             fullWidth
-            helperText={t("team.deactivateHelper")}
+            helperText={t('team.deactivateHelper')}
           >
             <MenuItem value="">Không chuyển</MenuItem>
             {activeMembers
@@ -61,7 +60,7 @@ export default function DeactivateMemberDialog({
           </TextField>
 
           <TextField
-            label={t("fields.reasonOptional")}
+            label={t('fields.reasonOptional')}
             value={reason}
             onChange={(e) => onReasonChange(e.target.value)}
             fullWidth

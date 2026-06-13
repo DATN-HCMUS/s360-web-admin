@@ -1,16 +1,5 @@
 import type { RefObject } from 'react';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Alert, Avatar, Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   Edit as EditIcon,
@@ -21,7 +10,7 @@ import {
   CalendarMonth as CalendarIcon,
   Send as SendIcon,
   Verified as VerifiedIcon,
-  WorkOutline as WorkIcon,
+  WorkOutline as WorkIcon
 } from '@mui/icons-material';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import { StatChip } from './ProfileComponents';
@@ -82,7 +71,7 @@ export default function CompanyProfileHeader({
   onOpenWithdrawDialog,
   onDismissFeedback,
   onLogoChange,
-  onCoverChange,
+  onCoverChange
 }: CompanyProfileHeaderProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -96,24 +85,39 @@ export default function CompanyProfileHeader({
           background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.85)} 0%, ${alpha(theme.palette.secondary.main, 0.65)} 50%, ${alpha(theme.palette.primary.dark, 0.9)} 100%)`,
           position: 'relative',
           '&::after': {
-            content: '""', position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%',
-            background: `linear-gradient(to top, ${alpha(theme.palette.common.black, 0.25)}, transparent)`,
-          },
+            content: '""',
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: '60%',
+            background: `linear-gradient(to top, ${alpha(theme.palette.common.black, 0.25)}, transparent)`
+          }
         }}
       >
         {(isEditing ? formData.coverUrl : company.coverUrl) && (
           <Box
             component="img"
-            src={isEditing ? formData.coverUrl : company.coverUrl ?? undefined}
+            src={isEditing ? formData.coverUrl : (company.coverUrl ?? undefined)}
             alt={`${company.name} cover`}
-            sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              display: 'block'
+            }}
           />
         )}
         <Box
           sx={{
-            position: 'absolute', inset: 0, opacity: 0.07,
+            position: 'absolute',
+            inset: 0,
+            opacity: 0.07,
             backgroundImage: `radial-gradient(circle at 25% 25%, ${alpha(theme.palette.common.white, 0.9)} 1px, transparent 1px), radial-gradient(circle at 75% 75%, ${alpha(theme.palette.common.white, 0.9)} 1px, transparent 1px)`,
-            backgroundSize: '40px 40px',
+            backgroundSize: '40px 40px'
           }}
         />
         {isEditing && (
@@ -121,7 +125,16 @@ export default function CompanyProfileHeader({
             <IconButton
               onClick={() => coverInputRef.current?.click()}
               disabled={uploadingTarget === 'cover'}
-              sx={{ position: 'absolute', top: 16, right: 16, zIndex: 2, bgcolor: alpha(theme.palette.common.black, 0.4), backdropFilter: 'blur(8px)', color: 'common.white', '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) } }}
+              sx={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                zIndex: 2,
+                bgcolor: alpha(theme.palette.common.black, 0.4),
+                backdropFilter: 'blur(8px)',
+                color: 'common.white',
+                '&:hover': { bgcolor: alpha(theme.palette.common.black, 0.6) }
+              }}
             >
               <CameraIcon />
             </IconButton>
@@ -136,13 +149,34 @@ export default function CompanyProfileHeader({
           <Box sx={{ position: 'relative' }}>
             <Avatar
               src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
-              sx={{ width: { xs: 96, sm: 112 }, height: { xs: 96, sm: 112 }, border: '4px solid', borderColor: 'background.paper', bgcolor: 'action.hover', fontSize: 42, fontWeight: 800, marginTop: 2, color: 'primary.main', boxShadow: 'none' }}
+              sx={{
+                width: { xs: 96, sm: 112 },
+                height: { xs: 96, sm: 112 },
+                border: '4px solid',
+                borderColor: 'background.paper',
+                bgcolor: 'action.hover',
+                fontSize: 42,
+                fontWeight: 800,
+                marginTop: 2,
+                color: 'primary.main',
+                boxShadow: 'none'
+              }}
             >
               {company.name?.charAt(0).toUpperCase()}
             </Avatar>
             {company.isVerified && (
               <Tooltip title={t('companyProfile.verifiedCompany')}>
-                <VerifiedIcon sx={{ position: 'absolute', bottom: 4, right: -2, fontSize: 28, color: 'primary.main', bgcolor: 'background.paper', borderRadius: '50%' }} />
+                <VerifiedIcon
+                  sx={{
+                    position: 'absolute',
+                    bottom: 4,
+                    right: -2,
+                    fontSize: 28,
+                    color: 'primary.main',
+                    bgcolor: 'background.paper',
+                    borderRadius: '50%'
+                  }}
+                />
               </Tooltip>
             )}
             {isEditing && (
@@ -151,7 +185,16 @@ export default function CompanyProfileHeader({
                   onClick={() => logoInputRef.current?.click()}
                   disabled={uploadingTarget === 'logo'}
                   size="small"
-                  sx={{ position: 'absolute', bottom: 0, right: 0, bgcolor: 'primary.main', color: 'common.white', width: 32, height: 32, '&:hover': { bgcolor: 'primary.dark' } }}
+                  sx={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    bgcolor: 'primary.main',
+                    color: 'common.white',
+                    width: 32,
+                    height: 32,
+                    '&:hover': { bgcolor: 'primary.dark' }
+                  }}
                 >
                   <CameraIcon sx={{ fontSize: 16 }} />
                 </IconButton>
@@ -161,12 +204,30 @@ export default function CompanyProfileHeader({
 
           {/* Company Name + Industry */}
           <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, mb: { xs: 0, sm: 1 } }}>
-            <Typography variant="h3" fontWeight={800} lineHeight={1.2}>{company.name}</Typography>
+            <Typography variant="h3" fontWeight={800} lineHeight={1.2}>
+              {company.name}
+            </Typography>
             <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
               {company.jobIndustry && (
-                <Chip label={company.jobIndustry.name} size="small" sx={{ fontWeight: 600, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', borderRadius: 2, height: 28 }} />
+                <Chip
+                  label={company.jobIndustry.name}
+                  size="small"
+                  sx={{
+                    fontWeight: 600,
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: 'primary.main',
+                    borderRadius: 2,
+                    height: 28
+                  }}
+                />
               )}
-              <Chip label={verificationStatusLabel} size="small" color={verificationStatusColor} variant="outlined" sx={{ fontWeight: 600, borderRadius: 2, height: 28 }} />
+              <Chip
+                label={verificationStatusLabel}
+                size="small"
+                color={verificationStatusColor}
+                variant="outlined"
+                sx={{ fontWeight: 600, borderRadius: 2, height: 28 }}
+              />
             </Stack>
           </Box>
 
@@ -174,7 +235,9 @@ export default function CompanyProfileHeader({
           <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 1 } }}>
             {isEditing ? (
               <>
-                <Button variant="outlined" color="inherit" startIcon={<CloseIcon />} onClick={onCancel}>{t('common.cancel')}</Button>
+                <Button variant="outlined" color="inherit" startIcon={<CloseIcon />} onClick={onCancel}>
+                  {t('common.cancel')}
+                </Button>
                 <Button variant="contained" startIcon={<SaveIcon />} onClick={onSave} disabled={isSaving}>
                   {isSaving ? t('common.saving') : t('companyProfile.saveChanges')}
                 </Button>
@@ -183,11 +246,21 @@ export default function CompanyProfileHeader({
               <>
                 {canSubmitForReview && (
                   <Button variant="outlined" startIcon={<SendIcon />} onClick={onOpenSubmitDialog} disabled={isSubmitting}>
-                    {isSubmitting ? t('onboarding.submitting', 'Đang gửi duyệt') : normalizedVerificationStatus === 'requires_resubmission' ? t('onboarding.resubmit', 'Gửi lại để duyệt') : t('onboarding.submit', 'Gửi duyệt')}
+                    {isSubmitting
+                      ? t('onboarding.submitting', 'Đang gửi duyệt')
+                      : normalizedVerificationStatus === 'requires_resubmission'
+                        ? t('onboarding.resubmit', 'Gửi lại để duyệt')
+                        : t('onboarding.submit', 'Gửi duyệt')}
                   </Button>
                 )}
                 {canWithdrawSubmission && (
-                  <Button color="warning" variant="outlined" startIcon={<CloseIcon />} onClick={onOpenWithdrawDialog} disabled={isWithdrawing}>
+                  <Button
+                    color="warning"
+                    variant="outlined"
+                    startIcon={<CloseIcon />}
+                    onClick={onOpenWithdrawDialog}
+                    disabled={isWithdrawing}
+                  >
                     {isWithdrawing ? t('onboarding.withdrawing', 'Đang rút yêu cầu') : t('onboarding.withdraw', 'Rút yêu cầu duyệt')}
                   </Button>
                 )}
@@ -203,9 +276,19 @@ export default function CompanyProfileHeader({
         {!isEditing && normalizedVerificationStatus === 'requires_resubmission' && (
           <Alert severity="warning" sx={{ mt: 2.5, borderRadius: 3 }}>
             <Stack spacing={0.75}>
-              <Typography variant="body2" fontWeight={700}>{t('onboarding.status.resubmit', 'Vui lòng cập nhật hồ sơ và gửi lại để duyệt.')}</Typography>
-              {company.reviewReason && <Typography variant="body2">{t('onboarding.reviewReason', 'Ghi chú duyệt (tùy chọn)')}: {company.reviewReason}</Typography>}
-              {company.reviewEvidenceNote && <Typography variant="body2">{t('onboarding.reviewEvidence', 'Ghi chú bằng chứng')}: {company.reviewEvidenceNote}</Typography>}
+              <Typography variant="body2" fontWeight={700}>
+                {t('onboarding.status.resubmit', 'Vui lòng cập nhật hồ sơ và gửi lại để duyệt.')}
+              </Typography>
+              {company.reviewReason && (
+                <Typography variant="body2">
+                  {t('onboarding.reviewReason', 'Ghi chú duyệt (tùy chọn)')}: {company.reviewReason}
+                </Typography>
+              )}
+              {company.reviewEvidenceNote && (
+                <Typography variant="body2">
+                  {t('onboarding.reviewEvidence', 'Ghi chú bằng chứng')}: {company.reviewEvidenceNote}
+                </Typography>
+              )}
             </Stack>
           </Alert>
         )}
@@ -215,7 +298,11 @@ export default function CompanyProfileHeader({
           </Alert>
         )}
         {!isEditing && profileUpdateFeedback && !isProfileUpdateFeedbackDismissed && (
-          <Alert severity={profileUpdateFeedback.status === 'rejected' ? 'error' : 'warning'} onClose={onDismissFeedback} sx={{ mt: 2.5, borderRadius: 3 }}>
+          <Alert
+            severity={profileUpdateFeedback.status === 'rejected' ? 'error' : 'warning'}
+            onClose={onDismissFeedback}
+            sx={{ mt: 2.5, borderRadius: 3 }}
+          >
             <Stack spacing={0.75}>
               <Typography variant="body2" fontWeight={700}>
                 {profileUpdateFeedback.status === 'rejected'
@@ -223,7 +310,9 @@ export default function CompanyProfileHeader({
                   : 'Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.'}
               </Typography>
               {profileUpdateFeedback.reason && <Typography variant="body2">Ghi chú admin: {profileUpdateFeedback.reason}</Typography>}
-              {profileUpdateFeedback.evidence && <Typography variant="body2">Ghi chú bằng chứng: {profileUpdateFeedback.evidence}</Typography>}
+              {profileUpdateFeedback.evidence && (
+                <Typography variant="body2">Ghi chú bằng chứng: {profileUpdateFeedback.evidence}</Typography>
+              )}
             </Stack>
           </Alert>
         )}
@@ -231,8 +320,14 @@ export default function CompanyProfileHeader({
           <DataErrorState
             message={
               <Stack spacing={0.75}>
-                <Typography variant="body2" fontWeight={700}>{t('onboarding.status.rejected', 'Công ty của bạn đã bị từ chối. Vui lòng liên hệ hỗ trợ.')}</Typography>
-                {company.reviewReason && <Typography variant="body2">{t('onboarding.reviewReason', 'Ghi chú duyệt (tùy chọn)')}: {company.reviewReason}</Typography>}
+                <Typography variant="body2" fontWeight={700}>
+                  {t('onboarding.status.rejected', 'Công ty của bạn đã bị từ chối. Vui lòng liên hệ hỗ trợ.')}
+                </Typography>
+                {company.reviewReason && (
+                  <Typography variant="body2">
+                    {t('onboarding.reviewReason', 'Ghi chú duyệt (tùy chọn)')}: {company.reviewReason}
+                  </Typography>
+                )}
               </Stack>
             }
             sx={{ p: 0, mt: 2.5, '& .MuiAlert-root': { borderRadius: 3 } }}
@@ -247,14 +342,27 @@ export default function CompanyProfileHeader({
         <Stack direction="row" gap={2} sx={{ mt: 3 }} flexWrap="wrap">
           <StatChip icon={<PeopleIcon fontSize="small" />} label={t('companyProfile.followers')} value={company.followerCount} />
           {company.employeeCount && (
-            <StatChip icon={<WorkIcon fontSize="small" />} label={t('companyProfile.companySize')} value={company.employeeCount} color={theme.palette.secondary.main} />
+            <StatChip
+              icon={<WorkIcon fontSize="small" />}
+              label={t('companyProfile.companySize')}
+              value={company.employeeCount}
+              color={theme.palette.secondary.main}
+            />
           )}
-          <StatChip icon={<CalendarIcon fontSize="small" />} label={t('companyProfile.joinDate')} value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })} color={theme.palette.success.main} />
+          <StatChip
+            icon={<CalendarIcon fontSize="small" />}
+            label={t('companyProfile.joinDate')}
+            value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}
+            color={theme.palette.success.main}
+          />
         </Stack>
 
         {isEditing && (
           <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
-            {t('companyProfile.imageUploadHint', 'Để hiển thị tốt nhất, dùng ảnh bìa tối thiểu 1200x400 và logo tối thiểu 256x256. WebP hoặc PNG thường giữ chữ và viền sắc nét hơn.')}
+            {t(
+              'companyProfile.imageUploadHint',
+              'Để hiển thị tốt nhất, dùng ảnh bìa tối thiểu 1200x400 và logo tối thiểu 256x256. WebP hoặc PNG thường giữ chữ và viền sắc nét hơn.'
+            )}
           </Alert>
         )}
       </Box>

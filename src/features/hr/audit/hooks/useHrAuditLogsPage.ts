@@ -31,13 +31,70 @@ export function useHrAuditLogsPage() {
   const filterFrom = searchParams.get('from') ?? '';
   const filterTo = searchParams.get('to') ?? '';
 
-  const setPage = (v: number) => setSearchParams((p) => { if (v > 0) p.set('page', String(v)); else p.delete('page'); return p; }, { replace: true });
-  const setRowsPerPage = (v: number) => setSearchParams((p) => { if (v !== 20) p.set('limit', String(v)); else p.delete('limit'); return p; }, { replace: true });
-  const handleRowsPerPageChange = (v: number) => setSearchParams((p) => { if (v !== 20) p.set('limit', String(v)); else p.delete('limit'); p.delete('page'); return p; }, { replace: true });
-  const setFilterAction = (v: string) => setSearchParams((p) => { if (v) p.set('action', v); else p.delete('action'); return p; }, { replace: true });
-  const setFilterResourceType = (v: string) => setSearchParams((p) => { if (v) p.set('resourceType', v); else p.delete('resourceType'); return p; }, { replace: true });
-  const setFilterFrom = (v: string) => setSearchParams((p) => { if (v) p.set('from', v); else p.delete('from'); return p; }, { replace: true });
-  const setFilterTo = (v: string) => setSearchParams((p) => { if (v) p.set('to', v); else p.delete('to'); return p; }, { replace: true });
+  const setPage = (v: number) =>
+    setSearchParams(
+      (p) => {
+        if (v > 0) p.set('page', String(v));
+        else p.delete('page');
+        return p;
+      },
+      { replace: true }
+    );
+  const setRowsPerPage = (v: number) =>
+    setSearchParams(
+      (p) => {
+        if (v !== 20) p.set('limit', String(v));
+        else p.delete('limit');
+        return p;
+      },
+      { replace: true }
+    );
+  const handleRowsPerPageChange = (v: number) =>
+    setSearchParams(
+      (p) => {
+        if (v !== 20) p.set('limit', String(v));
+        else p.delete('limit');
+        p.delete('page');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterAction = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('action', v);
+        else p.delete('action');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterResourceType = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('resourceType', v);
+        else p.delete('resourceType');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterFrom = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('from', v);
+        else p.delete('from');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterTo = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('to', v);
+        else p.delete('to');
+        return p;
+      },
+      { replace: true }
+    );
   const handleResetFilters = () => setSearchParams({}, { replace: true });
 
   const queryParams = useMemo(
@@ -57,7 +114,7 @@ export function useHrAuditLogsPage() {
     queryFn: async () => {
       const res = await apiClient.get<AuditLogResponse>('/admin/audit-logs/hr', { params: queryParams });
       return res.data;
-    },
+    }
   });
 
   const rows = useMemo(() => data?.data ?? [], [data]);
@@ -65,9 +122,25 @@ export function useHrAuditLogsPage() {
   const hasActiveFilters = Boolean(filterAction || filterResourceType || filterFrom || filterTo);
 
   return {
-    page, rowsPerPage, filterAction, filterResourceType, filterFrom, filterTo,
-    setPage, setRowsPerPage, handleRowsPerPageChange, setFilterAction, setFilterResourceType, setFilterFrom, setFilterTo,
-    handleResetFilters, hasActiveFilters,
-    rows, total, isLoading, isFetching, refetch,
+    page,
+    rowsPerPage,
+    filterAction,
+    filterResourceType,
+    filterFrom,
+    filterTo,
+    setPage,
+    setRowsPerPage,
+    handleRowsPerPageChange,
+    setFilterAction,
+    setFilterResourceType,
+    setFilterFrom,
+    setFilterTo,
+    handleResetFilters,
+    hasActiveFilters,
+    rows,
+    total,
+    isLoading,
+    isFetching,
+    refetch
   };
 }

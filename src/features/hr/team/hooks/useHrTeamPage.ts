@@ -82,8 +82,7 @@ export function useHrTeamPage() {
   const deactivateMemberMutation = useDeactivateMember();
   const reactivateMemberMutation = useReactivateMember();
 
-  const isAnyLoading =
-    isMemberContextLoading || isActiveMembersLoading || (isOwner && (isInvitesLoading || isPolicyLoading));
+  const isAnyLoading = isMemberContextLoading || isActiveMembersLoading || (isOwner && (isInvitesLoading || isPolicyLoading));
 
   const summaryCards = useMemo(
     () => [

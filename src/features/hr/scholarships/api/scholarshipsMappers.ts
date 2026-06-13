@@ -3,7 +3,7 @@ import type {
   HrScholarshipApplicationDetail,
   HrScholarshipApplicationItem,
   HrScholarshipListParams,
-  HrScholarshipListItem,
+  HrScholarshipListItem
 } from '../model/types';
 
 export interface RawMeta {

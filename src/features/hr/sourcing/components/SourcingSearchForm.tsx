@@ -90,7 +90,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
               </Typography>
             </Box>
             <Box sx={{ flex: 1 }} />
-            <Tooltip title={t("sourcing.aiHint")}>
+            <Tooltip title={t('sourcing.aiHint')}>
               <IconButton size="small">
                 <HelpIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
               </IconButton>
@@ -159,7 +159,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                     {...field}
                     fullWidth
                     multiline
-                    placeholder={t("sourcing.searchPlaceholder")}
+                    placeholder={t('sourcing.searchPlaceholder')}
                     variant="standard"
                     InputProps={{
                       disableUnderline: true,

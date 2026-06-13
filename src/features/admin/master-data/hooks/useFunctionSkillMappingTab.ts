@@ -62,18 +62,15 @@ export function useFunctionSkillMappingTab({ functionOptions, skillOptions }: Pa
       supportCount: items.length - coreCount,
       linkedFunctions: linkedFunctionIds.size,
       linkedSkills: linkedSkillIds.size,
-      functionCoverage:
-        functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0,
-      skillCoverage:
-        skillOptions.length > 0 ? Math.round((linkedSkillIds.size / skillOptions.length) * 100) : 0
+      functionCoverage: functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0,
+      skillCoverage: skillOptions.length > 0 ? Math.round((linkedSkillIds.size / skillOptions.length) * 100) : 0
     };
   }, [items, functionOptions, skillOptions]);
 
   const sortedItems = useMemo(() => {
     const getFnLabel = (item: AdminFunctionSkillMapping) =>
       (item.jobFunction?.name || item.jobFunction?.code || item.functionId).toLowerCase();
-    const getSkillLabel = (item: AdminFunctionSkillMapping) =>
-      (item.skill?.name || item.skill?.code || item.skillId).toLowerCase();
+    const getSkillLabel = (item: AdminFunctionSkillMapping) => (item.skill?.name || item.skill?.code || item.skillId).toLowerCase();
 
     return [...items].sort((a, b) => {
       let cmp = 0;
@@ -90,7 +87,9 @@ export function useFunctionSkillMappingTab({ functionOptions, skillOptions }: Pa
     return sortedItems.slice(start, start + rowsPerPage);
   }, [sortedItems, page, rowsPerPage]);
 
-  useEffect(() => { setPage(0); }, [search, functionFilter, skillFilter, typeFilter]);
+  useEffect(() => {
+    setPage(0);
+  }, [search, functionFilter, skillFilter, typeFilter]);
 
   useEffect(() => {
     const maxPage = Math.max(0, Math.ceil(sortedItems.length / rowsPerPage) - 1);
@@ -99,15 +98,25 @@ export function useFunctionSkillMappingTab({ functionOptions, skillOptions }: Pa
 
   const handleSort = (field: FSSortField) => {
     if (sortBy === field) setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortBy(field); setSortOrder('asc'); }
+    else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
   };
 
-  const clearFilters = () => { setSearch(''); setFunctionFilter(''); setSkillFilter(''); setTypeFilter(''); };
+  const clearFilters = () => {
+    setSearch('');
+    setFunctionFilter('');
+    setSkillFilter('');
+    setTypeFilter('');
+  };
 
-  const openAddDialog = () => { setForm(defaultForm); setAddDialogOpen(true); };
+  const openAddDialog = () => {
+    setForm(defaultForm);
+    setAddDialogOpen(true);
+  };
 
-  const setTypeDraft = (id: string, type: FunctionSkillType) =>
-    setTypeDrafts((prev) => ({ ...prev, [id]: type }));
+  const setTypeDraft = (id: string, type: FunctionSkillType) => setTypeDrafts((prev) => ({ ...prev, [id]: type }));
 
   const handleCreate = async () => {
     if (!form.functionId || !form.skillId) {
@@ -126,7 +135,10 @@ export function useFunctionSkillMappingTab({ functionOptions, skillOptions }: Pa
 
   const handleUpdateType = async (item: AdminFunctionSkillMapping) => {
     const nextType = typeDrafts[item.id] ?? item.type;
-    if (nextType === item.type) { notifySuccess('Loại kỹ năng không thay đổi.'); return; }
+    if (nextType === item.type) {
+      notifySuccess('Loại kỹ năng không thay đổi.');
+      return;
+    }
     try {
       await updateMutation.mutateAsync({ id: item.id, type: nextType });
       notifySuccess('Đã cập nhật liên kết vị trí công việc - kỹ năng.');
@@ -147,20 +159,42 @@ export function useFunctionSkillMappingTab({ functionOptions, skillOptions }: Pa
   };
 
   return {
-    items, isLoading, isError,
-    search, setSearch,
-    functionFilter, setFunctionFilter,
-    skillFilter, setSkillFilter,
-    typeFilter, setTypeFilter,
+    items,
+    isLoading,
+    isError,
+    search,
+    setSearch,
+    functionFilter,
+    setFunctionFilter,
+    skillFilter,
+    setSkillFilter,
+    typeFilter,
+    setTypeFilter,
     clearFilters,
-    sortedItems, pagedItems,
-    sortBy, sortOrder, handleSort,
-    page, setPage, rowsPerPage, setRowsPerPage,
+    sortedItems,
+    pagedItems,
+    sortBy,
+    sortOrder,
+    handleSort,
+    page,
+    setPage,
+    rowsPerPage,
+    setRowsPerPage,
     summary,
-    typeDrafts, setTypeDraft,
-    form, setForm, addDialogOpen, setAddDialogOpen, openAddDialog,
-    handleCreate, createMutation,
-    handleUpdateType, updateMutation,
-    deleteTarget, setDeleteTarget, confirmDelete, deleteMutation
+    typeDrafts,
+    setTypeDraft,
+    form,
+    setForm,
+    addDialogOpen,
+    setAddDialogOpen,
+    openAddDialog,
+    handleCreate,
+    createMutation,
+    handleUpdateType,
+    updateMutation,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    deleteMutation
   };
 }

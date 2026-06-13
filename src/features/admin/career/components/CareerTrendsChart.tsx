@@ -1,14 +1,14 @@
 import React from 'react';
-import type { ApexOptions } from 'apexcharts';
 import MainCard from 'components/cards/MainCard';
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';
 import useCareerTrends from '../hooks/useCareerTrends';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useTheme, type Theme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 
-const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: Theme['palette']): ApexOptions => ({
+const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any): ApexOptions => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false } },
   stroke: { width: 3, curve: 'smooth' as const },
   markers: { size: 4 },
@@ -26,7 +26,7 @@ export default function CareerTrendsChart({ metric = 'applications' }: { metric?
 
   if (isLoading) {
     return (
-      <MainCard title={t("admin.career.careerTrends")} darkTitle>
+      <MainCard title={t('admin.career.careerTrends')} darkTitle>
         <Typography>Loading...</Typography>
       </MainCard>
     );
@@ -40,10 +40,10 @@ export default function CareerTrendsChart({ metric = 'applications' }: { metric?
     }
   ];
 
-  const options = defaultOptions(categories, theme.palette.mode as 'light' | 'dark', theme.palette);
+  const options = defaultOptions(categories, theme.palette.mode as any, theme.palette);
 
   return (
-    <MainCard title={t("admin.career.careerTrends")} darkTitle>
+    <MainCard title={t('admin.career.careerTrends')} darkTitle>
       <Box sx={{ p: 2 }}>
         <Chart options={options} series={series} type="area" height={420} />
       </Box>

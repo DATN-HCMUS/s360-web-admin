@@ -95,7 +95,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconHome2 />
                           </ListItemIcon>
-                          <ListItemText primary={t("common.home")} />
+                          <ListItemText primary={t('common.home')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="/login" target="_blank">
@@ -103,7 +103,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconDashboard />
                           </ListItemIcon>
-                          <ListItemText primary={t("nav.dashboard")} />
+                          <ListItemText primary={t('nav.dashboard')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="https://codedthemes.gitbook.io/berry" target="_blank">
@@ -111,7 +111,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconBook />
                           </ListItemIcon>
-                          <ListItemText primary={t("nav.documentation")} />
+                          <ListItemText primary={t('nav.documentation')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="https://links.codedthemes.com/hsqll" target="_blank">
@@ -119,7 +119,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconCreditCard />
                           </ListItemIcon>
-                          <ListItemText primary={t("common.purchaseNow")} />
+                          <ListItemText primary={t('common.purchaseNow')} />
                         </ListItemButton>
                       </Link>
                     </List>

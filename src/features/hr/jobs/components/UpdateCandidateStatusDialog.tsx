@@ -42,14 +42,7 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
 };
 
-const UPDATABLE_STATUS_ORDER: CandidateUpdatableStatus[] = [
-  'applied',
-  'waiting',
-  'passedcv',
-  'interview',
-  'offer',
-  'rejected'
-];
+const UPDATABLE_STATUS_ORDER: CandidateUpdatableStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
 
 const isUpdatableStatus = (status: CandidateStatus): status is CandidateUpdatableStatus =>
   UPDATABLE_STATUS_ORDER.includes(status as CandidateUpdatableStatus);
@@ -178,7 +171,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
             <Alert severity="info">Khi chọn Offer, bắt buộc nhập thời hạn phản hồi của ứng viên.</Alert>
             <TextField
               type="datetime-local"
-              label={t("fields.offerExpiresAt")}
+              label={t('fields.offerExpiresAt')}
               value={offerExpiresAt}
               onChange={(event) => setOfferExpiresAt(event.target.value)}
               InputLabelProps={{ shrink: true }}
@@ -196,11 +189,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
         <Button
           onClick={handleConfirm}
           variant="contained"
-          disabled={
-            isPending ||
-            selectedStatus === currentStatus ||
-            (selectedStatus === 'offer' && !offerExpiresAt)
-          }
+          disabled={isPending || selectedStatus === currentStatus || (selectedStatus === 'offer' && !offerExpiresAt)}
           startIcon={isPending ? <CircularProgress size={20} color="inherit" /> : undefined}
         >
           {isPending ? 'Đang cập nhật...' : 'Cập nhật'}

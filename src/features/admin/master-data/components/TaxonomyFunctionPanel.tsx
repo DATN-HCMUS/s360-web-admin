@@ -90,7 +90,7 @@ export default function TaxonomyFunctionPanel({
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder={t("taxonomy.searchFunctions")}
+          placeholder={t('taxonomy.searchFunctions')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -114,8 +114,8 @@ export default function TaxonomyFunctionPanel({
         />
       </Box>
 
-      {isLoading && <DataLoadingState message={t("taxonomy.loadingMappings")} sx={{ py: 5 }} />}
-      {isError && <DataErrorState message={t("taxonomy.failedLoadMappings")} sx={{ p: 1.5 }} />}
+      {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings')} sx={{ py: 5 }} />}
+      {isError && <DataErrorState message={t('taxonomy.failedLoadMappings')} sx={{ p: 1.5 }} />}
 
       {!isLoading && (
         <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>

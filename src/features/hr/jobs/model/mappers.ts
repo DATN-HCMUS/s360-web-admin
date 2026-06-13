@@ -47,10 +47,10 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
       : [],
     selectedOptionContents: Array.isArray(answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents)
       ? (answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents).map(asString)
-      : [],
+      : []
   });
 
-  const rawAnswers = Array.isArray(raw.answers) ? raw.answers as AnyRecord[] : [];
+  const rawAnswers = Array.isArray(raw.answers) ? (raw.answers as AnyRecord[]) : [];
 
   return {
     applicationId: (raw.application_id ?? raw.applicationId ?? '') as string,
@@ -88,8 +88,14 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
       linkedinUrl: (candidateRaw.linkedin_url ?? candidateRaw.linkedinUrl ?? null) as string | null,
       resumeUrl: (candidateRaw.resume_url ?? candidateRaw.resumeUrl ?? null) as string | null,
       profileUpdatedAt: (candidateRaw.profile_updated_at ?? candidateRaw.profileUpdatedAt ?? null) as string | null,
-      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only'
-    }
+      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only',
+      // CV structured data from candidate object (fallback when cvData not present)
+      workExperience: (candidateRaw.work_experience ?? candidateRaw.workExperience) as Record<string, unknown>[] | undefined,
+      projects: (candidateRaw.projects) as Record<string, unknown>[] | undefined,
+      awards: (candidateRaw.awards) as Record<string, unknown>[] | undefined,
+      volunteerExperience: (candidateRaw.volunteer_experience ?? candidateRaw.volunteerExperience) as Record<string, unknown>[] | undefined,
+    },
+    cvData: (raw.cv_data ?? raw.cvData ?? null) as Record<string, unknown> | null,
   };
 };
 

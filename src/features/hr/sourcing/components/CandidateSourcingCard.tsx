@@ -202,7 +202,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
         {/* Right: Action */}
         <Stack justifyContent="center" alignItems="center" spacing={1} sx={{ minWidth: { sm: 120 } }}>
           {candidate.resumeUrl && (
-            <Tooltip title={t("sourcing.viewCV")} arrow>
+            <Tooltip title={t('sourcing.viewCV')} arrow>
               <IconButton
                 size="small"
                 component="a"
@@ -219,7 +219,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
             </Tooltip>
           )}
           {jobId && onExplain && (
-            <Tooltip title={t("sourcing.viewMatchReason")} arrow>
+            <Tooltip title={t('sourcing.viewMatchReason')} arrow>
               <IconButton
                 size="small"
                 onClick={() => onExplain(candidate.userId, candidate.fullName)}

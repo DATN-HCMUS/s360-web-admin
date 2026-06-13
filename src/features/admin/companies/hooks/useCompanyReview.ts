@@ -8,7 +8,7 @@ import {
   useRejectCompany,
   useRejectProfileUpdate,
   useRequestProfileUpdateChanges,
-  useRequestResubmission,
+  useRequestResubmission
 } from '../index';
 import type { AdminCompanyItem } from '../model/types';
 import type { StatusFilter, ContextFilter, ReasonActionType, SortOption } from '../model/adminCompanyHelpers';
@@ -51,7 +51,12 @@ export function useCompanyReview() {
     if (sortBy === 'name_asc') return list.sort((a, b) => a.name.localeCompare(b.name));
     if (sortBy === 'status_priority') {
       const priority: Record<string, number> = { pending_review: 0, requires_resubmission: 1, rejected: 2, approved: 3 };
-      const contextPriority: Record<string, number> = { first_submission: 0, admin_requested_resubmission: 1, profile_update_after_approved: 2, unknown: 9 };
+      const contextPriority: Record<string, number> = {
+        first_submission: 0,
+        admin_requested_resubmission: 1,
+        profile_update_after_approved: 2,
+        unknown: 9
+      };
       return list.sort((a, b) => {
         const pa = priority[normalizeCompanyVerificationStatus(a.verificationStatus)] ?? 99;
         const pb = priority[normalizeCompanyVerificationStatus(b.verificationStatus)] ?? 99;
@@ -68,9 +73,10 @@ export function useCompanyReview() {
   const statusCounts = useMemo(
     () => ({
       pending: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'pending_review').length,
-      requiresResubmission: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'requires_resubmission').length,
+      requiresResubmission: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'requires_resubmission')
+        .length,
       rejected: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'rejected').length,
-      approved: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'approved').length,
+      approved: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'approved').length
     }),
     [companies]
   );
@@ -79,7 +85,7 @@ export function useCompanyReview() {
     () => ({
       firstSubmission: companies.filter((c) => c.reviewContext?.type === 'first_submission').length,
       profileUpdate: companies.filter((c) => c.reviewContext?.type === 'profile_update_after_approved').length,
-      adminResubmission: companies.filter((c) => c.reviewContext?.type === 'admin_requested_resubmission').length,
+      adminResubmission: companies.filter((c) => c.reviewContext?.type === 'admin_requested_resubmission').length
     }),
     [companies]
   );
@@ -113,7 +119,10 @@ export function useCompanyReview() {
   const handleConfirmReasonAction = async () => {
     if (!reasonDialog) return;
     const reason = reasonInput.trim();
-    if (reason.length < 5) { notifyError('Lý do phải có ít nhất 5 ký tự.'); return; }
+    if (reason.length < 5) {
+      notifyError('Lý do phải có ít nhất 5 ký tự.');
+      return;
+    }
 
     try {
       const isProfileUpdateContext = reasonDialog.company.reviewContext?.type === 'profile_update_after_approved';
@@ -142,7 +151,9 @@ export function useCompanyReview() {
       }
       closeReasonDialog();
     } catch (error) {
-      notifyError(parseApiError(error, reasonDialog.action === 'reject' ? 'Không thể từ chối công ty.' : 'Không thể yêu cầu nộp lại.').message);
+      notifyError(
+        parseApiError(error, reasonDialog.action === 'reject' ? 'Không thể từ chối công ty.' : 'Không thể yêu cầu nộp lại.').message
+      );
     }
   };
 
@@ -159,21 +170,29 @@ export function useCompanyReview() {
     sortedCompanies,
     statusCounts,
     contextCounts,
-    statusFilter, setStatusFilter,
-    contextFilter, setContextFilter,
-    sortBy, setSortBy,
-    selectedCompany, setSelectedCompany,
+    statusFilter,
+    setStatusFilter,
+    contextFilter,
+    setContextFilter,
+    sortBy,
+    setSortBy,
+    selectedCompany,
+    setSelectedCompany,
     reasonDialog,
-    reasonInput, setReasonInput,
-    isDescriptionExpanded, setIsDescriptionExpanded,
-    isSocialLinksExpanded, setIsSocialLinksExpanded,
-    expandedReviewNotes, setExpandedReviewNotes,
+    reasonInput,
+    setReasonInput,
+    isDescriptionExpanded,
+    setIsDescriptionExpanded,
+    isSocialLinksExpanded,
+    setIsSocialLinksExpanded,
+    expandedReviewNotes,
+    setExpandedReviewNotes,
     approveMutation,
     isActionPending,
     openReasonDialog,
     closeReasonDialog,
     closeDetailsDialog,
     handleApprove,
-    handleConfirmReasonAction,
+    handleConfirmReasonAction
   };
 }

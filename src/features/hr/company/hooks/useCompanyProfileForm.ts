@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   useUpdateCompanyProfileMutation as useUpdateCompanyProfile,
-  useUploadCompanyImageMutation as useUploadCompanyImage,
+  useUploadCompanyImageMutation as useUploadCompanyImage
 } from 'features/hr/company';
 import type { UpdateCompanyProfileDto } from 'features/hr/company';
 import { useTranslation } from 'shared/hooks';
@@ -16,7 +16,7 @@ import {
   normalizeHttpUrl,
   isValidEmail,
   isValidPhone,
-  isValidDomain,
+  isValidDomain
 } from '../model/companyProfileHelpers';
 import type { CompanyProfile } from '../model/types';
 
@@ -56,7 +56,7 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         workingDays: company.workingDays || '',
         primaryDomain: company.primaryDomain || '',
         legalDocs: company.legalDocs || {},
-        socialLinks: company.socialLinks || {},
+        socialLinks: company.socialLinks || {}
       });
     }
   }, [company]);
@@ -70,11 +70,17 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
       new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
         const image = new window.Image();
-        image.onload = () => { resolve({ width: image.naturalWidth, height: image.naturalHeight }); URL.revokeObjectURL(objectUrl); };
-        image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Không thể đọc kích thước ảnh.')); };
+        image.onload = () => {
+          resolve({ width: image.naturalWidth, height: image.naturalHeight });
+          URL.revokeObjectURL(objectUrl);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Không thể đọc kích thước ảnh.'));
+        };
         image.src = objectUrl;
       }),
-    [],
+    []
   );
 
   const validateImageFile = useCallback(
@@ -89,13 +95,16 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         return t('companyProfile.invalidLogoResolution', 'Logo nên tối thiểu 256x256 để hiển thị sắc nét.');
       return null;
     },
-    [getImageDimensions, t],
+    [getImageDimensions, t]
   );
 
   const uploadImageAndGetUrl = useCallback(
     async (file: File, target: 'logo' | 'cover' | 'editor', subfolder: string) => {
       const validationError = await validateImageFile(file, target);
-      if (validationError) { setSnackbar({ open: true, message: validationError, severity: 'error' }); throw new Error(validationError); }
+      if (validationError) {
+        setSnackbar({ open: true, message: validationError, severity: 'error' });
+        throw new Error(validationError);
+      }
       setUploadingTarget(target);
       try {
         const result = await uploadImageMutation.mutateAsync({ file, subfolder });
@@ -108,7 +117,7 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         setUploadingTarget(null);
       }
     },
-    [uploadImageMutation, validateImageFile, t],
+    [uploadImageMutation, validateImageFile, t]
   );
 
   const handleMediaUpload = useCallback(
@@ -121,10 +130,11 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         handleFieldChange(target === 'logo' ? 'logoUrl' : 'coverUrl', uploadedUrl);
         setSnackbar({
           open: true,
-          message: target === 'logo'
-            ? t('companyProfile.logoUploaded', 'Tải logo lên thành công.')
-            : t('companyProfile.coverUploaded', 'Tải ảnh bìa lên thành công.'),
-          severity: 'success',
+          message:
+            target === 'logo'
+              ? t('companyProfile.logoUploaded', 'Tải logo lên thành công.')
+              : t('companyProfile.coverUploaded', 'Tải ảnh bìa lên thành công.'),
+          severity: 'success'
         });
       } catch {
         // uploadImageAndGetUrl already handles snackbar
@@ -132,7 +142,7 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         event.target.value = '';
       }
     },
-    [handleFieldChange, t, uploadImageAndGetUrl],
+    [handleFieldChange, t, uploadImageAndGetUrl]
   );
 
   const handleSave = async () => {
@@ -146,10 +156,12 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
     if (contactEmail && !isValidEmail(contactEmail)) validationErrors.push('Email liên hệ không hợp lệ.');
 
     const contactPhone = String(formData.contactPhone ?? '').trim();
-    if (contactPhone && !isValidPhone(contactPhone)) validationErrors.push('Số điện thoại không hợp lệ. Dùng 8-20 ký tự và chỉ gồm số hoặc +()- khoảng trắng.');
+    if (contactPhone && !isValidPhone(contactPhone))
+      validationErrors.push('Số điện thoại không hợp lệ. Dùng 8-20 ký tự và chỉ gồm số hoặc +()- khoảng trắng.');
 
     const websiteUrl = String(formData.websiteUrl ?? '').trim();
-    if (websiteUrl && !normalizeHttpUrl(websiteUrl)) validationErrors.push('URL website không hợp lệ. Vui lòng dùng URL đầy đủ bắt đầu bằng http:// hoặc https://.');
+    if (websiteUrl && !normalizeHttpUrl(websiteUrl))
+      validationErrors.push('URL website không hợp lệ. Vui lòng dùng URL đầy đủ bắt đầu bằng http:// hoặc https://.');
 
     const address = String(formData.address ?? '').trim();
     if (address.length > 500) validationErrors.push('Địa chỉ tối đa 500 ký tự.');
@@ -171,7 +183,11 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
       return value && !normalizeHttpUrl(value);
     });
     if (invalidSocialField) {
-      setSnackbar({ open: true, message: `URL ${invalidSocialField.label} không hợp lệ. Vui lòng dùng URL đầy đủ bắt đầu bằng http:// hoặc https://.`, severity: 'error' });
+      setSnackbar({
+        open: true,
+        message: `URL ${invalidSocialField.label} không hợp lệ. Vui lòng dùng URL đầy đủ bắt đầu bằng http:// hoặc https://.`,
+        severity: 'error'
+      });
       return;
     }
 
@@ -201,7 +217,7 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
         workingDays: company.workingDays || '',
         primaryDomain: company.primaryDomain || '',
         legalDocs: company.legalDocs || {},
-        socialLinks: company.socialLinks || {},
+        socialLinks: company.socialLinks || {}
       });
     }
     setIsEditing(false);
@@ -222,24 +238,31 @@ export function useCompanyProfileForm(company: CompanyProfile | null | undefined
     else {
       try {
         const parsed = new URL(businessLicenseUrl);
-        if (!['http:', 'https:'].includes(parsed.protocol)) errors.push('URL giấy phép kinh doanh phải bắt đầu bằng http:// hoặc https://.');
-      } catch { errors.push('URL giấy phép kinh doanh không hợp lệ.'); }
+        if (!['http:', 'https:'].includes(parsed.protocol))
+          errors.push('URL giấy phép kinh doanh phải bắt đầu bằng http:// hoặc https://.');
+      } catch {
+        errors.push('URL giấy phép kinh doanh không hợp lệ.');
+      }
     }
     return errors;
   }, [company]);
 
   return {
-    isEditing, setIsEditing,
-    formData, handleFieldChange,
-    snackbar, setSnackbar,
+    isEditing,
+    setIsEditing,
+    formData,
+    handleFieldChange,
+    snackbar,
+    setSnackbar,
     uploadingTarget,
-    logoInputRef, coverInputRef,
+    logoInputRef,
+    coverInputRef,
     uploadImageAndGetUrl,
     handleMediaUpload,
     handleSave,
     handleCancel,
     submitValidationErrors,
     updateMutation,
-    uploadImageMutation,
+    uploadImageMutation
   };
 }

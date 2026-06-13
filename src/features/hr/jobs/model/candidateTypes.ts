@@ -10,13 +10,7 @@ export type CandidateStatus =
   | 'rejected'
   | 'closed_by_system';
 
-export type CandidateUpdatableStatus =
-  | 'applied'
-  | 'waiting'
-  | 'passedcv'
-  | 'interview'
-  | 'offer'
-  | 'rejected';
+export type CandidateUpdatableStatus = 'applied' | 'waiting' | 'passedcv' | 'interview' | 'offer' | 'rejected';
 
 export interface CandidateInfo {
   userId: string | null;
@@ -82,6 +76,8 @@ export interface CandidateItem {
   aiFeedback: AiFeedback | null;
   aiStatus: AiScoringStatus | null;
   retryCount: number;
+  /** Frozen snapshot of CV structured data at the time of application */
+  cvData?: Record<string, unknown> | null;
 }
 
 export interface GetCandidatesParams {

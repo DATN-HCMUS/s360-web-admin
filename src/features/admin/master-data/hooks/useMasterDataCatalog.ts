@@ -1,17 +1,7 @@
 import { useMemo, useState } from 'react';
 import { notifyError, notifySuccess } from 'utils/notification';
-import {
-  useCreateJobIndustry,
-  useDeactivateJobIndustry,
-  useJobIndustries,
-  useUpdateJobIndustry
-} from '../index';
-import type {
-  AdminCreateMasterDataInput,
-  AdminMasterDataItem,
-  MasterDataResource,
-  MasterDataStatus
-} from '../index';
+import { useCreateJobIndustry, useDeactivateJobIndustry, useJobIndustries, useUpdateJobIndustry } from '../index';
+import type { AdminCreateMasterDataInput, AdminMasterDataItem, MasterDataResource, MasterDataStatus } from '../index';
 
 export const STATUS_OPTIONS: MasterDataStatus[] = ['active', 'inactive', 'deprecated'];
 
@@ -37,10 +27,7 @@ export function useMasterDataCatalog(activeResource: MasterDataResource, resourc
     singular: string;
   } | null>(null);
 
-  const filters = useMemo(
-    () => ({ search: search.trim() || undefined, status: statusFilter || undefined }),
-    [search, statusFilter]
-  );
+  const filters = useMemo(() => ({ search: search.trim() || undefined, status: statusFilter || undefined }), [search, statusFilter]);
 
   const { data: items = [], isLoading, isError } = useJobIndustries(filters, activeResource);
   const createMutation = useCreateJobIndustry(activeResource);
@@ -137,16 +124,32 @@ export function useMasterDataCatalog(activeResource: MasterDataResource, resourc
   };
 
   return {
-    items, isLoading, isError,
-    search, setSearch,
-    statusFilter, setStatusFilter,
+    items,
+    isLoading,
+    isError,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
     summary,
-    createForm, setCreateForm,
-    createDialogOpen, setCreateDialogOpen, openCreateDialog,
-    handleCreate, createMutation,
-    editDialogItem, editForm, setEditForm,
-    openEdit, closeEdit, saveEdit, updateMutation,
+    createForm,
+    setCreateForm,
+    createDialogOpen,
+    setCreateDialogOpen,
+    openCreateDialog,
+    handleCreate,
+    createMutation,
+    editDialogItem,
+    editForm,
+    setEditForm,
+    openEdit,
+    closeEdit,
+    saveEdit,
+    updateMutation,
     deactivateTarget,
-    requestDeactivate, closeDeactivateDialog, confirmDeactivate, deactivateMutation
+    requestDeactivate,
+    closeDeactivateDialog,
+    confirmDeactivate,
+    deactivateMutation
   };
 }

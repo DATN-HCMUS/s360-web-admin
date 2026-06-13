@@ -35,7 +35,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label={t("scholarships.formTitle")}
+                  label={t('scholarships.formTitle')}
                   error={Boolean(errors.title)}
                   helperText={errors.title?.message as string | undefined}
                 />
@@ -50,10 +50,10 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label={t("scholarships.formCompanyName")}
+                  label={t('scholarships.formCompanyName')}
                   disabled
                   error={Boolean(errors.company)}
-                  helperText={t("scholarships.formCompanyHelper")}
+                  helperText={t('scholarships.formCompanyHelper')}
                 />
               )}
             />
@@ -66,7 +66,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                 <TextField
                   {...field}
                   fullWidth
-                  label={t("scholarships.formDescription")}
+                  label={t('scholarships.formDescription')}
                   multiline
                   rows={3}
                   error={Boolean(errors.description)}
@@ -103,7 +103,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   <TextField
                     {...field}
                     fullWidth
-                    label={t("scholarships.formAmount")}
+                    label={t('scholarships.formAmount')}
                     type="text"
                     value={displayValue}
                     onChange={handleInputChange}
@@ -121,7 +121,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
             <Controller
               name={'amountCurrency' as Path<TForm>}
               control={control}
-              render={({ field }) => <TextField {...field} fullWidth label={t("scholarships.formCurrency")} defaultValue="VND" />}
+              render={({ field }) => <TextField {...field} fullWidth label={t('scholarships.formCurrency')} defaultValue="VND" />}
             />
           </Grid>
         </Grid>
@@ -142,7 +142,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   fullWidth
                   type="number"
                   inputProps={{ step: 0.1, min: 0, max: 4 }}
-                  label={t("scholarships.formMinGpa")}
+                  label={t('scholarships.formMinGpa')}
                   error={Boolean(errors.minGPA)}
                   helperText={errors.minGPA?.message as string | undefined}
                 />
@@ -158,7 +158,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="number"
-                  label={t("scholarships.formTotalSlots")}
+                  label={t('scholarships.formTotalSlots')}
                   error={Boolean(errors.totalSlots)}
                   helperText={errors.totalSlots?.message as string | undefined}
                 />
@@ -182,7 +182,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   type="date"
-                  label={t("scholarships.formDeadline")}
+                  label={t('scholarships.formDeadline')}
                   InputLabelProps={{ shrink: true }}
                   error={Boolean(errors.deadline)}
                   helperText={errors.deadline?.message as string | undefined}
@@ -199,7 +199,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   {...field}
                   fullWidth
                   select
-                  label={t("scholarships.formStatus")}
+                  label={t('scholarships.formStatus')}
                   error={Boolean(errors.status)}
                   helperText={errors.status?.message as string | undefined}
                 >

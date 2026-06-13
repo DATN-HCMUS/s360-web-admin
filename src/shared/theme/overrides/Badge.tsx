@@ -35,7 +35,7 @@ export default function Badge(theme: any) {
             '&.MuiBadge-colorSuccess': {
               backgroundColor: theme.vars.palette.success.main,
               color: theme.vars.palette.success.contrastText ?? '#fff'
-            },
+            }
           }
         }
       }

@@ -103,15 +103,22 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
       <DialogTitle
         component="div"
         sx={(theme) => ({
-          px: 3, pt: 2.5, pb: 1.75,
+          px: 3,
+          pt: 2.5,
+          pb: 1.75,
           backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}0F 0%, transparent 65%)`,
-          display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 1
         })}
       >
         <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
           <Psychology color="primary" />
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={700} color="primary.main">Lý do phù hợp</Typography>
+            <Typography variant="h6" fontWeight={700} color="primary.main">
+              Lý do phù hợp
+            </Typography>
             {candidateName && (
               <Typography variant="caption" color="text.secondary">
                 {candidateName}
@@ -134,7 +141,7 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
             <LinearProgress sx={{ width: '100%' }} />
           </Stack>
         ) : initialError && !initialText ? (
-          <DataErrorState message={t("explanation.createError")} sx={{ p: 0 }} />
+          <DataErrorState message={t('explanation.createError')} sx={{ p: 0 }} />
         ) : (
           <Stack spacing={2}>
             {metadata && metadata.matched_skills.length > 0 && (

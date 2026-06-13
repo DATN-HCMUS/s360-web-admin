@@ -1,4 +1,17 @@
-﻿import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Stack, Step, StepLabel, Stepper } from '@mui/material';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Paper,
+  Stack,
+  Step,
+  StepLabel,
+  Stepper
+} from '@mui/material';
 import { ArrowBack, ArrowForward, Close } from '@mui/icons-material';
 import { useTranslation } from 'shared/hooks';
 import { useCreateJobForm } from '../hooks/useCreateJobForm';
@@ -23,14 +36,38 @@ interface CreateJobDialogProps {
   mode?: 'dialog' | 'page';
 }
 
-const CreateJobDialog = ({ open, onClose, onSubmit, serverErrors = {}, initialData, dialogTitle, submitLabel, mode = 'dialog' }: CreateJobDialogProps) => {
+const CreateJobDialog = ({
+  open,
+  onClose,
+  onSubmit,
+  serverErrors = {},
+  initialData,
+  dialogTitle,
+  submitLabel,
+  mode = 'dialog'
+}: CreateJobDialogProps) => {
   const { t } = useTranslation();
   const {
-    activeStep, formData, errors, STEP_LABELS,
-    industries, filteredJobFunctions, experienceLevels, provinces, jobTypes, currencies,
-    getIndustryLabel, getFunctionLabel, getProvinceLabel,
-    handleChange, handleRichTextChange, handleSelectChange,
-    handleNext, handleBack, handleSubmit, handleDialogClose
+    activeStep,
+    formData,
+    errors,
+    STEP_LABELS,
+    industries,
+    filteredJobFunctions,
+    experienceLevels,
+    provinces,
+    jobTypes,
+    currencies,
+    getIndustryLabel,
+    getFunctionLabel,
+    getProvinceLabel,
+    handleChange,
+    handleRichTextChange,
+    handleSelectChange,
+    handleNext,
+    handleBack,
+    handleSubmit,
+    handleDialogClose
   } = useCreateJobForm({ open, serverErrors, initialData, onClose, onSubmit });
 
   const isPageMode = mode === 'page';
@@ -39,7 +76,11 @@ const CreateJobDialog = ({ open, onClose, onSubmit, serverErrors = {}, initialDa
     <>
       <div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{dialogTitle || t('createJob.title')}</div>
       <Stepper activeStep={activeStep} sx={{ mt: 2, mb: 0.5 }}>
-        {STEP_LABELS.map((label) => <Step key={label}><StepLabel>{label}</StepLabel></Step>)}
+        {STEP_LABELS.map((label) => (
+          <Step key={label}>
+            <StepLabel>{label}</StepLabel>
+          </Step>
+        ))}
       </Stepper>
     </>
   );

@@ -1,13 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Box,
-  Paper,
-  Stack,
-  Typography,
-  LinearProgress,
-  Skeleton,
-} from '@mui/material';
+import { Box, Paper, Stack, Typography, LinearProgress, Skeleton } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import ReactApexChart from 'react-apexcharts';
 import PageShell from 'shared/ui/components/PageShell';
@@ -18,36 +11,36 @@ const HrPerformancePage = () => {
   const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ['hr-analytics', 'performance'],
-    queryFn: () => hrAnalyticsApi.getPerformance({}),
+    queryFn: () => hrAnalyticsApi.getPerformance({})
   });
 
   const memberSeries = useMemo(
     () => [
       {
         name: t('hr.performance.hrActivity', 'HR Activity'),
-        data: (data?.hrActivityByMember ?? []).map((item) => item.activityCount),
-      },
+        data: (data?.hrActivityByMember ?? []).map((item) => item.activityCount)
+      }
     ],
-    [data, t],
+    [data, t]
   );
 
   const memberOptions = useMemo(
     () => ({
       chart: { type: 'bar' as const, toolbar: { show: false } },
       xaxis: {
-        categories: (data?.hrActivityByMember ?? []).map((item) => item.displayName),
+        categories: (data?.hrActivityByMember ?? []).map((item) => item.displayName)
       },
       plotOptions: {
         bar: {
           borderRadius: 6,
           horizontal: true,
-          barHeight: '55%',
-        },
+          barHeight: '55%'
+        }
       },
       dataLabels: { enabled: false },
-      colors: ['#14b8a6'],
+      colors: ['#14b8a6']
     }),
-    [data],
+    [data]
   );
 
   const avgTimeToHireDays = data?.avgTimeToHireDays ?? null;
@@ -55,11 +48,7 @@ const HrPerformancePage = () => {
   const totalHrActivityCount = data?.totalHrActivityCount ?? 0;
 
   return (
-    <PageShell
-      eyebrow={t("hr.analytics.funnel.eyebrow")}
-      title={t("hr.sidebar.hrPerformance")}
-      subtitle={t("hr.performance.subtitle")}
-    >
+    <PageShell eyebrow={t('hr.analytics.funnel.eyebrow')} title={t('hr.sidebar.hrPerformance')} subtitle={t('hr.performance.subtitle')}>
       {isLoading && <LinearProgress sx={{ mb: 2 }} />}
 
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>

@@ -31,7 +31,12 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.3 : 1 };
 
   const displayName = candidate.fullName?.trim() || candidate.email || 'Ứng viên';
-  const initials = displayName.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase();
+  const initials = displayName
+    .split(' ')
+    .map((n: string) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 
   return (
     <Paper
@@ -41,7 +46,8 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
       sx={{
         border: '1px solid',
         borderColor: overlay ? 'primary.light' : alpha(theme.palette.divider, 0.7),
-        borderRadius: 2, p: 1.5,
+        borderRadius: 2,
+        p: 1.5,
         cursor: overlay ? 'grabbing' : 'pointer',
         bgcolor: 'background.paper',
         transition: 'box-shadow 0.15s, border-color 0.15s',
@@ -55,7 +61,14 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
           <Box
             {...attributes}
             {...listeners}
-            sx={{ color: 'text.disabled', cursor: 'grab', mt: 0.3, flexShrink: 0, '&:hover': { color: 'text.secondary' }, touchAction: 'none' }}
+            sx={{
+              color: 'text.disabled',
+              cursor: 'grab',
+              mt: 0.3,
+              flexShrink: 0,
+              '&:hover': { color: 'text.secondary' },
+              touchAction: 'none'
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <DragIndicator sx={{ fontSize: 16 }} />
@@ -64,7 +77,15 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
         <Avatar
           src={candidate.avatarUrl ?? undefined}
           alt={displayName}
-          sx={{ width: 36, height: 36, bgcolor: alpha(theme.palette.primary.main, 0.14), color: 'primary.main', fontWeight: 700, fontSize: 13, flexShrink: 0 }}
+          sx={{
+            width: 36,
+            height: 36,
+            bgcolor: alpha(theme.palette.primary.main, 0.14),
+            color: 'primary.main',
+            fontWeight: 700,
+            fontSize: 13,
+            flexShrink: 0
+          }}
         >
           {!candidate.avatarUrl && initials}
         </Avatar>
@@ -93,10 +114,13 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
           )}
         </Box>
         {!overlay && (
-          <Tooltip title={t("jobs.updateStatus")}>
+          <Tooltip title={t('jobs.updateStatus')}>
             <IconButton
               size="small"
-              onClick={(e) => { e.stopPropagation(); onUpdateStatus(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onUpdateStatus();
+              }}
               disabled={isUpdating}
               sx={{ color: 'text.secondary', flexShrink: 0, mt: -0.25 }}
             >

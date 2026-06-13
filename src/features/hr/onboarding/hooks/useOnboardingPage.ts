@@ -34,7 +34,13 @@ export function useOnboardingPage() {
   const { data: industries = [] } = useJobIndustriesQuery();
 
   const onboardingStatusQuery = useOnboardingStatus();
-  const { data: onboardingStatus, isLoading: isCheckingStatus, isError: isOnboardingStatusError, error: onboardingStatusError, refetch: refetchOnboardingStatus } = onboardingStatusQuery;
+  const {
+    data: onboardingStatus,
+    isLoading: isCheckingStatus,
+    isError: isOnboardingStatusError,
+    error: onboardingStatusError,
+    refetch: refetchOnboardingStatus
+  } = onboardingStatusQuery;
 
   const { data: linkedCompany } = useMyCompanyQuery(Boolean(onboardingStatus?.isLinked));
 
@@ -76,10 +82,16 @@ export function useOnboardingPage() {
   const canWithdrawSubmission = onboardingStatus?.isLinked && allowedActions.includes('withdraw_submission');
 
   const formatStatus = (value?: string | null) =>
-    value ? value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : 'Không xác định';
+    value
+      ? value
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Không xác định';
 
   const statusMessage = (() => {
-    if (portalStatus === 'pending_approval') return t('onboarding.status.pendingApproval', 'Tài khoản của bạn đang chờ chủ sở hữu công ty phê duyệt.');
+    if (portalStatus === 'pending_approval')
+      return t('onboarding.status.pendingApproval', 'Tài khoản của bạn đang chờ chủ sở hữu công ty phê duyệt.');
     if (!companyStatus) return t('onboarding.status.unknown', 'Hiện chưa có trạng thái công ty.');
     if (companyStatus === 'unverified') return t('onboarding.status.unverified', 'Hãy hoàn thiện hồ sơ công ty và gửi duyệt.');
     if (companyStatus === 'pending_review') return t('onboarding.status.pending', 'Công ty của bạn đang được duyệt.');
@@ -111,22 +123,34 @@ export function useOnboardingPage() {
       businessLicenseUrl: createForm.businessLicenseUrl?.trim() || undefined
     };
     createMutation.mutate(payload, {
-      onSuccess: () => { notifySuccess(t('onboarding.createSuccess', 'Đã tạo công ty. Hãy hoàn thiện hồ sơ và gửi duyệt.')); },
-      onError: (err: unknown) => { notifyError(parseApiError(err, t('onboarding.notify.error')).message); }
+      onSuccess: () => {
+        notifySuccess(t('onboarding.createSuccess', 'Đã tạo công ty. Hãy hoàn thiện hồ sơ và gửi duyệt.'));
+      },
+      onError: (err: unknown) => {
+        notifyError(parseApiError(err, t('onboarding.notify.error')).message);
+      }
     });
   };
 
   const handleSubmitReview = () => {
     submitReviewMutation.mutate(undefined, {
-      onSuccess: () => { notifySuccess(t('onboarding.submitSuccess', 'Hồ sơ công ty đã được gửi duyệt.')); },
-      onError: (err: unknown) => { notifyError(parseApiError(err, t('onboarding.notify.error')).message); }
+      onSuccess: () => {
+        notifySuccess(t('onboarding.submitSuccess', 'Hồ sơ công ty đã được gửi duyệt.'));
+      },
+      onError: (err: unknown) => {
+        notifyError(parseApiError(err, t('onboarding.notify.error')).message);
+      }
     });
   };
 
   const handleWithdraw = () => {
     withdrawMutation.mutate(undefined, {
-      onSuccess: () => { notifySuccess(t('onboarding.withdrawSuccess', 'Đã rút yêu cầu duyệt. Bạn có thể chỉnh sửa và gửi lại.')); },
-      onError: (err: unknown) => { notifyError(parseApiError(err, t('onboarding.notify.error')).message); }
+      onSuccess: () => {
+        notifySuccess(t('onboarding.withdrawSuccess', 'Đã rút yêu cầu duyệt. Bạn có thể chỉnh sửa và gửi lại.'));
+      },
+      onError: (err: unknown) => {
+        notifyError(parseApiError(err, t('onboarding.notify.error')).message);
+      }
     });
   };
 

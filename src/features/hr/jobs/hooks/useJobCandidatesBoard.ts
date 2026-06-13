@@ -31,22 +31,26 @@ export const useJobCandidatesBoard = (jobId: string) => {
   }, [searchInput]);
 
   const { data, isLoading, isError } = useJobCandidatesQuery(jobId, {
-    search: search || undefined, status: 'all', page: 1, limit: 200
+    search: search || undefined,
+    status: 'all',
+    page: 1,
+    limit: 200
   });
 
   const { byStage, terminalCandidates, total } = useMemo(() => {
     const raw: CandidateItem[] = data?.data?.candidates ?? [];
     const fromTime = appliedFrom ? new Date(`${appliedFrom}T00:00:00`).getTime() : null;
-    const toTime   = appliedTo   ? new Date(`${appliedTo}T23:59:59`).getTime()   : null;
-    const dateFiltered = fromTime || toTime
-      ? raw.filter((item) => {
-          const t = new Date(item.appliedAt).getTime();
-          if (isNaN(t)) return false;
-          if (fromTime !== null && t < fromTime) return false;
-          if (toTime   !== null && t > toTime)   return false;
-          return true;
-        })
-      : raw;
+    const toTime = appliedTo ? new Date(`${appliedTo}T23:59:59`).getTime() : null;
+    const dateFiltered =
+      fromTime || toTime
+        ? raw.filter((item) => {
+            const t = new Date(item.appliedAt).getTime();
+            if (isNaN(t)) return false;
+            if (fromTime !== null && t < fromTime) return false;
+            if (toTime !== null && t > toTime) return false;
+            return true;
+          })
+        : raw;
     const sorted = [...dateFiltered].sort((a, b) => {
       const aT = new Date(a.appliedAt).getTime();
       const bT = new Date(b.appliedAt).getTime();
@@ -54,7 +58,12 @@ export const useJobCandidatesBoard = (jobId: string) => {
       return sortOrder === 'oldest' ? aT - bT : bT - aT;
     });
     const byStageMap: Record<CandidateUpdatableStatus, CandidateItem[]> = {
-      applied: [], waiting: [], passedcv: [], interview: [], offer: [], rejected: []
+      applied: [],
+      waiting: [],
+      passedcv: [],
+      interview: [],
+      offer: [],
+      rejected: []
     };
     const terminal: CandidateItem[] = [];
     for (const item of sorted) {
@@ -71,7 +80,12 @@ export const useJobCandidatesBoard = (jobId: string) => {
   const allCountsByStage = useMemo(() => {
     const raw: CandidateItem[] = data?.data?.candidates ?? [];
     const counts: Record<CandidateUpdatableStatus, number> = {
-      applied: 0, waiting: 0, passedcv: 0, interview: 0, offer: 0, rejected: 0
+      applied: 0,
+      waiting: 0,
+      passedcv: 0,
+      interview: 0,
+      offer: 0,
+      rejected: 0
     };
     for (const item of raw) {
       const s = item.status as CandidateUpdatableStatus;
@@ -94,7 +108,12 @@ export const useJobCandidatesBoard = (jobId: string) => {
     if (selectedCandidateForStatus) {
       updateMutation.mutate(
         { applicationId: selectedCandidateForStatus.applicationId, status, offerExpiresAt },
-        { onSuccess: () => { setStatusDialogOpen(false); setSelectedCandidateForStatus(null); } }
+        {
+          onSuccess: () => {
+            setStatusDialogOpen(false);
+            setSelectedCandidateForStatus(null);
+          }
+        }
       );
     }
   };
@@ -108,20 +127,23 @@ export const useJobCandidatesBoard = (jobId: string) => {
   };
 
   const handleDragStart = ({ active }: DragStartEvent) => setActiveItem(findItem(active.id as string) ?? null);
-  const handleDragOver  = ({ over }: DragOverEvent)   => setOverId(over?.id ? String(over.id) : null);
+  const handleDragOver = ({ over }: DragOverEvent) => setOverId(over?.id ? String(over.id) : null);
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveItem(null);
     setOverId(null);
     if (!over) return;
     const draggedId = active.id as string;
-    const targetId  = over.id  as string;
+    const targetId = over.id as string;
     let targetStage: CandidateUpdatableStatus | null = null;
     if (PIPELINE_STAGES.includes(targetId as CandidateUpdatableStatus)) {
       targetStage = targetId as CandidateUpdatableStatus;
     } else {
       for (const stage of PIPELINE_STAGES) {
-        if (byStage[stage].some((c) => c.applicationId === targetId)) { targetStage = stage; break; }
+        if (byStage[stage].some((c) => c.applicationId === targetId)) {
+          targetStage = stage;
+          break;
+        }
       }
     }
     if (!targetStage) return;
@@ -136,21 +158,44 @@ export const useJobCandidatesBoard = (jobId: string) => {
   };
 
   return {
-    searchInput, setSearchInput,
-    appliedFrom, setAppliedFrom,
-    appliedTo, setAppliedTo,
-    sortOrder, setSortOrder,
-    showTerminal, setShowTerminal,
-    activeItem, overId,
-    profileModalOpen, selectedCandidateForProfile,
-    statusDialogOpen, selectedCandidateForStatus,
+    searchInput,
+    setSearchInput,
+    appliedFrom,
+    setAppliedFrom,
+    appliedTo,
+    setAppliedTo,
+    sortOrder,
+    setSortOrder,
+    showTerminal,
+    setShowTerminal,
+    activeItem,
+    overId,
+    profileModalOpen,
+    selectedCandidateForProfile,
+    statusDialogOpen,
+    selectedCandidateForStatus,
     sensors,
-    isLoading, isError,
-    byStage, terminalCandidates, total, allCountsByStage,
-    updateMutation, retryAiMutation,
-    handleViewProfile, handleUpdateStatus, handleConfirmStatusUpdate,
-    handleDragStart, handleDragOver, handleDragEnd,
-    closeProfileModal: () => { setProfileModalOpen(false); setSelectedCandidateForProfile(null); },
-    closeStatusDialog: () => { setStatusDialogOpen(false); setSelectedCandidateForStatus(null); }
+    isLoading,
+    isError,
+    byStage,
+    terminalCandidates,
+    total,
+    allCountsByStage,
+    updateMutation,
+    retryAiMutation,
+    handleViewProfile,
+    handleUpdateStatus,
+    handleConfirmStatusUpdate,
+    handleDragStart,
+    handleDragOver,
+    handleDragEnd,
+    closeProfileModal: () => {
+      setProfileModalOpen(false);
+      setSelectedCandidateForProfile(null);
+    },
+    closeStatusDialog: () => {
+      setStatusDialogOpen(false);
+      setSelectedCandidateForStatus(null);
+    }
   };
 };

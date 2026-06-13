@@ -29,9 +29,7 @@ export const useAdminDashboardStats = () => {
   return useQuery<AdminDashboardStats>({
     queryKey: ['admin', 'dashboard', 'stats'],
     queryFn: async () => {
-      const { data } = await apiClient.get<{ data: AdminDashboardStatsRaw }>(
-        '/admin/dashboard/stats'
-      );
+      const { data } = await apiClient.get<{ data: AdminDashboardStatsRaw }>('/admin/dashboard/stats');
       const raw = data.data;
       return {
         activeJobs: raw.active_jobs,
@@ -42,12 +40,12 @@ export const useAdminDashboardStats = () => {
         totalStudents: raw.total_students,
         studentsGrowthPct: raw.students_growth_pct ?? 0,
         monthApplications: raw.month_applications,
-        appGrowthPct: raw.app_growth_pct,
+        appGrowthPct: raw.app_growth_pct
       };
     },
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
-    retry: 1,
+    retry: 1
   });
 };
 

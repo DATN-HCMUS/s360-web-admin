@@ -53,15 +53,15 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
         <Stack spacing={2}>
           <JobInfoRow
             icon={<WorkOutline sx={{ fontSize: 18 }} />}
-            label={t("createJob.jobType")}
+            label={t('createJob.jobType')}
             value={JOB_TYPE_LABELS[job.jobType] ?? job.jobType ?? 'Không xác định'}
           />
           <Divider />
-          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label={t("fields.location")} value={formatLocation(job)} />
+          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label={t('fields.location')} value={formatLocation(job)} />
           <Divider />
-          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label={t("fields.salary")} value={formatSalary(job)} />
+          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label={t('fields.salary')} value={formatSalary(job)} />
           <Divider />
-          <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label={t("createJob.deadline")} value={formatDate(job.deadline)} />
+          <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label={t('createJob.deadline')} value={formatDate(job.deadline)} />
           <Divider />
           <Box sx={{ py: 0.5 }}>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -72,19 +72,23 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
           {job.jobExperienceLevel && (
             <>
               <Divider />
-              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label={t("fields.experience")} value={job.jobExperienceLevel.name} />
+              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label={t('fields.experience')} value={job.jobExperienceLevel.name} />
             </>
           )}
           {job.jobIndustry && (
             <>
               <Divider />
-              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label={t("fields.industry")} value={job.jobIndustry.name} />
+              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label={t('fields.industry')} value={job.jobIndustry.name} />
             </>
           )}
           {job.jobFunction && (
             <>
               <Divider />
-              <JobInfoRow icon={<WorkOutline sx={{ fontSize: 18 }} />} label={t("hr.interviews.detail.function")} value={job.jobFunction.name} />
+              <JobInfoRow
+                icon={<WorkOutline sx={{ fontSize: 18 }} />}
+                label={t('hr.interviews.detail.function')}
+                value={job.jobFunction.name}
+              />
             </>
           )}
         </Stack>

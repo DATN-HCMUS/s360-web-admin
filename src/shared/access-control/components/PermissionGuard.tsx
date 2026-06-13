@@ -43,7 +43,7 @@ export default function PermissionGuard({
     }
 
     return (
-      <Tooltip title={t("permission.noPermission")} placement="top" arrow>
+      <Tooltip title={t('permission.noPermission')} placement="top" arrow>
         <Box
           sx={{
             display: 'inline-flex',

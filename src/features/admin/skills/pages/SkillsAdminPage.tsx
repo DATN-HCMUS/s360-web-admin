@@ -37,16 +37,15 @@ export default function SkillsAdminPage() {
   });
 
   return (
-    <PageShell eyebrow={t("admin.skills.eyebrow")} title={t("admin.skills.title")} subtitle={t("admin.skills.subtitle")}>
-
+    <PageShell eyebrow={t('admin.skills.eyebrow')} title={t('admin.skills.title')} subtitle={t('admin.skills.subtitle')}>
       <DataHealthPanel query={dataHealthQuery} />
 
       <SectionCard
-        title={t("admin.skills.sectionTitle")}
+        title={t('admin.skills.sectionTitle')}
         description="Nền tảng tra cứu trước khi kích hoạt quy trình chỉnh sửa."
         actions={
           <TextField
-            label={t("admin.skills.searchPlaceholder")}
+            label={t('admin.skills.searchPlaceholder')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             size="small"
