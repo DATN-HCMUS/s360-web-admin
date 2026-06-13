@@ -13,7 +13,7 @@ import Box from '@mui/material/Box';
 // project imports
 import MainCard from 'components/cards/MainCard';
 import TotalIncomeCard from 'components/cards/Skeleton/TotalIncomeCard';
-import { withAlpha } from 'utils/colorUtils';
+import { withAlpha } from 'shared/utils/colorUtils';
 
 // styles
 const CardWrapper = styled(MainCard)(({ theme }) => ({

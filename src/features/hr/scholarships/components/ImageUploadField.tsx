@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Box, Button, Card, CircularProgress, Stack, Typography, Alert } from '@mui/material';
+import { Box, Button, Card, CircularProgress, Stack, Typography } from '@mui/material';
 import { CloudUpload, Close } from '@mui/icons-material';
+import { DataErrorState } from 'shared/ui/components/DataStates';
 
 interface ImageUploadFieldProps {
   imageUrl?: string;
@@ -31,14 +32,14 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     if (!ALLOWED_TYPES.includes(file.type)) {
       return {
         valid: false,
-        error: 'Invalid file type. Only JPG, JPEG, PNG, GIF, and WebP images are allowed.'
+        error: 'Định dạng tệp không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF và WebP.'
       };
     }
 
     if (file.size > MAX_FILE_SIZE) {
       return {
         valid: false,
-        error: `File size exceeds ${MAX_FILE_SIZE / 1024 / 1024}MB limit. Please select a smaller image.`
+        error: `Kích thước tệp vượt quá giới hạn ${MAX_FILE_SIZE / 1024 / 1024}MB. Vui lòng chọn ảnh nhỏ hơn.`
       };
     }
 
@@ -49,7 +50,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     const validation = validateFile(file);
 
     if (!validation.valid) {
-      setUploadError(validation.error || 'Invalid file');
+      setUploadError(validation.error || 'Tệp không hợp lệ');
       return;
     }
 
@@ -66,7 +67,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     try {
       await onUpload(file);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to upload image';
+      const errorMessage = err instanceof Error ? err.message : 'Không thể tải ảnh lên';
       setUploadError(errorMessage);
       setPreview(undefined);
     }
@@ -112,7 +113,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
   return (
     <Stack spacing={2}>
       <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-        Scholarship Image
+        Ảnh học bổng
       </Typography>
 
       {imageToDisplay ? (
@@ -130,7 +131,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
           >
             <img
               src={imageToDisplay}
-              alt="Scholarship"
+              alt="Học bổng"
               style={{
                 position: 'absolute',
                 top: 0,
@@ -171,7 +172,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
                   zIndex: 1
                 }}
               >
-                Remove
+                Gỡ ảnh
               </Button>
             )}
           </Box>
@@ -199,13 +200,13 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
           <Stack spacing={1} alignItems="center">
             <CloudUpload sx={{ fontSize: '2.5rem', color: 'primary.main' }} />
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-              Drag and drop your image here
+              Kéo và thả ảnh vào đây
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              or click to select
+              hoặc bấm để chọn
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-              Supported formats: JPG, PNG, GIF, WebP (Max 5MB)
+              Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 5MB)
             </Typography>
           </Stack>
         </Card>
@@ -221,14 +222,20 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
       />
 
       {uploadError && (
-        <Alert severity="error" onClose={() => setUploadError(null)}>
-          {uploadError}
-        </Alert>
+        <DataErrorState
+          message={uploadError}
+          action={
+            <Button color="inherit" size="small" onClick={() => setUploadError(null)}>
+              Đóng
+            </Button>
+          }
+          sx={{ p: 0 }}
+        />
       )}
 
       {!imageToDisplay && (
         <Button variant="outlined" startIcon={<CloudUpload />} onClick={() => fileInputRef.current?.click()} disabled={isLoading} fullWidth>
-          {isLoading ? 'Uploading...' : 'Choose Image'}
+          {isLoading ? 'Đang tải lên...' : 'Chọn ảnh'}
         </Button>
       )}
     </Stack>

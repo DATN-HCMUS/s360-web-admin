@@ -1,12 +1,16 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Button, Grid, Stack, CircularProgress, Alert } from '@mui/material';
+import { Button, Grid, Stack } from '@mui/material';
+import { notifyError } from 'utils/notification';
 import { ArrowBack, Edit, Delete, ContentCopy } from '@mui/icons-material';
-import MainCard from 'components/cards/MainCard';
+import PageShell from 'shared/ui/components/PageShell';
 import { useScholarshipDetail, useDeleteScholarship, useDuplicateScholarship } from 'features/hr/scholarships';
+import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import { ScholarshipDeleteDialog, ScholarshipDetailContent, ScholarshipStatsSidebar } from '../components';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function ScholarshipDetail() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
@@ -21,7 +25,7 @@ export default function ScholarshipDetail() {
       await deleteMutation.mutateAsync(id);
       navigate('/hr/scholarships');
     } catch (error) {
-      console.error('Delete scholarship error:', error);
+      notifyError('Không thể xóa học bổng. Vui lòng thử lại.');
     }
   };
 
@@ -30,63 +34,60 @@ export default function ScholarshipDetail() {
     try {
       await duplicateMutation.mutateAsync(id);
     } catch (error) {
-      console.error('Duplicate scholarship error:', error);
+      notifyError('Không thể nhân bản học bổng. Vui lòng thử lại.');
     }
   };
 
   if (isLoading) {
-    return (
-      <Stack direction="row" justifyContent="center" alignItems="center" sx={{ height: '100vh' }}>
-        <CircularProgress />
-      </Stack>
-    );
+    return <DataLoadingState message={t("scholarships.loadingDetail")} sx={{ minHeight: '70vh' }} />;
   }
 
   if (!scholarship) {
     return (
       <Stack>
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} sx={{ mb: 2 }}>
-          Back to Scholarships
+          Quay lại danh sách học bổng
         </Button>
-        <Alert severity="error">Scholarship not found</Alert>
+        <DataErrorState message={t("scholarships.notFound")} sx={{ p: 0 }} />
       </Stack>
     );
   }
 
   return (
-    <Grid container spacing={3}>
-      <Grid size={12}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')}>
-            Back to Scholarships
+    <PageShell
+      eyebrow={
+        <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} size="small">
+          Quay lại danh sách học bổng
+        </Button>
+      }
+      title={scholarship.title}
+      actions={
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" startIcon={<ContentCopy />} onClick={handleDuplicate} disabled={duplicateMutation.isPending}>
+            Nhân bản
           </Button>
-          <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<ContentCopy />} onClick={handleDuplicate} disabled={duplicateMutation.isPending}>
-              Duplicate
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<Edit />}
-              onClick={() =>
-                navigate(`/hr/scholarships/${id}/edit`, {
-                  state: scholarship ? { scholarshipPrefill: scholarship } : undefined
-                })
-              }
-            >
-              Edit
-            </Button>
-            <Button variant="contained" color="error" startIcon={<Delete />} onClick={() => setOpenDeleteDialog(true)}>
-              Delete
-            </Button>
-          </Stack>
+          <Button
+            variant="contained"
+            startIcon={<Edit />}
+            onClick={() =>
+              navigate(`/hr/scholarships/${id}/edit`, {
+                state: scholarship ? { scholarshipPrefill: scholarship } : undefined
+              })
+            }
+          >
+            Chỉnh sửa
+          </Button>
+          <Button variant="contained" color="error" startIcon={<Delete />} onClick={() => setOpenDeleteDialog(true)}>
+            Xóa
+          </Button>
         </Stack>
-      </Grid>
+      }
+    >
+      <Grid container spacing={3}>
 
       {/* Basic Information */}
       <Grid size={{ xs: 12, md: 8 }}>
-        <MainCard>
-          <ScholarshipDetailContent scholarship={scholarship} />
-        </MainCard>
+        <ScholarshipDetailContent scholarship={scholarship} />
       </Grid>
 
       {/* Statistics Sidebar */}
@@ -105,5 +106,6 @@ export default function ScholarshipDetail() {
         isPending={deleteMutation.isPending}
       />
     </Grid>
+  </PageShell>
   );
 }

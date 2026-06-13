@@ -27,7 +27,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   }
 
   if (onboardingStatus?.isLinked === false) {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/hr/onboarding" replace />;
   }
 
   if (workflowType === 'profile_update' || hasEverBeenApproved) {
@@ -39,7 +39,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   }
 
   if (!isApproved && !(isCompanyProfileRoute && isOwnerOnboarding)) {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/hr/onboarding" replace />;
   }
 
   return <>{children}</>;

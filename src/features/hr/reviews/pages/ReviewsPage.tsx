@@ -1,20 +1,21 @@
-import { Typography, Paper, Stack } from '@mui/material';
+import { Typography, Paper } from '@mui/material';
 import { RateReview } from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
+import { useTranslation } from 'react-i18next';
 
 const ReviewsPage = () => {
+  const { t } = useTranslation();
   return (
-    <Stack>
-      <Typography variant="h3" gutterBottom>
-        Đánh giá
-      </Typography>
-      <Paper sx={{ p: 4, borderRadius: 3, textAlign: 'center' }}>
+    <PageShell
+      eyebrow={t("hr.interviews.eyebrow")}
+      title={t("hr.sidebar.reviews")}
+      subtitle={t("reviews.subtitle")}
+    >
+      <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
         <RateReview sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
-        <Typography variant="h5" gutterBottom>
-          Quản lý Đánh giá
-        </Typography>
-        <Typography color="text.secondary">Trang đánh giá ứng viên, quản lý feedback và xếp hạng.</Typography>
+        <Typography variant="h5">Quản lý Đánh giá</Typography>
       </Paper>
-    </Stack>
+    </PageShell>
   );
 };
 

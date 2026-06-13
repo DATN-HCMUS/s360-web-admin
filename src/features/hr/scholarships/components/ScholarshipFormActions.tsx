@@ -11,13 +11,13 @@ interface ScholarshipFormActionsProps {
 export default function ScholarshipFormActions({
   onCancel,
   isPending,
-  submitLabel = 'Save',
-  pendingLabel = 'Saving...'
+  submitLabel = 'Lưu',
+  pendingLabel = 'Đang lưu...'
 }: ScholarshipFormActionsProps) {
   return (
     <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
       <Button variant="outlined" onClick={onCancel} disabled={isPending}>
-        Cancel
+        Hủy
       </Button>
       <Button type="submit" variant="contained" startIcon={isPending ? <CircularProgress size={20} /> : <Save />} disabled={isPending}>
         {isPending ? pendingLabel : submitLabel}

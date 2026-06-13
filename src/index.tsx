@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { QueryClientProvider } from '@tanstack/react-query';
 
+// Validate env vars at startup — throws if required vars are missing
+import 'config/env';
+
 // project imports
 import App from 'App';
 import * as serviceWorker from 'serviceWorker';

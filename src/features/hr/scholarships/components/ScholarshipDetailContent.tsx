@@ -1,12 +1,13 @@
 import { Box, Chip, Divider, Grid, Stack, Typography, Card, CardMedia } from '@mui/material';
 import type { HrScholarship, HrScholarshipStatus } from '../model/types';
 import DetailItem from './DetailItem';
+import { useTranslation } from 'react-i18next';
 
 interface ScholarshipDetailContentProps {
   scholarship: HrScholarship;
 }
 
-const getStatusColor = (status: HrScholarshipStatus) => {
+const getStatusColor = (_status: HrScholarshipStatus) => {
   const colors: Record<HrScholarshipStatus, 'default' | 'warning' | 'success' | 'error' | 'info'> = {
     draft: 'default',
     pending: 'warning',
@@ -15,10 +16,23 @@ const getStatusColor = (status: HrScholarshipStatus) => {
     closed: 'info'
   };
 
-  return colors[status];
+  return colors[_status];
+};
+
+const getStatusLabel = (status: HrScholarshipStatus) => {
+  const labels: Record<HrScholarshipStatus, string> = {
+    draft: 'Nháp',
+    pending: 'Chờ duyệt',
+    active: 'Đang mở',
+    expired: 'Hết hạn',
+    closed: 'Đã đóng'
+  };
+
+  return labels[status];
 };
 
 const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps) => {
+  const { t } = useTranslation();
   return (
     <Stack spacing={3}>
       {scholarship.imageUrl && (
@@ -47,17 +61,17 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
               {scholarship.company}
             </Typography>
           </Box>
-          <Chip label={scholarship.status} color={getStatusColor(scholarship.status)} />
+          <Chip label={getStatusLabel(scholarship.status)} color={getStatusColor(scholarship.status)} />
         </Stack>
         <Divider />
       </Stack>
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 1 }}>
-          Description
+          Mô tả
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {scholarship.description || 'No description provided'}
+          {scholarship.description || 'Chưa có mô tả'}
         </Typography>
       </Stack>
 
@@ -65,14 +79,14 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Financial Information
+          Thông tin tài chính
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label="Amount" value={`${scholarship.amountCurrency} $${scholarship.amount.toLocaleString()}`} />
+            <DetailItem label={t("scholarships.value")} value={`${scholarship.amountCurrency} $${scholarship.amount.toLocaleString()}`} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label="Total Slots" value={scholarship.totalSlots} />
+            <DetailItem label={t("scholarships.totalSlots")} value={scholarship.totalSlots} />
           </Grid>
         </Grid>
       </Stack>
@@ -81,14 +95,14 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Dates
+          Mốc thời gian
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label="Deadline" value={new Date(scholarship.deadline).toLocaleDateString()} />
+            <DetailItem label={t("scholarships.deadline")} value={new Date(scholarship.deadline).toLocaleDateString('vi-VN')} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label="Created" value={new Date(scholarship.createdAt).toLocaleDateString()} />
+            <DetailItem label={t("scholarships.createdDate")} value={new Date(scholarship.createdAt).toLocaleDateString('vi-VN')} />
           </Grid>
         </Grid>
       </Stack>
@@ -97,17 +111,17 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Requirements
+          Điều kiện
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DetailItem label="Minimum GPA" value={scholarship.minGPA} />
+            <DetailItem label={t("scholarships.minGpa")} value={scholarship.minGPA} />
           </Grid>
         </Grid>
         {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
           <Stack sx={{ mt: 2 }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Target Majors
+              Ngành mục tiêu
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
               {scholarship.targetMajors.map((major, idx) => (
@@ -123,7 +137,7 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
           <Divider />
           <Stack>
             <Typography variant="h6" sx={{ mb: 2 }}>
-              Requirements
+              Yêu cầu chi tiết
             </Typography>
             <Box component="ul" sx={{ m: 0, pl: 3 }}>
               {scholarship.requirements.map((req, idx) => (
@@ -141,7 +155,7 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
           <Divider />
           <Stack>
             <Typography variant="h6" sx={{ mb: 2 }}>
-              Benefits
+              Quyền lợi
             </Typography>
             <Box component="ul" sx={{ m: 0, pl: 3 }}>
               {scholarship.benefits.map((benefit, idx) => (

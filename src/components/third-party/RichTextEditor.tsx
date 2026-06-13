@@ -3,6 +3,7 @@ import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { Box, FormHelperText, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import ErrorBoundary from 'components/ErrorBoundary';
 
 // ==============================|| RICH TEXT EDITOR ||============================== //
 
@@ -23,7 +24,7 @@ export const isRichTextEmpty = (html: string): boolean => {
   return text.length === 0;
 };
 
-const RichTextEditor = ({ value, onChange, label, placeholder, error, helperText, required }: RichTextEditorProps) => {
+const RichTextEditorCore = ({ value, onChange, label, placeholder, error, helperText, required }: RichTextEditorProps) => {
   const theme = useTheme();
 
   const modules = useMemo(
@@ -106,5 +107,11 @@ const RichTextEditor = ({ value, onChange, label, placeholder, error, helperText
     </Box>
   );
 };
+
+const RichTextEditor = (props: RichTextEditorProps) => (
+  <ErrorBoundary>
+    <RichTextEditorCore {...props} />
+  </ErrorBoundary>
+);
 
 export default RichTextEditor;

@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
-import MainCard from 'components/cards/MainCard';
+import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import PageShell from 'shared/ui/components/PageShell';
+import SectionCard from 'shared/ui/components/SectionCard';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { useProvisionCompany } from '../index';
 import type { AdminProvisionInput } from '../model/types';
+import { PLATFORM_ROLES } from 'shared/constants/roles';
+import { useTranslation } from 'react-i18next';
 
 const defaultProvisionForm: AdminProvisionInput = {
   email: '',
@@ -16,6 +19,7 @@ const defaultProvisionForm: AdminProvisionInput = {
 };
 
 export default function AdminCompanyProvisionPage() {
+  const { t } = useTranslation();
   const provisionMutation = useProvisionCompany();
 
   const [provisionForm, setProvisionForm] = useState<AdminProvisionInput>(defaultProvisionForm);
@@ -29,10 +33,10 @@ export default function AdminCompanyProvisionPage() {
   };
 
   const handleProvision = async () => {
-    const isModeratorProvision = provisionForm.role === 'MOD';
+    const isModeratorProvision = provisionForm.role === PLATFORM_ROLES.MOD;
 
     if (!provisionForm.email || !provisionForm.reason) {
-      notifyError('Please fill all required fields.');
+      notifyError('Vui lòng điền đầy đủ các trường bắt buộc.');
       return;
     }
 
@@ -40,12 +44,12 @@ export default function AdminCompanyProvisionPage() {
       !isModeratorProvision &&
       (!provisionForm.password || !provisionForm.fullName || !provisionForm.companyName || !provisionForm.jobIndustryId)
     ) {
-      notifyError('Please fill all required fields for HR provisioning.');
+      notifyError('Vui lòng điền đầy đủ thông tin tài khoản HR.');
       return;
     }
 
     if (isModeratorProvision && provisionForm.password && provisionForm.password.length < 8) {
-      notifyError('Temporary password must be at least 8 characters.');
+      notifyError('Mật khẩu tạm thời phải có ít nhất 8 ký tự.');
       return;
     }
 
@@ -63,20 +67,20 @@ export default function AdminCompanyProvisionPage() {
         description: provisionForm.description?.trim() || undefined
       });
 
-      if (provisionResult.role === 'MOD') {
+      if (provisionResult.role === PLATFORM_ROLES.MOD) {
         setLastModeratorCredentials({
           email: provisionResult.email,
           temporaryPassword: provisionResult.temporaryPassword
         });
-        notifySuccess('Moderator provisioned successfully. Temporary password is shown below.');
+        notifySuccess('Tạo tài khoản kiểm duyệt viên thành công. Mật khẩu tạm thời được hiển thị bên dưới.');
       } else {
         setLastModeratorCredentials(null);
-        notifySuccess('Company provisioned successfully.');
+        notifySuccess('Tạo tài khoản công ty thành công.');
       }
 
       setProvisionForm(defaultProvisionForm);
     } catch {
-      notifyError(isModeratorProvision ? 'Failed to provision moderator.' : 'Failed to provision company.');
+      notifyError(isModeratorProvision ? 'Không thể tạo tài khoản kiểm duyệt viên.' : 'Không thể tạo tài khoản công ty.');
     }
   };
 
@@ -87,82 +91,77 @@ export default function AdminCompanyProvisionPage() {
 
     try {
       await navigator.clipboard.writeText(lastModeratorCredentials.temporaryPassword);
-      notifySuccess('Temporary password copied.');
+      notifySuccess('Mật khẩu tạm thời đã được sao chép.');
     } catch {
-      notifyError('Failed to copy temporary password.');
+      notifyError('Không thể sao chép mật khẩu tạm thời.');
     }
   };
 
   return (
-    <Stack spacing={3}>
-      <Stack>
-        <Typography variant="h3" fontWeight={700}>
-          Provision Accounts
-        </Typography>
-        <Typography color="text.secondary">Create HR owner or moderator accounts directly.</Typography>
-      </Stack>
-
-      <MainCard title="Provision account" content={false} sx={{ borderRadius: 3 }}>
-        <Stack spacing={2.5} sx={{ p: 3 }}>
-          <Typography variant="body2" color="text.secondary">
-            Provision HR owner account or moderator account directly.
-          </Typography>
-          {lastModeratorCredentials && (
-            <Alert
-              severity="success"
-              onClose={() => setLastModeratorCredentials(null)}
-              action={
-                <Button color="inherit" size="small" onClick={handleCopyTemporaryPassword}>
-                  Copy password
-                </Button>
-              }
+    <PageShell eyebrow={t("admin.auditLogs.eyebrow")} title={t("admin.provision.title")} subtitle={t("admin.provision.subtitle")}>
+      <Stack spacing={3}>
+        <SectionCard title={t("admin.provision.sectionAccount")}>
+          <Stack spacing={2.5}>
+            {lastModeratorCredentials && (
+              <Alert
+                severity="success"
+                onClose={() => setLastModeratorCredentials(null)}
+                action={
+                  <Button color="inherit" size="small" onClick={handleCopyTemporaryPassword}>
+                    Sao chép
+                  </Button>
+                }
+              >
+                <Typography variant="body2" fontWeight={700}>
+                  Thông tin kiểm duyệt viên
+                </Typography>
+                <Typography variant="body2">Email: {lastModeratorCredentials.email}</Typography>
+                <Typography variant="body2">Mật khẩu tạm thời: {lastModeratorCredentials.temporaryPassword}</Typography>
+              </Alert>
+            )}
+            <TextField
+              select
+              label={t("fields.role")}
+              value={provisionForm.role ?? 'HR'}
+              onChange={(e) => handleProvisionChange('role', e.target.value as 'HR' | 'MOD')}
+              sx={{ maxWidth: 260 }}
             >
-              <Typography variant="body2" fontWeight={700}>
-                Moderator credentials
-              </Typography>
-              <Typography variant="body2">Email: {lastModeratorCredentials.email}</Typography>
-              <Typography variant="body2">Temporary password: {lastModeratorCredentials.temporaryPassword}</Typography>
-            </Alert>
-          )}
-          <TextField
-            select
-            label="Provision role"
-            value={provisionForm.role ?? 'HR'}
-            onChange={(e) => handleProvisionChange('role', e.target.value as 'HR' | 'MOD')}
-            sx={{ maxWidth: 260 }}
-          >
-            <MenuItem value="HR">HR (Company Owner)</MenuItem>
-            <MenuItem value="MOD">Moderator</MenuItem>
-          </TextField>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField
-              label="Admin email"
-              value={provisionForm.email}
-              onChange={(e) => handleProvisionChange('email', e.target.value)}
-              fullWidth
-              required
-            />
-            <TextField
-              label={provisionForm.role === 'MOD' ? 'Temporary password (optional)' : 'Temporary password'}
-              type="password"
-              value={provisionForm.password}
-              onChange={(e) => handleProvisionChange('password', e.target.value)}
-              fullWidth
-              required={provisionForm.role !== 'MOD'}
-            />
+              <MenuItem value="HR">HR (Company Owner)</MenuItem>
+              <MenuItem value="MOD">Moderator</MenuItem>
+            </TextField>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+              <TextField
+                label={t("fields.email")}
+                value={provisionForm.email}
+                onChange={(e) => handleProvisionChange('email', e.target.value)}
+                fullWidth
+                required
+              />
+              <TextField
+                label={provisionForm.role === PLATFORM_ROLES.MOD ? 'Mật khẩu tạm thời (tùy chọn)' : 'Mật khẩu tạm thời'}
+                type="password"
+                value={provisionForm.password}
+                onChange={(e) => handleProvisionChange('password', e.target.value)}
+                fullWidth
+                required={provisionForm.role !== 'MOD'}
+              />
+            </Stack>
           </Stack>
-          {provisionForm.role !== 'MOD' && (
-            <>
+        </SectionCard>
+
+        {provisionForm.role !== 'MOD' && (
+          <SectionCard title={t("companyProfile.companyInfo")} tone="accent">
+            <Stack spacing={2.5}>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Full name"
+                  label={t("fields.fullName")}
                   value={provisionForm.fullName}
                   onChange={(e) => handleProvisionChange('fullName', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label="Company name"
+                  label={t("fields.companyName")}
                   value={provisionForm.companyName}
                   onChange={(e) => handleProvisionChange('companyName', e.target.value)}
                   fullWidth
@@ -171,14 +170,14 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Job industry ID"
+                  label={t("fields.industryCode")}
                   value={provisionForm.jobIndustryId}
                   onChange={(e) => handleProvisionChange('jobIndustryId', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label="Primary domain"
+                  label={t("fields.domain")}
                   value={provisionForm.domain ?? ''}
                   onChange={(e) => handleProvisionChange('domain', e.target.value)}
                   fullWidth
@@ -186,13 +185,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Contact email"
+                  label={t("fields.contactEmail")}
                   value={provisionForm.contactEmail ?? ''}
                   onChange={(e) => handleProvisionChange('contactEmail', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Contact phone"
+                  label={t("fields.phone")}
                   value={provisionForm.contactPhone ?? ''}
                   onChange={(e) => handleProvisionChange('contactPhone', e.target.value)}
                   fullWidth
@@ -200,13 +199,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Website"
+                  label={t("companyProfile.website")}
                   value={provisionForm.websiteUrl ?? ''}
                   onChange={(e) => handleProvisionChange('websiteUrl', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Address"
+                  label={t("fields.address")}
                   value={provisionForm.address ?? ''}
                   onChange={(e) => handleProvisionChange('address', e.target.value)}
                   fullWidth
@@ -214,40 +213,49 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Province ID"
+                  label={t("fields.provinceId")}
                   value={provisionForm.provinceId ?? ''}
                   onChange={(e) => handleProvisionChange('provinceId', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Ward ID"
+                  label={t("fields.wardId")}
                   value={provisionForm.wardId ?? ''}
                   onChange={(e) => handleProvisionChange('wardId', e.target.value)}
                   fullWidth
                 />
               </Stack>
               <TextField
-                label="Description"
+                label={t("admin.provision.fieldDescription")}
                 value={provisionForm.description ?? ''}
                 onChange={(e) => handleProvisionChange('description', e.target.value)}
                 fullWidth
                 multiline
                 rows={3}
               />
-            </>
-          )}
-          <TextField
-            label="Provision reason"
-            value={provisionForm.reason}
-            onChange={(e) => handleProvisionChange('reason', e.target.value)}
-            fullWidth
-            required
-          />
-          <Button variant="contained" onClick={handleProvision} disabled={provisionMutation.isPending}>
-            {provisionMutation.isPending ? 'Provisioning...' : 'Provision account'}
-          </Button>
-        </Stack>
-      </MainCard>
-    </Stack>
+            </Stack>
+          </SectionCard>
+        )}
+
+        <SectionCard>
+          <Stack spacing={2}>
+            <TextField
+              label={t("admin.provision.fieldReason")}
+              value={provisionForm.reason}
+              onChange={(e) => handleProvisionChange('reason', e.target.value)}
+              fullWidth
+              required
+              multiline
+              rows={2}
+            />
+            <Box>
+              <Button variant="contained" onClick={handleProvision} disabled={provisionMutation.isPending}>
+                {provisionMutation.isPending ? 'Đang tạo...' : 'Tạo tài khoản'}
+              </Button>
+            </Box>
+          </Stack>
+        </SectionCard>
+      </Stack>
+    </PageShell>
   );
 }

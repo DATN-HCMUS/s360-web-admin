@@ -15,7 +15,8 @@ export interface SourcingCandidate {
   matchReasonSummary: string | null;
   matchedSkills: string[];
   skills: string[];
-  contextWarning?: string | null; // e.g. 'job_closed'
+  contextWarning?: string | null;
+  resumeUrl: string | null;
 }
 
 export interface SourcingSearchResult {
@@ -46,6 +47,8 @@ interface ApiCandidateResponse {
   skills?: string[];
   context_warning?: string | null;
   contextWarning?: string | null;
+  resume_url?: string | null;
+  resumeUrl?: string | null;
 }
 
 interface ApiSearchResponse {

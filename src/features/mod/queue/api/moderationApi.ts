@@ -7,6 +7,7 @@ import type {
   ModerationAppealStatusFilter,
   JobModerationStatusFilter,
   ModerationJob,
+  ModerationJobDetail,
   ModerationJobsResponse,
   ModerateJobInput,
   ModerateReportInput,
@@ -47,6 +48,26 @@ const mapReport = (raw: AnyRecord): ModerationReport => ({
   decidedAt: asString(raw.decidedAt ?? raw.decided_at) || null,
   createdAt: asString(raw.createdAt ?? raw.created_at),
   updatedAt: asString(raw.updatedAt ?? raw.updated_at),
+});
+
+const mapJobDetail = (raw: AnyRecord): ModerationJobDetail => ({
+  ...mapJob(raw),
+  description: typeof raw.description === 'string' ? raw.description || null : null,
+  requirements: typeof raw.requirements === 'string' ? raw.requirements || null : null,
+  benefits: typeof raw.benefits === 'string' ? raw.benefits || null : null,
+  jobType: asString(raw.jobType ?? raw.job_type) || null,
+  address: asString(raw.address) || null,
+  salaryMin: raw.salaryMin != null ? Number(raw.salaryMin) : null,
+  salaryMax: raw.salaryMax != null ? Number(raw.salaryMax) : null,
+  currency: asString(raw.currency) || null,
+  applicationMethod: asString(raw.applicationMethod ?? raw.application_method) || null,
+  applicationUrl: asString(raw.applicationUrl ?? raw.application_url) || null,
+  applicationEmail: asString(raw.applicationEmail ?? raw.application_email) || null,
+  industry: asString(raw.industry) || null,
+  jobFunction: asString(raw.jobFunction ?? raw.job_function) || null,
+  experienceLevel: asString(raw.experienceLevel ?? raw.experience_level) || null,
+  province: asString(raw.province) || null,
+  skills: Array.isArray(raw.skills) ? raw.skills.filter((s: unknown) => typeof s === 'string') : [],
 });
 
 const mapJob = (raw: AnyRecord): ModerationJob => ({
@@ -163,6 +184,11 @@ export const moderationApi = {
       status,
       reason: reason?.trim() || undefined,
     });
+  },
+
+  getJobDetail: async (jobId: string): Promise<ModerationJobDetail> => {
+    const { data } = await apiClient.get<ApiResponse<any>>(`/admin/moderator/jobs/${jobId}`);
+    return mapJobDetail((data.data ?? {}) as AnyRecord);
   },
 
   reviewAppeal: async ({

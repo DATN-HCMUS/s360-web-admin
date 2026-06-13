@@ -1,5 +1,6 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
+import { PLATFORM_ROLES } from 'shared/constants/roles';
 import type {
   AdminCompanyReviewContext,
   AdminCompanyDomainInput,
@@ -192,7 +193,7 @@ export const adminCompanyApi = {
   },
 
   provision: async (input: AdminProvisionInput): Promise<AdminProvisionResult> => {
-    if (input.role === 'MOD') {
+    if (input.role === PLATFORM_ROLES.MOD) {
       const payload: AdminProvisionModeratorInput = {
         email: input.email,
         temporaryPassword: input.password?.trim() || undefined,

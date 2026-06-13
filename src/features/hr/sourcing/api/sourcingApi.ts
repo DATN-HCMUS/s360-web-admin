@@ -19,7 +19,8 @@ const mapCandidate = (raw: ApiCandidateResponse): SourcingCandidate => ({
   matchReasonSummary: (raw.match_reason_summary ?? raw.matchReasonSummary ?? null) as string | null,
   matchedSkills: Array.isArray(raw.matched_skills ?? raw.matchedSkills) ? (raw.matched_skills ?? raw.matchedSkills) : [],
   skills: Array.isArray(raw.skills) ? raw.skills : [],
-  contextWarning: (raw.context_warning ?? raw.contextWarning ?? null) as string | null
+  contextWarning: (raw.context_warning ?? raw.contextWarning ?? null) as string | null,
+  resumeUrl: (raw.resume_url ?? raw.resumeUrl ?? null) as string | null
 });
 
 export const sourcingApi = {
@@ -38,8 +39,7 @@ export const sourcingApi = {
         contextWarning: (payload.context_warning ?? payload.contextWarning ?? null) as string | null
       };
     } catch (error) {
-      console.error('Error searching candidates:', error);
-      throw new Error('Failed to search candidates. Please try again later.');
+      throw new Error('Không thể tìm kiếm ứng viên. Vui lòng thử lại sau.');
     }
   },
 
@@ -57,8 +57,7 @@ export const sourcingApi = {
         phoneNumber: (payload.phone_number ?? payload.phoneNumber ?? '') as string
       };
     } catch (error) {
-      console.error('Error revealing contact:', error);
-      throw new Error('Failed to reveal contact information. Please try again later.');
+      throw new Error('Không thể hiển thị thông tin liên hệ. Vui lòng thử lại sau.');
     }
   }
 };

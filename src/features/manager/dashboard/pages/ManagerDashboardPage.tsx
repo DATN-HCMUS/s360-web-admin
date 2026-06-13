@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react';
 
 // material-ui
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
+import SectionCard from 'shared/ui/components/SectionCard';
+import PageShell from 'shared/ui/components/PageShell';
 
 // project imports
 import EarningCard from 'components/charts/EarningCard';
 import TotalOrderLineChartCard from 'components/charts/TotalOrderLineChartCard';
 import TotalGrowthBarChart from 'components/charts/TotalGrowthBarChart';
 import { gridSpacing } from 'shared/constants';
-import MainCard from 'components/cards/MainCard';
+import Typography from '@mui/material/Typography';
+import { useTranslation } from 'react-i18next';
 
 const ManagerDashboardPage = () => {
+  const { t } = useTranslation();
   const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,12 +22,8 @@ const ManagerDashboardPage = () => {
   }, []);
 
   return (
-    <Grid container spacing={gridSpacing}>
-      <Grid size={12}>
-        <Typography variant="h3" gutterBottom>
-          Manager Overview
-        </Typography>
-      </Grid>
+    <PageShell eyebrow={t('manager.dashboard.eyebrow')} title={t('manager.dashboard.title')}>
+      <Grid container spacing={gridSpacing}>
       <Grid size={12}>
         <Grid container spacing={gridSpacing}>
           <Grid size={{ lg: 6, md: 6, sm: 6, xs: 12 }}>
@@ -41,13 +40,14 @@ const ManagerDashboardPage = () => {
             <TotalGrowthBarChart isLoading={isLoading} />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <MainCard title="Team Mood">
-              <Typography variant="body1">Team morale is high this week. 95% tasks completed on time.</Typography>
-            </MainCard>
+            <SectionCard title={t('manager.dashboard.teamMorale')}>
+              <Typography variant="body1">{t('manager.dashboard.teamMoraleText')}</Typography>
+            </SectionCard>
           </Grid>
         </Grid>
       </Grid>
-    </Grid>
+      </Grid>
+    </PageShell>
   );
 };
 

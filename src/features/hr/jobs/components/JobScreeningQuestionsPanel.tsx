@@ -1,139 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
   Chip,
   CircularProgress,
-  Divider,
-  FormControl,
-  FormControlLabel,
-  IconButton,
-  InputLabel,
-  MenuItem,
   Paper,
-  Select,
   Stack,
-  Switch,
-  TextField,
   Typography
 } from '@mui/material';
-import { Add, DeleteOutline, SaveOutlined } from '@mui/icons-material';
+import { Add, SaveOutlined } from '@mui/icons-material';
 import { parseApiError } from 'shared/api/error';
 import { useJobQuestions, useUpsertJobQuestions } from 'features/hr/jobs';
-import type { HrJobQuestionsUpsertInput, HrScreeningQuestion, HrScreeningQuestionType } from '../model/types';
+import type { HrScreeningQuestion, HrScreeningQuestionType } from '../model/types';
+import { DataErrorState } from 'shared/ui/components/DataStates';
+import JobScreeningQuestionItem from './JobScreeningQuestionItem';
+import { useTranslation } from 'react-i18next';
+import {
+  MAX_QUESTIONS,
+  createEmptyQuestion,
+  normalizeQuestion,
+  normalizeQuestionType,
+  toUpsertPayload,
+  validateQuestions
+} from '../utils/screeningQuestions';
 
 interface JobScreeningQuestionsPanelProps {
   jobId: string;
 }
 
-type NoticeState = {
-  severity: 'success' | 'error';
-  message: string;
-} | null;
-
-const MAX_QUESTIONS = 10;
-
-const QUESTION_TYPE_OPTIONS: Array<{ value: HrScreeningQuestionType; label: string }> = [
-  { value: 'text', label: 'Văn bản tự do' },
-  { value: 'single_choice', label: 'Một lựa chọn' },
-  { value: 'multiple_choice', label: 'Nhiều lựa chọn' }
-];
-
-const createEmptyQuestion = (displayOrder: number): HrScreeningQuestion => ({
-  content: '',
-  type: 'text',
-  isRequired: true,
-  displayOrder,
-  options: []
-});
-
-const normalizeQuestionType = (type: HrScreeningQuestionType): HrScreeningQuestionType => {
-  if (type === 'multi_choice') return 'multiple_choice';
-  return type;
-};
-
-const normalizeQuestion = (question: HrScreeningQuestion, index: number): HrScreeningQuestion => {
-  const normalizedType = normalizeQuestionType(question.type);
-  const normalizedOptions =
-    normalizedType === 'text'
-      ? []
-      : (question.options ?? []).map((option, optionIndex) => ({
-          id: option.id,
-          content: option.content ?? '',
-          displayOrder: option.displayOrder ?? optionIndex + 1
-        }));
-
-  return {
-    ...question,
-    type: normalizedType,
-    isRequired: question.isRequired ?? true,
-    displayOrder: question.displayOrder ?? index + 1,
-    options: normalizedOptions
-  };
-};
-
-const validateQuestions = (questions: HrScreeningQuestion[]): string | null => {
-  if (questions.length > MAX_QUESTIONS) {
-    return `Tối đa ${MAX_QUESTIONS} câu hỏi sàng lọc cho mỗi job.`;
-  }
-
-  for (let index = 0; index < questions.length; index += 1) {
-    const question = questions[index];
-    const label = `Câu hỏi #${index + 1}`;
-
-    if (!question.content.trim()) {
-      return `${label} chưa có nội dung.`;
-    }
-
-    if (question.type === 'text') {
-      continue;
-    }
-
-    const normalizedOptions = question.options.map((option) => option.content.trim());
-    if (normalizedOptions.length === 0) {
-      return `${label} cần ít nhất một lựa chọn.`;
-    }
-
-    if (normalizedOptions.some((content) => content.length === 0)) {
-      return `${label} có lựa chọn đang để trống.`;
-    }
-
-    const uniqueOptions = new Set(normalizedOptions.map((content) => content.toLowerCase()));
-    if (uniqueOptions.size !== normalizedOptions.length) {
-      return `${label} có lựa chọn trùng lặp.`;
-    }
-  }
-
-  return null;
-};
-
-const toUpsertPayload = (questions: HrScreeningQuestion[]): HrJobQuestionsUpsertInput => ({
-  questions: questions.map((question, questionIndex) => {
-    const normalizedType = normalizeQuestionType(question.type);
-    const normalizedOptions =
-      normalizedType === 'text'
-        ? []
-        : question.options
-            .map((option, optionIndex) => ({
-              id: option.id,
-              content: option.content.trim(),
-              displayOrder: optionIndex + 1
-            }))
-            .filter((option) => option.content.length > 0);
-
-    return {
-      id: question.id,
-      content: question.content.trim(),
-      type: normalizedType,
-      isRequired: question.isRequired,
-      displayOrder: questionIndex + 1,
-      options: normalizedOptions
-    };
-  })
-});
+type NoticeState = { severity: 'success' | 'error'; message: string } | null;
 
 const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) => {
+  const { t } = useTranslation();
   const { data, isLoading, isError } = useJobQuestions(jobId);
   const upsertQuestionsMutation = useUpsertJobQuestions(jobId);
 
@@ -146,7 +45,7 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
     setQuestions((data.questions ?? []).map((question, index) => normalizeQuestion(question, index)));
   }, [data, isDirty]);
 
-  const canAddQuestion = useMemo(() => questions.length < MAX_QUESTIONS, [questions.length]);
+  const canAddQuestion = questions.length < MAX_QUESTIONS;
 
   const mutateQuestions = (nextQuestions: HrScreeningQuestion[]) => {
     setQuestions(nextQuestions.map((question, index) => ({ ...question, displayOrder: index + 1 })));
@@ -266,7 +165,7 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
   }
 
   if (isError) {
-    return <Alert severity="error">Không thể tải bộ câu hỏi sàng lọc của job này.</Alert>;
+    return <DataErrorState message={t("jobs.screeningLoadError")} sx={{ p: 0 }} />;
   }
 
   return (
@@ -312,90 +211,20 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
         </Paper>
       ) : (
         <Stack spacing={2}>
-          {questions.map((question, questionIndex) => {
-            const usesOptions = question.type !== 'text';
-
-            return (
-              <Paper key={question.id ?? `question-${questionIndex}`} elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
-                <Stack spacing={2}>
-                  <Stack
-                    direction={{ xs: 'column', md: 'row' }}
-                    spacing={1.5}
-                    alignItems={{ xs: 'flex-start', md: 'center' }}
-                    justifyContent="space-between"
-                  >
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Chip size="small" color="primary" label={`Câu ${questionIndex + 1}`} />
-                      <FormControlLabel
-                        control={
-                          <Switch
-                            checked={question.isRequired}
-                            onChange={(event) => handleQuestionRequiredChange(questionIndex, event.target.checked)}
-                          />
-                        }
-                        label="Bắt buộc"
-                        sx={{ ml: 0.25 }}
-                      />
-                    </Stack>
-
-                    <IconButton color="error" onClick={() => handleRemoveQuestion(questionIndex)}>
-                      <DeleteOutline />
-                    </IconButton>
-                  </Stack>
-
-                  <TextField
-                    label="Nội dung câu hỏi"
-                    value={question.content}
-                    onChange={(event) => handleQuestionContentChange(questionIndex, event.target.value)}
-                    fullWidth
-                  />
-
-                  <FormControl size="small" sx={{ width: { xs: '100%', md: 260 } }}>
-                    <InputLabel id={`question-type-${questionIndex}`}>Loại câu hỏi</InputLabel>
-                    <Select
-                      labelId={`question-type-${questionIndex}`}
-                      label="Loại câu hỏi"
-                      value={question.type}
-                      onChange={(event) => handleQuestionTypeChange(questionIndex, event.target.value as HrScreeningQuestionType)}
-                    >
-                      {QUESTION_TYPE_OPTIONS.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-
-                  {usesOptions && (
-                    <Stack spacing={1.25}>
-                      <Divider />
-                      <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography variant="subtitle2">Danh sách lựa chọn</Typography>
-                        <Button size="small" startIcon={<Add />} onClick={() => handleAddOption(questionIndex)}>
-                          Thêm lựa chọn
-                        </Button>
-                      </Stack>
-
-                      {question.options.map((option, optionIndex) => (
-                        <Stack key={option.id ?? `option-${optionIndex}`} direction="row" spacing={1} alignItems="center">
-                          <TextField
-                            fullWidth
-                            size="small"
-                            label={`Lựa chọn ${optionIndex + 1}`}
-                            value={option.content}
-                            onChange={(event) => handleOptionContentChange(questionIndex, optionIndex, event.target.value)}
-                          />
-                          <IconButton color="error" onClick={() => handleRemoveOption(questionIndex, optionIndex)}>
-                            <DeleteOutline fontSize="small" />
-                          </IconButton>
-                        </Stack>
-                      ))}
-                    </Stack>
-                  )}
-                </Stack>
-              </Paper>
-            );
-          })}
+          {questions.map((question, questionIndex) => (
+            <JobScreeningQuestionItem
+              key={question.id ?? `question-${questionIndex}`}
+              question={question}
+              questionIndex={questionIndex}
+              onQuestionRequiredChange={handleQuestionRequiredChange}
+              onRemoveQuestion={handleRemoveQuestion}
+              onQuestionContentChange={handleQuestionContentChange}
+              onQuestionTypeChange={handleQuestionTypeChange}
+              onAddOption={handleAddOption}
+              onOptionContentChange={handleOptionContentChange}
+              onRemoveOption={handleRemoveOption}
+            />
+          ))}
         </Stack>
       )}
     </Stack>

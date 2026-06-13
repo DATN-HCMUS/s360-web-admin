@@ -88,34 +88,22 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
   themes.components = useMemo(
     () =>
       merge(componentsOverrides(themes, borderRadius, outlinedFilled), preset.components ?? {}, {
-        MuiPaper: { styleOverrides: { root: { boxShadow: 'none !important' } } },
-        MuiCard: { styleOverrides: { root: { boxShadow: 'none !important' } } },
-        MuiAppBar: { styleOverrides: { root: { boxShadow: 'none !important' } } },
-        MuiDrawer: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
-        MuiDialog: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
-        MuiMenu: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
-        MuiPopover: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
-        MuiFab: { styleOverrides: { root: { boxShadow: 'none !important' } } },
-        MuiButton: {
-          defaultProps: { disableElevation: true },
+        MuiCssBaseline: {
           styleOverrides: {
-            root: {
-              minHeight: '40px !important',
-              padding: '10px 18px !important',
-              textTransform: 'none !important'
-            },
-            sizeSmall: {
-              minHeight: '40px !important',
-              padding: '10px 18px !important',
-              fontSize: '0.875rem !important'
-            },
-            sizeLarge: {
-              minHeight: '40px !important',
-              padding: '10px 18px !important',
-              fontSize: '0.875rem !important'
+            '*, *::before, *::after': {
+              boxShadow: 'none !important'
             }
           }
-        }
+        },
+        MuiAppBar: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiDrawer: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiFab: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiPaper: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiCard: { styleOverrides: { root: { boxShadow: 'none !important' } } },
+        MuiDialog: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiPopover: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiMenu: { styleOverrides: { paper: { boxShadow: 'none !important' } } },
+        MuiTooltip: { styleOverrides: { tooltip: { boxShadow: 'none !important' } } }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [themes, borderRadius, outlinedFilled, noShadowArray]

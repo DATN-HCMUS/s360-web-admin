@@ -1,26 +1,32 @@
-import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme, LinearProgress } from '@mui/material';
+import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme, LinearProgress, IconButton, Tooltip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
   AutoAwesome as AiIcon,
   Verified as VerifiedIcon,
   LocationOnOutlined as LocationIcon,
-  BusinessCenterOutlined as ExperienceIcon
+  BusinessCenterOutlined as ExperienceIcon,
+  Psychology as ExplainIcon,
+  Description as CvIcon
 } from '@mui/icons-material';
 import type { SourcingCandidate } from '../model/types';
 import { RevealContactButton } from './RevealContactButton';
+import { useTranslation } from 'react-i18next';
 
 interface CandidateSourcingCardProps {
   candidate: SourcingCandidate;
+  jobId?: string;
+  onExplain?: (userId: string, name: string | null) => void;
 }
 
 const getScoreInfo = (score: number) => {
-  if (score >= 85) return { color: '#0ea5e9', label: 'Rất phù hợp', bg: '#f0f9ff' };
+  if (score >= 85) return { color: 'info.main', label: 'Rất phù hợp', bg: '#f0f9ff' };
   if (score >= 70) return { color: '#10b981', label: 'Tiềm năng', bg: '#ecfdf5' };
   if (score >= 50) return { color: '#f59e0b', label: 'Trung bình', bg: '#fffbeb' };
   return { color: '#94a3b8', label: 'Thấp', bg: '#f8fafc' };
 };
 
-export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps) => {
+export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: CandidateSourcingCardProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const displayName = candidate.fullName?.trim() || 'Ứng viên ẩn danh';
 
@@ -81,7 +87,7 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
             </Avatar>
             {displayScore > 80 && (
               <Box sx={{ position: 'absolute', bottom: -5, right: -5, bgcolor: 'background.paper', borderRadius: '50%', display: 'flex' }}>
-                <VerifiedIcon sx={{ color: 'info.light', fontSize: 24 }} />
+                <VerifiedIcon sx={{ color: 'info.main', fontSize: 24 }} />
               </Box>
             )}
           </Box>
@@ -194,7 +200,38 @@ export const CandidateSourcingCard = ({ candidate }: CandidateSourcingCardProps)
         </Box>
 
         {/* Right: Action */}
-        <Stack justifyContent="center" sx={{ minWidth: { sm: 120 } }}>
+        <Stack justifyContent="center" alignItems="center" spacing={1} sx={{ minWidth: { sm: 120 } }}>
+          {candidate.resumeUrl && (
+            <Tooltip title={t("sourcing.viewCV")} arrow>
+              <IconButton
+                size="small"
+                component="a"
+                href={candidate.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{
+                  bgcolor: alpha(theme.palette.info.main, 0.06),
+                  '&:hover': { bgcolor: alpha(theme.palette.info.main, 0.12) }
+                }}
+              >
+                <CvIcon fontSize="small" color="info" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {jobId && onExplain && (
+            <Tooltip title={t("sourcing.viewMatchReason")} arrow>
+              <IconButton
+                size="small"
+                onClick={() => onExplain(candidate.userId, candidate.fullName)}
+                sx={{
+                  bgcolor: alpha(theme.palette.primary.main, 0.06),
+                  '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.12) }
+                }}
+              >
+                <ExplainIcon fontSize="small" color="primary" />
+              </IconButton>
+            </Tooltip>
+          )}
           <RevealContactButton userId={candidate.userId} />
         </Stack>
       </Stack>

@@ -1,64 +1,35 @@
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { Box, Stack, CircularProgress, Alert, Paper } from '@mui/material';
+import { Button, Stack, Paper } from '@mui/material';
+import { ArrowBack } from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
 import { useScholarshipDetail, useUpdateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
 import type { HrScholarship as Scholarship } from '../model/types';
 import { useState, useEffect } from 'react';
+import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import {
   ScholarshipFormCoreSections,
-  ScholarshipFormHeader,
   ScholarshipFormActions,
   TagInputSection,
   ImageUploadField
 } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
+import { useTranslation } from 'react-i18next';
+import {
+  asNumber,
+  asNumberOrUndefined,
+  asString,
+  normalizeDateInput,
+  normalizeStringArray,
+  scholarshipStatusOptions
+} from '../utils/scholarshipFormUtils';
 
 interface ScholarshipEditFormData extends Omit<Scholarship, 'requirements'> {
   requirements?: string[];
 }
 
-const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
-
-const asNumber = (value: unknown, fallback = 0): number => {
-  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
-  return Number.isFinite(normalized) ? normalized : fallback;
-};
-
-const asNumberOrUndefined = (value: unknown): number | undefined => {
-  if (value === null || value === undefined || value === '') return undefined;
-  const normalized = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : NaN;
-  return Number.isFinite(normalized) ? normalized : undefined;
-};
-
-const normalizeDateInput = (value: unknown): string => {
-  const dateValue = asString(value);
-  if (!dateValue) return '';
-  return dateValue.length >= 10 ? dateValue.slice(0, 10) : dateValue;
-};
-
-const normalizeStringArray = (value: unknown): string[] => {
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => {
-        if (typeof item === 'string') return item.trim();
-        if (!item || typeof item !== 'object') return '';
-        const record = item as Record<string, unknown>;
-        return asString(record.title) || asString(record.name) || asString(record.value);
-      })
-      .filter(Boolean);
-  }
-
-  if (typeof value === 'string') {
-    return value
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }
-
-  return [];
-};
-
 export default function ScholarshipEdit() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -111,13 +82,6 @@ export default function ScholarshipEdit() {
 
   const formValues = watch();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const statusOptions = [
-    { value: 'draft', label: 'Draft' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'active', label: 'Active' },
-    { value: 'expired', label: 'Expired' },
-    { value: 'closed', label: 'Closed' }
-  ];
 
   useEffect(() => {
     const source = scholarship || routePrefill;
@@ -144,45 +108,24 @@ export default function ScholarshipEdit() {
         updatedAt: asString(raw.updatedAt ?? raw.updated_at) || new Date().toISOString()
       });
 
-      // Set image URL from scholarship
       const imageUrlValue = asString(raw.imageUrl ?? raw.image_url);
-      if (imageUrlValue) {
-        setImageUrl(imageUrlValue);
-      } else {
-        setImageUrl(undefined);
-      }
+      setImageUrl(imageUrlValue || undefined);
     }
   }, [routePrefill, scholarship, reset]);
 
-  const handleAddBenefit = () => {
-    if (benefitsInput.trim()) {
-      const current = formValues.benefits || [];
-      setValue('benefits', [...current, benefitsInput]);
-      setBenefitsInput('');
-    }
+  const addTag = (field: 'benefits' | 'requirements' | 'targetMajors', value: string, clear: () => void) => {
+    if (!value.trim()) return;
+    const current = formValues[field] || [];
+    setValue(field, [...current, value]);
+    clear();
   };
 
-  const handleAddRequirement = () => {
-    if (requirementsInput.trim()) {
-      const current = formValues.requirements || [];
-      setValue('requirements', [...current, requirementsInput]);
-      setRequirementsInput('');
-    }
-  };
-
-  const handleAddMajor = () => {
-    if (majorsInput.trim()) {
-      const current = formValues.targetMajors || [];
-      setValue('targetMajors', [...current, majorsInput]);
-      setMajorsInput('');
-    }
-  };
+  const handleAddBenefit = () => addTag('benefits', benefitsInput, () => setBenefitsInput(''));
+  const handleAddRequirement = () => addTag('requirements', requirementsInput, () => setRequirementsInput(''));
+  const handleAddMajor = () => addTag('targetMajors', majorsInput, () => setMajorsInput(''));
 
   const handleRemove = (array: string[], index: number, field: 'benefits' | 'requirements' | 'targetMajors') => {
-    setValue(
-      field,
-      array.filter((_, i) => i !== index)
-    );
+    setValue(field, array.filter((_, i) => i !== index));
   };
 
   const handleImageUpload = async (file: File) => {
@@ -201,7 +144,7 @@ export default function ScholarshipEdit() {
       }
     } catch (error) {
       const err = error as { response?: { data?: { message?: string } } };
-      const errorMessage = err.response?.data?.message || 'Failed to upload image';
+      const errorMessage = err.response?.data?.message || 'Tải ảnh lên thất bại';
       setImageUploadError(errorMessage);
       throw new Error(errorMessage);
     }
@@ -230,80 +173,60 @@ export default function ScholarshipEdit() {
       await updateMutation.mutateAsync({ id, scholarship: submitData });
       navigate('/hr/scholarships');
     } catch (error) {
-      const parsed = parseApiError(error, 'Failed to update scholarship. Please try again.');
+      const parsed = parseApiError(error, 'Không thể cập nhật học bổng. Vui lòng thử lại.');
       const hasFieldErrors = Object.keys(parsed.fieldErrors).length > 0;
       setSubmitError(hasFieldErrors ? null : parsed.message);
 
-      const titleError = getFieldErrorMessage(parsed.fieldErrors, 'title');
-      const companyError = getFieldErrorMessage(parsed.fieldErrors, 'company');
-      const descriptionError = getFieldErrorMessage(parsed.fieldErrors, 'description');
-      const amountError = getFieldErrorMessage(parsed.fieldErrors, 'amount');
-      const amountCurrencyError = getFieldErrorMessage(parsed.fieldErrors, 'amountCurrency', 'amount_currency');
-      const deadlineError = getFieldErrorMessage(parsed.fieldErrors, 'deadline');
-      const statusError = getFieldErrorMessage(parsed.fieldErrors, 'status');
-      const totalSlotsError = getFieldErrorMessage(parsed.fieldErrors, 'totalSlots', 'total_slots');
-      const minGpaError = getFieldErrorMessage(parsed.fieldErrors, 'minGPA', 'min_g_p_a');
-      const targetMajorsError = getFieldErrorMessage(parsed.fieldErrors, 'targetMajors', 'target_majors');
-      const requirementsError = getFieldErrorMessage(parsed.fieldErrors, 'requirements');
-      const benefitsError = getFieldErrorMessage(parsed.fieldErrors, 'benefits');
+      const fieldMapping: Array<{ formKey: keyof ScholarshipEditFormData; apiKeys: string[] }> = [
+        { formKey: 'title', apiKeys: ['title'] },
+        { formKey: 'company', apiKeys: ['company'] },
+        { formKey: 'description', apiKeys: ['description'] },
+        { formKey: 'amount', apiKeys: ['amount'] },
+        { formKey: 'amountCurrency', apiKeys: ['amountCurrency', 'amount_currency'] },
+        { formKey: 'deadline', apiKeys: ['deadline'] },
+        { formKey: 'status', apiKeys: ['status'] },
+        { formKey: 'totalSlots', apiKeys: ['totalSlots', 'total_slots'] },
+        { formKey: 'minGPA', apiKeys: ['minGPA', 'min_g_p_a'] },
+        { formKey: 'targetMajors', apiKeys: ['targetMajors', 'target_majors'] },
+        { formKey: 'requirements', apiKeys: ['requirements'] },
+        { formKey: 'benefits', apiKeys: ['benefits'] }
+      ];
 
-      if (titleError) setError('title', { type: 'server', message: titleError });
-      if (companyError) setError('company', { type: 'server', message: companyError });
-      if (descriptionError) setError('description', { type: 'server', message: descriptionError });
-      if (amountError) setError('amount', { type: 'server', message: amountError });
-      if (amountCurrencyError) setError('amountCurrency', { type: 'server', message: amountCurrencyError });
-      if (deadlineError) setError('deadline', { type: 'server', message: deadlineError });
-      if (statusError) setError('status', { type: 'server', message: statusError });
-      if (totalSlotsError) setError('totalSlots', { type: 'server', message: totalSlotsError });
-      if (minGpaError) setError('minGPA', { type: 'server', message: minGpaError });
-      if (targetMajorsError) setError('targetMajors', { type: 'server', message: targetMajorsError });
-      if (requirementsError) setError('requirements', { type: 'server', message: requirementsError });
-      if (benefitsError) setError('benefits', { type: 'server', message: benefitsError });
+      fieldMapping.forEach(({ formKey, apiKeys }) => {
+        const [primary, ...aliases] = apiKeys;
+        const message = getFieldErrorMessage(parsed.fieldErrors, primary, ...aliases);
+        if (message) setError(formKey, { type: 'server', message });
+      });
     }
   };
 
   if (!routePrefill && isLoadingDetail) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <DataLoadingState message={t("scholarships.loadingDetail")} sx={{ minHeight: '70vh' }} />;
   }
 
-  if (!id) {
-    return (
-      <Stack spacing={2}>
-        <Alert severity="error">Missing scholarship id.</Alert>
-      </Stack>
-    );
-  }
-
+  if (!id) return <DataErrorState message={t("scholarships.missingId")} sx={{ p: 0 }} />;
   if (!routePrefill && (isDetailError || !scholarship?.id)) {
-    return (
-      <Stack spacing={2}>
-        <Alert severity="error">Unable to load scholarship details for editing.</Alert>
-      </Stack>
-    );
+    return <DataErrorState message={t("scholarships.loadEditError")} sx={{ p: 0 }} />;
   }
 
   return (
-    <Stack spacing={2}>
-      <ScholarshipFormHeader
-        title="Edit Scholarship"
-        subtitle="Update scholarship information and save changes."
-        onBack={() => navigate('/hr/scholarships')}
-      />
-
+    <PageShell
+      eyebrow={
+        <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} size="small">
+          Quay lại học bổng
+        </Button>
+      }
+      title={t("scholarships.editTitle")}
+      subtitle={t("scholarships.editSubtitle")}
+    >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(updateMutation.isError || submitError) && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {submitError || 'Failed to update scholarship. Please try again.'}
-          </Alert>
+          <DataErrorState message={submitError || 'Không thể cập nhật học bổng. Vui lòng thử lại.'} sx={{ p: 0, mb: 2 }} />
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={2.5}>
-            <ScholarshipFormCoreSections control={control} errors={errors} statusOptions={statusOptions} />
+            <ScholarshipFormCoreSections control={control} errors={errors} statusOptions={scholarshipStatusOptions} />
 
             <ImageUploadField
               imageUrl={imageUrl}
@@ -317,8 +240,8 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Target Majors"
-              inputLabel="Add major"
+              title={t("scholarships.targetIndustries")}
+              inputLabel="Thêm ngành"
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
               onAdd={handleAddMajor}
@@ -327,8 +250,8 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Requirements"
-              inputLabel="Add requirement"
+              title={t("scholarships.requirements")}
+              inputLabel="Thêm yêu cầu"
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
               onAdd={handleAddRequirement}
@@ -337,8 +260,8 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Benefits"
-              inputLabel="Add benefit"
+              title={t("scholarships.benefits")}
+              inputLabel="Thêm quyền lợi"
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}
               onAdd={handleAddBenefit}
@@ -349,12 +272,12 @@ export default function ScholarshipEdit() {
             <ScholarshipFormActions
               onCancel={() => navigate('/hr/scholarships')}
               isPending={updateMutation.isPending}
-              submitLabel="Update Scholarship"
-              pendingLabel="Updating..."
+              submitLabel="Cập nhật học bổng"
+              pendingLabel="Đang cập nhật..."
             />
           </Stack>
         </form>
       </Paper>
-    </Stack>
+    </PageShell>
   );
 }

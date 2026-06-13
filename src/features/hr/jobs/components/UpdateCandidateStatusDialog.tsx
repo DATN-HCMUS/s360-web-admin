@@ -19,6 +19,7 @@ import { useTheme, alpha } from '@mui/material/styles';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 import type { CandidateStatus, CandidateUpdatableStatus } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface UpdateCandidateStatusDialogProps {
   open: boolean;
@@ -63,6 +64,7 @@ const toDatetimeLocalValue = (value: Date): string => {
 };
 
 export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onConfirm, isPending }: UpdateCandidateStatusDialogProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [selectedStatus, setSelectedStatus] = useState<CandidateUpdatableStatus>('waiting');
   const [offerExpiresAt, setOfferExpiresAt] = useState('');
@@ -176,7 +178,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
             <Alert severity="info">Khi chọn Offer, bắt buộc nhập thời hạn phản hồi của ứng viên.</Alert>
             <TextField
               type="datetime-local"
-              label="Thời hạn phản hồi offer *"
+              label={t("fields.offerExpiresAt")}
               value={offerExpiresAt}
               onChange={(event) => setOfferExpiresAt(event.target.value)}
               InputLabelProps={{ shrink: true }}

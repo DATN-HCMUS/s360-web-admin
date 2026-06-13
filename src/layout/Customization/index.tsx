@@ -31,6 +31,7 @@ import { useConfig } from 'shared/hooks';
 
 // assets
 import { IconSettings, IconPlus } from '@tabler/icons-react';
+import { useTranslation } from 'react-i18next';
 
 function CustomTabPanel({
   children,
@@ -43,6 +44,7 @@ function CustomTabPanel({
   index: number;
   [key: string]: unknown;
 }) {
+  const { t } = useTranslation();
   return (
     <div role="tabpanel" hidden={value !== index} id={`simple-tabpanel-${index}`} aria-labelledby={`simple-tab-${index}`} {...other}>
       <Activity mode={value === index ? 'visible' : 'hidden'}>
@@ -54,19 +56,20 @@ function CustomTabPanel({
 
 // -- Color Mode Section -------------------------------------------------------
 function ColorModeSection() {
+  const { t } = useTranslation();
   const { mode, setMode } = useColorScheme();
   const theme = useTheme();
   const current = mode ?? 'system';
 
   const options: { value: 'light' | 'system' | 'dark'; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: 'Light', icon: <LightModeOutlinedIcon fontSize="small" /> },
-    { value: 'system', label: 'System', icon: <BrightnessAutoOutlinedIcon fontSize="small" /> },
-    { value: 'dark', label: 'Dark', icon: <DarkModeOutlinedIcon fontSize="small" /> }
+    { value: 'light', label: t('customization.light'), icon: <LightModeOutlinedIcon fontSize="small" /> },
+    { value: 'system', label: t('customization.system'), icon: <BrightnessAutoOutlinedIcon fontSize="small" /> },
+    { value: 'dark', label: t('customization.dark'), icon: <DarkModeOutlinedIcon fontSize="small" /> }
   ];
 
   return (
     <Stack sx={{ p: 2, gap: 1.5 }}>
-      <Typography variant="h5">COLOR MODE</Typography>
+      <Typography variant="h5">{t("customization.colorMode")}</Typography>
       <ButtonGroup fullWidth variant="outlined" size="small">
         {options.map(({ value, label, icon }) => {
           const active = current === value;
@@ -93,6 +96,7 @@ function ColorModeSection() {
 }
 
 export default function Customization() {
+  const { t } = useTranslation();
   const { resetState } = useConfig();
   const { setMode } = useColorScheme();
 
@@ -110,7 +114,7 @@ export default function Customization() {
   return (
     <>
       {/* toggle button */}
-      <Tooltip title="Live Customize">
+      <Tooltip title={t("customization.liveCustomize")}>
         <Fab
           component="div"
           onClick={handleToggle}
@@ -131,7 +135,7 @@ export default function Customization() {
           }}
         >
           <AnimateButton type="rotate">
-            <IconButton color="inherit" disableRipple aria-label="live customize">
+            <IconButton color="inherit" disableRipple aria-label={t("customization.liveCustomizeLabel")}>
               <IconSettings />
             </IconButton>
           </AnimateButton>
@@ -142,10 +146,10 @@ export default function Customization() {
           <SimpleBar sx={{}}>
             <MainCard content={false} border={false}>
               <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', p: 2.5, gap: 1.5 }}>
-                <Typography variant="h5">Theme Customization</Typography>
+                <Typography variant="h5">{t("customization.themeCustomization")}</Typography>
                 <Stack direction="row" sx={{ alignItems: 'center', gap: 1.25 }}>
                   <Button variant="outlined" color="error" size="small" onClick={handleReset}>
-                    Reset
+                    {t("customization.reset")}
                   </Button>
                   <IconButton sx={{ p: 0, color: 'grey.600' }} onClick={handleToggle}>
                     <IconPlus size={24} style={{ transform: 'rotate(45deg)' }} />

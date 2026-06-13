@@ -11,17 +11,17 @@ export const isJobPublished = (publishDate?: string | null): boolean => {
   return publishTime <= new Date();
 };
 
-export const getPublishStatusText = (publishDate?: string | null, locale = 'en-US'): string => {
+export const getPublishStatusText = (publishDate?: string | null, locale = 'vi-VN'): string => {
   if (!publishDate || isJobPublished(publishDate)) {
-    return 'Published';
+    return 'Đã đăng';
   }
 
   const publishTime = new Date(publishDate);
   if (Number.isNaN(publishTime.getTime())) {
-    return 'Published';
+    return 'Đã đăng';
   }
 
-  return `Scheduled for ${publishTime.toLocaleString(locale, {
+  return `Lên lịch lúc ${publishTime.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -66,17 +66,17 @@ export const getPublishStatusState = (publishDate?: string | null) => {
 
   return {
     published,
-    label: published ? 'Published' : 'Scheduled',
+    label: published ? 'Đã đăng' : 'Đã lên lịch',
     color: published ? ('success' as const) : ('warning' as const),
     icon: published ? '🟢' : '🟡'
   };
 };
 
 export const formatPublishDateForDisplay = (datetimeLocal?: string | null, locale = 'vi-VN'): string => {
-  if (!datetimeLocal) return 'Publish immediately / Công khai ngay lập tức';
+  if (!datetimeLocal) return 'Đăng ngay lập tức';
 
   const date = new Date(datetimeLocal);
-  if (Number.isNaN(date.getTime())) return 'Invalid date';
+  if (Number.isNaN(date.getTime())) return 'Ngày không hợp lệ';
 
   return date.toLocaleString(locale, {
     year: 'numeric',

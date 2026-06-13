@@ -1,5 +1,5 @@
 // project imports
-import { withAlpha } from 'utils/colorUtils';
+import { withAlpha } from 'shared/utils/colorUtils';
 
 // ===============================||  OVERRIDES - CHIP  ||=============================== //
 

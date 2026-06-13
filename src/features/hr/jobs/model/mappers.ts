@@ -36,6 +36,22 @@ const normalizeQuestionType = (value: unknown): HrScreeningQuestionType => {
 export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
   const candidateRaw = (raw.candidate ?? {}) as AnyRecord;
 
+  const mapAnswer = (answerRaw: AnyRecord): import('./types').CandidateAnswer => ({
+    id: asString(answerRaw.id),
+    flowQuestionId: asString(answerRaw.flowQuestionId ?? answerRaw.flow_question_id),
+    questionContent: asString(answerRaw.questionContent ?? answerRaw.question_content) || null,
+    questionType: asString(answerRaw.questionType ?? answerRaw.question_type) || null,
+    textResponse: asString(answerRaw.textResponse ?? answerRaw.text_response) || null,
+    selectedOptionIds: Array.isArray(answerRaw.selectedOptionIds ?? answerRaw.selected_option_ids)
+      ? (answerRaw.selectedOptionIds ?? answerRaw.selected_option_ids).map(asString)
+      : [],
+    selectedOptionContents: Array.isArray(answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents)
+      ? (answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents).map(asString)
+      : [],
+  });
+
+  const rawAnswers = Array.isArray(raw.answers) ? raw.answers as AnyRecord[] : [];
+
   return {
     applicationId: (raw.application_id ?? raw.applicationId ?? '') as string,
     status: (raw.status ?? 'applied') as CandidateStatus,
@@ -44,6 +60,7 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
     note: (raw.note ?? null) as string | null,
     appliedAt: (raw.applied_at ?? raw.appliedAt ?? '') as string,
     updatedAt: (raw.updated_at ?? raw.updatedAt ?? '') as string,
+    answers: rawAnswers.length > 0 ? rawAnswers.map(mapAnswer) : undefined,
     aiMatchScore: raw.ai_match_score != null ? Number(raw.ai_match_score) : null,
     aiFeedback: (raw.ai_feedback ?? null) as import('./types').AiFeedback | null,
     aiStatus: (raw.ai_status ?? null) as import('./types').AiScoringStatus | null,
@@ -117,6 +134,7 @@ const mapModerationLog = (raw: AnyRecord): HrJobModerationLog => ({
   toStatus: asString(raw.toStatus ?? raw.to_status) as HrJobModerationLog['toStatus'],
   reason: asString(raw.reason) || null,
   actorAccountId: asString(raw.actorAccountId ?? raw.actor_account_id) || null,
+  actorEmail: asString(raw.actorEmail ?? raw.actor_email) || null,
   createdAt: asString(raw.createdAt ?? raw.created_at)
 });
 

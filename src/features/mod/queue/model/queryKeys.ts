@@ -12,6 +12,7 @@ export const moderationQueueKeys = {
   jobs: () => [...moderationQueueKeys.all, 'jobs'] as const,
   jobList: (status: JobModerationStatusFilter, keyword?: string) =>
     [...moderationQueueKeys.jobs(), { status, keyword: keyword ?? '' }] as const,
+  jobDetail: (jobId: string) => [...moderationQueueKeys.jobs(), 'detail', jobId] as const,
   appeals: () => [...moderationQueueKeys.all, 'appeals'] as const,
   appealList: (status: ModerationAppealStatusFilter, keyword?: string) =>
     [...moderationQueueKeys.appeals(), { status, keyword: keyword ?? '' }] as const,

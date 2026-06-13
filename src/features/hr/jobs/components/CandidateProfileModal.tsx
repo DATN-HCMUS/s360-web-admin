@@ -1,20 +1,14 @@
 import { useState } from 'react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
   Stack,
-  Box,
-  Typography,
-  Avatar,
   Divider,
-  Link,
+  Typography,
+  Box,
   Chip,
-  Grid,
-  IconButton,
-  LinearProgress
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import {
@@ -31,6 +25,12 @@ import {
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { AiScoreChip } from './AiScoreChip';
 import { CvViewerDrawer } from './CvViewerDrawer';
+import DialogHeader from 'shared/ui/components/DialogHeader';
+import type { CandidateItem } from '../model/types';
+import CandidateAiSection from './CandidateAiSection';
+import { CandidateProfileHeader, CandidateProfileDetails } from './CandidateProfileSections';
+import { CandidateContactLinks } from './CandidateContactLinks';
+import { useTranslation } from 'react-i18next';
 
 interface CandidateProfileModalProps {
   open: boolean;
@@ -40,116 +40,20 @@ interface CandidateProfileModalProps {
   isRetryingAi?: boolean;
 }
 
-const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg: string }> = {
-  applied: { label: 'Đã ứng tuyển', color: '#2196F3', bg: '#E3F2FD' },
-  waiting: { label: 'Chờ xét duyệt', color: '#FF9800', bg: '#FFF3E0' },
-  passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
-  interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
-  offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
-  offer_accepted: { label: 'Đã nhận offer', color: '#2E7D32', bg: '#E8F5E9' },
-  offer_declined: { label: 'Đã từ chối offer', color: '#F57C00', bg: '#FFF3E0' },
-  withdrawn: { label: 'Đã rút hồ sơ', color: '#5C6BC0', bg: '#E8EAF6' },
-  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
-  closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
-};
-
-const formatDate = (value: string | Date | null | undefined): string => {
-  if (!value) return '—';
-  try {
-    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      const [year, month, day] = value.split('-');
-      return `${day}/${month}/${year}`;
-    }
-
-    let normalized: string;
-    if (value instanceof Date) {
-      normalized = value.toISOString();
-    } else {
-      normalized = value.replace(' ', 'T').replace(/([+-])(\d{2})$/, '$1$2:00');
-    }
-    const d = new Date(normalized);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  } catch {
-    return '—';
-  }
-};
-
 export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isRetryingAi }: CandidateProfileModalProps) => {
   const theme = useTheme();
   const [cvDrawerOpen, setCvDrawerOpen] = useState(false);
 
+  const { t } = useTranslation();
   if (!candidate) return null;
-
-  const { candidate: profile, status, appliedAt, resumeUrl } = candidate;
-
-  const displayName = profile.fullName?.trim() || profile.email || 'Ứng viên';
-  const cfg = STATUS_CONFIG[status as CandidateStatus] ?? STATUS_CONFIG.applied;
-
-  const initials = displayName
-    .split(' ')
-    .map((n: string) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-
-  // Show extended profile only for public visibility
-  const showExtended = profile.visibility === 'public';
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-      <DialogTitle sx={{ pb: 0, pr: 6, fontWeight: 700 }}>
-        Hồ sơ ứng viên
-        <IconButton onClick={onClose} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader title={t("jobs.candidateProfile")} onClose={onClose} />
 
-      <DialogContent sx={{ pt: 3 }}>
+      <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={3}>
-          {/* Header with avatar and basic info */}
-          <Stack direction="row" spacing={2} alignItems="flex-start">
-            <Avatar
-              src={profile.avatarUrl ?? undefined}
-              sx={{
-                width: 72,
-                height: 72,
-                bgcolor: alpha(theme.palette.primary.main, profile.avatarUrl ? 0 : 0.2),
-                color: theme.palette.primary.main,
-                fontWeight: 700,
-                fontSize: '1.5rem'
-              }}
-            >
-              {!profile.avatarUrl && initials}
-            </Avatar>
-
-            <Stack spacing={1} flex={1}>
-              <Box>
-                <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-                  {displayName}
-                </Typography>
-              </Box>
-
-              <Chip
-                label={cfg.label}
-                size="small"
-                sx={{
-                  bgcolor: cfg.bg,
-                  color: cfg.color,
-                  fontWeight: 600,
-                  width: 'fit-content'
-                }}
-              />
-
-              <Stack direction="row" spacing={0.5} alignItems="center">
-                <CalendarIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-                <Typography variant="caption" color="text.secondary">
-                  Ứng tuyển: {formatDate(appliedAt)}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Stack>
-
+          <CandidateProfileHeader candidate={candidate} />
           <Divider />
 
           {/* Public profile details */}
@@ -368,155 +272,43 @@ export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isR
                 Hồ sơ này chưa để public nên chỉ hiển thị thông tin cơ bản.
               </Typography>
             </Box>
+          <CandidateProfileDetails candidate={candidate} />
+          {candidate.answers && candidate.answers.length > 0 && (
+            <>
+              <Divider />
+              <Stack spacing={1.5}>
+                <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+                  Câu trả lời khi ứng tuyển
+                </Typography>
+                {candidate.answers.map((answer) => (
+                  <Box key={answer.id}>
+                    <Typography variant="body2" fontWeight={600}>
+                      {answer.questionContent || 'Câu hỏi'}
+                    </Typography>
+                    {answer.questionType === 'text' ? (
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                        {answer.textResponse || '—'}
+                      </Typography>
+                    ) : (
+                      <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mt: 0.5 }}>
+                        {answer.selectedOptionContents.length > 0
+                          ? answer.selectedOptionContents.map((opt, idx) => (
+                              <Chip key={idx} label={opt} size="small" variant="outlined" />
+                            ))
+                          : <Typography variant="body2" color="text.secondary">—</Typography>}
+                      </Stack>
+                    )}
+                  </Box>
+                ))}
+              </Stack>
+            </>
           )}
+          <CandidateContactLinks candidate={candidate} />
 
-          {/* AI Analysis section — visible when score exists */}
           {candidate.aiStatus && (
             <>
               <Divider />
-              <Box>
-                <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1.5}>
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <PsychologyIcon sx={{ fontSize: 18, color: 'primary.main' }} />
-                    <Typography variant="subtitle2" fontWeight={700}>
-                      Phân tích AI
-                    </Typography>
-                  </Stack>
-                  <AiScoreChip
-                    score={candidate.aiMatchScore}
-                    aiStatus={candidate.aiStatus}
-                    onRetry={candidate.aiStatus === 'FAILED' && onRetryAi ? () => onRetryAi(candidate.applicationId) : undefined}
-                    retrying={isRetryingAi}
-                  />
-                </Stack>
-
-                {candidate.aiStatus === 'SUCCESS' &&
-                  candidate.aiFeedback &&
-                  (() => {
-                    const fb = candidate.aiFeedback;
-                    const displayScore =
-                      candidate.aiMatchScore != null
-                        ? Math.round(candidate.aiMatchScore >= 1 ? candidate.aiMatchScore : candidate.aiMatchScore * 100)
-                        : null;
-                    return (
-                      <Stack spacing={1.5}>
-                        {displayScore != null && (
-                          <Box>
-                            <Stack direction="row" justifyContent="space-between" mb={0.5}>
-                              <Typography variant="caption" color="text.secondary">
-                                Điểm phù hợp
-                              </Typography>
-                              <Typography variant="caption" fontWeight={700}>
-                                {displayScore}%
-                              </Typography>
-                            </Stack>
-                            <LinearProgress
-                              variant="determinate"
-                              value={displayScore}
-                              color={displayScore >= 75 ? 'success' : displayScore >= 50 ? 'warning' : 'error'}
-                              sx={{ borderRadius: 4, height: 6 }}
-                            />
-                          </Box>
-                        )}
-
-                        {(fb.matched_skills?.length ?? 0) > 0 && (
-                          <Box>
-                            <Stack direction="row" alignItems="center" spacing={0.5} mb={0.75}>
-                              <CheckCircleOutline sx={{ fontSize: 14, color: 'success.main' }} />
-                              <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                Kỹ năng phù hợp
-                              </Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
-                              {fb.matched_skills!.map((s) => (
-                                <Chip
-                                  key={s}
-                                  label={s}
-                                  size="small"
-                                  sx={{
-                                    bgcolor: alpha(theme.palette.success.main, 0.08),
-                                    color: theme.palette.success.main,
-                                    fontSize: '0.68rem',
-                                    height: 20
-                                  }}
-                                />
-                              ))}
-                            </Stack>
-                          </Box>
-                        )}
-
-                        {(fb.missing_skills?.length ?? 0) > 0 && (
-                          <Box>
-                            <Stack direction="row" alignItems="center" spacing={0.5} mb={0.75}>
-                              <HighlightOff sx={{ fontSize: 14, color: 'error.main' }} />
-                              <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                Kỹ năng còn thiếu
-                              </Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
-                              {fb.missing_skills!.map((s) => (
-                                <Chip
-                                  key={s}
-                                  label={s}
-                                  size="small"
-                                  sx={{
-                                    bgcolor: alpha(theme.palette.error.main, 0.08),
-                                    color: theme.palette.error.main,
-                                    fontSize: '0.68rem',
-                                    height: 20
-                                  }}
-                                />
-                              ))}
-                            </Stack>
-                          </Box>
-                        )}
-
-                        {fb.recommendation && (
-                          <Box
-                            sx={{
-                              p: 1.25,
-                              borderRadius: 1.5,
-                              bgcolor: alpha(theme.palette.primary.main, 0.05),
-                              border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`
-                            }}
-                          >
-                            <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={0.25}>
-                              Nhận xét
-                            </Typography>
-                            <Typography variant="body2" fontSize="0.8rem">
-                              {fb.recommendation}
-                            </Typography>
-                          </Box>
-                        )}
-                      </Stack>
-                    );
-                  })()}
-
-                {candidate.aiStatus === 'PENDING' && (
-                  <Typography variant="body2" color="text.secondary" fontSize="0.8rem">
-                    Đang chờ AI chấm điểm...
-                  </Typography>
-                )}
-                {candidate.aiStatus === 'PROCESSING' && (
-                  <Typography variant="body2" color="text.secondary" fontSize="0.8rem">
-                    AI đang phân tích hồ sơ...
-                  </Typography>
-                )}
-                {candidate.aiStatus === 'FAILED' && (
-                  <Typography variant="body2" color="text.secondary" fontSize="0.8rem">
-                    Chấm điểm thất bại.{' '}
-                    {onRetryAi && (
-                      <Box
-                        component="span"
-                        sx={{ color: 'primary.main', cursor: 'pointer', fontWeight: 600 }}
-                        onClick={() => onRetryAi(candidate.applicationId)}
-                      >
-                        Retry
-                      </Box>
-                    )}
-                  </Typography>
-                )}
-              </Box>
+              <CandidateAiSection candidate={candidate} onRetryAi={onRetryAi} isRetryingAi={isRetryingAi} />
             </>
           )}
         </Stack>
@@ -528,3 +320,4 @@ export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isR
     </Dialog>
   );
 };
+

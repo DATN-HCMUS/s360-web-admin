@@ -24,8 +24,10 @@ import { useAppSelector } from 'app/store/hooks';
 import MainCard from 'components/cards/MainCard';
 import type { Permission } from 'shared/access-control';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function PermissionDemoPage() {
+  const { t } = useTranslation();
   const { role } = useAppSelector((state) => state.adminAuth);
   const { hasPermission, can, canCreate, canRead, canUpdate, canDelete, canManage, isAdmin, isManager, isMod } = useAccessControl();
   const [actionLog, setActionLog] = useState<string[]>([]);
@@ -63,7 +65,7 @@ export default function PermissionDemoPage() {
       {/* Row 1: Current User + All Permissions */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 4 }}>
-          <MainCard title="Current User" sx={{ height: '100%' }}>
+          <MainCard title={t("admin.permission.currentUser")} sx={{ height: '100%' }}>
             <Stack spacing={2}>
               <Box>
                 <Typography variant="caption" color="text.secondary">
@@ -115,7 +117,7 @@ export default function PermissionDemoPage() {
           </MainCard>
         </Grid>
         <Grid size={{ xs: 12, md: 8 }}>
-          <MainCard title="All Permissions" sx={{ height: '100%' }}>
+          <MainCard title={t("admin.permission.allPermissions")} sx={{ height: '100%' }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               <Typography variant="body2" color="text.secondary">
                 Permissions are derived dynamically from your current role: <b>{role || 'UNKNOWN'}</b>. Check the interaction below for
@@ -130,7 +132,7 @@ export default function PermissionDemoPage() {
       <Grid container spacing={3} alignItems="flex-start">
         <Grid size={{ xs: 12, md: 6 }}>
           <MainCard
-            title="Permission Tests"
+            title={t("admin.permission.permissionTests")}
             secondary={
               <Typography variant="caption" color="text.secondary">
                 hasPermission() hook
@@ -183,7 +185,7 @@ export default function PermissionDemoPage() {
           <Stack spacing={3}>
             {/* Helper Methods */}
             <MainCard
-              title="Helper Methods"
+              title={t("admin.permission.helperMethods")}
               secondary={
                 <Typography variant="caption" color="text.secondary">
                   canCreate, canRead, canUpdate…
@@ -249,7 +251,7 @@ export default function PermissionDemoPage() {
 
             {/* Component Protection */}
             <MainCard
-              title="Component Protection"
+              title={t("admin.permission.componentProtection")}
               secondary={
                 <Typography variant="caption" color="text.secondary">
                   PermissionGuard HOC
@@ -312,7 +314,7 @@ export default function PermissionDemoPage() {
 
       {/* Row 3: Interactive Actions (full width, 2-col internal) */}
       <MainCard
-        title="Interactive Actions"
+        title={t("admin.permission.interactiveActions")}
         secondary={
           <Typography variant="caption" color="text.secondary">
             Buttons only shown if user has the corresponding permission
