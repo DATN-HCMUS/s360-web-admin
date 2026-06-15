@@ -16,8 +16,7 @@ import {
   Stack,
   Tab,
   Tabs,
-  TextField,
-  Typography
+  TextField
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
@@ -35,6 +34,8 @@ import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import {
   JobCandidatesTab,
+  JobAiSummaryPanel,
+  JobSuggestedSkillsPanel,
   JobDetailHeader,
   JobDetailSidebar,
   JobDetailSkeleton,
@@ -44,7 +45,7 @@ import {
   JobStatCard
 } from '../components';
 import { formatDate } from '../utils/formatters';
-import { LIFECYCLE_STATUS_META, LIFECYCLE_TRANSITIONS, getTransitionLabel } from '../model/jobLifecycle';
+import { LIFECYCLE_STATUS_META, getTransitionLabel } from '../model/jobLifecycle';
 import { useJobDetailPage } from '../hooks/useJobDetailPage';
 import type { HrJobLifecycleStatus } from '../model/types';
 
@@ -223,6 +224,8 @@ const JobDetailPage = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
+                  <JobAiSummaryPanel job={job} />
+                  <JobSuggestedSkillsPanel job={job} />
                   <JobRichTextSection
                     title={t('hr.jobDetail.sectionDesc', 'Mô tả công việc')}
                     html={job.description}
