@@ -24,7 +24,7 @@ export default function ScholarshipDetail() {
     try {
       await deleteMutation.mutateAsync(id);
       navigate('/hr/scholarships');
-    } catch (error) {
+    } catch {
       notifyError('Không thể xóa học bổng. Vui lòng thử lại.');
     }
   };
@@ -33,13 +33,13 @@ export default function ScholarshipDetail() {
     if (!id) return;
     try {
       await duplicateMutation.mutateAsync(id);
-    } catch (error) {
+    } catch {
       notifyError('Không thể nhân bản học bổng. Vui lòng thử lại.');
     }
   };
 
   if (isLoading) {
-    return <DataLoadingState message={t("scholarships.loadingDetail")} sx={{ minHeight: '70vh' }} />;
+    return <DataLoadingState message={t('scholarships.loadingDetail')} sx={{ minHeight: '70vh' }} />;
   }
 
   if (!scholarship) {
@@ -48,7 +48,7 @@ export default function ScholarshipDetail() {
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} sx={{ mb: 2 }}>
           Quay lại danh sách học bổng
         </Button>
-        <DataErrorState message={t("scholarships.notFound")} sx={{ p: 0 }} />
+        <DataErrorState message={t('scholarships.notFound')} sx={{ p: 0 }} />
       </Stack>
     );
   }
@@ -84,28 +84,27 @@ export default function ScholarshipDetail() {
       }
     >
       <Grid container spacing={3}>
+        {/* Basic Information */}
+        <Grid size={{ xs: 12, md: 8 }}>
+          <ScholarshipDetailContent scholarship={scholarship} />
+        </Grid>
 
-      {/* Basic Information */}
-      <Grid size={{ xs: 12, md: 8 }}>
-        <ScholarshipDetailContent scholarship={scholarship} />
+        {/* Statistics Sidebar */}
+        <Grid size={{ xs: 12, md: 4 }}>
+          <ScholarshipStatsSidebar scholarship={scholarship} onViewApplications={() => navigate(`/hr/scholarships/${id}/applications`)} />
+        </Grid>
+
+        {/* Delete Confirmation Dialog */}
+        <ScholarshipDeleteDialog
+          open={openDeleteDialog}
+          onClose={() => setOpenDeleteDialog(false)}
+          onConfirm={() => {
+            handleDelete();
+            setOpenDeleteDialog(false);
+          }}
+          isPending={deleteMutation.isPending}
+        />
       </Grid>
-
-      {/* Statistics Sidebar */}
-      <Grid size={{ xs: 12, md: 4 }}>
-        <ScholarshipStatsSidebar scholarship={scholarship} onViewApplications={() => navigate(`/hr/scholarships/${id}/applications`)} />
-      </Grid>
-
-      {/* Delete Confirmation Dialog */}
-      <ScholarshipDeleteDialog
-        open={openDeleteDialog}
-        onClose={() => setOpenDeleteDialog(false)}
-        onConfirm={() => {
-          handleDelete();
-          setOpenDeleteDialog(false);
-        }}
-        isPending={deleteMutation.isPending}
-      />
-    </Grid>
-  </PageShell>
+    </PageShell>
   );
 }

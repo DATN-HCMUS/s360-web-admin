@@ -22,7 +22,7 @@ const MetricItem = ({ label, value, color }: { label: string; value: number | st
   return (
     <Box sx={{ p: 1 }}>
       <Box sx={{ p: 2, borderRadius: 2, bgcolor: background, textAlign: 'center', minHeight: 88 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#ffffff' }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: 'primary.contrastText' }}>
           {formatNumber(value)}
         </Typography>
         <Typography variant="caption" color="#fff2f2" sx={{ mt: 0.5, display: 'block' }}>
@@ -39,45 +39,45 @@ export default function CareerOverviewCard() {
 
   if (isLoading || !data) {
     return (
-      <MainCard title={t("admin.career.title")} darkTitle>
+      <MainCard title={t('admin.career.title')} darkTitle>
         <Typography>Loading...</Typography>
       </MainCard>
     );
   }
 
   return (
-    <MainCard title={t("admin.career.title")} darkTitle>
+    <MainCard title={t('admin.career.title')} darkTitle>
       <Grid container spacing={gridSpacing} sx={{ p: 2 }}>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.activeJobs")} value={data.activeJobs} color="primary.main" />
+          <MetricItem label={t('admin.career.activeJobs')} value={data.activeJobs} color="primary.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.newJobs")} value={data.newJobs} color="secondary.main" />
+          <MetricItem label={t('admin.career.newJobs')} value={data.newJobs} color="secondary.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.companiesPosting")} value={data.companiesPosting} color="success.main" />
+          <MetricItem label={t('admin.career.companiesPosting')} value={data.companiesPosting} color="success.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.applications")} value={data.applications} color="success.main" />
+          <MetricItem label={t('admin.career.applications')} value={data.applications} color="success.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("hr.sidebar.interviews")} value={data.interviews} color="success.main" />
+          <MetricItem label={t('hr.sidebar.interviews')} value={data.interviews} color="success.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.contactReveals")} value={data.contactReveals} color="success.main" />
+          <MetricItem label={t('admin.career.contactReveals')} value={data.contactReveals} color="success.main" />
         </Grid>
 
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.saves")} value={data.saves} color="success.main" />
+          <MetricItem label={t('admin.career.saves')} value={data.saves} color="success.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-          <MetricItem label={t("admin.career.reports")} value={data.reports} color="warning.main" />
+          <MetricItem label={t('admin.career.reports')} value={data.reports} color="warning.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-          <MetricItem label={t("admin.career.avgSalary")} value={data.avgSalary ?? '-'} color="warning.main" />
+          <MetricItem label={t('admin.career.avgSalary')} value={data.avgSalary ?? '-'} color="warning.main" />
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-          <MetricItem label={t("admin.career.medianSalary")} value={data.medianSalary ?? '-'} color="info.main" />
+          <MetricItem label={t('admin.career.medianSalary')} value={data.medianSalary ?? '-'} color="info.main" />
         </Grid>
       </Grid>
     </MainCard>

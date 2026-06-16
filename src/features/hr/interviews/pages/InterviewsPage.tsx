@@ -10,29 +10,54 @@ import CreateInterviewDialog from '../components/CreateInterviewDialog';
 import EditInterviewDialog from '../components/EditInterviewDialog';
 import InterviewCalendarView from '../components/InterviewCalendarView';
 import { useInterviewsPage } from '../hooks/useInterviewsPage';
-import { formatDateLabel, getLocalDayStart } from '../model/interviewHelpers';
+import { formatDateLabel } from '../model/interviewHelpers';
 import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {
   const { t } = useTranslation();
   const {
-    viewMode, setViewMode,
-    monthCursor, setMonthCursor,
-    selectedDate, setSelectedDate,
-    statusFilter, setStatusFilter,
-    openCreate, setOpenCreate,
-    openEdit, setOpenEdit,
-    deleteTarget, setDeleteTarget,
-    createForm, dispatchCreateForm,
-    editForm, dispatchEditForm,
-    stats, isLoading, error,
-    jobs, activeMembers,
-    interviewableCandidates, isCandidatesLoading, isCandidatesError,
+    viewMode,
+    setViewMode,
+    monthCursor,
+    setMonthCursor,
+    selectedDate,
+    setSelectedDate,
+    statusFilter,
+    setStatusFilter,
+    openCreate,
+    setOpenCreate,
+    openEdit,
+    setOpenEdit,
+    deleteTarget,
+    setDeleteTarget,
+    createForm,
+    dispatchCreateForm,
+    editForm,
+    dispatchEditForm,
+    stats,
+    isLoading,
+    error,
+    jobs,
+    activeMembers,
+    interviewableCandidates,
+    isCandidatesLoading,
+    isCandidatesError,
     candidateStatusesLabel,
-    selectedDayItems, allItemsSorted, calendarEvents, interviewById,
-    selectedInterviewerLabel, editInterviewerLabel,
-    createMutation, generateSlotsMutation, updateStatusMutation, updateInterviewMutation, deleteMutation,
-    handleOpenCreate, handleOpenEdit, handleCreate, handleSaveEdit,
+    selectedDayItems,
+    allItemsSorted,
+    calendarEvents,
+    interviewById,
+    selectedInterviewerLabel,
+    editInterviewerLabel,
+    createMutation,
+    generateSlotsMutation,
+    updateStatusMutation,
+    updateInterviewMutation,
+    deleteMutation,
+    handleOpenCreate,
+    handleOpenEdit,
+    handleCreate,
+    handleSaveEdit
   } = useInterviewsPage();
 
   const handleCalendarDatesSet = (arg: DatesSetArg) => {
@@ -48,7 +73,7 @@ const InterviewsPage = () => {
     { key: 'statOpen', label: t('hr.interviews.statOpen', 'Slot trống'), value: stats?.openSlots ?? 0 },
     { key: 'statBooked', label: t('hr.interviews.statBooked', 'Đã đặt lịch'), value: stats?.booked ?? 0 },
     { key: 'statCompleted', label: t('hr.interviews.statCompleted', 'Hoàn thành'), value: stats?.completed ?? 0 },
-    { key: 'statUpcoming', label: t('hr.interviews.statUpcoming', 'Sắp diễn ra'), value: stats?.upcoming ?? 0 },
+    { key: 'statUpcoming', label: t('hr.interviews.statUpcoming', 'Sắp diễn ra'), value: stats?.upcoming ?? 0 }
   ];
 
   return (
@@ -62,7 +87,9 @@ const InterviewsPage = () => {
             <Tab value="calendar" label={t('hr.interviews.tabCalendar', 'Lịch')} />
             <Tab value="list" label={t('hr.interviews.tabList', 'Danh sách')} />
           </Tabs>
-          <Button startIcon={ <Add/> } onClick={handleOpenCreate}>{t('hr.interviews.btnCreate', 'Tạo lịch')}</Button>
+          <Button startIcon={<Add />} onClick={handleOpenCreate}>
+            {t('hr.interviews.btnCreate', 'Tạo lịch')}
+          </Button>
         </Stack>
       }
     >
@@ -98,11 +125,13 @@ const InterviewsPage = () => {
       )}
 
       {/* List section */}
-      <SectionCard title={
-        viewMode === 'calendar'
-          ? t('hr.interviews.sectionTitleDay', 'Lịch ngày {{date}}', { date: formatDateLabel(selectedDate) })
-          : t('hr.interviews.sectionTitleAll', 'Tất cả lịch trong tháng')
-      }>
+      <SectionCard
+        title={
+          viewMode === 'calendar'
+            ? t('hr.interviews.sectionTitleDay', 'Lịch ngày {{date}}', { date: formatDateLabel(selectedDate) })
+            : t('hr.interviews.sectionTitleAll', 'Tất cả lịch trong tháng')
+        }
+      >
         {isLoading ? (
           <DataLoadingState message={t('hr.interviews.loading', 'Đang tải dữ liệu...')} />
         ) : (viewMode === 'calendar' ? selectedDayItems : allItemsSorted).length === 0 ? (
@@ -165,7 +194,7 @@ const InterviewsPage = () => {
           if (deleteTarget) {
             deleteMutation.mutate(deleteTarget, {
               onSuccess: () => setDeleteTarget(null),
-              onError: () => setDeleteTarget(null),
+              onError: () => setDeleteTarget(null)
             });
           }
         }}

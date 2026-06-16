@@ -1,18 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Alert, Paper } from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Stack, InputAdornment, IconButton, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  AdminPanelSettingsRounded,
-  EmailOutlined,
-  LockOutlined,
-  PersonOutlined,
-  Visibility,
-  VisibilityOff,
-  ArrowBackRounded
-} from '@mui/icons-material';
+import { AdminPanelSettingsRounded, EmailOutlined, LockOutlined, PersonOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useAdminAuth } from 'features/auth';
 import { registerSchema, type RegisterInput } from '../validation/registerSchema';
 import { useTranslation } from 'shared/hooks';
@@ -25,7 +16,12 @@ export default function RegisterCard() {
   const [showConfirm, setShowConfirm] = useState(false);
   const { t } = useTranslation();
 
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterInput>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors }
+  } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema)
   });
 
@@ -61,21 +57,35 @@ export default function RegisterCard() {
         elevation={0}
         sx={(theme) => ({
           background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-          py: 4, px: 3,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5,
-          position: 'relative', overflow: 'hidden',
+          py: 4,
+          px: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 1.5,
+          position: 'relative',
+          overflow: 'hidden',
           '&::before': {
-            content: '""', position: 'absolute', top: -50, right: -50,
-            width: 180, height: 180, borderRadius: '50%',
+            content: '""',
+            position: 'absolute',
+            top: -50,
+            right: -50,
+            width: 180,
+            height: 180,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.06)
           }
         })}
       >
         <Box
           sx={(theme) => ({
-            width: 64, height: 64, borderRadius: '50%',
+            width: 64,
+            height: 64,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.18),
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             backdropFilter: 'blur(8px)',
             border: `1.5px solid ${alpha(theme.palette.common.white, 0.25)}`,
             zIndex: 1
@@ -163,7 +173,7 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t("auth.togglePassword")}>
+                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t('auth.togglePassword')}>
                         {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>
@@ -189,7 +199,12 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowConfirm((v) => !v)} edge="end" size="small" aria-label={t("auth.toggleConfirmPassword")}>
+                      <IconButton
+                        onClick={() => setShowConfirm((v) => !v)}
+                        edge="end"
+                        size="small"
+                        aria-label={t('auth.toggleConfirmPassword')}
+                      >
                         {showConfirm ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>

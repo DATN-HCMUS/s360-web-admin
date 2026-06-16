@@ -5,7 +5,6 @@ import {
   IconButton,
   InputAdornment,
   LinearProgress,
-  MenuItem,
   Stack,
   Table,
   TableBody,
@@ -49,17 +48,25 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
           gap: 1.5
         }}
       >
-        <SummaryMetricCard label={t("fields.totalRecords")} value={c.summary.total} helper={`Toàn bộ ${resourceMeta.plural.toLowerCase()}`} />
-        <SummaryMetricCard label={t("job.active")} value={c.summary.active} helper="Đang được sử dụng" />
-        <SummaryMetricCard label={t("fields.inactive")} value={c.summary.inactive} helper="Ẩn khỏi gán dữ liệu" />
-        <SummaryMetricCard label={t("fields.deprecated")} value={c.summary.deprecated} helper="Được lên lịch thay thế" />
+        <SummaryMetricCard
+          label={t('fields.totalRecords')}
+          value={c.summary.total}
+          helper={`Toàn bộ ${resourceMeta.plural.toLowerCase()}`}
+        />
+        <SummaryMetricCard label={t('job.active')} value={c.summary.active} helper="Đang được sử dụng" />
+        <SummaryMetricCard label={t('fields.inactive')} value={c.summary.inactive} helper="Ẩn khỏi gán dữ liệu" />
+        <SummaryMetricCard label={t('fields.deprecated')} value={c.summary.deprecated} helper="Được lên lịch thay thế" />
       </Box>
 
       {/* Active coverage bar */}
       <Card variant="outlined" sx={{ px: 2.5, py: 2, borderRadius: UI_RADIUS.panel }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-          <Typography variant="body2" color="text.secondary">Tỷ lệ hoạt động</Typography>
-          <Typography variant="body2" fontWeight={700}>{c.summary.activeRate}%</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Tỷ lệ hoạt động
+          </Typography>
+          <Typography variant="body2" fontWeight={700}>
+            {c.summary.activeRate}%
+          </Typography>
         </Stack>
         <LinearProgress variant="determinate" value={c.summary.activeRate} sx={{ borderRadius: UI_RADIUS.pill }} />
       </Card>
@@ -67,10 +74,18 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
       {/* Table Card */}
       <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
         <FilterBar
-          sx={{ border: 'none', borderRadius: 0, p: 2, gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', alignItems: { md: 'center' } }}
+          sx={{
+            border: 'none',
+            borderRadius: 0,
+            p: 2,
+            gap: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            alignItems: { md: 'center' }
+          }}
         >
           <TextField
-            placeholder={t("admin.masterData.catalog.searchPlaceholder")}
+            placeholder={t('admin.masterData.catalog.searchPlaceholder')}
             value={c.search}
             onChange={(e) => c.setSearch(e.target.value)}
             size="small"
@@ -93,13 +108,20 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
             }}
           />
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-            <Chip label={t("job.all")} clickable size="small"
+            <Chip
+              label={t('job.all')}
+              clickable
+              size="small"
               variant={c.statusFilter === '' ? 'filled' : 'outlined'}
               color={c.statusFilter === '' ? 'primary' : 'default'}
               onClick={() => c.setStatusFilter('')}
             />
             {STATUS_OPTIONS.map((s) => (
-              <Chip key={s} label={getMasterDataStatusLabel(s)} clickable size="small"
+              <Chip
+                key={s}
+                label={getMasterDataStatusLabel(s)}
+                clickable
+                size="small"
                 variant={c.statusFilter === s ? 'filled' : 'outlined'}
                 color={c.statusFilter === s ? getMasterDataStatusColor(s) : 'default'}
                 onClick={() => c.setStatusFilter(s)}
@@ -124,7 +146,9 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                   {resourceMeta.supportsDescription && <TableCell sx={{ fontWeight: 700 }}>Mô tả</TableCell>}
                   <TableCell sx={{ fontWeight: 700 }}>Trạng thái</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Cập nhật</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700 }}>Thao tác</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>
+                    Thao tác
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -135,10 +159,14 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                         {item.code}
                       </Typography>
                     </TableCell>
-                    <TableCell><Typography variant="body2">{item.name}</Typography></TableCell>
+                    <TableCell>
+                      <Typography variant="body2">{item.name}</Typography>
+                    </TableCell>
                     {resourceMeta.supportsDescription && (
                       <TableCell sx={{ maxWidth: 280 }}>
-                        <Typography variant="body2" color="text.secondary"
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
                           sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 280 }}
                         >
                           {item.description || ''}
@@ -146,7 +174,9 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                       </TableCell>
                     )}
                     <TableCell>
-                      <Chip size="small" label={getMasterDataStatusLabel(item.status as MasterDataStatus)}
+                      <Chip
+                        size="small"
+                        label={getMasterDataStatusLabel(item.status as MasterDataStatus)}
                         color={getMasterDataStatusColor(item.status as MasterDataStatus)}
                       />
                     </TableCell>
@@ -157,14 +187,16 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                     </TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                        <Tooltip title={t("job.edit")}>
+                        <Tooltip title={t('job.edit')}>
                           <IconButton size="small" onClick={() => c.openEdit(item)}>
                             <EditOutlinedIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={item.status === 'inactive' ? 'Đã ngừng hoạt động' : 'Ngừng hoạt động'}>
                           <span>
-                            <IconButton size="small" color="warning"
+                            <IconButton
+                              size="small"
+                              color="warning"
                               onClick={() => c.requestDeactivate(item)}
                               disabled={c.deactivateMutation.isPending || item.status === 'inactive'}
                             >

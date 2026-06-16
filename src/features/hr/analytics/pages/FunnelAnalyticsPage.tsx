@@ -1,15 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Box,
-  Paper,
-  Stack,
-  Typography,
-  LinearProgress,
-  Select,
-  Skeleton,
-} from '@mui/material';
+import { Box, Paper, Typography, LinearProgress, Select, Skeleton } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import ReactApexChart from 'react-apexcharts';
 import PageShell from 'shared/ui/components/PageShell';
@@ -46,43 +38,43 @@ const FunnelAnalyticsPage = () => {
 
   const { data, isLoading } = useQuery({
     queryKey: ['hr-analytics', 'funnel', timeRange],
-    queryFn: () => hrAnalyticsApi.getFunnel(timeRangeToFrom(timeRange)),
+    queryFn: () => hrAnalyticsApi.getFunnel(timeRangeToFrom(timeRange))
   });
 
-  const stages = data?.funnel ?? [];
+  const stages = useMemo(() => data?.funnel ?? [], [data]);
   const sankeyStages = stages.length > 0 ? stages : [];
 
   const chartOptions = useMemo(
     () => ({
       chart: { type: 'bar' as const, toolbar: { show: false } },
       xaxis: {
-        categories: stages.map((s) => s.stage),
+        categories: stages.map((s) => s.stage)
       },
       plotOptions: {
         bar: {
           borderRadius: 6,
-          columnWidth: '58%',
-        },
+          columnWidth: '58%'
+        }
       },
       dataLabels: { enabled: false },
       colors: ['#0ea5e9'],
       yaxis: {
         labels: {
-          formatter: (v: number) => Math.round(v).toString(),
-        },
-      },
+          formatter: (v: number) => Math.round(v).toString()
+        }
+      }
     }),
-    [stages],
+    [stages]
   );
 
   const chartSeries = useMemo(
     () => [
       {
         name: t('hr.analytics.funnel.applicationsSeries', 'Applications'),
-        data: stages.map((s) => s.count),
-      },
+        data: stages.map((s) => s.count)
+      }
     ],
-    [stages, t],
+    [stages, t]
   );
 
   return (
@@ -141,12 +133,7 @@ const FunnelAnalyticsPage = () => {
           {t('hr.analytics.funnel.volumeByStage', 'Lượng ứng tuyển theo giai đoạn')}
         </Typography>
         <Box sx={{ height: 360 }}>
-          <ReactApexChart
-            type="bar"
-            options={chartOptions}
-            series={chartSeries}
-            height={360}
-          />
+          <ReactApexChart type="bar" options={chartOptions} series={chartSeries} height={360} />
         </Box>
       </Paper>
 

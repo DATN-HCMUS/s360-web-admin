@@ -44,7 +44,6 @@ function CustomTabPanel({
   index: number;
   [key: string]: unknown;
 }) {
-  const { t } = useTranslation();
   return (
     <div role="tabpanel" hidden={value !== index} id={`simple-tabpanel-${index}`} aria-labelledby={`simple-tab-${index}`} {...other}>
       <Activity mode={value === index ? 'visible' : 'hidden'}>
@@ -69,7 +68,7 @@ function ColorModeSection() {
 
   return (
     <Stack sx={{ p: 2, gap: 1.5 }}>
-      <Typography variant="h5">{t("customization.colorMode")}</Typography>
+      <Typography variant="h5">{t('customization.colorMode')}</Typography>
       <ButtonGroup fullWidth variant="outlined" size="small">
         {options.map(({ value, label, icon }) => {
           const active = current === value;
@@ -114,7 +113,7 @@ export default function Customization() {
   return (
     <>
       {/* toggle button */}
-      <Tooltip title={t("customization.liveCustomize")}>
+      <Tooltip title={t('customization.liveCustomize')}>
         <Fab
           component="div"
           onClick={handleToggle}
@@ -135,7 +134,7 @@ export default function Customization() {
           }}
         >
           <AnimateButton type="rotate">
-            <IconButton color="inherit" disableRipple aria-label={t("customization.liveCustomizeLabel")}>
+            <IconButton color="inherit" disableRipple aria-label={t('customization.liveCustomizeLabel')}>
               <IconSettings />
             </IconButton>
           </AnimateButton>
@@ -146,10 +145,10 @@ export default function Customization() {
           <SimpleBar sx={{}}>
             <MainCard content={false} border={false}>
               <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', p: 2.5, gap: 1.5 }}>
-                <Typography variant="h5">{t("customization.themeCustomization")}</Typography>
+                <Typography variant="h5">{t('customization.themeCustomization')}</Typography>
                 <Stack direction="row" sx={{ alignItems: 'center', gap: 1.25 }}>
                   <Button variant="outlined" color="error" size="small" onClick={handleReset}>
-                    {t("customization.reset")}
+                    {t('customization.reset')}
                   </Button>
                   <IconButton sx={{ p: 0, color: 'grey.600' }} onClick={handleToggle}>
                     <IconPlus size={24} style={{ transform: 'rotate(45deg)' }} />

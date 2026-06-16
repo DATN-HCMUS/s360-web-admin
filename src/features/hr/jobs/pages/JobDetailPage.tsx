@@ -1,21 +1,56 @@
 ﻿import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { Alert, Badge, Box, Button, Dialog, DialogActions, DialogContent, Divider, Grid, MenuItem, Skeleton, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  Divider,
+  Grid,
+  MenuItem,
+  Skeleton,
+  Stack,
+  Tab,
+  Tabs,
+  TextField
+} from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
-import { BusinessCenter, CalendarToday, CheckCircle, ChecklistRtl, InfoOutlined, ManageHistory, PeopleAlt, TrendingUp, WorkOutline } from '@mui/icons-material';
+import {
+  BusinessCenter,
+  CalendarToday,
+  CheckCircle,
+  ChecklistRtl,
+  InfoOutlined,
+  ManageHistory,
+  PeopleAlt,
+  TrendingUp,
+  WorkOutline
+} from '@mui/icons-material';
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataErrorState } from 'shared/ui/components/DataStates';
-import { JobCandidatesTab, JobDetailHeader, JobDetailSidebar, JobDetailSkeleton, JobModerationLogsPanel, JobRichTextSection, JobScreeningQuestionsPanel, JobStatCard } from '../components';
+import {
+  JobCandidatesTab,
+  JobDetailHeader,
+  JobDetailSidebar,
+  JobDetailSkeleton,
+  JobModerationLogsPanel,
+  JobRichTextSection,
+  JobScreeningQuestionsPanel,
+  JobStatCard
+} from '../components';
 import { formatDate } from '../utils/formatters';
-import { LIFECYCLE_STATUS_META, LIFECYCLE_TRANSITIONS, getTransitionLabel } from '../model/jobLifecycle';
+import { LIFECYCLE_STATUS_META, getTransitionLabel } from '../model/jobLifecycle';
 import { useJobDetailPage } from '../hooks/useJobDetailPage';
 import type { HrJobLifecycleStatus } from '../model/types';
 
 const JobCandidatesSection = lazy(() => import('../components/JobCandidatesSection'));
 
 const TabPanel = ({ children, value, index }: { children?: React.ReactNode; value: number; index: number }) => (
-  <Box role='tabpanel' hidden={value !== index} sx={{ pt: 3 }}>
+  <Box role="tabpanel" hidden={value !== index} sx={{ pt: 3 }}>
     {value === index && children}
   </Box>
 );
@@ -25,23 +60,49 @@ const JobDetailPage = () => {
   const theme = useTheme();
   const { id } = useParams<{ id: string }>();
   const {
-    job, isLoading, isError,
-    activeTab, setActiveTab,
-    statusDialogOpen, selectedNextStatus, setSelectedNextStatus, statusReason, setStatusReason,
-    appealDialogOpen, appealReason, setAppealReason,
-    currentLifecycleStatus, availableTransitions, canUpdateLifecycle,
-    canCreateAppeal, canPublishNow,
-    deleteJobMutation, duplicateJobMutation, publishNowMutation, updateStatusMutation, createAppealMutation,
-    handleBack, handleEdit, handleDuplicate, handleDelete,
-    handleOpenStatusDialog, handleCloseStatusDialog, handleConfirmStatusUpdate,
-    handlePublishNow, handleOpenAppealDialog, handleCloseAppealDialog, handleSubmitAppeal
+    job,
+    isLoading,
+    isError,
+    activeTab,
+    setActiveTab,
+    statusDialogOpen,
+    selectedNextStatus,
+    setSelectedNextStatus,
+    statusReason,
+    setStatusReason,
+    appealDialogOpen,
+    appealReason,
+    setAppealReason,
+    currentLifecycleStatus,
+    availableTransitions,
+    canUpdateLifecycle,
+    canCreateAppeal,
+    canPublishNow,
+    deleteJobMutation,
+    duplicateJobMutation,
+    publishNowMutation,
+    updateStatusMutation,
+    createAppealMutation,
+    handleBack,
+    handleEdit,
+    handleDuplicate,
+    handleDelete,
+    handleOpenStatusDialog,
+    handleCloseStatusDialog,
+    handleConfirmStatusUpdate,
+    handlePublishNow,
+    handleOpenAppealDialog,
+    handleCloseAppealDialog,
+    handleSubmitAppeal
   } = useJobDetailPage(id ?? '');
 
   if (isLoading) return <JobDetailSkeleton />;
   if (isError || !job) {
     return (
       <Box>
-        <Button onClick={handleBack} sx={{ mb: 3, textTransform: 'none' }}>{t('hr.jobDetail.backList', 'Quay lại danh sách')}</Button>
+        <Button onClick={handleBack} sx={{ mb: 3, textTransform: 'none' }}>
+          {t('hr.jobDetail.backList', 'Quay lại danh sách')}
+        </Button>
         <DataErrorState message={t('hr.jobDetail.loadError', 'Không thể tải thông tin việc làm. Vui lòng thử lại sau.')} sx={{ p: 0 }} />
       </Box>
     );
@@ -54,95 +115,257 @@ const JobDetailPage = () => {
       <JobDetailHeader
         job={job}
         daysUntilDeadline={daysUntilDeadline}
-        onBack={handleBack} onEdit={handleEdit} onDuplicate={handleDuplicate} onDelete={handleDelete}
-        onOpenLifecycleDialog={handleOpenStatusDialog} onPublishNow={handlePublishNow}
-        isDuplicating={duplicateJobMutation.isPending} isDeleting={deleteJobMutation.isPending}
-        isUpdatingStatus={updateStatusMutation.isPending} isPublishingNow={publishNowMutation.isPending}
-        canUpdateLifecycle={canUpdateLifecycle} canPublishNow={canPublishNow}
+        onBack={handleBack}
+        onEdit={handleEdit}
+        onDuplicate={handleDuplicate}
+        onDelete={handleDelete}
+        onOpenLifecycleDialog={handleOpenStatusDialog}
+        onPublishNow={handlePublishNow}
+        isDuplicating={duplicateJobMutation.isPending}
+        isDeleting={deleteJobMutation.isPending}
+        isUpdatingStatus={updateStatusMutation.isPending}
+        isPublishingNow={publishNowMutation.isPending}
+        canUpdateLifecycle={canUpdateLifecycle}
+        canPublishNow={canPublishNow}
         lifecycleStatusLabel={LIFECYCLE_STATUS_META[currentLifecycleStatus].label}
         lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus].color}
       />
 
       {currentLifecycleStatus === 'deleted' && (
-        <Alert severity={canCreateAppeal ? 'warning' : 'info'} sx={{ mb: 3, borderRadius: 2.5 }}
-          action={canCreateAppeal ? <Button color='inherit' size='small' variant='outlined' onClick={handleOpenAppealDialog} disabled={createAppealMutation.isPending}>{t('hr.jobDetail.deletedAppealAction', 'Gửi kháng nghị')}</Button> : undefined}
+        <Alert
+          severity={canCreateAppeal ? 'warning' : 'info'}
+          sx={{ mb: 3, borderRadius: 2.5 }}
+          action={
+            canCreateAppeal ? (
+              <Button
+                color="inherit"
+                size="small"
+                variant="outlined"
+                onClick={handleOpenAppealDialog}
+                disabled={createAppealMutation.isPending}
+              >
+                {t('hr.jobDetail.deletedAppealAction', 'Gửi kháng nghị')}
+              </Button>
+            ) : undefined
+          }
         >
-          {canCreateAppeal ? t('hr.jobDetail.deletedAppealHint', 'Tin tuyển dụng đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.') : t('hr.jobDetail.deletedInfoHint', 'Tin tuyển dụng đang ở trạng thái đã xóa.')}
+          {canCreateAppeal
+            ? t('hr.jobDetail.deletedAppealHint', 'Tin tuyển dụng đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.')
+            : t('hr.jobDetail.deletedInfoHint', 'Tin tuyển dụng đang ở trạng thái đã xóa.')}
         </Alert>
       )}
 
-      <Stack direction='row' spacing={2} sx={{ mb: 3 }} flexWrap='wrap'>
-        <JobStatCard icon={<PeopleAlt />} label={t('hr.jobDetail.statCandidates', 'Ứng viên')} value={job.applyCount ?? 0} color={theme.palette.primary.main} />
-        <JobStatCard icon={<TrendingUp />} label={t('hr.jobDetail.statDaysLeft', 'Ngày còn lại')} value={daysUntilDeadline > 0 ? daysUntilDeadline : 0} color={daysUntilDeadline < 7 ? theme.palette.error.main : theme.palette.success.main} />
-        <JobStatCard icon={<CalendarToday />} label={t('hr.jobDetail.statPostedDate', 'Đăng ngày')} value={formatDate(job.createdAt)} color={theme.palette.info.main} />
+      <Stack direction="row" spacing={2} sx={{ mb: 3 }} flexWrap="wrap">
+        <JobStatCard
+          icon={<PeopleAlt />}
+          label={t('hr.jobDetail.statCandidates', 'Ứng viên')}
+          value={job.applyCount ?? 0}
+          color={theme.palette.primary.main}
+        />
+        <JobStatCard
+          icon={<TrendingUp />}
+          label={t('hr.jobDetail.statDaysLeft', 'Ngày còn lại')}
+          value={daysUntilDeadline > 0 ? daysUntilDeadline : 0}
+          color={daysUntilDeadline < 7 ? theme.palette.error.main : theme.palette.success.main}
+        />
+        <JobStatCard
+          icon={<CalendarToday />}
+          label={t('hr.jobDetail.statPostedDate', 'Đăng ngày')}
+          value={formatDate(job.createdAt)}
+          color={theme.palette.info.main}
+        />
       </Stack>
 
-      <Box sx={{ borderRadius: 3, border: `1px solid ${alpha(theme.palette.divider, 0.6)}`, overflow: 'hidden', bgcolor: 'background.paper' }}>
-        <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} sx={{ px: 2, borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, minHeight: 52 }, '& .Mui-selected': { color: theme.palette.primary.main }, '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0' } }}>
-          <Tab icon={<InfoOutlined sx={{ fontSize: 18 }} />} iconPosition='start' label={t('hr.jobDetail.tabInfo', 'Thông tin')} />
-          <Tab icon={<ChecklistRtl sx={{ fontSize: 18 }} />} iconPosition='start' label={t('hr.jobDetail.tabQuestions', 'Câu hỏi sàng lọc')} disabled={job.applicationMethod === 'email' || job.applicationMethod === 'external'} />
-          <Tab icon={<ManageHistory sx={{ fontSize: 18 }} />} iconPosition='start' label={t('hr.jobDetail.tabModerationHistory', 'Lịch sử duyệt')} />
-          <Tab icon={<Badge badgeContent={job.applyCount ?? 0} color='primary' max={99} sx={{ '& .MuiBadge-badge': { fontSize: '0.65rem', height: 16, minWidth: 16 } }}><PeopleAlt sx={{ fontSize: 18 }} /></Badge>} iconPosition='start' label={t('hr.jobDetail.tabCandidates', 'Ứng viên')} />
+      <Box
+        sx={{ borderRadius: 3, border: `1px solid ${alpha(theme.palette.divider, 0.6)}`, overflow: 'hidden', bgcolor: 'background.paper' }}
+      >
+        <Tabs
+          value={activeTab}
+          onChange={(_, v) => setActiveTab(v)}
+          sx={{
+            px: 2,
+            borderBottom: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
+            '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, minHeight: 52 },
+            '& .Mui-selected': { color: theme.palette.primary.main },
+            '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0' }
+          }}
+        >
+          <Tab icon={<InfoOutlined sx={{ fontSize: 18 }} />} iconPosition="start" label={t('hr.jobDetail.tabInfo', 'Thông tin')} />
+          <Tab
+            icon={<ChecklistRtl sx={{ fontSize: 18 }} />}
+            iconPosition="start"
+            label={t('hr.jobDetail.tabQuestions', 'Câu hỏi sàng lọc')}
+            disabled={job.applicationMethod === 'email' || job.applicationMethod === 'external'}
+          />
+          <Tab
+            icon={<ManageHistory sx={{ fontSize: 18 }} />}
+            iconPosition="start"
+            label={t('hr.jobDetail.tabModerationHistory', 'Lịch sử duyệt')}
+          />
+          <Tab
+            icon={
+              <Badge
+                badgeContent={job.applyCount ?? 0}
+                color="primary"
+                max={99}
+                sx={{ '& .MuiBadge-badge': { fontSize: '0.65rem', height: 16, minWidth: 16 } }}
+              >
+                <PeopleAlt sx={{ fontSize: 18 }} />
+              </Badge>
+            }
+            iconPosition="start"
+            label={t('hr.jobDetail.tabCandidates', 'Ứng viên')}
+          />
         </Tabs>
         <Box sx={{ p: 3 }}>
           <TabPanel value={activeTab} index={0}>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
-                  <JobRichTextSection title={t('hr.jobDetail.sectionDesc', 'Mô tả công việc')} html={job.description} icon={<BusinessCenter sx={{ fontSize: 20 }} />} />
-                  <JobRichTextSection title={t('hr.jobDetail.sectionRequirements', 'Yêu cầu ứng viên')} html={job.requirements} icon={<WorkOutline sx={{ fontSize: 20 }} />} />
-                  <JobRichTextSection title={t('hr.jobDetail.sectionBenefits', 'Quyền lợi')} html={job.benefits} icon={<CheckCircle sx={{ fontSize: 20 }} />} />
+                  <JobRichTextSection
+                    title={t('hr.jobDetail.sectionDesc', 'Mô tả công việc')}
+                    html={job.description}
+                    icon={<BusinessCenter sx={{ fontSize: 20 }} />}
+                  />
+                  <JobRichTextSection
+                    title={t('hr.jobDetail.sectionRequirements', 'Yêu cầu ứng viên')}
+                    html={job.requirements}
+                    icon={<WorkOutline sx={{ fontSize: 20 }} />}
+                  />
+                  <JobRichTextSection
+                    title={t('hr.jobDetail.sectionBenefits', 'Quyền lợi')}
+                    html={job.benefits}
+                    icon={<CheckCircle sx={{ fontSize: 20 }} />}
+                  />
                 </Stack>
               </Grid>
-              <Grid size={{ xs: 12, md: 4 }}><JobDetailSidebar job={job} /></Grid>
+              <Grid size={{ xs: 12, md: 4 }}>
+                <JobDetailSidebar job={job} />
+              </Grid>
             </Grid>
           </TabPanel>
           <TabPanel value={activeTab} index={1}>
-            {id && (job.applicationMethod === 'email' || job.applicationMethod === 'external') ? <Alert severity='info' sx={{ borderRadius: 2 }}>{t('hr.jobDetail.screeningUnavailable', 'Câu hỏi sàng lọc không khả dụng với phương thức này.')}</Alert> : id && <JobScreeningQuestionsPanel jobId={id} />}
+            {id && (job.applicationMethod === 'email' || job.applicationMethod === 'external') ? (
+              <Alert severity="info" sx={{ borderRadius: 2 }}>
+                {t('hr.jobDetail.screeningUnavailable', 'Câu hỏi sàng lọc không khả dụng với phương thức này.')}
+              </Alert>
+            ) : (
+              id && <JobScreeningQuestionsPanel jobId={id} />
+            )}
           </TabPanel>
-          <TabPanel value={activeTab} index={2}>{id && <JobModerationLogsPanel jobId={id} />}</TabPanel>
-          <TabPanel value={activeTab} index={3}>{id && <JobCandidatesTab jobId={id} />}</TabPanel>
+          <TabPanel value={activeTab} index={2}>
+            {id && <JobModerationLogsPanel jobId={id} />}
+          </TabPanel>
+          <TabPanel value={activeTab} index={3}>
+            {id && <JobCandidatesTab jobId={id} />}
+          </TabPanel>
         </Box>
       </Box>
 
-      <Dialog open={statusDialogOpen} onClose={handleCloseStatusDialog} fullWidth maxWidth='sm'>
+      <Dialog open={statusDialogOpen} onClose={handleCloseStatusDialog} fullWidth maxWidth="sm">
         <DialogHeader title={t('hr.jobDetail.statusDialogTitle', 'Cập nhật trạng thái bài đăng')} onClose={handleCloseStatusDialog} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            <Alert severity='info' sx={{ borderRadius: 2 }}>{t('hr.jobDetail.currentStatusLabel', 'Trạng thái hiện tại')}: <strong>{LIFECYCLE_STATUS_META[currentLifecycleStatus].label}</strong></Alert>
-            <TextField select fullWidth label={t('hr.jobDetail.actionLabel', 'Hành động')} value={selectedNextStatus} onChange={(e) => setSelectedNextStatus(e.target.value as HrJobLifecycleStatus)}>
-              {availableTransitions.map((s) => <MenuItem key={s} value={s}>{getTransitionLabel(currentLifecycleStatus, s)}</MenuItem>)}
+            <Alert severity="info" sx={{ borderRadius: 2 }}>
+              {t('hr.jobDetail.currentStatusLabel', 'Trạng thái hiện tại')}:{' '}
+              <strong>{LIFECYCLE_STATUS_META[currentLifecycleStatus].label}</strong>
+            </Alert>
+            <TextField
+              select
+              fullWidth
+              label={t('hr.jobDetail.actionLabel', 'Hành động')}
+              value={selectedNextStatus}
+              onChange={(e) => setSelectedNextStatus(e.target.value as HrJobLifecycleStatus)}
+            >
+              {availableTransitions.map((s) => (
+                <MenuItem key={s} value={s}>
+                  {getTransitionLabel(currentLifecycleStatus, s)}
+                </MenuItem>
+              ))}
             </TextField>
-            <TextField fullWidth label={selectedNextStatus === 'rejected' ? t('hr.jobDetail.rejectReasonLabel', 'Lý do từ chối *') : t('hr.jobDetail.reasonOptionalLabel', 'Lý do (tùy chọn)')} value={statusReason} onChange={(e) => setStatusReason(e.target.value)} multiline minRows={3} />
+            <TextField
+              fullWidth
+              label={
+                selectedNextStatus === 'rejected'
+                  ? t('hr.jobDetail.rejectReasonLabel', 'Lý do từ chối *')
+                  : t('hr.jobDetail.reasonOptionalLabel', 'Lý do (tùy chọn)')
+              }
+              value={statusReason}
+              onChange={(e) => setStatusReason(e.target.value)}
+              multiline
+              minRows={3}
+            />
           </Stack>
         </DialogContent>
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={handleCloseStatusDialog} disabled={updateStatusMutation.isPending}>{t('hr.jobDetail.cancel', 'Hủy')}</Button>
-          <Button variant='contained' onClick={handleConfirmStatusUpdate} disabled={updateStatusMutation.isPending || !selectedNextStatus || (selectedNextStatus === 'rejected' && !statusReason.trim())}>
+          <Button onClick={handleCloseStatusDialog} disabled={updateStatusMutation.isPending}>
+            {t('hr.jobDetail.cancel', 'Hủy')}
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmStatusUpdate}
+            disabled={updateStatusMutation.isPending || !selectedNextStatus || (selectedNextStatus === 'rejected' && !statusReason.trim())}
+          >
             {updateStatusMutation.isPending ? t('hr.jobDetail.updating', 'Đang cập nhật...') : t('hr.jobDetail.confirm', 'Xác nhận')}
           </Button>
         </DialogActions>
       </Dialog>
 
-      <Dialog open={appealDialogOpen} onClose={handleCloseAppealDialog} fullWidth maxWidth='sm'>
-        <DialogHeader title={t('hr.jobDetail.appealDialogTitle', 'Gửi kháng nghị kiểm duyệt')} onClose={handleCloseAppealDialog} tone='warning' />
+      <Dialog open={appealDialogOpen} onClose={handleCloseAppealDialog} fullWidth maxWidth="sm">
+        <DialogHeader
+          title={t('hr.jobDetail.appealDialogTitle', 'Gửi kháng nghị kiểm duyệt')}
+          onClose={handleCloseAppealDialog}
+          tone="warning"
+        />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            <Alert severity='info' sx={{ borderRadius: 2 }}>{t('hr.jobDetail.appealHint', 'Mô tả rõ lý do vì sao tin tuyển dụng cần được xem xét khôi phục.')}</Alert>
-            <TextField fullWidth multiline minRows={4} label={t('hr.jobDetail.appealReasonLabel', 'Lý do kháng nghị *')} value={appealReason} onChange={(e) => setAppealReason(e.target.value)} disabled={createAppealMutation.isPending} />
+            <Alert severity="info" sx={{ borderRadius: 2 }}>
+              {t('hr.jobDetail.appealHint', 'Mô tả rõ lý do vì sao tin tuyển dụng cần được xem xét khôi phục.')}
+            </Alert>
+            <TextField
+              fullWidth
+              multiline
+              minRows={4}
+              label={t('hr.jobDetail.appealReasonLabel', 'Lý do kháng nghị *')}
+              value={appealReason}
+              onChange={(e) => setAppealReason(e.target.value)}
+              disabled={createAppealMutation.isPending}
+            />
           </Stack>
         </DialogContent>
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={handleCloseAppealDialog} disabled={createAppealMutation.isPending}>{t('hr.jobDetail.cancel', 'Hủy')}</Button>
-          <Button variant='contained' onClick={handleSubmitAppeal} disabled={createAppealMutation.isPending || appealReason.trim().length < 10}>
-            {createAppealMutation.isPending ? t('hr.jobDetail.submitting', 'Đang gửi...') : t('hr.jobDetail.submitAppeal', 'Gửi kháng nghị')}
+          <Button onClick={handleCloseAppealDialog} disabled={createAppealMutation.isPending}>
+            {t('hr.jobDetail.cancel', 'Hủy')}
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSubmitAppeal}
+            disabled={createAppealMutation.isPending || appealReason.trim().length < 10}
+          >
+            {createAppealMutation.isPending
+              ? t('hr.jobDetail.submitting', 'Đang gửi...')
+              : t('hr.jobDetail.submitAppeal', 'Gửi kháng nghị')}
           </Button>
         </DialogActions>
       </Dialog>
 
-      <Suspense fallback={<Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>{[...Array(3)].map((_, i) => (<Stack key={i} direction='row' spacing={1.5} alignItems='center'><Skeleton variant='circular' width={40} height={40} /><Box sx={{ flex: 1 }}><Skeleton width='35%' height={20} /><Skeleton width='55%' height={16} /></Box></Stack>))}</Stack>}>
+      <Suspense
+        fallback={
+          <Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>
+            {[...Array(3)].map((_, i) => (
+              <Stack key={i} direction="row" spacing={1.5} alignItems="center">
+                <Skeleton variant="circular" width={40} height={40} />
+                <Box sx={{ flex: 1 }}>
+                  <Skeleton width="35%" height={20} />
+                  <Skeleton width="55%" height={16} />
+                </Box>
+              </Stack>
+            ))}
+          </Stack>
+        }
+      >
         <JobCandidatesSection jobId={id ?? ''} />
       </Suspense>
     </Box>

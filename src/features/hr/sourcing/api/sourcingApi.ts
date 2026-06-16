@@ -38,7 +38,7 @@ export const sourcingApi = {
         searchType: params.searchType,
         contextWarning: (payload.context_warning ?? payload.contextWarning ?? null) as string | null
       };
-    } catch (error) {
+    } catch {
       throw new Error('Không thể tìm kiếm ứng viên. Vui lòng thử lại sau.');
     }
   },
@@ -56,7 +56,7 @@ export const sourcingApi = {
         userId: (payload.user_id ?? payload.userId ?? userId) as string,
         phoneNumber: (payload.phone_number ?? payload.phoneNumber ?? '') as string
       };
-    } catch (error) {
+    } catch {
       throw new Error('Không thể hiển thị thông tin liên hệ. Vui lòng thử lại sau.');
     }
   }
