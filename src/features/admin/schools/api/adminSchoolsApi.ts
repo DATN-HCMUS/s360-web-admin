@@ -4,8 +4,13 @@ import type {
   AdminSchoolFilters,
   AdminSubject,
   AdminSubjectFilters,
+  AdminBulkImportSubjectInput,
+  AdminBulkImportTrainingProgramInput,
   AdminUpsertSchoolInput,
-  AdminUpsertSubjectInput
+  AdminUpsertSubjectInput,
+  AdminTrainingProgram,
+  AdminTrainingProgramFilters,
+  AdminUpsertTrainingProgramInput
 } from '../model/types';
 
 interface ApiResponse<T> {
@@ -38,6 +43,27 @@ interface RawSubject {
   created_at?: string | null;
   updated_at?: string | null;
 }
+
+interface RawTrainingProgram {
+  id: string;
+  university_id: string;
+  program_code: string;
+  program_name: string;
+  description?: string | null;
+  status?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+const mapTrainingProgram = (prog: RawTrainingProgram): AdminTrainingProgram => ({
+  id: prog.id,
+  schoolId: prog.university_id,
+  code: prog.program_code,
+  name: prog.program_name,
+  description: prog.description ?? '',
+  status: prog.status === 'Inactive' || prog.status === 'inactive' ? 'inactive' : 'active',
+  updatedAt: prog.updated_at ?? prog.created_at ?? new Date().toISOString()
+});
 
 const unwrap = <T>(payload: ApiResponse<T> | T): T => {
   if (payload && typeof payload === 'object' && 'data' in payload) {
@@ -177,5 +203,74 @@ export const adminSchoolsApi = {
 
   deleteSubject: async (subjectId: string): Promise<void> => {
     await apiClient.delete(`/admin/subjects/${subjectId}`);
+  },
+
+  listTrainingPrograms: async (schoolId: string, filters?: AdminTrainingProgramFilters): Promise<AdminTrainingProgram[]> => {
+    const { data } = await apiClient.get<ApiResponse<RawTrainingProgram[]> | RawTrainingProgram[]>(
+      `/admin/universities/${schoolId}/training-programs`
+    );
+    const search = filters?.search?.trim().toLowerCase();
+    return unwrap(data)
+      .map(mapTrainingProgram)
+      .filter((prog) => {
+        const statusMatched = !filters?.status || filters.status === 'all' || prog.status === filters.status;
+        const searchMatched = !search || `${prog.code} ${prog.name} ${prog.description}`.toLowerCase().includes(search);
+
+        return statusMatched && searchMatched;
+      });
+  },
+
+  upsertTrainingProgram: async (input: AdminUpsertTrainingProgramInput): Promise<AdminTrainingProgram> => {
+    const payload = {
+      program_code: input.code.trim(),
+      program_name: input.name.trim(),
+      description: input.description.trim(),
+      status: input.status === 'inactive' ? 'Inactive' : 'Active'
+    };
+
+    const response = input.id
+      ? await apiClient.put<ApiResponse<RawTrainingProgram> | RawTrainingProgram>(`/admin/training-programs/${input.id}`, payload)
+      : await apiClient.post<ApiResponse<RawTrainingProgram> | RawTrainingProgram>(
+          `/admin/universities/${input.schoolId}/training-programs`,
+          payload
+        );
+
+    return mapTrainingProgram(unwrap(response.data));
+  },
+
+  deleteTrainingProgram: async (programId: string): Promise<void> => {
+    await apiClient.delete(`/admin/training-programs/${programId}`);
+  },
+
+  bulkImportSubjects: async (schoolId: string, subjects: AdminBulkImportSubjectInput[]): Promise<void> => {
+    await apiClient.post(`/admin/universities/${schoolId}/subjects/bulk`, { subjects });
+  },
+
+  bulkImportTrainingPrograms: async (schoolId: string, programs: AdminBulkImportTrainingProgramInput[]): Promise<void> => {
+    await apiClient.post(`/admin/universities/${schoolId}/training-programs/bulk`, { programs });
+  },
+
+  downloadSubjectTemplate: async (): Promise<void> => {
+    const response = await apiClient.get('/admin/subjects/template', { responseType: 'blob' });
+    const blob = new Blob([response.data], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'subjects_template.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  },
+
+  downloadTrainingProgramTemplate: async (): Promise<void> => {
+    const response = await apiClient.get('/admin/training-programs/template', { responseType: 'blob' });
+    const blob = new Blob([response.data], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'training_programs_template.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 };
