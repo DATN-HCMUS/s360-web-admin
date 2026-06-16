@@ -33,31 +33,48 @@ import {
 import { CvViewerDrawer } from './CvViewerDrawer';
 import { useJobCandidatesQuery, useUpdateCandidateStatusMutation, useRetryAiScoringMutation } from '../hooks/useJobCandidates';
 import type { CandidateItem, CandidateStatus, CandidateUpdatableStatus } from '../model/types';
-﻿import { useCallback, useMemo, useState } from 'react';
-import { Box, Button, Chip, CircularProgress, Collapse, FormControl, FormControlLabel, InputAdornment, InputLabel, MenuItem, Popover, Select, Stack, Switch, TextField, Tooltip, Typography } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import { ExpandLess, ExpandMore, PersonOff, Search, Settings } from '@mui/icons-material';
-import { DndContext, DragOverlay } from '@dnd-kit/core';
-import { useJobCandidatesBoard } from '../hooks/useJobCandidatesBoard';
-import { PIPELINE_STAGES, STATUS_CONFIG } from '../model/candidatesConfig';
-import KanbanCard from './KanbanCard';
-import KanbanColumn from './KanbanColumn';
-import TerminalRow from './TerminalRow';
 import { CandidateProfileModal } from './CandidateProfileModal';
 import { UpdateCandidateStatusDialog } from './UpdateCandidateStatusDialog';
-import { DataErrorState } from 'shared/ui/components/DataStates';
-import { useTranslation } from 'react-i18next';
+import { AiScoreChip } from './AiScoreChip';
 
-const COLUMN_TOGGLE_STORAGE_KEY = 'hr_candidates_visible_columns';
-const loadVisibleColumns = (): Set<string> => {
+// ─── Status config ──────────────────────────────────────────────────────────
+
+const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg: string }> = {
+  applied: { label: 'Đã ứng tuyển', color: '#2196F3', bg: '#E3F2FD' },
+  waiting: { label: 'Chờ xét duyệt', color: '#FF9800', bg: '#FFF3E0' },
+  passedcv: { label: 'Qua CV', color: '#9C27B0', bg: '#F3E5F5' },
+  interview: { label: 'Phỏng vấn', color: '#00BCD4', bg: '#E0F7FA' },
+  offer: { label: 'Offer', color: '#4CAF50', bg: '#E8F5E9' },
+  offer_accepted: { label: 'Đã nhận offer', color: '#2E7D32', bg: '#E8F5E9' },
+  offer_declined: { label: 'Đã từ chối offer', color: '#F57C00', bg: '#FFF3E0' },
+  withdrawn: { label: 'Đã rút hồ sơ', color: '#5C6BC0', bg: '#E8EAF6' },
+  rejected: { label: 'Từ chối', color: '#F44336', bg: '#FFEBEE' },
+  closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
+};
+
+const STATUS_ORDER: CandidateUpdatableStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
+
+// ─── Safe date formatter ─────────────────────────────────────────────────────
+// Handles both ISO format and PostgreSQL format: '2026-03-20 22:36:50.501172+07'
+const formatDate = (value: string | Date | null | undefined): string => {
+  if (!value) return '—';
   try {
-    const stored = localStorage.getItem(COLUMN_TOGGLE_STORAGE_KEY);
-    if (stored) {
-      const arr = JSON.parse(stored) as string[];
-      return new Set(arr);
+    let normalized: string;
+    if (value instanceof Date) {
+      normalized = value.toISOString();
+    } else {
+      // PostgreSQL format: '2026-03-20 22:36:50.501172+07'
+      // → normalize to ISO: '2026-03-20T22:36:50.501172+07:00'
+      normalized = value
+        .replace(' ', 'T') // space → T
+        .replace(/([+-])(\d{2})$/, '$1$2:00'); // +07 → +07:00
     }
-  } catch { /* ignore */ }
-  return new Set(PIPELINE_STAGES);
+    const d = new Date(normalized);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  } catch {
+    return '—';
+  }
 };
 
 // ─── Single candidate card ──────────────────────────────────────────────────
@@ -216,14 +233,17 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, onViewC
       </Stack>
     </Paper>
   );
-const saveVisibleColumns = (columns: Set<string>) => {
-  localStorage.setItem(COLUMN_TOGGLE_STORAGE_KEY, JSON.stringify([...columns]));
 };
 
-interface JobCandidatesTabProps { jobId: string; }
+// ─── Main Tab ───────────────────────────────────────────────────────────────
+
+interface JobCandidatesTabProps {
+  jobId: string;
+}
+
+type CandidateSortOrder = 'newest' | 'oldest';
 
 const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
-  const { t } = useTranslation();
   const theme = useTheme();
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -280,41 +300,8 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
       const bTime = new Date(b.appliedAt).getTime();
       if (Number.isNaN(aTime) || Number.isNaN(bTime)) return 0;
       return sortOrder === 'oldest' ? aTime - bTime : bTime - aTime;
-  const {
-    searchInput, setSearchInput,
-    appliedFrom, setAppliedFrom,
-    appliedTo, setAppliedTo,
-    sortOrder, setSortOrder,
-    showTerminal, setShowTerminal,
-    activeItem, overId,
-    profileModalOpen, selectedCandidateForProfile,
-    statusDialogOpen, selectedCandidateForStatus,
-    sensors,
-    isLoading, isError,
-    byStage, terminalCandidates, total, allCountsByStage,
-    updateMutation, retryAiMutation,
-    handleViewProfile, handleUpdateStatus, handleConfirmStatusUpdate,
-    handleDragStart, handleDragOver, handleDragEnd,
-    closeProfileModal, closeStatusDialog
-  } = useJobCandidatesBoard(jobId);
-
-  // Column visibility toggle
-  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(loadVisibleColumns);
-  const [columnMenuAnchor, setColumnMenuAnchor] = useState<HTMLElement | null>(null);
-
-  const handleToggleColumn = useCallback((stage: string) => {
-    setVisibleColumns(prev => {
-      const next = new Set(prev);
-      if (next.has(stage)) {
-        if (next.size <= 2) return prev; // keep at least 2 columns
-        next.delete(stage);
-      } else {
-        next.add(stage);
-      }
-      saveVisibleColumns(next);
-      return next;
     });
-  }, []);
+  }, [data?.data?.candidates, appliedFrom, appliedTo, sortOrder]);
 
   const total = Number((data?.meta as { total?: number } | undefined)?.total ?? candidates.length);
 
@@ -345,99 +332,138 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
       );
     }
   };
-  const visibleStages = useMemo(
-    () => PIPELINE_STAGES.filter(s => visibleColumns.has(s)),
-    [visibleColumns]
-  );
 
   return (
     <Box>
+      {/* Header */}
       <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2.5}>
         <Stack direction="row" alignItems="center" spacing={1.5}>
-          <Typography variant="h6" fontWeight={700}>Danh sách ứng viên</Typography>
+          <Typography variant="h6" fontWeight={700}>
+            Danh sách ứng viên
+          </Typography>
           {!isLoading && (
             <Chip
-              label={total + ' người'}
+              label={`${total} người`}
               size="small"
-              sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', fontWeight: 700, height: 22, fontSize: '0.72rem' }}
+              sx={{
+                bgcolor: alpha(theme.palette.primary.main, 0.1),
+                color: theme.palette.primary.main,
+                fontWeight: 700,
+                height: 22,
+                fontSize: '0.72rem'
+              }}
             />
           )}
         </Stack>
-        <Tooltip title="Tùy chỉnh cột hiển thị">
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<Settings sx={{ fontSize: 16 }} />}
-            onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-            sx={{ borderRadius: 2, minWidth: 36, px: 1.5 }}
-          >
-            Cột
-          </Button>
-        </Tooltip>
-        <Popover
-          open={Boolean(columnMenuAnchor)}
-          anchorEl={columnMenuAnchor}
-          onClose={() => setColumnMenuAnchor(null)}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-          PaperProps={{ sx: { p: 1.5, minWidth: 200, borderRadius: 3 } }}
-        >
-          <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-            Hiển thị cột (tối thiểu 2)
-          </Typography>
-          <Stack spacing={0.5}>
-            {PIPELINE_STAGES.map(stage => (
-              <FormControlLabel
-                key={stage}
-                control={
-                  <Switch
-                    size="small"
-                    checked={visibleColumns.has(stage)}
-                    onChange={() => handleToggleColumn(stage)}
-                    disabled={visibleColumns.has(stage) && visibleColumns.size <= 2}
-                  />
-                }
-                label={
-                  <Typography variant="body2" fontSize="0.82rem">
-                    {STATUS_CONFIG[stage]?.label ?? stage}
-                  </Typography>
-                }
-                sx={{ m: 0 }}
-              />
-            ))}
-          </Stack>
-        </Popover>
       </Stack>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} mb={2.5} flexWrap="wrap">
+      {/* Filters */}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} mb={2.5}>
         <TextField
           size="small"
-          placeholder={t("jobs.searchCandidates")}
+          placeholder="Tìm tên, email ứng viên..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: 'text.disabled' }} /></InputAdornment> }}
-          sx={{ flex: 1, maxWidth: 320 }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <Search sx={{ fontSize: 18, color: 'text.disabled' }} />
+              </InputAdornment>
+            )
+          }}
+          sx={{ flex: 1, maxWidth: 360 }}
         />
-        <TextField size="small" type="date" label={t("fields.appliedFrom")} value={appliedFrom} onChange={(e) => setAppliedFrom(e.target.value)} InputLabelProps={{ shrink: true }} />
-        <TextField size="small" type="date" label={t("fields.appliedTo")} value={appliedTo}   onChange={(e) => setAppliedTo(e.target.value)}   InputLabelProps={{ shrink: true }} />
-        <FormControl size="small" sx={{ minWidth: 165 }}>
+
+        <TextField
+          size="small"
+          type="date"
+          label="Nộp từ ngày"
+          value={appliedFrom}
+          onChange={(e) => setAppliedFrom(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+
+        <TextField
+          size="small"
+          type="date"
+          label="Nộp đến ngày"
+          value={appliedTo}
+          onChange={(e) => setAppliedTo(e.target.value)}
+          InputLabelProps={{ shrink: true }}
+        />
+
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Trạng thái</InputLabel>
+          <Select
+            value={statusFilter}
+            label="Trạng thái"
+            onChange={(e) => setStatusFilter(e.target.value as CandidateStatus | 'all')}
+            IconComponent={ExpandMore}
+          >
+            <MenuItem value="all">Tất cả trạng thái</MenuItem>
+            {STATUS_ORDER.map((s) => (
+              <MenuItem key={s} value={s}>
+                <Stack direction="row" alignItems="center" spacing={1.25}>
+                  <Box
+                    sx={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      bgcolor: STATUS_CONFIG[s].color,
+                      ml: 0.5
+                    }}
+                  />
+                  <Typography variant="body2" sx={{ pr: 0.5 }}>
+                    {STATUS_CONFIG[s].label}
+                  </Typography>
+                </Stack>
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl size="small" sx={{ minWidth: 180 }}>
           <InputLabel>Sắp xếp</InputLabel>
-          <Select value={sortOrder} label={t("fields.sortOrder")} onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')} IconComponent={ExpandMore}>
+          <Select
+            value={sortOrder}
+            label="Sắp xếp"
+            onChange={(e) => setSortOrder(e.target.value as CandidateSortOrder)}
+            IconComponent={ExpandMore}
+          >
             <MenuItem value="newest">Nộp mới nhất</MenuItem>
             <MenuItem value="oldest">Nộp sớm nhất</MenuItem>
           </Select>
         </FormControl>
       </Stack>
 
+      {/* List */}
       {isLoading ? (
-        <Box display="flex" justifyContent="center" py={6}><CircularProgress /></Box>
+        <Box display="flex" justifyContent="center" py={6}>
+          <CircularProgress />
+        </Box>
       ) : isError ? (
-        <DataErrorState message={t("jobs.candidatesLoadError")} sx={{ p: 0 }} />
-      ) : total === 0 ? (
-        <Box sx={{ textAlign: 'center', py: 8, px: 3, bgcolor: alpha(theme.palette.grey[500], 0.04), borderRadius: 3, border: `1.5px dashed ${alpha(theme.palette.divider, 0.8)}` }}>
+        <Alert severity="error" sx={{ borderRadius: 2 }}>
+          Không thể tải danh sách ứng viên. Vui lòng thử lại.
+        </Alert>
+      ) : candidates.length === 0 ? (
+        <Box
+          sx={{
+            textAlign: 'center',
+            py: 8,
+            px: 3,
+            bgcolor: alpha(theme.palette.grey[500], 0.04),
+            borderRadius: 3,
+            border: `1.5px dashed ${alpha(theme.palette.divider, 0.8)}`
+          }}
+        >
           <PersonOff sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-          <Typography variant="subtitle1" fontWeight={600} color="text.secondary">Chưa có ứng viên nào</Typography>
+          <Typography variant="subtitle1" fontWeight={600} color="text.secondary">
+            Chưa có ứng viên nào
+          </Typography>
           <Typography variant="body2" color="text.disabled" mt={0.5}>
-            {searchInput ? 'Thử thay đổi từ khoá tìm kiếm' : 'Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile'}
+            {search || statusFilter !== 'all'
+              ? 'Thử thay đổi bộ lọc để xem thêm kết quả'
+              : 'Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile'}
           </Typography>
         </Box>
       ) : (
@@ -458,78 +484,27 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             />
           ))}
         </Stack>
-        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
-          <Box sx={{ overflowX: 'auto', pb: 1.5 }}>
-            <Stack direction="row" spacing={1.5} sx={{ minWidth: 'max-content', alignItems: 'flex-start' }}>
-              {visibleStages.map((stage) => (
-                <KanbanColumn
-                  key={stage}
-                  stage={stage}
-                  candidates={byStage[stage]}
-                  allCount={allCountsByStage[stage]}
-                  onViewProfile={handleViewProfile}
-                  onUpdateStatus={handleUpdateStatus}
-                  onRetryAi={(id) => retryAiMutation.mutate(id)}
-                  isUpdating={updateMutation.isPending}
-                  retryingId={retryAiMutation.isPending ? (retryAiMutation.variables as string) : null}
-                  isOver={
-                    overId !== null && (
-                      PIPELINE_STAGES.includes(overId as typeof stage)
-                        ? overId === stage
-                        : byStage[stage].some((c) => c.applicationId === overId)
-                    )
-                  }
-                />
-              ))}
-            </Stack>
-          </Box>
-          <DragOverlay>
-            {activeItem ? (
-              <KanbanCard
-                item={activeItem}
-                onViewProfile={() => {}}
-                onUpdateStatus={() => {}}
-                onRetryAi={() => {}}
-                isUpdating={false}
-                isRetryingAi={false}
-                overlay
-              />
-            ) : null}
-          </DragOverlay>
-        </DndContext>
       )}
 
-      {terminalCandidates.length > 0 && (
-        <Box mt={2.5}>
-          <Button
-            size="small"
-            endIcon={showTerminal ? <ExpandLess /> : <ExpandMore />}
-            onClick={() => setShowTerminal((p) => !p)}
-            sx={{ color: 'text.secondary', fontWeight: 600 }}
-          >
-            {showTerminal ? 'Ẩn' : 'Hiện'} ứng viên đã kết thúc ({terminalCandidates.length})
-          </Button>
-          <Collapse in={showTerminal}>
-            <Stack spacing={1} mt={1.5}>
-              {terminalCandidates.map((item) => (
-                <TerminalRow key={item.applicationId} item={item} onViewProfile={() => handleViewProfile(item)} />
-              ))}
-            </Stack>
-          </Collapse>
-        </Box>
-      )}
-
+      {/* Modals */}
       <CandidateProfileModal
         open={profileModalOpen}
         candidate={selectedCandidateForProfile}
-        onClose={closeProfileModal}
+        onClose={() => {
+          setProfileModalOpen(false);
+          setSelectedCandidateForProfile(null);
+        }}
         onRetryAi={(applicationId) => retryAiMutation.mutate(applicationId)}
         isRetryingAi={retryAiMutation.isPending}
       />
+
       <UpdateCandidateStatusDialog
         open={statusDialogOpen}
         currentStatus={selectedCandidateForStatus?.status ?? 'applied'}
-        onClose={closeStatusDialog}
+        onClose={() => {
+          setStatusDialogOpen(false);
+          setSelectedCandidateForStatus(null);
+        }}
         onConfirm={handleConfirmStatusUpdate}
         isPending={updateMutation.isPending}
       />
