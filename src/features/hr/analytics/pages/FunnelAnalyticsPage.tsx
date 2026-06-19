@@ -42,7 +42,6 @@ const FunnelAnalyticsPage = () => {
   });
 
   const stages = useMemo(() => data?.funnel ?? [], [data]);
-  const sankeyStages = stages.length > 0 ? stages : [];
 
   const chartOptions = useMemo(
     () => ({
@@ -141,7 +140,7 @@ const FunnelAnalyticsPage = () => {
         <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
           {t('hr.analytics.funnel.detailConversion', 'Chi tiết tỷ lệ chuyển đổi theo giai đoạn')}
         </Typography>
-        <FunnelSankeyChart stages={sankeyStages} />
+        <FunnelSankeyChart stages={stages} />
       </Paper>
     </PageShell>
   );

@@ -89,7 +89,6 @@ const HrDashboardPage = () => {
   const metricStyles = useMemo(
     () => ({
       views: { color: theme.palette.info.main, bgColor: alpha(theme.palette.info.main, 0.14) },
-      ranking: { color: theme.palette.secondary.main, bgColor: alpha(theme.palette.secondary.main, 0.14) },
       followers: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) }
     }),
     [theme]
@@ -208,7 +207,6 @@ const HrDashboardPage = () => {
         onRefetch={refetchTopViews}
         isMockData={useMockTopViews}
       />
-      {/* <AiBackfillWidget /> */}
     </PageShell>
   );
 };
