@@ -26,7 +26,8 @@ import {
   CalendarMonth as CalendarIcon,
   Psychology as PsychologyIcon,
   CheckCircleOutline,
-  HighlightOff
+  HighlightOff,
+  HelpOutline
 } from '@mui/icons-material';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { AiScoreChip } from './AiScoreChip';
@@ -385,6 +386,7 @@ export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isR
                   <AiScoreChip
                     score={candidate.aiMatchScore}
                     aiStatus={candidate.aiStatus}
+                    assessable={candidate.aiFeedback?.assessable}
                     onRetry={candidate.aiStatus === 'FAILED' && onRetryAi ? () => onRetryAi(candidate.applicationId) : undefined}
                     retrying={isRetryingAi}
                   />
@@ -394,6 +396,28 @@ export const CandidateProfileModal = ({ open, candidate, onClose, onRetryAi, isR
                   candidate.aiFeedback &&
                   (() => {
                     const fb = candidate.aiFeedback;
+                    if (fb.assessable === false) {
+                      return (
+                        <Box
+                          sx={{
+                            p: 1.25,
+                            borderRadius: 1.5,
+                            bgcolor: alpha(theme.palette.text.disabled, 0.06),
+                            border: `1px solid ${alpha(theme.palette.divider, 0.6)}`
+                          }}
+                        >
+                          <Stack direction="row" alignItems="center" spacing={0.75} mb={0.25}>
+                            <HelpOutline sx={{ fontSize: 15, color: 'text.secondary' }} />
+                            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                              Chưa thể đánh giá
+                            </Typography>
+                          </Stack>
+                          <Typography variant="body2" fontSize="0.8rem" color="text.secondary">
+                            Vị trí này chưa có khung kỹ năng nên AI chưa thể chấm điểm. Đây không phải là kết quả loại ứng viên.
+                          </Typography>
+                        </Box>
+                      );
+                    }
                     const displayScore =
                       candidate.aiMatchScore != null
                         ? Math.round(candidate.aiMatchScore >= 1 ? candidate.aiMatchScore : candidate.aiMatchScore * 100)

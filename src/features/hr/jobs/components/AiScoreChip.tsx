@@ -1,12 +1,14 @@
 import { Chip, CircularProgress, Tooltip, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { Psychology, WarningAmber, HourglassEmpty } from '@mui/icons-material';
+import { Psychology, WarningAmber, HourglassEmpty, HelpOutline } from '@mui/icons-material';
 import type { AiScoringStatus } from '../model/types';
 import { useTranslation } from 'react-i18next';
 
 interface AiScoreChipProps {
   score: number | null;
   aiStatus: AiScoringStatus | null;
+  /** false when the job has no skill graph: the candidate can't be scored (not a 0% rejection) */
+  assessable?: boolean;
   /** Show retry button inline */
   onRetry?: () => void;
   retrying?: boolean;
@@ -19,16 +21,37 @@ const scoreColor = (score: number): { color: string; bg: string } => {
   return { color: '#dc2626', bg: '#fee2e2' };
 };
 
-export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipProps) => {
+export const AiScoreChip = ({ score, aiStatus, assessable, onRetry, retrying }: AiScoreChipProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
+
+  // Job has no skill graph → scoring ran but the role isn't assessable. A 0 here
+  // means "cannot evaluate", NOT "poor candidate" — show a neutral state.
+  if (aiStatus === 'SUCCESS' && assessable === false) {
+    return (
+      <Tooltip title="Vị trí chưa có khung kỹ năng nên AI chưa thể chấm điểm ứng viên này">
+        <Chip
+          size="small"
+          icon={<HelpOutline sx={{ fontSize: '14px !important' }} />}
+          label="Chưa đánh giá được"
+          sx={{
+            bgcolor: alpha(theme.palette.text.disabled, 0.12),
+            color: theme.palette.text.secondary,
+            fontWeight: 600,
+            fontSize: '0.7rem',
+            height: 22
+          }}
+        />
+      </Tooltip>
+    );
+  }
 
   if (aiStatus === 'PROCESSING' || (aiStatus === 'PENDING' && score == null)) {
     return (
       <Chip
         size="small"
         icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-        label={t("fields.processing")}
+        label={t('fields.processing')}
         sx={{
           bgcolor: alpha(theme.palette.primary.main, 0.1),
           color: theme.palette.primary.main,
@@ -87,7 +110,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
     <Chip
       size="small"
       icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-      label={t("fields.pendingScore")}
+      label={t('fields.pendingScore')}
       sx={{
         bgcolor: alpha(theme.palette.text.disabled, 0.12),
         color: theme.palette.text.secondary,

@@ -161,6 +161,7 @@ const CandidateCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, onViewC
             <AiScoreChip
               score={item.aiMatchScore}
               aiStatus={item.aiStatus}
+              assessable={item.aiFeedback?.assessable}
               onRetry={item.aiStatus === 'FAILED' ? onRetryAi : undefined}
               retrying={isRetryingAi}
             />
