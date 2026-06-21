@@ -1,49 +1,100 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from 'shared/api/client';
-import { mockPostApi } from './__mocks__';
-import type { AdminPost, CreateEventPostInput, DeclinePostInput, PagedResult, PostFilters } from '../model/types';
+import type { AdminPost, CreateEventPostInput, PagedResult, PostFilters } from '../model/types';
 
-const IS_DEV = import.meta.env.DEV;
+// ─── Mapper ──────────────────────────────────────────────────────────────────
+
+function mapPost(item: any): AdminPost {
+  return {
+    id: item.id ?? '',
+    type: item.type ?? 'post',
+    title: item.title ?? '',
+    content: item.content ?? '',
+    thumbnailUrl: item.thumbnail_url ?? item.images?.[0] ?? null,
+    status: item.status ?? 'pending',
+    author: {
+      id: item.author?.id ?? item.author_id ?? '',
+      fullName: item.author?.full_name ?? item.author?.name ?? '',
+      email: item.author?.email ?? '',
+      avatarUrl: item.author?.avatar_url ?? null
+    },
+    clubId: item.club_id ?? '',
+    clubName: item.club_name ?? '',
+    submittedAt: item.created_at ? new Date(item.created_at).toISOString() : new Date().toISOString(),
+    reviewedAt: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : null,
+    declineReason: item.decline_reason ?? null,
+    tags: item.tags ?? [],
+    attachments: item.attachments ?? [],
+    pinned: item.pinned ?? false,
+    eventMetadata: item.event_metadata ?? null
+  };
+}
+
+// ─── API ─────────────────────────────────────────────────────────────────────
 
 export const adminPostApi = {
+  // BE: GET /clubs/:club_id/posts?status=pending&page=1&limit=20
+  // Requires clubId in URL — returns empty if none provided
   listPosts: async (filters?: PostFilters): Promise<PagedResult<AdminPost>> => {
-    if (IS_DEV) return mockPostApi.listPosts(filters);
+    if (!filters?.clubId) {
+      return { data: [], total: 0, page: 0, pageSize: filters?.pageSize ?? 10 };
+    }
     const params: Record<string, string | number> = {};
-    if (filters?.status && filters.status !== 'all') params.status = filters.status;
-    if (filters?.search) params.search = filters.search;
-    if (filters?.clubId) params.clubId = filters.clubId;
-    if (filters?.page !== undefined) params.page = filters.page;
-    if (filters?.pageSize !== undefined) params.pageSize = filters.pageSize;
+    if (filters.status && filters.status !== 'all') params.status = filters.status;
+    if (filters.search) params.search = filters.search;
+    if (filters.page !== undefined) params.page = filters.page + 1; // FE 0-based → BE 1-based
+    if (filters.pageSize !== undefined) params.limit = filters.pageSize;
 
-    const { data } = await apiClient.get<PagedResult<AdminPost>>('/admin/posts', { params });
-    return data;
+    const response = await apiClient.get(`/clubs/${filters.clubId}/posts`, { params });
+    const body = response.data;
+    const items: any[] = body?.data?.posts ?? body?.data ?? [];
+    const meta = body?.meta;
+
+    return {
+      data: (Array.isArray(items) ? items : []).map(mapPost),
+      total: meta?.total ?? items.length,
+      page: (meta?.current_page ?? 1) - 1,
+      pageSize: meta?.per_page ?? items.length
+    };
   },
 
+  // BE: GET /posts/:post_id
   getPost: async (postId: string): Promise<AdminPost> => {
-    if (IS_DEV) return mockPostApi.getPost(postId);
-    const { data } = await apiClient.get<AdminPost>(`/admin/posts/${postId}`);
-    return data;
+    const response = await apiClient.get(`/posts/${postId}`);
+    return mapPost(response.data?.data ?? {});
   },
 
+  // BE: POST /clubs/:club_id/posts (with type='event')
   createEventPost: async (input: CreateEventPostInput): Promise<AdminPost> => {
-    if (IS_DEV) return mockPostApi.createEventPost(input);
-    const { data } = await apiClient.post<AdminPost>('/admin/posts/event', {
-      ...input,
+    const payload = {
+      title: input.title,
+      content: input.content,
       type: 'event',
       category: 'Event',
-      pinned: input.pinned ?? true
-    });
-    return data;
+      pinned: input.pinned ?? true,
+      images: input.images ?? [],
+      attachments: input.attachments ?? [],
+      event_metadata: {
+        start_time: input.startDateTime,
+        end_time: input.endDateTime,
+        location: input.location ?? null,
+        online_platform: input.onlinePlatform ?? null,
+        external_registration_link: input.registrationUrl
+      }
+    };
+    const response = await apiClient.post(`/clubs/${input.clubId}/posts`, payload);
+    return mapPost(response.data?.data ?? {});
   },
 
-  approvePost: async ({ postId }: { postId: string }): Promise<AdminPost> => {
-    if (IS_DEV) return mockPostApi.approvePost({ postId });
-    const { data } = await apiClient.post<AdminPost>(`/admin/posts/${postId}/approve`);
-    return data;
+  // BE: POST /clubs/:club_id/posts/:post_id/approve
+  approvePost: async ({ clubId, postId }: { clubId: string; postId: string }): Promise<AdminPost> => {
+    const response = await apiClient.post(`/clubs/${clubId}/posts/${postId}/approve`);
+    return mapPost(response.data?.data ?? { id: postId, status: 'published' });
   },
 
-  declinePost: async ({ postId, reason }: DeclinePostInput): Promise<AdminPost> => {
-    if (IS_DEV) return mockPostApi.declinePost({ postId, reason });
-    const { data } = await apiClient.post<AdminPost>(`/admin/posts/${postId}/decline`, { reason });
-    return data;
+  // BE: POST /clubs/:club_id/posts/:post_id/decline
+  declinePost: async ({ clubId, postId, reason }: { clubId: string; postId: string; reason: string }): Promise<AdminPost> => {
+    const response = await apiClient.post(`/clubs/${clubId}/posts/${postId}/decline`, { reason });
+    return mapPost(response.data?.data ?? { id: postId, status: 'declined' });
   }
 };

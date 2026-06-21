@@ -46,7 +46,7 @@ export default function PostDetailPage() {
   const handleApprove = async () => {
     if (!post) return;
     try {
-      await approveMutation.mutateAsync({ postId: post.id });
+      await approveMutation.mutateAsync({ postId: post.id, clubId: post.clubId });
       notifySuccess('Post approved and published.');
     } catch (error) {
       notifyError(parseApiError(error, 'Failed to approve post.').message);
@@ -56,7 +56,7 @@ export default function PostDetailPage() {
   const handleDecline = async () => {
     if (!post || !declineReason.trim()) return;
     try {
-      await declineMutation.mutateAsync({ postId: post.id, reason: declineReason.trim() });
+      await declineMutation.mutateAsync({ postId: post.id, reason: declineReason.trim(), clubId: post.clubId });
       notifySuccess('Post declined.');
       setShowDeclineForm(false);
       setDeclineReason('');

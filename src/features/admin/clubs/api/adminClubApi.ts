@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from 'shared/api/client';
-import { mockClubApi } from './__mocks__';
+import type { ClubCreationRequest, ClubRequestStatus } from 'features/admin/system/model/types';
 import type {
   AdminClub,
   AdminClubDashboard,
@@ -14,90 +15,290 @@ import type {
   PagedResult
 } from '../model/types';
 
-const IS_DEV = import.meta.env.DEV;
+// ─── Mappers ─────────────────────────────────────────────────────────────────
+
+function mapClub(item: any): AdminClub {
+  return {
+    id: item.id ?? '',
+    name: item.name ?? '',
+    description: item.description ?? null,
+    logoUrl: item.logo_url ?? null,
+    coverUrl: item.cover_url ?? null,
+    privacyMode: item.privacy ?? 'public',
+    approvalMode: item.require_admin_approval ? 'manual' : 'auto',
+    memberCount: item.members_count ?? 0,
+    pendingRequestCount: item.pending_requests_count ?? 0,
+    postCount: item.post_count ?? 0,
+    eventCount: item.event_count ?? 0,
+    organizationId: item.organization_id ?? null,
+    organizationName: item.organization_name ?? null,
+    contactEmail: item.contact_email ?? null,
+    tags: item.tags ?? [],
+    createdAt: item.created_at ? new Date(item.created_at).toISOString() : new Date().toISOString(),
+    updatedAt: item.updated_at ? new Date(item.updated_at).toISOString() : new Date().toISOString()
+  };
+}
+
+function mapJoinRequest(item: any): AdminMemberRequest {
+  return {
+    id: item.id ?? '',
+    clubId: item.club_id ?? '',
+    userId: item.user_id ?? '',
+    user: {
+      id: item.user_id ?? '',
+      fullName: item.user_name ?? '',
+      email: item.user_email ?? '',
+      avatarUrl: item.user_avatar_url ?? null,
+      university: null
+    },
+    status: item.status ?? 'pending',
+    answers: (item.application_data ?? []).map((a: any) => ({
+      questionId: a.question_id ?? '',
+      question: a.question_text ?? '',
+      answer: Array.isArray(a.answer) ? a.answer.join(', ') : (a.answer ?? '')
+    })),
+    submittedAt: item.submitted_at ? new Date(item.submitted_at).toISOString() : new Date().toISOString(),
+    reviewedAt: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : null,
+    reviewNote: item.rejection_reason ?? null
+  };
+}
+
+function mapSettings(item: any): AdminClubSettings {
+  return {
+    clubId: item.club_id ?? '',
+    privacyMode: item.privacy ?? 'public',
+    approvalMode: item.require_admin_approval ? 'manual' : 'auto',
+    requireAdminApproval: item.require_admin_approval ?? false,
+    whoCanJoin: item.access_rules?.who_can_join ?? 'anyone',
+    applicationFormEnabled: item.application_form?.is_enabled ?? false,
+    allowMemberPosts: item.allow_member_posts ?? false,
+    allowMemberEvents: item.allow_member_events ?? false,
+    maxMembers: item.max_members ?? null
+  };
+}
+
+function mapFormQuestion(item: any): AdminFormQuestion {
+  return {
+    id: item.id ?? '',
+    clubId: item.club_id ?? '',
+    order: item.order ?? 0,
+    label: item.label ?? '',
+    type: item.type ?? 'short_text',
+    required: item.required ?? false,
+    options: item.options ? item.options.map((o: any) => (typeof o === 'string' ? o : o.value)) : null,
+    allowMultiple: item.allow_multiple ?? false
+  };
+}
+
+function mapOrganization(item: any): Organization {
+  return {
+    id: item.id ?? '',
+    name: item.name ?? '',
+    description: item.description ?? null,
+    contactEmail: item.contact_email ?? null,
+    contactPhone: item.contact_phone ?? null,
+    websiteUrl: item.website_url ?? null,
+    address: item.address ?? null
+  };
+}
+
+// ─── API ─────────────────────────────────────────────────────────────────────
 
 export const adminClubApi = {
+  // BE: GET /organizations
   listOrganizations: async (search?: string): Promise<Organization[]> => {
-    if (IS_DEV) return mockClubApi.listOrganizations(search);
-    const { data } = await apiClient.get<Organization[]>('/admin/organizations', { params: search ? { search } : {} });
-    return data;
+    const response = await apiClient.get('/organizations', { params: search ? { search } : {} });
+    const items: any[] = response.data?.data ?? [];
+    return Array.isArray(items) ? items.map(mapOrganization) : [];
   },
 
+  // BE: POST /organizations
   createOrganization: async (input: Partial<Organization>): Promise<Organization> => {
-    if (IS_DEV) return mockClubApi.createOrganization(input);
-    const { data } = await apiClient.post<Organization>('/admin/organizations', input);
-    return data;
+    const payload = {
+      name: input.name,
+      description: input.description,
+      contact_email: input.contactEmail,
+      contact_phone: input.contactPhone,
+      website_url: input.websiteUrl,
+      address: input.address
+    };
+    const response = await apiClient.post('/organizations', payload);
+    return mapOrganization(response.data?.data ?? {});
   },
 
+  // BE: POST /clubs (deprecated — new flow via /club-requests)
   createClub: async (input: CreateClubPayload): Promise<AdminClub> => {
-    if (IS_DEV) return mockClubApi.createClub(input);
-    const { data } = await apiClient.post<AdminClub>('/admin/clubs', input);
-    return data;
+    const payload = {
+      name: input.name,
+      description: input.description,
+      tags: input.tags,
+      organization_id: input.organizationId,
+      logo_url: input.logoUrl,
+      contact_email: input.contactEmail,
+      website_url: input.websiteUrl
+    };
+    const response = await apiClient.post('/clubs', payload);
+    return mapClub(response.data?.data ?? {});
   },
 
+  // BE: GET /clubs/managed → { data: { clubs: [] }, meta }
   listManagedClubs: async (): Promise<AdminClub[]> => {
-    if (IS_DEV) return mockClubApi.listManagedClubs();
-    const { data } = await apiClient.get<AdminClub[]>('/admin/clubs/managed');
-    return data;
+    const response = await apiClient.get('/clubs/managed');
+    const clubs: any[] = response.data?.data?.clubs ?? [];
+    return clubs.map(mapClub);
   },
 
+  // BE: GET /clubs/:club_id/admin/dashboard
   getDashboard: async (clubId: string): Promise<AdminClubDashboard> => {
-    if (IS_DEV) return mockClubApi.getDashboard(clubId);
-    const { data } = await apiClient.get<AdminClubDashboard>(`/admin/clubs/${clubId}/dashboard`);
-    return data;
+    const response = await apiClient.get(`/clubs/${clubId}/admin/dashboard`);
+    const d = response.data?.data ?? {};
+    return {
+      club: mapClub({ ...(d.club ?? {}), id: d.club?.id ?? clubId }),
+      stats: {
+        totalMembers: d.stats?.total_members ?? 0,
+        pendingRequests: d.stats?.pending_applications ?? 0,
+        totalPosts: d.quick_actions?.pending_posts ?? 0,
+        totalEvents: d.quick_actions?.upcoming_events ?? 0
+      },
+      recentRequests: []
+    };
   },
 
+  // BE: GET /clubs/:club_id/settings
   getSettings: async (clubId: string): Promise<AdminClubSettings> => {
-    if (IS_DEV) return mockClubApi.getSettings(clubId);
-    const { data } = await apiClient.get<AdminClubSettings>(`/admin/clubs/${clubId}/settings`);
-    return data;
+    const response = await apiClient.get(`/clubs/${clubId}/settings`);
+    return mapSettings(response.data?.data ?? {});
   },
 
+  // BE: PATCH /clubs/:club_id/settings
   updateSettings: async ({ clubId, input }: { clubId: string; input: UpdateClubSettingsInput }): Promise<AdminClubSettings> => {
-    if (IS_DEV) return mockClubApi.updateSettings({ clubId, input });
-    const { data } = await apiClient.patch<AdminClubSettings>(`/admin/clubs/${clubId}/settings`, input);
-    return data;
+    const payload: Record<string, unknown> = {};
+    if (input.privacyMode !== undefined) payload.privacy = input.privacyMode;
+    if (input.requireAdminApproval !== undefined) payload.require_admin_approval = input.requireAdminApproval;
+    if (input.whoCanJoin !== undefined) payload.who_can_join = input.whoCanJoin;
+    if (input.applicationFormEnabled !== undefined) payload.application_form_enabled = input.applicationFormEnabled;
+    if (input.maxMembers !== undefined) payload.max_members = input.maxMembers;
+    const response = await apiClient.patch(`/clubs/${clubId}/settings`, payload);
+    return mapSettings(response.data?.data ?? {});
   },
 
+  // BE: GET /clubs/:club_id/form-questions
   getFormQuestions: async (clubId: string): Promise<AdminFormQuestion[]> => {
-    if (IS_DEV) return mockClubApi.getFormQuestions(clubId);
-    const { data } = await apiClient.get<AdminFormQuestion[]>(`/admin/clubs/${clubId}/form-questions`);
-    return data;
+    const response = await apiClient.get(`/clubs/${clubId}/form-questions`);
+    const questions: any[] = response.data?.data?.questions ?? [];
+    return questions.map((q) => mapFormQuestion({ ...q, club_id: clubId }));
   },
 
+  // BE: PATCH /clubs/:club_id/form-questions (was PUT — BE uses PATCH)
   updateFormQuestions: async ({ clubId, input }: { clubId: string; input: UpdateFormQuestionsInput }): Promise<AdminFormQuestion[]> => {
-    if (IS_DEV) return mockClubApi.updateFormQuestions({ clubId, input });
-    const { data } = await apiClient.put<AdminFormQuestion[]>(`/admin/clubs/${clubId}/form-questions`, input);
-    return data;
+    const payload = {
+      action: input.action,
+      questions: input.questions.map((q) => ({
+        id: q.id,
+        order: q.order,
+        label: q.label,
+        type: q.type,
+        required: q.required,
+        options: q.options,
+        allow_multiple: q.allowMultiple
+      }))
+    };
+    const response = await apiClient.patch(`/clubs/${clubId}/form-questions`, payload);
+    const questions: any[] = response.data?.data?.questions ?? [];
+    return questions.map((q) => mapFormQuestion({ ...q, club_id: clubId }));
   },
 
+  // BE: GET /clubs/:club_id/join-requests?status=pending&page=1&limit=20
   listMemberRequests: async (clubId: string, filters?: MemberRequestFilters): Promise<PagedResult<AdminMemberRequest>> => {
-    if (IS_DEV) return mockClubApi.listMemberRequests(clubId, filters);
     const params: Record<string, string | number> = {};
     if (filters?.status && filters.status !== 'all') params.status = filters.status;
-    if (filters?.search) params.search = filters.search;
-    if (filters?.page !== undefined) params.page = filters.page;
-    if (filters?.pageSize !== undefined) params.pageSize = filters.pageSize;
+    if (filters?.page !== undefined) params.page = filters.page + 1; // FE 0-based → BE 1-based
+    if (filters?.pageSize !== undefined) params.limit = filters.pageSize;
 
-    const { data } = await apiClient.get<PagedResult<AdminMemberRequest>>(`/admin/clubs/${clubId}/member-requests`, { params });
-    return data;
+    const response = await apiClient.get(`/clubs/${clubId}/join-requests`, { params });
+    const body = response.data;
+    const requests: any[] = body?.data?.requests ?? [];
+    const meta = body?.meta;
+
+    return {
+      data: requests.map(mapJoinRequest),
+      total: meta?.total ?? requests.length,
+      page: (meta?.current_page ?? 1) - 1,
+      pageSize: meta?.per_page ?? requests.length
+    };
   },
 
-  getMemberRequest: async (requestId: string): Promise<AdminMemberRequest> => {
-    if (IS_DEV) return mockClubApi.getMemberRequest(requestId);
-    const { data } = await apiClient.get<AdminMemberRequest>(`/admin/clubs/member-requests/${requestId}`);
-    return data;
+  // No BE endpoint for single join-request — return fallback
+  getMemberRequest: async (_requestId: string): Promise<AdminMemberRequest> => {
+    throw new Error('getMemberRequest: no backend endpoint available');
   },
 
-  approveRequest: async ({ requestId }: { requestId: string }): Promise<AdminMemberRequest> => {
-    if (IS_DEV) return mockClubApi.approveRequest({ requestId });
-    const { data } = await apiClient.post<AdminMemberRequest>(`/admin/clubs/member-requests/${requestId}/approve`);
-    return data;
+  // BE: PATCH /clubs/:club_id/join-requests/:request_id/approve
+  approveRequest: async ({ clubId, requestId }: { clubId: string; requestId: string }): Promise<AdminMemberRequest> => {
+    const response = await apiClient.patch(`/clubs/${clubId}/join-requests/${requestId}/approve`);
+    return mapJoinRequest(response.data?.data ?? { id: requestId, club_id: clubId, status: 'approved' });
   },
 
-  rejectRequest: async ({ requestId, reason }: { requestId: string; reason?: string }): Promise<AdminMemberRequest> => {
-    if (IS_DEV) return mockClubApi.rejectRequest({ requestId, reason });
-    const { data } = await apiClient.post<AdminMemberRequest>(`/admin/clubs/member-requests/${requestId}/reject`, { reason });
-    return data;
+  // BE: PATCH /clubs/:club_id/join-requests/:request_id/reject
+  rejectRequest: async ({
+    clubId,
+    requestId,
+    reason
+  }: {
+    clubId: string;
+    requestId: string;
+    reason?: string;
+  }): Promise<AdminMemberRequest> => {
+    const response = await apiClient.patch(`/clubs/${clubId}/join-requests/${requestId}/reject`, { reason });
+    return mapJoinRequest(response.data?.data ?? { id: requestId, club_id: clubId, status: 'rejected' });
+  },
+
+  // BE: GET /club-requests/my?status=&page=1&limit=20
+  listMyClubRequests: async (filters?: {
+    status?: ClubRequestStatus | 'all';
+    page?: number;
+    pageSize?: number;
+  }): Promise<{ data: ClubCreationRequest[]; total: number; page: number; pageSize: number }> => {
+    const params: Record<string, string | number> = {};
+    if (filters?.status && filters.status !== 'all') params.status = filters.status;
+    if (filters?.page !== undefined) params.page = filters.page + 1;
+    if (filters?.pageSize !== undefined) params.limit = filters.pageSize;
+
+    const response = await apiClient.get('/club-requests/my', { params });
+    const body = response.data;
+    const requests: any[] = body?.data?.requests ?? [];
+    const meta = body?.meta;
+
+    const mapped: ClubCreationRequest[] = requests.map((item) => ({
+      id: item.id ?? '',
+      submittedAt: item.created_at ? new Date(item.created_at).toISOString() : '',
+      status: item.status ?? 'pending',
+      rejectionReason: item.rejection_reason ?? undefined,
+      reviewedAt: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : undefined,
+      reviewedBy: undefined,
+      requester: { id: '', fullName: '', email: '', avatarUrl: undefined },
+      club: {
+        name: item.club_name ?? '',
+        description: item.club_description ?? '',
+        tags: item.club_tags ?? [],
+        logoUrl: item.club_logo_url ?? undefined,
+        privacyMode: 'public' as const,
+        contactEmail: undefined
+      },
+      organization: {
+        id: undefined,
+        name: item.organization_name ?? '',
+        isNew: false,
+        description: undefined,
+        website: undefined
+      }
+    }));
+
+    return {
+      data: mapped,
+      total: meta?.total ?? mapped.length,
+      page: (meta?.current_page ?? 1) - 1,
+      pageSize: meta?.per_page ?? mapped.length
+    };
   }
 };

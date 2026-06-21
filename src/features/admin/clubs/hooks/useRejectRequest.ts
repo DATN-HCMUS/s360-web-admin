@@ -6,7 +6,8 @@ export const useRejectRequest = (clubId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: adminClubApi.rejectRequest,
+    mutationFn: ({ requestId, reason }: { requestId: string; reason?: string }) =>
+      adminClubApi.rejectRequest({ clubId, requestId, reason }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminClubKeys.requests(clubId) });
       queryClient.invalidateQueries({ queryKey: adminClubKeys.dashboard(clubId) });

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Avatar, Box, Card, Chip, CircularProgress, InputAdornment, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { CheckCircleOutline, ErrorOutline, HourglassEmpty, Search } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
-import { adminSystemApi } from 'features/admin/system/api/adminSystemApi';
+import { adminClubApi } from '../api/adminClubApi';
 import type { ClubCreationRequest, ClubRequestStatus } from 'features/admin/system/model/types';
 import type { ReactElement } from 'react';
 
@@ -114,7 +114,7 @@ export default function MyClubRequestsPage() {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['club-manager', 'my-club-requests'],
-    queryFn: () => adminSystemApi.listClubRequests({ pageSize: 100 })
+    queryFn: () => adminClubApi.listMyClubRequests({ pageSize: 50 })
   });
 
   const requests = useMemo(() => {

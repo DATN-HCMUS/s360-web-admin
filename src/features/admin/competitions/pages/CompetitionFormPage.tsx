@@ -405,7 +405,8 @@ export default function CompetitionFormPage() {
       maxTeamSize: payload.maxTeamSize,
       minTeamSize: payload.minTeamSize,
       bannerUrl: payload.bannerUrl,
-      clubId: form.clubId
+      clubId: form.clubId,
+      organizationId: form.organizationId || selectedClub?.organizationId || undefined
     };
 
     try {

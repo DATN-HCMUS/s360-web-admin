@@ -15,7 +15,8 @@ export const useApproveTeam = (competitionId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: adminCompetitionApi.approveTeam,
+    // Inject competitionId from closure so callers only need to pass { teamId }
+    mutationFn: ({ teamId }: { teamId: string }) => adminCompetitionApi.approveTeam({ competitionId, teamId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCompetitionKeys.teams(competitionId) });
     }
@@ -26,7 +27,8 @@ export const useRejectTeam = (competitionId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: adminCompetitionApi.rejectTeam,
+    mutationFn: ({ teamId, reason }: { teamId: string; reason?: string }) =>
+      adminCompetitionApi.rejectTeam({ competitionId, teamId, reason }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCompetitionKeys.teams(competitionId) });
     }

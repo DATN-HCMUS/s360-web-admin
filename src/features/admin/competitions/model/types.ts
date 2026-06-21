@@ -118,6 +118,7 @@ export interface CreateCompetitionInput {
   minTeamSize: number;
   clubId: string;
   bannerUrl?: string;
+  organizationId?: string;
 }
 
 export type UpdateCompetitionInput = Partial<Omit<CreateCompetitionInput, 'clubId'>>;

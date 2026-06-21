@@ -58,8 +58,8 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
 
   const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
   const { data: result, isLoading, isError } = usePosts(filters);
-  const approveMutation = useApprovePost();
-  const declineMutation = useDeclinePost();
+  const approveMutation = useApprovePost(clubId);
+  const declineMutation = useDeclinePost(clubId);
 
   const rows = result?.data ?? [];
   const total = result?.total ?? 0;
