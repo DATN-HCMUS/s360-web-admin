@@ -14,6 +14,8 @@ export { default as JobStatCard } from './JobStatCard';
 export { default as JobDetailSkeleton } from './JobDetailSkeleton';
 export { default as JobDetailHeader } from './JobDetailHeader';
 export { default as JobDetailSidebar } from './JobDetailSidebar';
+export { default as JobAiSummaryPanel } from './JobAiSummaryPanel';
+export { default as JobSuggestedSkillsPanel } from './JobSuggestedSkillsPanel';
 export { default as JobCandidatesTab } from './JobCandidatesTab';
 export { default as JobCandidatesSection } from './JobCandidatesSection';
 export { default as JobPublishStatusBadge } from './JobPublishStatusBadge';

@@ -98,6 +98,30 @@ export interface JobSkill {
   name: string;
 }
 
+export type HrJobAiSummaryStatus = 'not_generated' | 'queued' | 'generating' | 'success' | 'failed';
+
+export interface HrJobAiSummaryContent {
+  highlight?: string;
+  summary?: string;
+  keyPoints?: string[];
+  bullets: string[];
+  mustHaveSkills?: string[];
+  benefits?: string[];
+  salaryNote?: string;
+}
+
+export interface HrJobAiSummary extends HrJobAiSummaryContent {
+  translations?: Record<string, HrJobAiSummaryContent>;
+}
+
+export interface HrJobAiExtractedSkill {
+  id?: string;
+  name: string;
+  confidence: number;
+  source: 'job_text' | 'job_function';
+  evidence?: string;
+}
+
 export interface HrJobListItem {
   id: string;
   title: string;
@@ -110,6 +134,11 @@ export interface HrJobListItem {
   jobFunction: { id: string; name: string } | null;
   jobExperienceLevel: { id: string; name: string } | null;
   skills: JobSkill[];
+  aiExtractedSkills?: HrJobAiExtractedSkill[];
+  aiSummary?: HrJobAiSummary | null;
+  aiSummaryStatus?: HrJobAiSummaryStatus;
+  aiSummaryGeneratedAt?: string | null;
+  aiSummaryError?: string | null;
   applyCount: number;
   viewCount?: number;
   deadline: string;
@@ -133,6 +162,11 @@ export interface HrJobDetail {
   jobFunction: { id: string; name: string } | null;
   jobExperienceLevel: { id: string; name: string } | null;
   skills: JobSkill[];
+  aiExtractedSkills?: HrJobAiExtractedSkill[];
+  aiSummary?: HrJobAiSummary | null;
+  aiSummaryStatus?: HrJobAiSummaryStatus;
+  aiSummaryGeneratedAt?: string | null;
+  aiSummaryError?: string | null;
   applicationMethod: string;
   applicationUrl?: string;
   applicationEmail?: string;
