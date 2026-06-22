@@ -5,7 +5,7 @@ import type { AcceptInviteRequest, AuthLoginRequest, AuthRegisterRequest, AuthRe
 import { AUTH_ACCESS_TOKEN_KEY, AUTH_REFRESH_TOKEN_KEY, AUTH_ROLE_KEY } from '../model/types';
 import { devLogin, resolveDevRoleFromEmail } from './devAuth';
 
-const IS_DEV = import.meta.env.DEV;
+const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_AUTH === 'true';
 
 export const authTokenStorage = {
   save: (accessToken: string, refreshToken: string, role: string) => {
@@ -36,7 +36,7 @@ const resolveRole = (accessToken: string): string => {
 
 export const authApi = {
   login: async (email: string, password: string): Promise<AuthTokenResponse> => {
-    if (IS_DEV) {
+    if (USE_MOCK_AUTH) {
       const tokens = await devLogin(email, password);
       const role = resolveDevRoleFromEmail(email);
       authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
