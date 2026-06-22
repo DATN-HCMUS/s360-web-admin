@@ -1,0 +1,97 @@
+import { useTranslation } from 'react-i18next';
+import { Alert, Card, CardContent, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { CalendarToday, CheckCircleOutline, DeleteOutline, EditOutlined, PersonOutline, Place, VideoCall } from '@mui/icons-material';
+import { formatTimeRange, statusColorMap, statusLabelMap } from '../model/interviewHelpers';
+import type { InterviewItem } from '../model/types';
+
+interface InterviewCardProps {
+  item: InterviewItem;
+  onEdit: (item: InterviewItem) => void;
+  onDelete: (id: string) => void;
+  onComplete: (id: string) => void;
+}
+
+export default function InterviewCard({ item, onEdit, onDelete, onComplete }: InterviewCardProps) {
+  const { t } = useTranslation();
+  const statusLabel = statusLabelMap[item.status] ?? item.status;
+  const locationType = item.locationType ?? item.mode;
+  const locationDetail = item.locationDetail || item.meetingUrl || item.location;
+
+  return (
+    <Card variant="outlined" sx={{ borderRadius: 3 }}>
+      <CardContent>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CalendarToday sx={{ fontSize: 18, color: 'text.secondary' }} />
+            <Typography fontWeight={600}>{formatTimeRange(item.startAt, item.endAt)}</Typography>
+            <Chip label={statusLabel} size="small" color={statusColorMap[item.status]} />
+          </Stack>
+          <Stack direction="row" spacing={1}>
+            <Tooltip title={t('hr.interviews.card.tooltipEdit', 'Chỉnh sửa lịch')}>
+              <IconButton size="small" color="primary" onClick={() => onEdit(item)}>
+                <EditOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            {item.status === 'confirmed' && (
+              <Tooltip title={t('hr.interviews.card.tooltipComplete', 'Đánh dấu hoàn thành')}>
+                <IconButton size="small" color="success" onClick={() => onComplete(item.id)}>
+                  <CheckCircleOutline fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip title={t('hr.interviews.card.tooltipDelete', 'Xóa lịch')}>
+              <IconButton size="small" color="error" onClick={() => onDelete(item.id)}>
+                <DeleteOutline fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        </Stack>
+
+        <Typography variant="h6" mb={1}>
+          {item.title}
+        </Typography>
+
+        <Stack spacing={0.8}>
+          {item.candidate ? (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <PersonOutline sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <Typography color="primary.main" fontWeight={600}>
+                {item.candidate.fullName || item.candidate.email || t('hr.interviews.card.candidate', 'Ứng viên')}
+              </Typography>
+            </Stack>
+          ) : (
+            <Chip
+              label={t('hr.interviews.card.slotEmpty', 'Slot trống')}
+              size="small"
+              variant="outlined"
+              color="success"
+              sx={{ width: 'fit-content' }}
+            />
+          )}
+
+          {locationType === 'online' ? (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <VideoCall sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <Typography variant="body2" color="text.secondary">
+                {locationDetail || t('hr.interviews.card.onlineMeeting', 'Online meeting')}
+              </Typography>
+            </Stack>
+          ) : (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Place sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <Typography variant="body2" color="text.secondary">
+                {locationDetail || t('hr.interviews.card.locationNotSet', 'Chưa cập nhật địa điểm')}
+              </Typography>
+            </Stack>
+          )}
+
+          {item.note && (
+            <Alert severity="warning" sx={{ mt: 1 }}>
+              {item.note}
+            </Alert>
+          )}
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+}

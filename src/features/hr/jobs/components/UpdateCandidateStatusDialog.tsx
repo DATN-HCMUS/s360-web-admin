@@ -19,6 +19,7 @@ import { useTheme, alpha } from '@mui/material/styles';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 import type { CandidateStatus, CandidateUpdatableStatus } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface UpdateCandidateStatusDialogProps {
   open: boolean;
@@ -41,14 +42,7 @@ const STATUS_CONFIG: Record<CandidateStatus, { label: string; color: string; bg:
   closed_by_system: { label: 'Đóng bởi hệ thống', color: '#546E7A', bg: '#ECEFF1' }
 };
 
-const UPDATABLE_STATUS_ORDER: CandidateUpdatableStatus[] = [
-  'applied',
-  'waiting',
-  'passedcv',
-  'interview',
-  'offer',
-  'rejected'
-];
+const UPDATABLE_STATUS_ORDER: CandidateUpdatableStatus[] = ['applied', 'waiting', 'passedcv', 'interview', 'offer', 'rejected'];
 
 const isUpdatableStatus = (status: CandidateStatus): status is CandidateUpdatableStatus =>
   UPDATABLE_STATUS_ORDER.includes(status as CandidateUpdatableStatus);
@@ -63,6 +57,7 @@ const toDatetimeLocalValue = (value: Date): string => {
 };
 
 export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onConfirm, isPending }: UpdateCandidateStatusDialogProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [selectedStatus, setSelectedStatus] = useState<CandidateUpdatableStatus>('waiting');
   const [offerExpiresAt, setOfferExpiresAt] = useState('');
@@ -176,7 +171,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
             <Alert severity="info">Khi chọn Offer, bắt buộc nhập thời hạn phản hồi của ứng viên.</Alert>
             <TextField
               type="datetime-local"
-              label="Thời hạn phản hồi offer *"
+              label={t('fields.offerExpiresAt')}
               value={offerExpiresAt}
               onChange={(event) => setOfferExpiresAt(event.target.value)}
               InputLabelProps={{ shrink: true }}
@@ -194,11 +189,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
         <Button
           onClick={handleConfirm}
           variant="contained"
-          disabled={
-            isPending ||
-            selectedStatus === currentStatus ||
-            (selectedStatus === 'offer' && !offerExpiresAt)
-          }
+          disabled={isPending || selectedStatus === currentStatus || (selectedStatus === 'offer' && !offerExpiresAt)}
           startIcon={isPending ? <CircularProgress size={20} color="inherit" /> : undefined}
         >
           {isPending ? 'Đang cập nhật...' : 'Cập nhật'}

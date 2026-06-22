@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars, no-unused-vars */
 import PropTypes from 'prop-types';
 import { cloneElement, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -27,8 +27,10 @@ import Logo from 'components/Logo';
 // assets
 import { IconBook, IconCreditCard, IconDashboard, IconHome2 } from '@tabler/icons-react';
 import MenuIcon from '@mui/icons-material/Menu';
+import { useTranslation } from 'react-i18next';
 
 function ElevationScroll({ children, window = undefined }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const trigger = useScrollTrigger({
     disableHysteresis: true,
@@ -48,6 +50,7 @@ function ElevationScroll({ children, window = undefined }) {
 // ==============================|| MINIMAL LAYOUT APP BAR ||============================== //
 
 export default function AppBar({ ...others }) {
+  const { t } = useTranslation();
   const [drawerToggle, setDrawerToggle] = useState(false);
 
   const drawerToggler = (open) => (event) => {
@@ -92,7 +95,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconHome2 />
                           </ListItemIcon>
-                          <ListItemText primary="Home" />
+                          <ListItemText primary={t('common.home')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="/login" target="_blank">
@@ -100,7 +103,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconDashboard />
                           </ListItemIcon>
-                          <ListItemText primary="Dashboard" />
+                          <ListItemText primary={t('nav.dashboard')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="https://codedthemes.gitbook.io/berry" target="_blank">
@@ -108,7 +111,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconBook />
                           </ListItemIcon>
-                          <ListItemText primary="Documentation" />
+                          <ListItemText primary={t('nav.documentation')} />
                         </ListItemButton>
                       </Link>
                       <Link sx={{ textDecoration: 'none' }} href="https://links.codedthemes.com/hsqll" target="_blank">
@@ -116,7 +119,7 @@ export default function AppBar({ ...others }) {
                           <ListItemIcon>
                             <IconCreditCard />
                           </ListItemIcon>
-                          <ListItemText primary="Purchase Now" />
+                          <ListItemText primary={t('common.purchaseNow')} />
                         </ListItemButton>
                       </Link>
                     </List>

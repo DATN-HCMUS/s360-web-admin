@@ -5,7 +5,10 @@ export default function CardContent() {
     MuiCardContent: {
       styleOverrides: {
         root: {
-          padding: '24px'
+          padding: '20px',
+          '&:last-child': {
+            paddingBottom: '20px'
+          }
         }
       }
     }

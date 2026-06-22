@@ -5,12 +5,14 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import { Construction, ArrowBack } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 
 // ==============================|| COMING SOON / FEATURE NOT AVAILABLE PAGE ||============================== //
 
 export default function ComingSoon() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   // Derive a readable feature name from the URL path segment
   const segment = location.pathname.split('/').filter(Boolean).pop() ?? 'page';
@@ -51,20 +53,20 @@ export default function ComingSoon() {
             {featureName}
           </Typography>
           <Typography variant="h5" color="text.secondary" fontWeight={400}>
-            Tính năng đang được phát triển
+            {t('comingSoon.featureDeveloping')}
           </Typography>
         </Stack>
 
         {/* Description */}
         <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-          Chức năng này chưa khả dụng trong phiên bản hiện tại.
+          {t('comingSoon.notAvailable')}
           <br />
-          Vui lòng quay lại sau hoặc liên hệ quản trị viên để biết thêm thông tin.
+          {t('comingSoon.comeBackLater')}
         </Typography>
 
         {/* Back button */}
         <Button variant="outlined" startIcon={<ArrowBack />} onClick={() => navigate(-1)}>
-          Quay lại
+          {t('comingSoon.back')}
         </Button>
       </Stack>
     </Box>

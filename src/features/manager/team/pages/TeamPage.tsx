@@ -1,4 +1,5 @@
-import MainCard from 'components/cards/MainCard';
+import PageShell from 'shared/ui/components/PageShell';
+import SectionCard from 'shared/ui/components/SectionCard';
 import {
   Table,
   TableBody,
@@ -14,6 +15,7 @@ import {
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useTranslation } from 'react-i18next';
 
 // Mock data
 const teamMembers = [
@@ -25,48 +27,56 @@ const teamMembers = [
 ];
 
 export default function TeamPage() {
+  const { t } = useTranslation();
   return (
-    <MainCard title="Team Members">
-      <TableContainer sx={{ boxShadow: 'none' }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>User</TableCell>
-              <TableCell>Role</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {teamMembers.map((member) => (
-              <TableRow key={member.id}>
-                <TableCell>
-                  <Stack direction="row" spacing={2} alignItems="center">
-                    <Avatar>{member.name.charAt(0)}</Avatar>
-                    <Typography variant="subtitle1">{member.name}</Typography>
-                  </Stack>
-                </TableCell>
-                <TableCell>{member.role}</TableCell>
-                <TableCell>
-                  <Chip
-                    label={member.status}
-                    color={member.status === 'Active' ? 'success' : member.status === 'On Leave' ? 'warning' : 'default'}
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell align="right">
-                  <IconButton size="small">
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton size="small" color="error">
-                    <DeleteIcon />
-                  </IconButton>
-                </TableCell>
+    <PageShell eyebrow={t('manager.team.eyebrow')} title={t('manager.team.title')} subtitle={t('manager.team.subtitle')}>
+      <SectionCard>
+        <TableContainer sx={{ boxShadow: 'none' }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>{t('manager.team.colRole')}</TableCell>
+                <TableCell>{t('manager.team.colStatus')}</TableCell>
+                <TableCell align="right">{t('manager.team.colActions')}</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </MainCard>
+            </TableHead>
+            <TableBody>
+              {teamMembers.map((member) => (
+                <TableRow key={member.id}>
+                  <TableCell>
+                    <Stack direction="row" spacing={2} alignItems="center">
+                      <Avatar>{member.name.charAt(0)}</Avatar>
+                      <Typography variant="subtitle1">{member.name}</Typography>
+                    </Stack>
+                  </TableCell>
+                  <TableCell>{member.role}</TableCell>
+                  <TableCell>
+                    <Chip
+                      label={
+                        member.status === 'Active'
+                          ? t('manager.team.statusActive')
+                          : member.status === 'On Leave'
+                            ? t('manager.team.statusOnLeave')
+                            : t('manager.team.statusOffline')
+                      }
+                      color={member.status === 'Active' ? 'success' : member.status === 'On Leave' ? 'warning' : 'default'}
+                      size="small"
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <IconButton size="small">
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton size="small" color="error">
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </SectionCard>
+    </PageShell>
   );
 }

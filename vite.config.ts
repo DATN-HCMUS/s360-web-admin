@@ -17,12 +17,13 @@ export default defineConfig(({ mode }) => {
       host: true,
       proxy: {
         '/api': {
-          // Use network IP to bypass VS Code port forwarding on 127.0.0.1:3000
-          target: 'http://172.25.240.1:3000',
+          // Use environment variable for backend URL, fallback to localhost
+          target: env.VITE_API_BASE_URL || 'http://localhost:3000',
           changeOrigin: true,
           secure: false
         }
-      }
+      },
+      allowedHosts: ['1c69-42-116-72-68.ngrok-free.app']
     },
     build: {
       chunkSizeWarningLimit: 1600

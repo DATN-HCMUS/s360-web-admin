@@ -21,8 +21,6 @@ import type { HrJobListItem, HrJobStatus } from '../model/types';
 import { useTranslation } from 'shared/hooks';
 import { getPublishStatusState } from '../utils/publishDateUtils';
 
-// ==============================|| STATUS CONFIG ||============================== //
-
 export interface StatusConfig {
   labelKey: string;
   semanticColor: 'success' | 'warning' | 'error' | 'text';
@@ -51,8 +49,6 @@ export const STATUS_MAP: Record<HrJobStatus, StatusConfig> = {
     icon: <DraftsOutlined sx={{ fontSize: 16 }} />
   }
 };
-
-// ==============================|| JOB CARD ||============================== //
 
 interface JobCardProps {
   job: HrJobListItem;
@@ -85,9 +81,11 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
     setMenuAnchorEl(null);
   };
 
-  const formatSalary = (min: number, max: number) => {
-    if (!min && !max) return t('jobInfo.negotiable');
-    return `${min.toLocaleString()}–${max.toLocaleString()} ${t('job.salary')}`;
+  const formatSalary = (min: number | null, max: number | null, type?: string) => {
+    if (type === 'negotiable' || (!min && !max)) return t('jobInfo.negotiable');
+    const symbol = job.salary?.currency?.symbol || '';
+    if (type === 'fixed' && min) return `${symbol}${min.toLocaleString()}`;
+    return `${symbol}${(min ?? 0).toLocaleString()}–${symbol}${(max ?? 0).toLocaleString()}`;
   };
 
   const formatDate = (dateStr: string) => {
@@ -114,7 +112,6 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
       onClick={() => onView(job)}
     >
       <Stack direction="row" spacing={2} alignItems="flex-start">
-        {/* Company Logo Avatar */}
         <Avatar
           src={job.company?.logoUrl ?? ''}
           variant="rounded"
@@ -133,10 +130,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
         >
           {job.company?.name?.charAt(0)?.toUpperCase() ?? 'J'}
         </Avatar>
-
-        {/* Main Content */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          {/* Row 1: Title + Status + More */}
           <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 0.5 }}>
             <Box sx={{ flex: 1, minWidth: 0, pr: 1 }}>
               <Typography
@@ -228,8 +222,6 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
               </Menu>
             </Stack>
           </Stack>
-
-          {/* Row 2: Meta info pills */}
           <Stack direction="row" spacing={2} sx={{ mt: 1.25 }} flexWrap="wrap">
             <Stack direction="row" spacing={0.5} alignItems="center">
               <LocationOn sx={{ fontSize: 15, color: 'text.secondary' }} />
@@ -240,7 +232,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
             <Stack direction="row" spacing={0.5} alignItems="center">
               <AttachMoney sx={{ fontSize: 15, color: 'text.secondary' }} />
               <Typography variant="body2" color="text.secondary">
-                {formatSalary(job.salary?.min ?? 0, job.salary?.max ?? 0)}
+                {formatSalary(job.salary?.min ?? null, job.salary?.max ?? null, job.salary?.type)}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
@@ -274,8 +266,6 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
 };
 
 export default JobCard;
-
-// ==============================|| JOB CARD SKELETON ||============================== //
 
 export const JobCardSkeleton = () => (
   <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>

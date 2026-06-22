@@ -5,7 +5,7 @@ import { hrJobsApi } from 'features/hr/jobs/api/jobsApi';
 export const useJobOptions = () => {
   const { data, isLoading } = useQuery({
     queryKey: ['hr', 'jobs', 'options'],
-    queryFn: () => hrJobsApi.getList({ limit: 100, status: 'active' }),
+    queryFn: () => hrJobsApi.getList({ limit: 50, status: 'active' }),
     staleTime: 5 * 60 * 1000
   });
 

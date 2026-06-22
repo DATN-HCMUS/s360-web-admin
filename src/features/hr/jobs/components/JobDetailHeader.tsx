@@ -16,6 +16,7 @@ import {
 import type { HrJobDetail } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
 import { getPublishStatusState } from '../utils/publishDateUtils';
+import { useTranslation } from 'react-i18next';
 
 interface JobDetailHeaderProps {
   job: HrJobDetail;
@@ -54,6 +55,7 @@ export default function JobDetailHeader({
   lifecycleStatusLabel,
   lifecycleStatusColor
 }: JobDetailHeaderProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const statusStyleMap = {
@@ -111,11 +113,11 @@ export default function JobDetailHeader({
               />
               <Chip label={`Trạng thái: ${lifecycleStatusLabel}`} size="small" color={lifecycleStatusColor} variant="outlined" />
             </Stack>
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
+            <Typography component="div" variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
               {job.company?.name}
               {job.company?.isVerified && (
                 <Chip
-                  label="Đã xác thực"
+                  label={t('fields.verified')}
                   size="small"
                   icon={<CheckCircle sx={{ fontSize: '12px !important' }} />}
                   sx={{
@@ -162,7 +164,7 @@ export default function JobDetailHeader({
               disabled={!canPublishNow || isPublishingNow}
               sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
             >
-              {isPublishingNow ? 'Đang publish...' : 'Publish ngay'}
+              {isPublishingNow ? 'Đang đăng...' : 'Đăng ngay'}
             </Button>
             <Button
               variant="contained"
@@ -181,7 +183,7 @@ export default function JobDetailHeader({
             >
               Chỉnh sửa
             </Button>
-            <Tooltip title="Sao chép tin">
+            <Tooltip title={t('jobs.duplicate')}>
               <IconButton
                 onClick={onDuplicate}
                 disabled={isDuplicating}
@@ -190,7 +192,7 @@ export default function JobDetailHeader({
                 <ContentCopy fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Xóa tin">
+            <Tooltip title={t('jobs.deletePost')}>
               <IconButton
                 onClick={onDelete}
                 disabled={isDeleting}
