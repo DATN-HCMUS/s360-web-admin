@@ -1,10 +1,11 @@
 import type { Dispatch } from 'react';
-import {
-  toIsoDateTime,
-  addMinutesToIso,
-  toUtcDateAndTime,
-} from '../model/interviewHelpers';
-import type { CreateInterviewFormState, CreateInterviewFormAction, EditInterviewFormState, EditInterviewFormAction } from '../model/interviewFormModel';
+import { toIsoDateTime, addMinutesToIso, toUtcDateAndTime } from '../model/interviewHelpers';
+import type {
+  CreateInterviewFormState,
+  CreateInterviewFormAction,
+  EditInterviewFormState,
+  EditInterviewFormAction
+} from '../model/interviewFormModel';
 import type { CreateInterviewPayload, GenerateSlotsPayload, UpdateInterviewPayload } from '../model/types';
 
 interface MutationLike<TPayload> {
@@ -25,7 +26,7 @@ export function buildInterviewCreateHandler({
   dispatchCreateForm,
   createMutation,
   generateSlotsMutation,
-  onSuccess,
+  onSuccess
 }: UseInterviewCreateHandlerOptions) {
   const now = new Date();
 
@@ -71,7 +72,7 @@ export function buildInterviewCreateHandler({
           meetingUrl: createForm.mode === 'online' ? locationDetail : undefined,
           interviewerName: createForm.interviewerName || undefined,
           interviewerEmail: createForm.interviewerEmail || undefined,
-          note: createForm.note || undefined,
+          note: createForm.note || undefined
         });
       } else {
         if (locationDetail && locationDetail.length < 3) {
@@ -86,7 +87,7 @@ export function buildInterviewCreateHandler({
           dispatchCreateForm({
             type: 'set',
             field: 'createError',
-            value: 'Khung giờ slot hiện tại vượt qua mốc ngày UTC, vui lòng chọn khung giờ khác.',
+            value: 'Khung giờ slot hiện tại vượt qua mốc ngày UTC, vui lòng chọn khung giờ khác.'
           });
           return;
         }
@@ -101,7 +102,7 @@ export function buildInterviewCreateHandler({
           location: locationDetail || undefined,
           interviewerName: createForm.interviewerName || undefined,
           interviewerEmail: createForm.interviewerEmail || undefined,
-          interviewerIds: createForm.selectedInterviewerIds,
+          interviewerIds: createForm.selectedInterviewerIds
         });
       }
 
@@ -124,7 +125,7 @@ export function buildInterviewEditHandler({
   editForm,
   dispatchEditForm,
   updateInterviewMutation,
-  onSuccess,
+  onSuccess
 }: UseInterviewEditHandlerOptions) {
   const now = new Date();
 
@@ -153,8 +154,9 @@ export function buildInterviewEditHandler({
     const cancelReason = editForm.editStatus === 'canceled' ? editForm.editNote.trim() : '';
     if (editForm.editStatus === 'canceled' && cancelReason.length < 3) {
       dispatchEditForm({
-        type: 'set', field: 'editError',
-        value: 'Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú.',
+        type: 'set',
+        field: 'editError',
+        value: 'Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú.'
       });
       return;
     }
@@ -176,8 +178,8 @@ export function buildInterviewEditHandler({
           interviewerName: editForm.editInterviewerName || undefined,
           interviewerEmail: editForm.editInterviewerEmail || undefined,
           note: editForm.editNote || undefined,
-          cancelReason: cancelReason || undefined,
-        },
+          cancelReason: cancelReason || undefined
+        }
       });
 
       onSuccess();

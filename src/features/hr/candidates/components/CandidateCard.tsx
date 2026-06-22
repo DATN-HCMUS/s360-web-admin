@@ -1,6 +1,7 @@
 import { Box, Avatar, Button, Chip, IconButton, LinearProgress, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { CheckCircle, LocationOn, OpenInNew, Psychology } from '@mui/icons-material';
 import { useMatchFeedback, type SuggestedCandidate } from 'shared/api/aiMatchingService';
+import { useTranslation } from 'react-i18next';
 
 const scoreColor = (score: number): 'success' | 'warning' | 'error' => {
   if (score >= 0.7) return 'success';
@@ -17,6 +18,7 @@ interface CandidateCardProps {
 }
 
 const CandidateCard = ({ candidate, jobId, onExplain }: CandidateCardProps) => {
+  const { t } = useTranslation();
   const { mutate: sendFeedback } = useMatchFeedback();
 
   const handleContact = () => {
@@ -58,10 +60,10 @@ const CandidateCard = ({ candidate, jobId, onExplain }: CandidateCardProps) => {
             />
 
             {candidate.location_match && (
-              <Tooltip title="Cùng tỉnh/thành phố với vị trí công việc">
+              <Tooltip title={t('candidates.sameProvince')}>
                 <Chip
                   icon={<LocationOn sx={{ fontSize: '14px !important' }} />}
-                  label="Địa điểm phù hợp"
+                  label={t('candidates.locationMatch')}
                   size="small"
                   color="info"
                   variant="outlined"
@@ -116,18 +118,18 @@ const CandidateCard = ({ candidate, jobId, onExplain }: CandidateCardProps) => {
 
         <Stack spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
           {candidate.resume_url && (
-            <Tooltip title="Xem hồ sơ / CV">
+            <Tooltip title={t('candidates.viewCV')}>
               <IconButton size="small" onClick={handleView} color="primary">
                 <OpenInNew fontSize="small" />
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title="Đánh dấu đã liên hệ">
+          <Tooltip title={t('candidates.markContacted')}>
             <IconButton size="small" onClick={handleContact} color="success">
               <CheckCircle fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Xem lý do phù hợp">
+          <Tooltip title={t('candidates.viewMatchReason')}>
             <Button
               size="small"
               variant="outlined"

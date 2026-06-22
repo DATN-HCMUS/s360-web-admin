@@ -1,10 +1,10 @@
 import { Box, Button, Chip, LinearProgress, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { ArrowForward, Insights, Visibility } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
+import { useTranslation } from 'react-i18next';
 
 export interface TopViewedJobItem {
   id: string;
@@ -46,27 +46,21 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
           </Box>
           <Box>
             <Typography variant="h5" fontWeight={700}>
-              {t('hr.dashboard.topViews.title', 'Top 10 job theo lượt xem')}
+              Top 10 tin tuyển dụng theo lượt xem
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {t('hr.dashboard.topViews.subtitle', 'Theo dõi mức độ quan tâm của ứng viên theo từng tin đăng')}
+              Theo dõi mức độ quan tâm của ứng viên theo từng tin đăng
             </Typography>
           </Box>
         </Stack>
         <Stack direction="row" spacing={1} alignItems="center">
           {isMockData && (
-            <Chip
-              size="small"
-              label={t('hr.dashboard.topViews.mockBadge', 'Mock data')}
-              color="warning"
-              variant="outlined"
-              sx={{ height: 24, fontSize: '0.7rem' }}
-            />
+            <Chip size="small" label={t('fields.sampleData')} color="warning" variant="outlined" sx={{ height: 24, fontSize: '0.7rem' }} />
           )}
           <Chip
             size="small"
             icon={<Visibility sx={{ fontSize: '14px !important' }} />}
-            label={t('hr.dashboard.topViews.monthlyUpdate', 'Cập nhật hằng tháng')}
+            label={t('fields.monthlyUpdate')}
             variant="outlined"
             sx={{ height: 24, fontSize: '0.7rem' }}
           />
@@ -76,7 +70,7 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
             onClick={() => navigate('/hr/jobs')}
             sx={{ textTransform: 'none', fontWeight: 600 }}
           >
-            {t('hr.dashboard.topViews.viewAll', 'Xem tất cả')}
+            Xem tất cả
           </Button>
         </Stack>
       </Stack>
@@ -95,14 +89,18 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
         </Stack>
       ) : isError ? (
         <DataErrorState
-          message={parseApiError(error, t('hr.dashboard.topViews.error', 'Không thể tải danh sách top job theo lượt xem.')).message}
-          action={<Button color="inherit" size="small" onClick={onRefetch}>{t('hr.dashboard.retry', 'Thử lại')}</Button>}
+          message={parseApiError(error, 'Không thể tải danh sách top tin tuyển dụng theo lượt xem.').message}
+          action={
+            <Button color="inherit" size="small" onClick={onRefetch}>
+              Thử lại
+            </Button>
+          }
           sx={{ p: 0 }}
         />
       ) : jobs.length === 0 ? (
         <DataEmptyState
-          title={t('hr.dashboard.topViews.emptyTitle', 'Chưa có dữ liệu lượt xem')}
-          message={t('hr.dashboard.topViews.emptyMessage', 'Dữ liệu sẽ xuất hiện khi tin đăng có lượt truy cập.')}
+          title={t('topJobs.noData')}
+          message={t('topJobs.noDataDesc')}
           icon={<Visibility fontSize="small" />}
           sx={{ py: 5 }}
         />
@@ -129,7 +127,7 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
                     </Typography>
                   </Stack>
                   <Typography variant="caption" fontWeight={700} color="info.main">
-                    {t('hr.dashboard.topViews.viewCount', '{{count}} lượt xem', { count: job.views })}
+                    {`${job.views} lượt xem`}
                   </Typography>
                 </Stack>
                 <LinearProgress

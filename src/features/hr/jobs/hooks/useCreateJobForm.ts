@@ -47,8 +47,7 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
   const provinces: SelectOption[] = filterFields.find((f) => f.field === 'province_id')?.options ?? [];
   const jobTypes: SelectOption[] = filterFields.find((f) => f.field === 'job_type')?.options ?? [];
   const currencies = useMemo(
-    () =>
-      (filterFields as Array<{ field: string; options: SelectOption[] }>).find((f) => f.field === 'currency_id')?.options ?? [],
+    () => (filterFields as Array<{ field: string; options: SelectOption[] }>).find((f) => f.field === 'currency_id')?.options ?? [],
     [filterFields]
   );
 
@@ -133,11 +132,20 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNext = () => { if (validateStep(activeStep)) setActiveStep((prev) => prev + 1); };
+  const handleNext = () => {
+    if (validateStep(activeStep)) setActiveStep((prev) => prev + 1);
+  };
   const handleBack = () => setActiveStep((prev) => prev - 1);
   const handleSubmit = () => onSubmit(formData);
-  const handleReset = () => { setActiveStep(0); setFormData(INITIAL_FORM_DATA); setErrors({}); };
-  const handleDialogClose = () => { handleReset(); onClose(); };
+  const handleReset = () => {
+    setActiveStep(0);
+    setFormData(INITIAL_FORM_DATA);
+    setErrors({});
+  };
+  const handleDialogClose = () => {
+    handleReset();
+    onClose();
+  };
 
   const getIndustryLabel = (value: string) => industries.find((i) => i.value === value)?.label ?? value;
   const getFunctionLabel = (value: string) => jobFunctions.find((f) => f.value === value)?.label ?? value;

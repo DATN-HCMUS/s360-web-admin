@@ -2,6 +2,7 @@ import { Chip, CircularProgress, Tooltip, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { Psychology, WarningAmber, HourglassEmpty } from '@mui/icons-material';
 import type { AiScoringStatus } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface AiScoreChipProps {
   score: number | null;
@@ -19,6 +20,7 @@ const scoreColor = (score: number): { color: string; bg: string } => {
 };
 
 export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   if (aiStatus === 'PROCESSING' || (aiStatus === 'PENDING' && score == null)) {
@@ -26,7 +28,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
       <Chip
         size="small"
         icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-        label="Đang xử lý"
+        label={t('fields.processing')}
         sx={{
           bgcolor: alpha(theme.palette.primary.main, 0.1),
           color: theme.palette.primary.main,
@@ -85,7 +87,7 @@ export const AiScoreChip = ({ score, aiStatus, onRetry, retrying }: AiScoreChipP
     <Chip
       size="small"
       icon={<HourglassEmpty sx={{ fontSize: '14px !important' }} />}
-      label="Chờ chấm điểm"
+      label={t('fields.pendingScore')}
       sx={{
         bgcolor: alpha(theme.palette.text.disabled, 0.12),
         color: theme.palette.text.secondary,

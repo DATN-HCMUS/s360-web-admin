@@ -36,6 +36,22 @@ const normalizeQuestionType = (value: unknown): HrScreeningQuestionType => {
 export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
   const candidateRaw = (raw.candidate ?? {}) as AnyRecord;
 
+  const mapAnswer = (answerRaw: AnyRecord): import('./types').CandidateAnswer => ({
+    id: asString(answerRaw.id),
+    flowQuestionId: asString(answerRaw.flowQuestionId ?? answerRaw.flow_question_id),
+    questionContent: asString(answerRaw.questionContent ?? answerRaw.question_content) || null,
+    questionType: asString(answerRaw.questionType ?? answerRaw.question_type) || null,
+    textResponse: asString(answerRaw.textResponse ?? answerRaw.text_response) || null,
+    selectedOptionIds: Array.isArray(answerRaw.selectedOptionIds ?? answerRaw.selected_option_ids)
+      ? (answerRaw.selectedOptionIds ?? answerRaw.selected_option_ids).map(asString)
+      : [],
+    selectedOptionContents: Array.isArray(answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents)
+      ? (answerRaw.selectedOptionContents ?? answerRaw.selected_option_contents).map(asString)
+      : []
+  });
+
+  const rawAnswers = Array.isArray(raw.answers) ? (raw.answers as AnyRecord[]) : [];
+
   return {
     applicationId: (raw.application_id ?? raw.applicationId ?? '') as string,
     status: (raw.status ?? 'applied') as CandidateStatus,
@@ -44,6 +60,7 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
     note: (raw.note ?? null) as string | null,
     appliedAt: (raw.applied_at ?? raw.appliedAt ?? '') as string,
     updatedAt: (raw.updated_at ?? raw.updatedAt ?? '') as string,
+    answers: rawAnswers.length > 0 ? rawAnswers.map(mapAnswer) : undefined,
     aiMatchScore: raw.ai_match_score != null ? Number(raw.ai_match_score) : null,
     aiFeedback: (raw.ai_feedback ?? null) as import('./types').AiFeedback | null,
     aiStatus: (raw.ai_status ?? null) as import('./types').AiScoringStatus | null,
@@ -71,8 +88,14 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
       linkedinUrl: (candidateRaw.linkedin_url ?? candidateRaw.linkedinUrl ?? null) as string | null,
       resumeUrl: (candidateRaw.resume_url ?? candidateRaw.resumeUrl ?? null) as string | null,
       profileUpdatedAt: (candidateRaw.profile_updated_at ?? candidateRaw.profileUpdatedAt ?? null) as string | null,
-      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only'
-    }
+      visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only',
+      // CV structured data from candidate object (fallback when cvData not present)
+      workExperience: (candidateRaw.work_experience ?? candidateRaw.workExperience) as Record<string, unknown>[] | undefined,
+      projects: (candidateRaw.projects) as Record<string, unknown>[] | undefined,
+      awards: (candidateRaw.awards) as Record<string, unknown>[] | undefined,
+      volunteerExperience: (candidateRaw.volunteer_experience ?? candidateRaw.volunteerExperience) as Record<string, unknown>[] | undefined,
+    },
+    cvData: (raw.cv_data ?? raw.cvData ?? null) as Record<string, unknown> | null,
   };
 };
 

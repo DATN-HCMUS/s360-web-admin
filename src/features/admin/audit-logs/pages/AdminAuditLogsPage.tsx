@@ -14,16 +14,14 @@ import {
   TablePagination,
   TableRow,
   Tooltip,
-  Typography,
+  Typography
 } from '@mui/material';
 import PageShell from 'shared/ui/components/PageShell';
 import { DataEmptyState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
+import { useTranslation } from 'react-i18next';
 import apiClient from 'shared/api/client';
-import {
-  ACTION_COLOR_MAP,
-  ACTION_LABEL_MAP,
-} from '../constants/auditLogUi';
+import { ACTION_COLOR_MAP, ACTION_LABEL_MAP } from '../constants/auditLogUi';
 import AuditLogFilters from '../components/AuditLogFilters';
 
 interface AuditLogItem {
@@ -52,6 +50,7 @@ interface AuditLogResponse {
 }
 
 const AdminAuditLogsPage = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = Number(searchParams.get('page') ?? '0');
@@ -63,14 +62,78 @@ const AdminAuditLogsPage = () => {
   const filterFrom = searchParams.get('from') ?? '';
   const filterTo = searchParams.get('to') ?? '';
 
-  const setPage = (v: number) => setSearchParams((p) => { if (v > 0) p.set('page', String(v)); else p.delete('page'); return p; }, { replace: true });
-  const setRowsPerPage = (v: number) => setSearchParams((p) => { if (v !== 20) p.set('limit', String(v)); else p.delete('limit'); return p; }, { replace: true });
-  const setFilterAction = (v: string) => setSearchParams((p) => { if (v) p.set('action', v); else p.delete('action'); return p; }, { replace: true });
-  const setFilterResourceType = (v: string) => setSearchParams((p) => { if (v) p.set('resourceType', v); else p.delete('resourceType'); return p; }, { replace: true });
-  const setFilterActorRole = (v: string) => setSearchParams((p) => { if (v) p.set('actorRole', v); else p.delete('actorRole'); return p; }, { replace: true });
-  const setFilterActorAccountId = (v: string) => setSearchParams((p) => { if (v) p.set('actorAccountId', v); else p.delete('actorAccountId'); return p; }, { replace: true });
-  const setFilterFrom = (v: string) => setSearchParams((p) => { if (v) p.set('from', v); else p.delete('from'); return p; }, { replace: true });
-  const setFilterTo = (v: string) => setSearchParams((p) => { if (v) p.set('to', v); else p.delete('to'); return p; }, { replace: true });
+  const setPage = (v: number) =>
+    setSearchParams(
+      (p) => {
+        if (v > 0) p.set('page', String(v));
+        else p.delete('page');
+        return p;
+      },
+      { replace: true }
+    );
+  const setRowsPerPage = (v: number) =>
+    setSearchParams(
+      (p) => {
+        if (v !== 20) p.set('limit', String(v));
+        else p.delete('limit');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterAction = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('action', v);
+        else p.delete('action');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterResourceType = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('resourceType', v);
+        else p.delete('resourceType');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterActorRole = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('actorRole', v);
+        else p.delete('actorRole');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterActorAccountId = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('actorAccountId', v);
+        else p.delete('actorAccountId');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterFrom = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('from', v);
+        else p.delete('from');
+        return p;
+      },
+      { replace: true }
+    );
+  const setFilterTo = (v: string) =>
+    setSearchParams(
+      (p) => {
+        if (v) p.set('to', v);
+        else p.delete('to');
+        return p;
+      },
+      { replace: true }
+    );
 
   const queryParams = useMemo(
     () => ({
@@ -90,10 +153,10 @@ const AdminAuditLogsPage = () => {
     queryKey: ['admin-audit-logs', queryParams],
     queryFn: async () => {
       const res = await apiClient.get<AuditLogResponse>('/admin/audit-logs', {
-        params: queryParams,
+        params: queryParams
       });
       return res.data;
-    },
+    }
   });
 
   const rows = useMemo(() => data?.data ?? [], [data]);
@@ -108,11 +171,7 @@ const AdminAuditLogsPage = () => {
   );
 
   return (
-    <PageShell
-      eyebrow="Quản trị hệ thống"
-      title="Nhật ký kiểm toán"
-      subtitle="Toàn bộ nhật ký hoạt động của hệ thống — theo dõi, phân tích và kiểm tra"
-    >
+    <PageShell eyebrow={t('admin.auditLogs.eyebrow')} title={t('admin.auditLogs.title')} subtitle={t('admin.auditLogs.subtitle')}>
       {(isLoading || isFetching) && <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />}
 
       <AuditLogFilters
@@ -151,19 +210,18 @@ const AdminAuditLogsPage = () => {
         onRefresh={() => refetch()}
       />
 
-      {/* ── Table ── */}
       <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
         <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow sx={{ bgcolor: 'action.hover' }}>
-                <TableCell sx={{ fontWeight: 600 }}>Thời gian</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Thao tác</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Đối tượng</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Người thực hiện</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Vai trò</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Công ty</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>IP</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('common.time')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('fields.actionType')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('fields.object')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.actor')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colRole')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colCompany')}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t('admin.auditLogs.colIP')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -199,7 +257,7 @@ const AdminAuditLogsPage = () => {
                   <TableCell>
                     <Tooltip title={row.actor_account_id ?? ''}>
                       <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
-                        {row.actor_email ?? row.actor_account_id ?? 'Hệ thống'}
+                        {row.actor_email ?? row.actor_account_id ?? t('admin.auditLogs.system')}
                       </Typography>
                     </Tooltip>
                   </TableCell>
@@ -214,7 +272,9 @@ const AdminAuditLogsPage = () => {
                         </Typography>
                       </Tooltip>
                     ) : (
-                      <Typography variant="caption" color="text.secondary">—</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        —
+                      </Typography>
                     )}
                   </TableCell>
                   <TableCell>
@@ -227,14 +287,13 @@ const AdminAuditLogsPage = () => {
               {rows.length === 0 && !isLoading && (
                 <TableRow>
                   <TableCell colSpan={7}>
-                    <DataEmptyState message="Chưa có nhật ký hoạt động nào." sx={{ py: 4 }} />
+                    <DataEmptyState message={t('admin.auditLogs.noLogs')} sx={{ py: 4 }} />
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
-
         <TablePagination
           component="div"
           count={total}
@@ -243,14 +302,18 @@ const AdminAuditLogsPage = () => {
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={(event) => {
             const newLimit = parseInt(event.target.value, 10);
-            setSearchParams((p) => {
-              if (newLimit !== 20) p.set('limit', String(newLimit)); else p.delete('limit');
-              p.delete('page');
-              return p;
-            }, { replace: true });
+            setSearchParams(
+              (p) => {
+                if (newLimit !== 20) p.set('limit', String(newLimit));
+                else p.delete('limit');
+                p.delete('page');
+                return p;
+              },
+              { replace: true }
+            );
           }}
           rowsPerPageOptions={[10, 20, 50, 100]}
-          labelRowsPerPage="Dòng mỗi trang:"
+          labelRowsPerPage={t('common.rowsPerPage')}
           labelDisplayedRows={({ from, to, count }) => `${from}–${to} / ${count}`}
         />
       </Paper>

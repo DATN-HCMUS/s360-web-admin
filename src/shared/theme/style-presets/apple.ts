@@ -75,31 +75,27 @@ export const applePreset = {
   components: {
     MuiPaper: {
       styleOverrides: {
-        root: {
+        root: () => ({
           borderRadius: `${RADIUS}px`,
           border: `${BORDER_W}px solid ${BORDER}`,
           boxShadow: 'none',
-          backgroundColor: CARD,
           backgroundImage: 'none',
           '[data-color-scheme="dark"] &': {
-            backgroundColor: CARD_DARK,
             border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
           }
-        }
+        })
       }
     },
     MuiCard: {
       styleOverrides: {
-        root: {
+        root: () => ({
           borderRadius: `${RADIUS}px`,
           border: `${BORDER_W}px solid ${BORDER}`,
           boxShadow: 'none',
-          backgroundColor: CARD,
           '[data-color-scheme="dark"] &': {
-            backgroundColor: CARD_DARK,
             border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
           }
-        }
+        })
       }
     },
     MuiButton: {
@@ -174,13 +170,16 @@ export const applePreset = {
     },
     MuiChip: {
       styleOverrides: {
-        root: {
+        root: () => ({
           borderRadius: '980px',
           fontSize: '0.75rem',
           fontWeight: 600,
           padding: '6px 12px',
-          border: `${BORDER_W}px solid ${BORDER}`
-        }
+          border: `${BORDER_W}px solid ${BORDER}`,
+          '[data-color-scheme="dark"] &': {
+            border: `${BORDER_W}px solid rgba(255,255,255,0.16)`
+          }
+        })
       }
     },
     MuiOutlinedInput: {

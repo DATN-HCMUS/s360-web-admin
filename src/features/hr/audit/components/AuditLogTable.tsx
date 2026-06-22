@@ -10,12 +10,13 @@ import {
   TablePagination,
   TableRow,
   Tooltip,
-  Typography,
+  Typography
 } from '@mui/material';
 import { DataEmptyState } from 'shared/ui/components/DataStates';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import { ACTION_COLOR_MAP, ACTION_LABEL_MAP } from '../constants/auditLogUi';
 import type { AuditLogItem } from '../hooks/useHrAuditLogsPage';
+import { useTranslation } from 'react-i18next';
 
 interface AuditLogTableProps {
   rows: AuditLogItem[];
@@ -28,6 +29,7 @@ interface AuditLogTableProps {
 }
 
 export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPage, handleRowsPerPageChange }: AuditLogTableProps) {
+  const { t } = useTranslation();
   return (
     <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
       <TableContainer>
@@ -51,12 +53,18 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Chip size="small" label={ACTION_LABEL_MAP[row.action] ?? row.action}
-                    color={ACTION_COLOR_MAP[row.action] ?? 'default'} variant="outlined" />
+                  <Chip
+                    size="small"
+                    label={ACTION_LABEL_MAP[row.action] ?? row.action}
+                    color={ACTION_COLOR_MAP[row.action] ?? 'default'}
+                    variant="outlined"
+                  />
                 </TableCell>
                 <TableCell>
                   <Stack spacing={0.25}>
-                    <Typography variant="body2" fontWeight={600}>{row.resource_type ?? '—'}</Typography>
+                    <Typography variant="body2" fontWeight={600}>
+                      {row.resource_type ?? '—'}
+                    </Typography>
                     {row.resource_id && (
                       <Tooltip title={row.resource_id}>
                         <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 160 }}>
@@ -77,14 +85,16 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
                   <Typography variant="caption">{row.actor_role ?? '—'}</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="caption" color="text.secondary">{row.ip_address ?? '—'}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {row.ip_address ?? '—'}
+                  </Typography>
                 </TableCell>
               </TableRow>
             ))}
             {rows.length === 0 && !isLoading && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <DataEmptyState message="Chưa có nhật ký hoạt động nào." sx={{ py: 4 }} />
+                  <DataEmptyState message={t('admin.auditLogs.noLogs')} sx={{ py: 4 }} />
                 </TableCell>
               </TableRow>
             )}

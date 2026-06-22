@@ -6,6 +6,6 @@ export const useModerationJobDetailQuery = (jobId: string | null) => {
   return useQuery({
     queryKey: moderationQueueKeys.jobDetail(jobId ?? ''),
     queryFn: () => moderationApi.getJobDetail(jobId!),
-    enabled: Boolean(jobId),
+    enabled: Boolean(jobId)
   });
 };

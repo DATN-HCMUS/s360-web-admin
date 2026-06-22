@@ -1,8 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  Alert, Button, CircularProgress, Divider, Skeleton, Stack, Typography
-} from '@mui/material';
+import { Alert, Button, CircularProgress, Divider, Skeleton, Stack, Typography } from '@mui/material';
 import { ArrowForwardRounded } from '@mui/icons-material';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
@@ -61,7 +59,9 @@ export default function OnboardingStatusCard({
               {t('onboarding.linkedCompany', 'Công ty liên kết')}: {linkedCompanyName}
             </Typography>
           )}
-          <Typography variant="body2" fontWeight={700}>{statusMessage}</Typography>
+          <Typography variant="body2" fontWeight={700}>
+            {statusMessage}
+          </Typography>
           {companyStatus !== 'pending_review' && latestAdminReviewLog?.reason && (
             <Typography variant="body2">
               {t('onboarding.reviewReason', 'Ghi chú admin gần nhất')}: {latestAdminReviewLog.reason}
@@ -91,15 +91,8 @@ export default function OnboardingStatusCard({
           </Button>
         )}
         {canWithdrawSubmission && (
-          <Button
-            color="warning"
-            variant="outlined"
-            disabled={withdrawMutation.isPending}
-            onClick={() => onActionDialog('withdraw')}
-          >
-            {withdrawMutation.isPending
-              ? t('onboarding.withdrawing', 'Đang rút yêu cầu')
-              : t('onboarding.withdraw', 'Rút yêu cầu duyệt')}
+          <Button color="warning" variant="outlined" disabled={withdrawMutation.isPending} onClick={() => onActionDialog('withdraw')}>
+            {withdrawMutation.isPending ? t('onboarding.withdrawing', 'Đang rút yêu cầu') : t('onboarding.withdraw', 'Rút yêu cầu duyệt')}
           </Button>
         )}
       </Stack>
@@ -107,13 +100,21 @@ export default function OnboardingStatusCard({
       <Divider />
 
       <Stack spacing={1.25}>
-        <Typography variant="subtitle2" fontWeight={700}>{t('onboarding.reviewHistory', 'Lịch sử duyệt')}</Typography>
+        <Typography variant="subtitle2" fontWeight={700}>
+          {t('onboarding.reviewHistory', 'Lịch sử duyệt')}
+        </Typography>
         {reviewHistoryQuery.isLoading ? (
           <Skeleton variant="rounded" height={72} sx={{ borderRadius: 2 }} />
         ) : reviewHistoryQuery.isError ? (
           <DataErrorState
-            message={parseApiError(reviewHistoryQuery.error, t('onboarding.reviewHistoryError', 'Không thể tải lịch sử duyệt lúc này.')).message}
-            action={<Button size="small" color="inherit" onClick={() => reviewHistoryQuery.refetch()}>{t('common.retry', 'Thử lại')}</Button>}
+            message={
+              parseApiError(reviewHistoryQuery.error, t('onboarding.reviewHistoryError', 'Không thể tải lịch sử duyệt lúc này.')).message
+            }
+            action={
+              <Button size="small" color="inherit" onClick={() => reviewHistoryQuery.refetch()}>
+                {t('common.retry', 'Thử lại')}
+              </Button>
+            }
             sx={{ p: 0 }}
           />
         ) : reviewHistory.length === 0 ? (

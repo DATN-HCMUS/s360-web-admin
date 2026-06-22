@@ -18,6 +18,7 @@ import type { HrJobDetail } from '../model/types';
 import JobInfoRow from './JobInfoRow';
 import JobPublishStatusBadge from './JobPublishStatusBadge';
 import { formatDate, formatLocation, formatSalary } from '../utils/formatters';
+import { useTranslation } from 'react-i18next';
 
 const JOB_TYPE_LABELS: Record<string, string> = {
   full_time: 'Toàn thời gian',
@@ -39,6 +40,7 @@ interface JobDetailSidebarProps {
 }
 
 export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
@@ -51,15 +53,15 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
         <Stack spacing={2}>
           <JobInfoRow
             icon={<WorkOutline sx={{ fontSize: 18 }} />}
-            label="Loại hình"
+            label={t('createJob.jobType')}
             value={JOB_TYPE_LABELS[job.jobType] ?? job.jobType ?? 'Không xác định'}
           />
           <Divider />
-          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label="Địa điểm" value={formatLocation(job)} />
+          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label={t('fields.location')} value={formatLocation(job)} />
           <Divider />
-          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label="Mức lương" value={formatSalary(job)} />
+          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label={t('fields.salary')} value={formatSalary(job)} />
           <Divider />
-          <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label="Hạn nộp hồ sơ" value={formatDate(job.deadline)} />
+          <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label={t('createJob.deadline')} value={formatDate(job.deadline)} />
           <Divider />
           <Box sx={{ py: 0.5 }}>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -70,19 +72,23 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
           {job.jobExperienceLevel && (
             <>
               <Divider />
-              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label="Kinh nghiệm" value={job.jobExperienceLevel.name} />
+              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label={t('fields.experience')} value={job.jobExperienceLevel.name} />
             </>
           )}
           {job.jobIndustry && (
             <>
               <Divider />
-              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label="Ngành nghề" value={job.jobIndustry.name} />
+              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label={t('fields.industry')} value={job.jobIndustry.name} />
             </>
           )}
           {job.jobFunction && (
             <>
               <Divider />
-              <JobInfoRow icon={<WorkOutline sx={{ fontSize: 18 }} />} label="Chức năng" value={job.jobFunction.name} />
+              <JobInfoRow
+                icon={<WorkOutline sx={{ fontSize: 18 }} />}
+                label={t('hr.interviews.detail.function')}
+                value={job.jobFunction.name}
+              />
             </>
           )}
         </Stack>

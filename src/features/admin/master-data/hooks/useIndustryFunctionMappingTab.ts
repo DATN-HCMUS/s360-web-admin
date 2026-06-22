@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
-import {
-  useCreateIndustryFunctionMapping,
-  useDeleteIndustryFunctionMapping,
-  useIndustryFunctionMappings
-} from '../index';
+import { useCreateIndustryFunctionMapping, useDeleteIndustryFunctionMapping, useIndustryFunctionMappings } from '../index';
 import type { AdminIndustryFunctionMapping, AdminMasterDataItem } from '../index';
 
 export type IFSortField = 'industry' | 'jobFunction' | 'createdAt';
@@ -50,10 +46,8 @@ export function useIndustryFunctionMappingTab({ industryOptions, functionOptions
       totalMappings: items.length,
       linkedIndustries: linkedIndustryIds.size,
       linkedFunctions: linkedFunctionIds.size,
-      industryCoverage:
-        industryOptions.length > 0 ? Math.round((linkedIndustryIds.size / industryOptions.length) * 100) : 0,
-      functionCoverage:
-        functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0
+      industryCoverage: industryOptions.length > 0 ? Math.round((linkedIndustryIds.size / industryOptions.length) * 100) : 0,
+      functionCoverage: functionOptions.length > 0 ? Math.round((linkedFunctionIds.size / functionOptions.length) * 100) : 0
     };
   }, [items, industryOptions, functionOptions]);
 
@@ -64,9 +58,10 @@ export function useIndustryFunctionMappingTab({ industryOptions, functionOptions
       return String(new Date(item.createdAt).getTime());
     };
     return [...items].sort((a, b) => {
-      const cmp = sortBy === 'createdAt'
-        ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        : getLabel(a, sortBy).localeCompare(getLabel(b, sortBy));
+      const cmp =
+        sortBy === 'createdAt'
+          ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          : getLabel(a, sortBy).localeCompare(getLabel(b, sortBy));
       return sortOrder === 'asc' ? cmp : -cmp;
     });
   }, [items, sortBy, sortOrder]);
@@ -76,7 +71,9 @@ export function useIndustryFunctionMappingTab({ industryOptions, functionOptions
     return sortedItems.slice(start, start + rowsPerPage);
   }, [sortedItems, page, rowsPerPage]);
 
-  useEffect(() => { setPage(0); }, [search, industryFilter, functionFilter]);
+  useEffect(() => {
+    setPage(0);
+  }, [search, industryFilter, functionFilter]);
 
   useEffect(() => {
     const maxPage = Math.max(0, Math.ceil(sortedItems.length / rowsPerPage) - 1);
@@ -85,12 +82,22 @@ export function useIndustryFunctionMappingTab({ industryOptions, functionOptions
 
   const handleSort = (field: IFSortField) => {
     if (sortBy === field) setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortBy(field); setSortOrder('asc'); }
+    else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
   };
 
-  const clearFilters = () => { setSearch(''); setIndustryFilter(''); setFunctionFilter(''); };
+  const clearFilters = () => {
+    setSearch('');
+    setIndustryFilter('');
+    setFunctionFilter('');
+  };
 
-  const openAddDialog = () => { setForm(defaultForm); setAddDialogOpen(true); };
+  const openAddDialog = () => {
+    setForm(defaultForm);
+    setAddDialogOpen(true);
+  };
 
   const handleCreate = async () => {
     if (!form.industryId || !form.functionId) {
@@ -119,17 +126,36 @@ export function useIndustryFunctionMappingTab({ industryOptions, functionOptions
   };
 
   return {
-    items, isLoading, isError,
-    search, setSearch,
-    industryFilter, setIndustryFilter,
-    functionFilter, setFunctionFilter,
+    items,
+    isLoading,
+    isError,
+    search,
+    setSearch,
+    industryFilter,
+    setIndustryFilter,
+    functionFilter,
+    setFunctionFilter,
     clearFilters,
-    sortedItems, pagedItems,
-    sortBy, sortOrder, handleSort,
-    page, setPage, rowsPerPage, setRowsPerPage,
+    sortedItems,
+    pagedItems,
+    sortBy,
+    sortOrder,
+    handleSort,
+    page,
+    setPage,
+    rowsPerPage,
+    setRowsPerPage,
     summary,
-    form, setForm, addDialogOpen, setAddDialogOpen, openAddDialog,
-    handleCreate, createMutation,
-    deleteTarget, setDeleteTarget, confirmDelete, deleteMutation
+    form,
+    setForm,
+    addDialogOpen,
+    setAddDialogOpen,
+    openAddDialog,
+    handleCreate,
+    createMutation,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    deleteMutation
   };
 }

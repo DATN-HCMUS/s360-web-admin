@@ -1,14 +1,5 @@
-﻿import { type SyntheticEvent, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  Chip,
-  Stack,
-  Tab,
-  Tabs,
-  Typography
-} from '@mui/material';
+import { type SyntheticEvent, useMemo, useState } from 'react';
+import { Box, Button, Card, Chip, Stack, Tab, Tabs, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import PageShell from 'shared/ui/components/PageShell';
 import MasterDataDialogs from '../components/MasterDataDialogs';
@@ -25,6 +16,7 @@ import { useFunctionSkillMappingTab } from '../hooks/useFunctionSkillMappingTab'
 import { useTaxonomyStudio } from '../hooks/useTaxonomyStudio';
 import { useIndustryFunctionMappings, useFunctionSkillMappings, useJobIndustries } from '../index';
 import type { MasterDataResource } from '../index';
+import { useTranslation } from 'react-i18next';
 
 type MasterDataTab = MasterDataResource | 'taxonomy-studio' | 'industry-functions' | 'function-skills';
 
@@ -36,30 +28,37 @@ const RESOURCE_OPTIONS: Array<{
   supportsDescription: boolean;
 }> = [
   { resource: 'job-industries', label: 'Ngành nghề', singular: 'ngành nghề', plural: 'ngành nghề', supportsDescription: true },
-  { resource: 'job-functions', label: 'Vị trí công việc', singular: 'vị trí công việc', plural: 'vị trí công việc', supportsDescription: true },
-  { resource: 'job-experience-levels', label: 'Cấp bậc kinh nghiệm', singular: 'cấp bậc kinh nghiệm', plural: 'cấp bậc kinh nghiệm', supportsDescription: false },
+  {
+    resource: 'job-functions',
+    label: 'Vị trí công việc',
+    singular: 'vị trí công việc',
+    plural: 'vị trí công việc',
+    supportsDescription: true
+  },
+  {
+    resource: 'job-experience-levels',
+    label: 'Cấp bậc kinh nghiệm',
+    singular: 'cấp bậc kinh nghiệm',
+    plural: 'cấp bậc kinh nghiệm',
+    supportsDescription: false
+  },
   { resource: 'skills', label: 'Kỹ năng', singular: 'kỹ năng', plural: 'kỹ năng', supportsDescription: true }
 ];
 
 const UI_RADIUS = { panel: 4, control: 2 } as const;
 
 export default function AdminJobIndustriesPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<MasterDataTab>('job-industries');
 
-  const isMasterDataTab = useMemo(
-    () => RESOURCE_OPTIONS.some((r) => r.resource === activeTab),
-    [activeTab]
-  );
+  const isMasterDataTab = useMemo(() => RESOURCE_OPTIONS.some((r) => r.resource === activeTab), [activeTab]);
 
   const activeResource = useMemo<MasterDataResource>(
     () => (isMasterDataTab ? (activeTab as MasterDataResource) : 'job-industries'),
     [activeTab, isMasterDataTab]
   );
 
-  const resourceMeta = useMemo(
-    () => RESOURCE_OPTIONS.find((r) => r.resource === activeResource) ?? RESOURCE_OPTIONS[0],
-    [activeResource]
-  );
+  const resourceMeta = useMemo(() => RESOURCE_OPTIONS.find((r) => r.resource === activeResource) ?? RESOURCE_OPTIONS[0], [activeResource]);
 
   // Shared option queries
   const { data: industryOptions = [] } = useJobIndustries({ status: 'active' }, 'job-industries');
@@ -97,9 +96,9 @@ export default function AdminJobIndustriesPage() {
 
   return (
     <PageShell
-      eyebrow="Taxonomy và danh mục"
-      title="Dữ liệu danh mục"
-      subtitle="Quản lý danh mục, liên kết phân loại và vòng đời trạng thái."
+      eyebrow={t('admin.masterData.eyebrow')}
+      title={t('admin.masterData.title')}
+      subtitle={t('admin.masterData.subtitle')}
       actions={
         isMasterDataTab ? (
           <Button variant="contained" startIcon={<AddIcon />} onClick={catalog.openCreateDialog}>
@@ -119,7 +118,7 @@ export default function AdminJobIndustriesPage() {
           {RESOURCE_OPTIONS.map((option) => (
             <Tab key={option.resource} value={option.resource} label={option.label} />
           ))}
-          <Tab value="taxonomy-studio" label="Studio phân loại" />
+          <Tab value="taxonomy-studio" label={t('admin.jobIndustries.taxonomyStudio')} />
         </Tabs>
       </Card>
 
@@ -130,19 +129,29 @@ export default function AdminJobIndustriesPage() {
       {activeTab === 'taxonomy-studio' && (
         <Stack spacing={2}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-            <SummaryMetricCard label="Ngành nghề" value={industryOptions.length} helper="Danh mục đang hoạt động" />
-            <SummaryMetricCard label="Vị trí" value={functionOptions.length} helper="Vị trí đang hoạt động" />
-            <SummaryMetricCard label="Kỹ năng" value={skillOptions.length} helper="Kỹ năng đang hoạt động" />
-            <SummaryMetricCard label="Độ phủ ngành nghề" value={`${studioIndustryCoverage}%`} helper="Ngành nghề có từ 1 vị trí trở lên" />
+            <SummaryMetricCard label={t('fields.industry')} value={industryOptions.length} helper="Danh mục đang hoạt động" />
+            <SummaryMetricCard label={t('admin.masterData.summaryRoles')} value={functionOptions.length} helper="Vị trí đang hoạt động" />
+            <SummaryMetricCard label={t('admin.skills.title')} value={skillOptions.length} helper="Kỹ năng đang hoạt động" />
+            <SummaryMetricCard
+              label={t('admin.masterData.summaryCoverage')}
+              value={`${studioIndustryCoverage}%`}
+              helper="Ngành nghề có từ 1 vị trí trở lên"
+            />
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Chip size="small" label="1 · Chọn ngành nghề" variant="outlined" />
-            <Typography variant="caption" color="text.secondary">→</Typography>
-            <Chip size="small" label="2 · Liên kết vị trí" variant="outlined" />
-            <Typography variant="caption" color="text.secondary">→</Typography>
+            <Chip size="small" label={t('admin.masterData.step1')} variant="outlined" />
+            <Typography variant="caption" color="text.secondary">
+              →
+            </Typography>
+            <Chip size="small" label={t('admin.masterData.step2')} variant="outlined" />
+            <Typography variant="caption" color="text.secondary">
+              →
+            </Typography>
             <Chip size="small" label="3 · Gán kỹ năng" variant="outlined" />
           </Stack>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '260px 1fr', xl: '260px 1fr 1fr' }, gap: 2, alignItems: 'start' }}>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '260px 1fr', xl: '260px 1fr 1fr' }, gap: 2, alignItems: 'start' }}
+          >
             <TaxonomyIndustryPanel
               search={studio.industrySearch}
               onSearchChange={studio.setIndustrySearch}
@@ -190,20 +199,12 @@ export default function AdminJobIndustriesPage() {
 
       {/* Industry-Function Mapping Tab */}
       {activeTab === 'industry-functions' && (
-        <IndustryFunctionMappingTab
-          industryOptions={industryOptions}
-          functionOptions={functionOptions}
-          {...ifMapping}
-        />
+        <IndustryFunctionMappingTab industryOptions={industryOptions} functionOptions={functionOptions} {...ifMapping} />
       )}
 
       {/* Function-Skill Mapping Tab */}
       {activeTab === 'function-skills' && (
-        <FunctionSkillMappingTab
-          functionOptions={functionOptions}
-          skillOptions={skillOptions}
-          {...fsMapping}
-        />
+        <FunctionSkillMappingTab functionOptions={functionOptions} skillOptions={skillOptions} {...fsMapping} />
       )}
 
       {/* ─── Dialogs ─── */}

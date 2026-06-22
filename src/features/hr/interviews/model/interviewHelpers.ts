@@ -10,7 +10,7 @@ export const statusColorMap: Record<string, 'default' | 'warning' | 'info' | 'su
   confirmed: 'info',
   reschedule_requested: 'default',
   completed: 'success',
-  canceled: 'error',
+  canceled: 'error'
 };
 
 export const statusLabelMap: Record<string, string> = {
@@ -18,7 +18,7 @@ export const statusLabelMap: Record<string, string> = {
   confirmed: 'Đã xác nhận',
   reschedule_requested: 'Yêu cầu dời lịch',
   completed: 'Hoàn thành',
-  canceled: 'Đã hủy',
+  canceled: 'Đã hủy'
 };
 
 export const eventColorMap: Record<InterviewStatus, { backgroundColor: string; borderColor: string }> = {
@@ -26,7 +26,7 @@ export const eventColorMap: Record<InterviewStatus, { backgroundColor: string; b
   confirmed: { backgroundColor: '#3b82f6', borderColor: '#1d4ed8' },
   reschedule_requested: { backgroundColor: '#8b5cf6', borderColor: '#6d28d9' },
   completed: { backgroundColor: '#10b981', borderColor: '#059669' },
-  canceled: { backgroundColor: '#ef4444', borderColor: '#dc2626' },
+  canceled: { backgroundColor: '#ef4444', borderColor: '#dc2626' }
 };
 
 export const interviewStatusOptions: Array<{ value: InterviewStatus; label: string }> = [
@@ -34,7 +34,7 @@ export const interviewStatusOptions: Array<{ value: InterviewStatus; label: stri
   { value: 'confirmed', label: 'Đã xác nhận' },
   { value: 'reschedule_requested', label: 'Yêu cầu dời lịch' },
   { value: 'completed', label: 'Hoàn thành' },
-  { value: 'canceled', label: 'Đã hủy' },
+  { value: 'canceled', label: 'Đã hủy' }
 ];
 
 export const allowedStatusTransitions: Record<InterviewStatus, InterviewStatus[]> = {
@@ -42,7 +42,7 @@ export const allowedStatusTransitions: Record<InterviewStatus, InterviewStatus[]
   confirmed: ['confirmed', 'completed', 'reschedule_requested', 'canceled'],
   reschedule_requested: ['reschedule_requested', 'pending_confirmation', 'canceled'],
   completed: ['completed'],
-  canceled: ['canceled'],
+  canceled: ['canceled']
 };
 
 // ─── Pure date/time helpers ───────────────────────────────────────────────────
@@ -91,7 +91,10 @@ export function formatTimeRange(startAt: string, endAt: string): string {
 
 export function formatDateLabel(date: Date): string {
   return new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
   }).format(date);
 }
 
@@ -102,11 +105,7 @@ export function getLocalDayStart(date: Date): Date {
 export function isSameLocalDay(a: string, b: Date): boolean {
   const dateA = toDisplayDate(a);
   if (Number.isNaN(dateA.getTime())) return false;
-  return (
-    dateA.getFullYear() === b.getFullYear() &&
-    dateA.getMonth() === b.getMonth() &&
-    dateA.getDate() === b.getDate()
-  );
+  return dateA.getFullYear() === b.getFullYear() && dateA.getMonth() === b.getMonth() && dateA.getDate() === b.getDate();
 }
 
 export function isSameLocalDate(a: Date, b: Date): boolean {
@@ -114,6 +113,9 @@ export function isSameLocalDate(a: Date, b: Date): boolean {
 }
 
 export function isInterviewableCandidateStatus(status: string): boolean {
-  const normalized = String(status || '').trim().replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  const normalized = String(status || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toLowerCase();
   return normalized === 'passedcv' || normalized === 'interview';
 }

@@ -1,87 +1,73 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Box,
-  Paper,
-  Stack,
-  Typography,
-  LinearProgress,
-} from '@mui/material';
+import { Box, Paper, Stack, Typography, LinearProgress, Skeleton } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import ReactApexChart from 'react-apexcharts';
 import PageShell from 'shared/ui/components/PageShell';
 import { hrAnalyticsApi } from '../api/hrAnalyticsApi';
-import { T } from 'react-router/dist/development/index-react-server-client-Da3kmxNd';
+import { useTranslation } from 'react-i18next';
 
 const HrPerformancePage = () => {
+  const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ['hr-analytics', 'performance'],
-    queryFn: () => hrAnalyticsApi.getPerformance({}),
+    queryFn: () => hrAnalyticsApi.getPerformance({})
   });
-
-  const mocks = [
-    { displayName: 'Alice Johnson', activityCount: 42 },
-    { displayName: 'Bob Smith', activityCount: 37 },
-    { displayName: 'Charlie Lee', activityCount: 29 },
-    { displayName: 'Diana Prince', activityCount: 24 },
-    { displayName: 'Ethan Hunt', activityCount: 18 },
-    { displayName: 'Fiona Gallagher', activityCount: 15 },
-  ];
 
   const memberSeries = useMemo(
     () => [
       {
-        name: 'HR Activity',
-        // data: (data?.hrActivityByMember ?? []).map((item) => item.activityCount),
-        data: mocks.map((item) => item.activityCount),
-      },
+        name: t('hr.performance.hrActivity', 'HR Activity'),
+        data: (data?.hrActivityByMember ?? []).map((item) => item.activityCount)
+      }
     ],
-    [data],
+    [data, t]
   );
 
   const memberOptions = useMemo(
     () => ({
       chart: { type: 'bar' as const, toolbar: { show: false } },
       xaxis: {
-        // categories: (data?.hrActivityByMember ?? []).map((item) => item.displayName),
-        categories: mocks.map((item) => item.displayName),
+        categories: (data?.hrActivityByMember ?? []).map((item) => item.displayName)
       },
       plotOptions: {
         bar: {
           borderRadius: 6,
           horizontal: true,
-          barHeight: '55%',
-        },
+          barHeight: '55%'
+        }
       },
       dataLabels: { enabled: false },
-      colors: ['#14b8a6'],
+      colors: ['#14b8a6']
     }),
-    [data],
+    [data]
   );
 
+  const avgTimeToHireDays = data?.avgTimeToHireDays ?? null;
+  const avgTimeToFillDays = data?.avgTimeToFillDays ?? null;
+  const totalHrActivityCount = data?.totalHrActivityCount ?? 0;
+
   return (
-    <PageShell
-    //   eyebrow="HR Analytics"
-    //   title="HR Performance"
-      eyebrow="Phân tích HR"
-      title="Hiệu suất HR"
-      subtitle="Thời gian tuyển dụng, thời gian điền vị trí, và các chỉ số hoạt động HR"
-    >
+    <PageShell eyebrow={t('hr.analytics.funnel.eyebrow')} title={t('hr.sidebar.hrPerformance')} subtitle={t('hr.performance.subtitle')}>
       {isLoading && <LinearProgress sx={{ mb: 2 }} />}
 
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper sx={{ p: 2.5, borderRadius: 3 }}>
             <Typography variant="body2" color="text.secondary">
-              {/* Avg Time to Hire */}
-              Thời gian trung bình để tuyển dụng
+              {t('hr.performance.avgTimeToHire', 'Thời gian trung bình để tuyển dụng')}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-                Từ khi ứng viên nộp đơn đến khi chấp nhận offer
+              {t('hr.performance.avgTimeToHireDesc', 'Từ khi ứng viên nộp đơn đến khi chấp nhận offer')}
             </Typography>
             <Typography variant="h4" fontWeight={700}>
-              {/* {data?.avgTimeToHireDays != null ? `${data.avgTimeToHireDays} ngày` : 'N/A'} */}
-                32 ngày
+              {isLoading ? (
+                <Skeleton width={80} />
+              ) : avgTimeToHireDays != null ? (
+                `${avgTimeToHireDays} ${t('common.days', 'ngày')}`
+              ) : (
+                t('common.notAvailable', 'N/A')
+              )}
             </Typography>
           </Paper>
         </Grid>
@@ -89,16 +75,19 @@ const HrPerformancePage = () => {
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper sx={{ p: 2.5, borderRadius: 3 }}>
             <Typography variant="body2" color="text.secondary">
-              {/* Avg Time to Fill */}
-              Thời gian trung bình để điền vị trí
+              {t('hr.performance.avgTimeToFill', 'Thời gian trung bình để điền vị trí')}
             </Typography>
-            {/* explain mini text */}
             <Typography variant="caption" color="text.secondary">
-                Từ khi được tạo đến khi ứng viên chấp nhận offer cho vị trí đó
+              {t('hr.performance.avgTimeToFillDesc', 'Từ khi được tạo đến khi ứng viên chấp nhận offer cho vị trí đó')}
             </Typography>
             <Typography variant="h4" fontWeight={700}>
-              {/* {data?.avgTimeToFillDays != null ? `${data.avgTimeToFillDays} days` : 'N/A'} */}
-                35 ngày
+              {isLoading ? (
+                <Skeleton width={80} />
+              ) : avgTimeToFillDays != null ? (
+                `${avgTimeToFillDays} ${t('common.days', 'ngày')}`
+              ) : (
+                t('common.notAvailable', 'N/A')
+              )}
             </Typography>
           </Paper>
         </Grid>
@@ -106,15 +95,13 @@ const HrPerformancePage = () => {
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper sx={{ p: 2.5, borderRadius: 3 }}>
             <Typography variant="body2" color="text.secondary">
-              {/* Total HR Activity */}
-              Tổng hoạt động HR
+              {t('hr.performance.totalHrActivity', 'Tổng hoạt động HR')}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-                Phỏng vấn, liên hệ ứng viên, đăng tin, v.v.
+              {t('hr.performance.totalHrActivityDesc', 'Phỏng vấn, liên hệ ứng viên, đăng tin, v.v.')}
             </Typography>
             <Typography variant="h4" fontWeight={700}>
-              {/* {data?.totalHrActivityCount ?? 0} */}
-                165
+              {isLoading ? <Skeleton width={60} /> : totalHrActivityCount}
             </Typography>
           </Paper>
         </Grid>
@@ -123,8 +110,7 @@ const HrPerformancePage = () => {
       <Paper sx={{ p: 2.5, borderRadius: 3 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
           <Typography variant="h6" fontWeight={700}>
-            {/* Activity by HR Member */}
-            Hoạt động theo thành viên HR
+            {t('hr.performance.activityByMember', 'Hoạt động theo thành viên HR')}
           </Typography>
         </Stack>
         <Box sx={{ height: Math.max(280, (data?.hrActivityByMember?.length ?? 1) * 62) }}>

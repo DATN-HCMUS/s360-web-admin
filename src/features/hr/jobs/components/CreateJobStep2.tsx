@@ -39,7 +39,11 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       <Stack direction="row" spacing={2}>
         <FormControl fullWidth size="small">
           <InputLabel>{t('createJob.applicationMethod')}</InputLabel>
-          <Select value={formData.applicationMethod} onChange={onSelectChange('applicationMethod')} label={t('createJob.applicationMethod')}>
+          <Select
+            value={formData.applicationMethod}
+            onChange={onSelectChange('applicationMethod')}
+            label={t('createJob.applicationMethod')}
+          >
             <MenuItem value="internal">{t('createJob.methodInternal')}</MenuItem>
             <MenuItem value="external">{t('createJob.methodExternal')}</MenuItem>
             <MenuItem value="email">{t('createJob.methodEmail')}</MenuItem>
@@ -61,7 +65,7 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       </Stack>
 
       <TextField
-        label="Ngày giờ đăng (tùy chọn)"
+        label={t('jobs.scheduleDate')}
         type="datetime-local"
         value={formData.publishDate}
         onChange={onTextChange('publishDate')}
@@ -71,17 +75,6 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
         size="small"
         slotProps={{ inputLabel: { shrink: true } }}
       />
-
-      <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'info.lighter', border: '1px solid', borderColor: 'info.light' }}>
-        <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: 'info.dark', mb: 0.75 }}>
-          💡 Cách hoạt động của ngày giờ đăng
-        </Typography>
-        <Typography variant="caption" sx={{ color: 'info.dark', lineHeight: 1.6, display: 'block' }}>
-          • Tin tuyển dụng được <strong>tạo ngay lập tức</strong> trong trang quản trị HR
-          <br />• Tin tuyển dụng sẽ <strong>được ẩn</strong> với ứng viên cho đến khi đến thời điểm đăng
-          <br />• Để trống nếu muốn tin tuyển dụng <strong>hiển thị ngay</strong> trên bảng tin công khai
-        </Typography>
-      </Box>
 
       {formData.applicationMethod === 'external' && (
         <TextField
@@ -99,7 +92,7 @@ export default function CreateJobStep2({ formData, errors, onTextChange, onSelec
       {formData.applicationMethod === 'email' && (
         <TextField
           label={t('createJob.applicationEmail')}
-          placeholder="hr@company.com"
+          placeholder={t('jobs.emailPlaceholder')}
           value={formData.applicationEmail}
           onChange={onTextChange('applicationEmail')}
           error={!!errors.applicationEmail}

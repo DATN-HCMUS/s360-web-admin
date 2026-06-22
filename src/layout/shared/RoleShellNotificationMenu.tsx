@@ -31,7 +31,9 @@ export default function RoleShellNotificationMenu({
       anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
     >
       <Box sx={{ px: 2, py: 1.5 }}>
-        <Typography variant="subtitle1" fontWeight={700}>Thông báo</Typography>
+        <Typography variant="subtitle1" fontWeight={700}>
+          Thông báo
+        </Typography>
         <Typography variant="body2" color="text.secondary">
           {loadingNotifs ? 'Đang tải...' : `${unreadCount} chưa đọc`}
         </Typography>
@@ -62,8 +64,12 @@ export default function RoleShellNotificationMenu({
               disabled={isMarking}
               dense
               sx={(theme) => ({
-                borderRadius: 2, alignItems: 'flex-start', whiteSpace: 'normal',
-                py: 1.25, px: 2, mb: 0.25,
+                borderRadius: 2,
+                alignItems: 'flex-start',
+                whiteSpace: 'normal',
+                py: 1.25,
+                px: 2,
+                mb: 0.25,
                 bgcolor: isUnread ? alpha(theme.palette.primary.main, 0.06) : 'transparent'
               })}
             >
@@ -80,7 +86,9 @@ export default function RoleShellNotificationMenu({
                   {notif.body}
                 </Typography>
                 <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-                  <Typography variant="caption" color="text.secondary">{ts}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {ts}
+                  </Typography>
                   {statusLabel ? (
                     <Chip label={statusLabel} size="small" variant="outlined" sx={{ textTransform: 'capitalize', height: 18 }} />
                   ) : null}

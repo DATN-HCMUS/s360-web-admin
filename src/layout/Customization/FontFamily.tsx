@@ -9,10 +9,12 @@ import Typography from '@mui/material/Typography';
 // project imports
 import { useConfig } from 'shared/hooks';
 import MainCard from 'components/cards/MainCard';
+import { useTranslation } from 'react-i18next';
 
 // ==============================|| CUSTOMIZATION - FONT FAMILY ||============================== //
 
 export default function FontFamilyPage() {
+  const { t } = useTranslation();
   const {
     state: { fontFamily },
     setField
@@ -43,7 +45,7 @@ export default function FontFamilyPage() {
   return (
     <Stack sx={{ p: 2, gap: 2.5 }}>
       <Typography variant="h5">FONT STYLE</Typography>
-      <RadioGroup aria-label="payment-card" name="payment-card" value={fontFamily} onChange={handleFontChange}>
+      <RadioGroup aria-label={t('customization.paymentCard')} name="payment-card" value={fontFamily} onChange={handleFontChange}>
         <Grid container spacing={1.25}>
           {fonts.map((item, index) => (
             <Grid key={index} size={12}>

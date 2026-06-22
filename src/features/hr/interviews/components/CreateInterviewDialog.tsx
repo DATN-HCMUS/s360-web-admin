@@ -18,7 +18,7 @@ import {
   Tab,
   Tabs,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataErrorState } from 'shared/ui/components/DataStates';
@@ -71,30 +71,26 @@ export default function CreateInterviewDialog({
   candidateStatusesLabel,
   selectedInterviewerLabel,
   onSubmit,
-  isSubmitting,
+  isSubmitting
 }: CreateInterviewDialogProps) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogHeader title={t('hr.interviews.create.dialogTitle', 'Tạo lịch phỏng vấn mới')} onClose={onClose} />
-      <DialogContent sx={{ pt: 2.5 }}>
+      <DialogContent sx={{ pt: 0 }}>
         <Stack spacing={2} mt={1}>
           {createForm.createError && <DataErrorState message={createForm.createError} sx={{ p: 0 }} />}
 
           {createForm.createMode === 'single' && activeMembers.length === 0 && (
             <Alert severity="warning">
-              {t('hr.interviews.create.noMembersWarning', 'Không có thành viên active trong công ty. Bạn cần thêm thành viên trước khi tạo lịch.')}
+              {t(
+                'hr.interviews.create.noMembersWarning',
+                'Không có thành viên active trong công ty. Bạn cần thêm thành viên trước khi tạo lịch.'
+              )}
             </Alert>
           )}
 
-          <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
-          {t('hr.interviews.create.typeLabel', 'Kiểu lịch hẹn')}
-          </Typography>
-
-          <Tabs
-            value={createForm.createMode}
-            onChange={(_, value) => dispatchCreateForm({ type: 'set', field: 'createMode', value })}
-          >
+          <Tabs value={createForm.createMode} onChange={(_, value) => dispatchCreateForm({ type: 'set', field: 'createMode', value })}>
             <Tab value="single" label={t('hr.interviews.create.typeSingle', 'Một lịch')} />
             <Tab value="slots" label={t('hr.interviews.create.typeSlots', 'Tạo nhiều slot')} />
           </Tabs>
@@ -102,7 +98,7 @@ export default function CreateInterviewDialog({
           <Divider />
 
           <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
-          {t('hr.interviews.create.sectionBasic', 'Thông tin cơ bản')}
+            {t('hr.interviews.create.sectionBasic', 'Thông tin cơ bản')}
           </Typography>
 
           <TextField
@@ -175,9 +171,7 @@ export default function CreateInterviewDialog({
                 <Select
                   value={createForm.mode}
                   label={t('hr.interviews.create.fieldMode', 'Hình thức')}
-                  onChange={(e) =>
-                    dispatchCreateForm({ type: 'set', field: 'mode', value: e.target.value as InterviewLocationMode })
-                  }
+                  onChange={(e) => dispatchCreateForm({ type: 'set', field: 'mode', value: e.target.value as InterviewLocationMode })}
                 >
                   <MenuItem value="online">{t('hr.interviews.create.modeOnline', 'Trực tuyến')}</MenuItem>
                   <MenuItem value="offline">{t('hr.interviews.create.modeOffline', 'Trực tiếp')}</MenuItem>
@@ -192,7 +186,7 @@ export default function CreateInterviewDialog({
                   dispatchCreateForm({
                     type: 'set',
                     field: createForm.mode === 'online' ? 'meetingUrl' : 'location',
-                    value: e.target.value,
+                    value: e.target.value
                   })
                 }
                 fullWidth
@@ -219,7 +213,7 @@ export default function CreateInterviewDialog({
                     dispatchCreateForm({
                       type: 'set',
                       field: 'selectedInterviewerIds',
-                      value: typeof value === 'string' ? value.split(',') : value,
+                      value: typeof value === 'string' ? value.split(',') : value
                     });
                   }}
                   renderValue={() => selectedInterviewerLabel}

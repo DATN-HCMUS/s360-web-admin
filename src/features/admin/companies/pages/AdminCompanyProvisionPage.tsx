@@ -6,6 +6,7 @@ import { notifyError, notifySuccess } from 'utils/notification';
 import { useProvisionCompany } from '../index';
 import type { AdminProvisionInput } from '../model/types';
 import { PLATFORM_ROLES } from 'shared/constants/roles';
+import { useTranslation } from 'react-i18next';
 
 const defaultProvisionForm: AdminProvisionInput = {
   email: '',
@@ -18,6 +19,7 @@ const defaultProvisionForm: AdminProvisionInput = {
 };
 
 export default function AdminCompanyProvisionPage() {
+  const { t } = useTranslation();
   const provisionMutation = useProvisionCompany();
 
   const [provisionForm, setProvisionForm] = useState<AdminProvisionInput>(defaultProvisionForm);
@@ -96,9 +98,9 @@ export default function AdminCompanyProvisionPage() {
   };
 
   return (
-    <PageShell eyebrow="Quản trị hệ thống" title="Tạo tài khoản" subtitle="Tạo tài khoản HR hoặc kiểm duyệt viên trực tiếp.">
+    <PageShell eyebrow={t('admin.auditLogs.eyebrow')} title={t('admin.provision.title')} subtitle={t('admin.provision.subtitle')}>
       <Stack spacing={3}>
-        <SectionCard title="Thông tin tài khoản">
+        <SectionCard title={t('admin.provision.sectionAccount')}>
           <Stack spacing={2.5}>
             {lastModeratorCredentials && (
               <Alert
@@ -119,7 +121,7 @@ export default function AdminCompanyProvisionPage() {
             )}
             <TextField
               select
-              label="Vai trò"
+              label={t('fields.role')}
               value={provisionForm.role ?? 'HR'}
               onChange={(e) => handleProvisionChange('role', e.target.value as 'HR' | 'MOD')}
               sx={{ maxWidth: 260 }}
@@ -129,7 +131,7 @@ export default function AdminCompanyProvisionPage() {
             </TextField>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
               <TextField
-                label="Email đăng nhập"
+                label={t('fields.email')}
                 value={provisionForm.email}
                 onChange={(e) => handleProvisionChange('email', e.target.value)}
                 fullWidth
@@ -148,18 +150,18 @@ export default function AdminCompanyProvisionPage() {
         </SectionCard>
 
         {provisionForm.role !== 'MOD' && (
-          <SectionCard title="Thông tin công ty" tone="accent">
+          <SectionCard title={t('companyProfile.companyInfo')} tone="accent">
             <Stack spacing={2.5}>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Họ và tên"
+                  label={t('fields.fullName')}
                   value={provisionForm.fullName}
                   onChange={(e) => handleProvisionChange('fullName', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label="Tên công ty"
+                  label={t('fields.companyName')}
                   value={provisionForm.companyName}
                   onChange={(e) => handleProvisionChange('companyName', e.target.value)}
                   fullWidth
@@ -168,14 +170,14 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Mã ngành nghề"
+                  label={t('fields.industryCode')}
                   value={provisionForm.jobIndustryId}
                   onChange={(e) => handleProvisionChange('jobIndustryId', e.target.value)}
                   fullWidth
                   required
                 />
                 <TextField
-                  label="Tên miền chính"
+                  label={t('fields.domain')}
                   value={provisionForm.domain ?? ''}
                   onChange={(e) => handleProvisionChange('domain', e.target.value)}
                   fullWidth
@@ -183,13 +185,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Email liên hệ"
+                  label={t('fields.contactEmail')}
                   value={provisionForm.contactEmail ?? ''}
                   onChange={(e) => handleProvisionChange('contactEmail', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Số điện thoại"
+                  label={t('fields.phone')}
                   value={provisionForm.contactPhone ?? ''}
                   onChange={(e) => handleProvisionChange('contactPhone', e.target.value)}
                   fullWidth
@@ -197,13 +199,13 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Website"
+                  label={t('companyProfile.website')}
                   value={provisionForm.websiteUrl ?? ''}
                   onChange={(e) => handleProvisionChange('websiteUrl', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Địa chỉ"
+                  label={t('fields.address')}
                   value={provisionForm.address ?? ''}
                   onChange={(e) => handleProvisionChange('address', e.target.value)}
                   fullWidth
@@ -211,20 +213,20 @@ export default function AdminCompanyProvisionPage() {
               </Stack>
               <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                 <TextField
-                  label="Mã tỉnh/thành phố"
+                  label={t('fields.provinceId')}
                   value={provisionForm.provinceId ?? ''}
                   onChange={(e) => handleProvisionChange('provinceId', e.target.value)}
                   fullWidth
                 />
                 <TextField
-                  label="Mã phường/xã"
+                  label={t('fields.wardId')}
                   value={provisionForm.wardId ?? ''}
                   onChange={(e) => handleProvisionChange('wardId', e.target.value)}
                   fullWidth
                 />
               </Stack>
               <TextField
-                label="Mô tả công ty"
+                label={t('admin.provision.fieldDescription')}
                 value={provisionForm.description ?? ''}
                 onChange={(e) => handleProvisionChange('description', e.target.value)}
                 fullWidth
@@ -238,7 +240,7 @@ export default function AdminCompanyProvisionPage() {
         <SectionCard>
           <Stack spacing={2}>
             <TextField
-              label="Lý do tạo tài khoản"
+              label={t('admin.provision.fieldReason')}
               value={provisionForm.reason}
               onChange={(e) => handleProvisionChange('reason', e.target.value)}
               fullWidth

@@ -12,10 +12,7 @@ const DEFAULT_OPTIONS: Intl.DateTimeFormatOptions = {
   minute: '2-digit'
 };
 
-export const formatDateTimeSafe = (
-  value?: string | Date | null,
-  options: FormatDateTimeOptions = {}
-): string => {
+export const formatDateTimeSafe = (value?: string | Date | null, options: FormatDateTimeOptions = {}): string => {
   const { locale = 'vi-VN', fallback = '-', formatOptions = DEFAULT_OPTIONS } = options;
   if (!value) return fallback;
 

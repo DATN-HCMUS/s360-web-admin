@@ -1,9 +1,23 @@
-import { Button, Chip, MenuItem, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import {
+  Button,
+  Chip,
+  MenuItem,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography
+} from '@mui/material';
 import { PersonAddAlt1 } from '@mui/icons-material';
 import { DataEmptyState, DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import SectionCard from 'shared/ui/components/SectionCard';
 import type { CompanyInviteRole, TeamInviteItem } from '../model/types';
 import { formatRole, formatStatus, roleOptions, statusColor } from '../model/teamHelpers';
+import { useTranslation } from 'react-i18next';
 
 interface TeamInvitesTabProps {
   inviteEmail: string;
@@ -36,6 +50,7 @@ export default function TeamInvitesTab({
   onRevokeInvite,
   isRevokingInvite
 }: TeamInvitesTabProps) {
+  const { t } = useTranslation();
   const getErrorMessage = (err: unknown) => {
     const axiosErr = err as import('axios').AxiosError<{ message?: string }>;
     return axiosErr?.response?.data?.message ?? axiosErr?.message ?? 'Không thể tải danh sách lời mời.';
@@ -43,19 +58,19 @@ export default function TeamInvitesTab({
 
   return (
     <Stack spacing={2.5} sx={{ px: 1, pb: 1 }}>
-      <SectionCard title="Gửi lời mời">
+      <SectionCard title={t('team.sendInvite')}>
         <Stack spacing={2}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
             <TextField
-              label="Email mời"
+              label={t('fields.inviteEmail')}
               value={inviteEmail}
               onChange={(e) => onInviteEmailChange(e.target.value)}
               fullWidth
-              helperText="Dùng domain công ty hoặc domain whitelist đã cấu hình"
+              helperText={t('team.inviteHelper')}
             />
             <TextField
               select
-              label="Vai trò mời"
+              label={t('fields.inviteRole')}
               value={inviteRole}
               onChange={(e) => onInviteRoleChange(e.target.value as CompanyInviteRole)}
               fullWidth
@@ -68,21 +83,16 @@ export default function TeamInvitesTab({
             </TextField>
           </Stack>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
-            <Button
-              variant="contained"
-              startIcon={<PersonAddAlt1 />}
-              onClick={onCreateInvite}
-              disabled={isCreatingInvite}
-            >
+            <Button variant="contained" startIcon={<PersonAddAlt1 />} onClick={onCreateInvite} disabled={isCreatingInvite}>
               {isCreatingInvite ? 'Đang gửi...' : 'Gửi lời mời'}
             </Button>
           </Stack>
         </Stack>
       </SectionCard>
 
-      <SectionCard title="Lời mời đang hiệu lực">
+      <SectionCard title={t('team.activeInvites')}>
         <Stack spacing={1.5}>
-          {isInvitesLoading && <DataLoadingState message="Đang tải lời mời..." sx={{ py: 3 }} />}
+          {isInvitesLoading && <DataLoadingState message={t('team.loadingInvites')} sx={{ py: 3 }} />}
 
           {!isInvitesLoading && isInvitesError && (
             <DataErrorState
@@ -97,7 +107,7 @@ export default function TeamInvitesTab({
           )}
 
           {!isInvitesLoading && !isInvitesError && sentInvites.length === 0 && (
-            <DataEmptyState title="Chưa có lời mời" message="Không có lời mời đang hiệu lực." sx={{ py: 3 }} />
+            <DataEmptyState title={t('team.noInvites')} message="Không có lời mời đang hiệu lực." sx={{ py: 3 }} />
           )}
 
           {!isInvitesLoading && !isInvitesError && sentInvites.length > 0 && (

@@ -25,7 +25,12 @@ export default function RegisterCard() {
   const [showConfirm, setShowConfirm] = useState(false);
   const { t } = useTranslation();
 
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterInput>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors }
+  } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema)
   });
 
@@ -61,21 +66,35 @@ export default function RegisterCard() {
         elevation={0}
         sx={(theme) => ({
           background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-          py: 4, px: 3,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5,
-          position: 'relative', overflow: 'hidden',
+          py: 4,
+          px: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 1.5,
+          position: 'relative',
+          overflow: 'hidden',
           '&::before': {
-            content: '""', position: 'absolute', top: -50, right: -50,
-            width: 180, height: 180, borderRadius: '50%',
+            content: '""',
+            position: 'absolute',
+            top: -50,
+            right: -50,
+            width: 180,
+            height: 180,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.06)
           }
         })}
       >
         <Box
           sx={(theme) => ({
-            width: 64, height: 64, borderRadius: '50%',
+            width: 64,
+            height: 64,
+            borderRadius: '50%',
             bgcolor: alpha(theme.palette.common.white, 0.18),
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             backdropFilter: 'blur(8px)',
             border: `1.5px solid ${alpha(theme.palette.common.white, 0.25)}`,
             zIndex: 1
@@ -87,7 +106,7 @@ export default function RegisterCard() {
           <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700, letterSpacing: -0.5 }}>
             {t('auth.registerAdmin')}
           </Typography>
-          <Typography variant="body2" sx={{ color: alpha('#fff', 0.72), mt: 0.5 }}>
+          <Typography variant="body2" sx={(theme) => ({ color: alpha(theme.palette.common.white, 0.72), mt: 0.5 })}>
             {t('auth.registerHeaderSubtitle')}
           </Typography>
         </Stack>
@@ -163,7 +182,7 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label="toggle password visibility">
+                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" size="small" aria-label={t('auth.togglePassword')}>
                         {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>
@@ -189,7 +208,12 @@ export default function RegisterCard() {
                   ),
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowConfirm((v) => !v)} edge="end" size="small" aria-label="toggle confirm password visibility">
+                      <IconButton
+                        onClick={() => setShowConfirm((v) => !v)}
+                        edge="end"
+                        size="small"
+                        aria-label={t('auth.toggleConfirmPassword')}
+                      >
                         {showConfirm ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                       </IconButton>
                     </InputAdornment>

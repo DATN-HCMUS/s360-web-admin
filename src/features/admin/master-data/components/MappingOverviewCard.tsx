@@ -19,13 +19,7 @@ interface MappingOverviewCardProps {
   coverageItems: CoverageMetric[];
 }
 
-export default function MappingOverviewCard({
-  title,
-  description,
-  action,
-  summaryItems,
-  coverageItems
-}: MappingOverviewCardProps) {
+export default function MappingOverviewCard({ title, description, action, summaryItems, coverageItems }: MappingOverviewCardProps) {
   return (
     <Card variant="outlined" sx={{ p: 2.5, borderRadius: 4 }}>
       <Stack spacing={2.5}>
@@ -49,12 +43,7 @@ export default function MappingOverviewCard({
           }}
         >
           {summaryItems.map((item, index) => (
-            <SummaryMetricCard
-              key={`${String(item.label)}-${index}`}
-              label={item.label}
-              value={item.value}
-              helper={item.helper}
-            />
+            <SummaryMetricCard key={`${String(item.label)}-${index}`} label={item.label} value={item.value} helper={item.helper} />
           ))}
         </Box>
 

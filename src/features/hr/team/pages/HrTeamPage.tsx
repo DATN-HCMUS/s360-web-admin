@@ -1,4 +1,4 @@
-﻿import { Alert, Button, Divider, Menu, MenuItem, Stack, Tab, Tabs } from '@mui/material';
+import { Alert, Button, Divider, Menu, MenuItem, Stack, Tab, Tabs } from '@mui/material';
 import PageShell from 'shared/ui/components/PageShell';
 import SectionCard from 'shared/ui/components/SectionCard';
 import { DataErrorState } from 'shared/ui/components/DataStates';
@@ -9,34 +9,73 @@ import TeamMembersTab from '../components/TeamMembersTab';
 import TeamInvitesTab from '../components/TeamInvitesTab';
 import TeamDomainsTab from '../components/TeamDomainsTab';
 import DeactivateMemberDialog from '../components/DeactivateMemberDialog';
+import { useTranslation } from 'react-i18next';
 
 export default function HrTeamPage() {
+  const { t } = useTranslation();
   const {
-    activeTab, setActiveTab, tabItems,
-    inviteEmail, setInviteEmail, inviteRole, setInviteRole, lastInvite,
-    newDomain, setNewDomain,
-    roleMenuAnchorEl, roleMenuMember,
-    deactivateTarget, deactivateReason, setDeactivateReason, reassignToMemberId, setReassignToMemberId,
-    domainPolicy, activeMembers, sentInvites, isOwner, isAnyLoading, summaryCards,
-    isMemberContextError, memberContextError, refetchMemberContext,
-    isActiveMembersLoading, isActiveMembersError, activeMembersError, refetchActiveMembers,
-    isInvitesLoading, isInvitesError, invitesError, refetchInvites,
-    isPolicyLoading, isPolicyError, policyError, refetchPolicy,
-    isCreatingInvite, isRevokingInvite, isAddingDomain, isRemovingDomain,
-    isUpdatingRole, isDeactivating, isReactivating,
-    handleCreateInvite, handleCopyToken, handleCopyAcceptLink,
-    handleAddDomain, handleRemoveDomain, handleRevokeInvite,
-    handleOpenRoleMenu, handleCloseRoleMenu, handleUpdateRole,
-    openDeactivateDialog, closeDeactivateDialog, handleConfirmDeactivate,
+    activeTab,
+    setActiveTab,
+    tabItems,
+    inviteEmail,
+    setInviteEmail,
+    inviteRole,
+    setInviteRole,
+    lastInvite,
+    newDomain,
+    setNewDomain,
+    roleMenuAnchorEl,
+    roleMenuMember,
+    deactivateTarget,
+    deactivateReason,
+    setDeactivateReason,
+    reassignToMemberId,
+    setReassignToMemberId,
+    domainPolicy,
+    activeMembers,
+    sentInvites,
+    isOwner,
+    isAnyLoading,
+    summaryCards,
+    isMemberContextError,
+    memberContextError,
+    refetchMemberContext,
+    isActiveMembersLoading,
+    isActiveMembersError,
+    activeMembersError,
+    refetchActiveMembers,
+    isInvitesLoading,
+    isInvitesError,
+    invitesError,
+    refetchInvites,
+    isPolicyLoading,
+    isPolicyError,
+    policyError,
+    refetchPolicy,
+    isCreatingInvite,
+    isRevokingInvite,
+    isAddingDomain,
+    isRemovingDomain,
+    isUpdatingRole,
+    isDeactivating,
+    isReactivating,
+    handleCreateInvite,
+    handleCopyToken,
+    handleCopyAcceptLink,
+    handleAddDomain,
+    handleRemoveDomain,
+    handleRevokeInvite,
+    handleOpenRoleMenu,
+    handleCloseRoleMenu,
+    handleUpdateRole,
+    openDeactivateDialog,
+    closeDeactivateDialog,
+    handleConfirmDeactivate,
     handleReactivateMember
   } = useHrTeamPage();
 
   return (
-    <PageShell
-      eyebrow="Vận hành tổ chức"
-      title="Đội ngũ & Lời mời"
-      subtitle="Quản lý vòng đời thành viên, lời mời và chính sách tên miền dành cho chủ sở hữu."
-    >
+    <PageShell eyebrow={t('team.eyebrow')} title={t('team.title')} subtitle={t('team.subtitle')}>
       <SectionCard contentSx={{ p: 0 }} showDivider={false}>
         <Stack sx={{ p: 2 }} spacing={2}>
           <Tabs
@@ -145,8 +184,8 @@ export default function HrTeamPage() {
       </SectionCard>
 
       <Alert severity="info" sx={{ borderRadius: 2 }}>
-        Chấp nhận lời mời thực hiện tại /hr/auth/accept-invite bằng invite token. Token được ẩn trên màn hình này để tăng
-        bảo mật và giữ giao diện admin gọn hơn.
+        Chấp nhận lời mời thực hiện tại /hr/auth/accept-invite bằng invite token. Token được ẩn trên màn hình này để tăng bảo mật và giữ
+        giao diện admin gọn hơn.
       </Alert>
 
       <DeactivateMemberDialog
@@ -161,11 +200,7 @@ export default function HrTeamPage() {
         onConfirm={handleConfirmDeactivate}
       />
 
-      <Menu
-        anchorEl={roleMenuAnchorEl}
-        open={Boolean(roleMenuAnchorEl && roleMenuMember)}
-        onClose={handleCloseRoleMenu}
-      >
+      <Menu anchorEl={roleMenuAnchorEl} open={Boolean(roleMenuAnchorEl && roleMenuMember)} onClose={handleCloseRoleMenu}>
         {roleOptions.map((option) => (
           <MenuItem
             key={option.value}

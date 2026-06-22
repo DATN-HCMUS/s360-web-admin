@@ -8,12 +8,12 @@ export const HOT_INDUSTRIES = [
 ];
 
 export const HOT_IT_ROLES = [
-  { role: 'Backend Developer', pct: 28 },
-  { role: 'Frontend Developer', pct: 21 },
-  { role: 'Data Engineer / AI', pct: 17 },
-  { role: 'DevOps / Cloud', pct: 14 },
-  { role: 'Mobile Developer', pct: 11 },
-  { role: 'QA / Tester', pct: 9 }
+  { role: 'Lập trình viên Backend', pct: 28 },
+  { role: 'Lập trình viên Frontend', pct: 21 },
+  { role: 'Kỹ sư dữ liệu / AI', pct: 17 },
+  { role: 'Kỹ sư DevOps / Cloud', pct: 14 },
+  { role: 'Lập trình viên di động', pct: 11 },
+  { role: 'Nhân sự kiểm thử phần mềm', pct: 9 }
 ];
 
 export const HOT_ROLES_BY_INDUSTRY = {
@@ -35,19 +35,19 @@ export const HOT_ROLES_BY_INDUSTRY = {
     { role: 'Giám sát chuyền', pct: 9 }
   ],
   'Marketing & Truyền thông': [
-    { role: 'Digital Marketing', pct: 27 },
-    { role: 'Content Marketing', pct: 22 },
-    { role: 'Performance Marketing', pct: 18 },
-    { role: 'Social Media Executive', pct: 14 },
-    { role: 'PR Executive', pct: 11 },
-    { role: 'Brand Executive', pct: 8 }
+    { role: 'Chuyên viên tiếp thị số', pct: 27 },
+    { role: 'Chuyên viên tiếp thị nội dung', pct: 22 },
+    { role: 'Chuyên viên tiếp thị hiệu suất', pct: 18 },
+    { role: 'Chuyên viên mạng xã hội', pct: 14 },
+    { role: 'Chuyên viên quan hệ công chúng', pct: 11 },
+    { role: 'Chuyên viên thương hiệu', pct: 8 }
   ],
   'Bán lẻ & FMCG': [
     { role: 'Giám sát bán hàng', pct: 25 },
     { role: 'Nhân viên kinh doanh', pct: 23 },
-    { role: 'Trade Marketing', pct: 17 },
+    { role: 'Chuyên viên tiếp thị thương mại', pct: 17 },
     { role: 'Quản lý cửa hàng', pct: 14 },
-    { role: 'Merchandiser', pct: 12 },
+    { role: 'Nhân viên trưng bày hàng hóa', pct: 12 },
     { role: 'Chăm sóc khách hàng', pct: 9 }
   ],
   'Giáo dục & Đào tạo': [

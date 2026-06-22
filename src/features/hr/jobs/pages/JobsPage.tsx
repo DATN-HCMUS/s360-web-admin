@@ -61,13 +61,7 @@ const Jobs = () => {
     status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined
   };
 
-  const {
-    data: jobsData,
-    isLoading: isLoadingJobs,
-    isError: isJobsError,
-    error: jobsError,
-    refetch: refetchJobs
-  } = useJobs(filterParams);
+  const { data: jobsData, isLoading: isLoadingJobs, isError: isJobsError, error: jobsError, refetch: refetchJobs } = useJobs(filterParams);
   const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
   const deleteJobMutation = useDeleteJob();
   const duplicateJobMutation = useDuplicateJob();
@@ -216,7 +210,13 @@ const Jobs = () => {
         onStatusFilterChange={handleStatusFilterChange}
       />
 
-      <JobsStatusTabs isLoading={isLoadingCounts} tabs={statusTabs} counts={statusCounts} selected={selectedStatusTab} onSelect={handleStatusTabChange} />
+      <JobsStatusTabs
+        isLoading={isLoadingCounts}
+        tabs={statusTabs}
+        counts={statusCounts}
+        selected={selectedStatusTab}
+        onSelect={handleStatusTabChange}
+      />
 
       <JobsListSection
         t={t as (key: string, fallback?: string) => string}

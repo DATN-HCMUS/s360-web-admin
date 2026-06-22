@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ShieldRounded, VerifiedUserRounded } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 
 interface AuthWorkspaceShellProps {
   badgeLabel: string;
@@ -10,13 +11,11 @@ interface AuthWorkspaceShellProps {
   children: ReactNode;
 }
 
-const shellHighlights = [
-  'Enterprise-grade access control',
-  'Audit-ready authentication flow',
-  'Role-based workspace isolation'
-];
-
 export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, children }: AuthWorkspaceShellProps) {
+  const { t } = useTranslation();
+
+  const shellHighlights = [t('auth.shellHighlight1'), t('auth.shellHighlight2'), t('auth.shellHighlight3')];
+
   return (
     <Box
       sx={{

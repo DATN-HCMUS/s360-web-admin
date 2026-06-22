@@ -17,7 +17,7 @@ const TONE_COLORS: Record<DialogHeaderTone, string> = {
   error: 'error.main',
   warning: 'warning.main',
   success: 'success.main',
-  info: 'info.main',
+  info: 'info.main'
 };
 
 export default function DialogHeader({ title, subtitle, onClose, tone = 'default' }: DialogHeaderProps) {
@@ -30,22 +30,22 @@ export default function DialogHeader({ title, subtitle, onClose, tone = 'default
           pt: 2.5,
           pb: 1.75,
           backgroundImage: `linear-gradient(135deg, ${alpha(
-            tone === 'error'   ? theme.palette.error.main
-            : tone === 'warning' ? theme.palette.warning.main
-            : tone === 'success' ? theme.palette.success.main
-            : tone === 'info'    ? theme.palette.info.main
-            : theme.palette.primary.main,
+            tone === 'error'
+              ? theme.palette.error.main
+              : tone === 'warning'
+                ? theme.palette.warning.main
+                : tone === 'success'
+                  ? theme.palette.success.main
+                  : tone === 'info'
+                    ? theme.palette.info.main
+                    : theme.palette.primary.main,
             theme.palette.mode === 'dark' ? 0.12 : 0.06
-          )} 0%, transparent 65%)`,
+          )} 0%, transparent 65%)`
         })}
       >
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1.5}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="h6"
-              fontWeight={700}
-              sx={{ letterSpacing: '-0.01em', color: TONE_COLORS[tone] }}
-            >
+            <Typography variant="h6" fontWeight={700} sx={{ letterSpacing: '-0.01em', color: TONE_COLORS[tone] }}>
               {title}
             </Typography>
             {subtitle && (
@@ -62,7 +62,7 @@ export default function DialogHeader({ title, subtitle, onClose, tone = 'default
               sx={{
                 mt: -0.25,
                 color: 'text.secondary',
-                '&:hover': { bgcolor: 'action.hover' },
+                '&:hover': { bgcolor: 'action.hover' }
               }}
             >
               <CloseIcon fontSize="small" />

@@ -31,14 +31,19 @@ const INITIAL_STATE: ModerationQueueState = {
 
 const moderationQueueReducer = (state: ModerationQueueState, action: ModerationQueueAction): ModerationQueueState => {
   if (action.type === 'setStatusFilter') return { ...state, statusFilter: action.payload };
-  if (action.type === 'openDecisionDialog') return { ...state, selectedReport: action.payload.report, decisionStatus: action.payload.status, decisionReason: action.payload.report.decisionReason ?? '' };
+  if (action.type === 'openDecisionDialog')
+    return {
+      ...state,
+      selectedReport: action.payload.report,
+      decisionStatus: action.payload.status,
+      decisionReason: action.payload.report.decisionReason ?? ''
+    };
   if (action.type === 'closeDecisionDialog') return { ...state, selectedReport: null };
   if (action.type === 'setDecisionReason') return { ...state, decisionReason: action.payload };
   return state;
 };
 
-export const previewText = (value: string, max = 220): string =>
-  value.length > max ? `${value.slice(0, max)}...` : value;
+export const previewText = (value: string, max = 220): string => (value.length > max ? `${value.slice(0, max)}...` : value);
 
 export function useQueuePage() {
   const { t } = useTranslation();
@@ -47,10 +52,7 @@ export function useQueuePage() {
   const reportsQuery = useModerationReportsQuery(state.statusFilter);
   const moderateMutation = useModerateReportMutation();
 
-  const reports = useMemo(
-    () => reportsQuery.data?.reports ?? [],
-    [reportsQuery.data?.reports],
-  );
+  const reports = useMemo(() => reportsQuery.data?.reports ?? [], [reportsQuery.data?.reports]);
 
   const openDecisionDialog = (report: ModerationReport, status: DecisionStatus) => {
     dispatch({ type: 'openDecisionDialog', payload: { report, status } });
@@ -74,14 +76,18 @@ export function useQueuePage() {
       { reportId: state.selectedReport.id, status: state.decisionStatus, reason },
       {
         onSuccess: () => {
-          notifySuccess(t('mod.queue.notify.decisionSuccess', 'Đã {{action}} nội dung.', { action: getModerationReportDecisionLabel(state.decisionStatus).toLowerCase() }));
+          notifySuccess(
+            t('mod.queue.notify.decisionSuccess', 'Đã {{action}} nội dung.', {
+              action: getModerationReportDecisionLabel(state.decisionStatus).toLowerCase()
+            })
+          );
           dispatch({ type: 'closeDecisionDialog' });
         },
         onError: (error: unknown) => {
           const parsed = parseApiError(error, t('mod.queue.notify.decisionError', 'Không thể cập nhật quyết định kiểm duyệt.'));
           notifyError(parsed.message);
-        },
-      },
+        }
+      }
     );
   };
 

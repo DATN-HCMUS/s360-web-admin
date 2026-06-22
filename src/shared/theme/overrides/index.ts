@@ -4,6 +4,7 @@ import { merge } from 'lodash-es';
 // project imports
 import Alert from './Alert';
 import Avatar from './Avatar';
+import Badge from './Badge';
 import Button from './Button';
 import CardActions from './CardActions';
 import CardContent from './CardContent';
@@ -36,6 +37,7 @@ export default function ComponentsOverrides(theme, borderRadius, outlinedFilled)
   return merge(
     Alert(theme),
     Avatar(theme),
+    Badge(theme),
     Button(theme),
     CardActions,
     CardContent(),

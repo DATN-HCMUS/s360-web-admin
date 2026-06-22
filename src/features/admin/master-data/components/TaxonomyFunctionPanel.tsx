@@ -13,6 +13,7 @@ import LinkIcon from '@mui/icons-material/Link';
 import LinkOffIcon from '@mui/icons-material/LinkOff';
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import type { AdminMasterDataItem } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface FunctionSkillStats {
   total: number;
@@ -51,6 +52,7 @@ export default function TaxonomyFunctionPanel({
   isLoading,
   isError
 }: TaxonomyFunctionPanelProps) {
+  const { t } = useTranslation();
   const linkedCount = linkedFunctionIds.size;
   const freeCount = Math.max(totalFunctionCount - linkedCount, 0);
 
@@ -88,7 +90,7 @@ export default function TaxonomyFunctionPanel({
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder="Search functions..."
+          placeholder={t('taxonomy.searchFunctions')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -112,8 +114,8 @@ export default function TaxonomyFunctionPanel({
         />
       </Box>
 
-      {isLoading && <DataLoadingState message="Loading mappings..." sx={{ py: 5 }} />}
-      {isError && <DataErrorState message="Failed to load mappings." sx={{ p: 1.5 }} />}
+      {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings')} sx={{ py: 5 }} />}
+      {isError && <DataErrorState message={t('taxonomy.failedLoadMappings')} sx={{ p: 1.5 }} />}
 
       {!isLoading && (
         <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
@@ -141,9 +143,9 @@ export default function TaxonomyFunctionPanel({
                   borderLeftColor: isFocused ? 'primary.main' : isLinked ? 'success.main' : 'transparent',
                   borderBottom: '1px solid',
                   borderColor: 'divider',
-                  bgcolor: isFocused ? 'primary.50' : 'transparent',
+                  bgcolor: isFocused ? 'action.selected' : 'transparent',
                   transition: 'background 0.12s, border-color 0.12s',
-                  '&:hover': { bgcolor: isFocused ? 'primary.50' : 'action.hover' },
+                  '&:hover': { bgcolor: isFocused ? 'action.selected' : 'action.hover' },
                   '&:last-child': { borderBottom: 'none' }
                 }}
               >

@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import { Add, DeleteOutline } from '@mui/icons-material';
 import type { HrScreeningQuestion, HrScreeningQuestionType } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 const QUESTION_TYPE_OPTIONS: Array<{ value: HrScreeningQuestionType; label: string }> = [
   { value: 'text', label: 'Văn bản tự do' },
@@ -46,17 +47,25 @@ const JobScreeningQuestionItem = ({
   onOptionContentChange,
   onRemoveOption
 }: JobScreeningQuestionItemProps) => {
+  const { t } = useTranslation();
   const usesOptions = question.type !== 'text';
 
   return (
     <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
       <Stack spacing={2}>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={1.5}
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          justifyContent="space-between"
+        >
           <Stack direction="row" spacing={1} alignItems="center">
             <Chip size="small" color="primary" label={`Câu ${questionIndex + 1}`} />
             <FormControlLabel
-              control={<Switch checked={question.isRequired} onChange={(event) => onQuestionRequiredChange(questionIndex, event.target.checked)} />}
-              label="Bắt buộc"
+              control={
+                <Switch checked={question.isRequired} onChange={(event) => onQuestionRequiredChange(questionIndex, event.target.checked)} />
+              }
+              label={t('common.required')}
               sx={{ ml: 0.25 }}
             />
           </Stack>
@@ -66,13 +75,18 @@ const JobScreeningQuestionItem = ({
           </IconButton>
         </Stack>
 
-        <TextField label="Nội dung câu hỏi" value={question.content} onChange={(event) => onQuestionContentChange(questionIndex, event.target.value)} fullWidth />
+        <TextField
+          label={t('fields.questionContent')}
+          value={question.content}
+          onChange={(event) => onQuestionContentChange(questionIndex, event.target.value)}
+          fullWidth
+        />
 
         <FormControl size="small" sx={{ width: { xs: '100%', md: 260 } }}>
           <InputLabel id={`question-type-${questionIndex}`}>Loại câu hỏi</InputLabel>
           <Select
             labelId={`question-type-${questionIndex}`}
-            label="Loại câu hỏi"
+            label={t('fields.questionType')}
             value={question.type}
             onChange={(event) => onQuestionTypeChange(questionIndex, event.target.value as HrScreeningQuestionType)}
           >

@@ -1,15 +1,6 @@
-import type {
-  JobModerationStatus,
-  JobModerationStatusFilter
-} from 'shared/status/jobModerationStatus';
-import type {
-  ModerationAppealStatus,
-  ModerationAppealStatusFilter
-} from 'shared/status/moderationAppealStatus';
-import type {
-  ModerationReportStatus,
-  ModerationReportStatusFilter
-} from 'shared/status/moderationReportStatus';
+import type { JobModerationStatus, JobModerationStatusFilter } from 'shared/status/jobModerationStatus';
+import type { ModerationAppealStatus, ModerationAppealStatusFilter } from 'shared/status/moderationAppealStatus';
+import type { ModerationReportStatus, ModerationReportStatusFilter } from 'shared/status/moderationReportStatus';
 
 export type { JobModerationStatus, JobModerationStatusFilter };
 export type { ModerationAppealStatus, ModerationAppealStatusFilter };

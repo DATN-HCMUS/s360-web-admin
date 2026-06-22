@@ -1,10 +1,5 @@
 export type InterviewMode = 'online' | 'offline';
-export type InterviewStatus =
-  | 'pending_confirmation'
-  | 'confirmed'
-  | 'reschedule_requested'
-  | 'completed'
-  | 'canceled';
+export type InterviewStatus = 'pending_confirmation' | 'confirmed' | 'reschedule_requested' | 'completed' | 'canceled';
 
 export interface InterviewCandidate {
   applicationId: string;

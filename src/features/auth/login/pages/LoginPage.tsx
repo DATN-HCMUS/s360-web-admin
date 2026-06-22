@@ -9,10 +9,12 @@ export default function LoginPage() {
     <AuthWorkspaceShell
       badgeLabel={t('auth.adminPortal', 'Admin Portal')}
       title={t('auth.loginHeroTitle', 'Sign in to Student360 Control Center')}
-      subtitle={t('auth.loginHeroSubtitle', 'Manage recruiting workflows, team operations, and platform-level governance in one secure workspace.')}
+      subtitle={t(
+        'auth.loginHeroSubtitle',
+        'Manage recruiting workflows, team operations, and platform-level governance in one secure workspace.'
+      )}
     >
       <LoginCard />
     </AuthWorkspaceShell>
   );
 }
-

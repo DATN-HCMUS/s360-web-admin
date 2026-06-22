@@ -6,27 +6,19 @@
  * Usage:
  *   <ConfirmDialog
  *     open={deleteOpen}
- *     title="Xóa việc làm?"
+ *     title={t("confirm.deleteJob")}
  *     description={<>Thao tác này sẽ xóa <strong>{job.title}</strong> vĩnh viễn.</>}
- *     confirmLabel="Xóa"
+ *     confirmLabel={t("job.delete")}
  *     onConfirm={handleDelete}
  *     onClose={() => setDeleteOpen(false)}
  *     loading={deleteJobMutation.isPending}
  *   />
  */
 import { type ReactNode } from 'react';
-import {
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Stack
-} from '@mui/material';
+import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack } from '@mui/material';
 import { WarningAmber } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 
 export type ConfirmDialogVariant = 'danger' | 'warning' | 'info';
 
@@ -36,9 +28,9 @@ export interface ConfirmDialogProps {
   title: string;
   /** Body copy — accepts string or JSX */
   description?: ReactNode;
-  /** Label for the confirm button (default: "Xác nhận") */
+  /** Label for the confirm button (defaults to translated "Confirm") */
   confirmLabel?: string;
-  /** Label for the cancel button (default: "Hủy") */
+  /** Label for the cancel button (defaults to translated "Cancel") */
   cancelLabel?: string;
   /** Visual variant driving confirm button color */
   variant?: ConfirmDialogVariant;
@@ -58,23 +50,20 @@ export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Xác nhận',
-  cancelLabel = 'Hủy',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   loading = false,
   onConfirm,
   onClose
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
+  const resolvedConfirmLabel = confirmLabel ?? t('common.confirm');
+  const resolvedCancelLabel = cancelLabel ?? t('common.cancel');
   const color = variantColor[variant];
 
   return (
-    <Dialog
-      open={open}
-      onClose={loading ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{ sx: { borderRadius: 3.5, p: 0.5 } }}
-    >
+    <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3.5, p: 0.5 } }}>
       {/* Icon band */}
       <Stack
         alignItems="center"
@@ -124,13 +113,8 @@ export default function ConfirmDialog({
       ) : null}
 
       <DialogActions sx={{ px: 3, pb: 3, pt: 2, gap: 1, justifyContent: 'center' }}>
-        <Button
-          onClick={onClose}
-          disabled={loading}
-          variant="outlined"
-          sx={{ flex: 1, borderRadius: 2.5, fontWeight: 600 }}
-        >
-          {cancelLabel}
+        <Button onClick={onClose} disabled={loading} variant="outlined" sx={{ flex: 1, borderRadius: 2.5, fontWeight: 600 }}>
+          {resolvedCancelLabel}
         </Button>
         <Button
           onClick={onConfirm}
@@ -140,7 +124,7 @@ export default function ConfirmDialog({
           startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
           sx={{ flex: 1, borderRadius: 2.5, fontWeight: 700 }}
         >
-          {confirmLabel}
+          {resolvedConfirmLabel}
         </Button>
       </DialogActions>
     </Dialog>

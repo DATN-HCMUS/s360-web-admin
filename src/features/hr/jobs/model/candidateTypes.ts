@@ -10,13 +10,7 @@ export type CandidateStatus =
   | 'rejected'
   | 'closed_by_system';
 
-export type CandidateUpdatableStatus =
-  | 'applied'
-  | 'waiting'
-  | 'passedcv'
-  | 'interview'
-  | 'offer'
-  | 'rejected';
+export type CandidateUpdatableStatus = 'applied' | 'waiting' | 'passedcv' | 'interview' | 'offer' | 'rejected';
 
 export interface CandidateInfo {
   userId: string | null;
@@ -42,6 +36,11 @@ export interface CandidateInfo {
   resumeUrl: string | null;
   profileUpdatedAt: string | null;
   visibility: 'public' | 'private' | 'connections_only';
+  // CV structured data (from user_cv table)
+  workExperience?: Record<string, unknown>[];
+  projects?: Record<string, unknown>[];
+  awards?: Record<string, unknown>[];
+  volunteerExperience?: Record<string, unknown>[];
 }
 
 export type AiScoringStatus = 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED';
@@ -53,6 +52,16 @@ export interface AiFeedback {
   recommendation?: string;
 }
 
+export interface CandidateAnswer {
+  id: string;
+  flowQuestionId: string;
+  questionContent: string | null;
+  questionType: string | null;
+  textResponse: string | null;
+  selectedOptionIds: string[];
+  selectedOptionContents: string[];
+}
+
 export interface CandidateItem {
   applicationId: string;
   status: CandidateStatus;
@@ -62,10 +71,13 @@ export interface CandidateItem {
   appliedAt: string;
   updatedAt: string;
   candidate: CandidateInfo;
+  answers?: CandidateAnswer[];
   aiMatchScore: number | null;
   aiFeedback: AiFeedback | null;
   aiStatus: AiScoringStatus | null;
   retryCount: number;
+  /** Frozen snapshot of CV structured data at the time of application */
+  cvData?: Record<string, unknown> | null;
 }
 
 export interface GetCandidatesParams {

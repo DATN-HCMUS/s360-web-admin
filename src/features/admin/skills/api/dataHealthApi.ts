@@ -1,12 +1,6 @@
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
-import type {
-  DataHealthIssue,
-  DataHealthMetric,
-  DataHealthStatus,
-  DataHealthSummary,
-  RawDataHealthSummary
-} from '../model/types';
+import type { DataHealthIssue, DataHealthMetric, DataHealthStatus, DataHealthSummary, RawDataHealthSummary } from '../model/types';
 
 const unwrapSummary = (payload: ApiResponse<RawDataHealthSummary> | RawDataHealthSummary): RawDataHealthSummary => {
   if ('data' in payload && payload.data && typeof payload.data === 'object') {

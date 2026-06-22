@@ -23,10 +23,12 @@ import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates'
 import ExplanationModal from '../components/ExplanationModal';
 import CandidateCard from '../components/CandidateCard';
 import CandidateSkeleton from '../components/CandidateSkeleton';
+import { useTranslation } from 'react-i18next';
 
 // ==============================|| MAIN PAGE ||============================== //
 
 const CandidatesPage = () => {
+  const { t } = useTranslation();
   const [selectedJobId, setSelectedJobId] = useState<string>('');
   const [activeTab, setActiveTab] = useState(0);
   const [explainTarget, setExplainTarget] = useState<{ userId: string; name: string | null } | null>(null);
@@ -51,8 +53,11 @@ const CandidatesPage = () => {
   const canSuggestCandidates = !jobsError && jobs.length > 0;
 
   return (
-    <PageShell eyebrow="Tuyển dụng AI" title="Ứng viên" subtitle="Gợi ý ứng viên phù hợp dựa trên AI cho từng vị trí tuyển dụng.">
-
+    <PageShell
+      eyebrow="Tuyển dụng AI"
+      title={t('fields.candidate')}
+      subtitle="Gợi ý ứng viên phù hợp dựa trên AI cho từng vị trí tuyển dụng."
+    >
       <Paper sx={{ p: 2.5, borderRadius: 3 }}>
         <FormControl fullWidth size="small">
           <InputLabel>{loadingJobs ? 'Đang tải...' : 'Chọn vị trí tuyển dụng'}</InputLabel>
@@ -80,16 +85,14 @@ const CandidatesPage = () => {
           </Select>
         </FormControl>
 
-        {jobsError && (
-          <DataErrorState message="Không thể tải danh sách vị trí tuyển dụng. Vui lòng thử lại." sx={{ p: 0, mt: 2 }} />
-        )}
+        {jobsError && <DataErrorState message={t('candidates.loadError')} sx={{ p: 0, mt: 2 }} />}
       </Paper>
 
       {!loadingJobs && !jobsError && jobs.length === 0 && (
         <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
           <DataEmptyState
-            title="Chưa có vị trí tuyển dụng"
-            message="Tạo hoặc kích hoạt một vị trí tuyển dụng để xem gợi ý ứng viên từ AI."
+            title={t('candidates.noJobs')}
+            message={t('candidates.noJobsDesc')}
             icon={<EmojiObjectsOutlined fontSize="small" />}
             sx={{ py: 0 }}
           />
@@ -99,8 +102,8 @@ const CandidatesPage = () => {
       {canSuggestCandidates && !selectedJobId && (
         <Paper sx={{ p: 6, borderRadius: 3, textAlign: 'center' }}>
           <DataEmptyState
-            title="Chưa chọn vị trí"
-            message="Chọn một vị trí tuyển dụng để xem gợi ý ứng viên"
+            title={t('candidates.noPositionSelected')}
+            message={t('candidates.noPositionSelectedDesc')}
             icon={<EmojiObjectsOutlined fontSize="small" />}
             sx={{ py: 0 }}
           />
@@ -115,7 +118,7 @@ const CandidatesPage = () => {
               iconPosition="start"
               label={`AI Gợi ý${candidates.length > 0 ? ` (${candidates.length})` : ''}`}
             />
-            <Tab icon={<HowToReg sx={{ fontSize: 18 }} />} iconPosition="start" label="Đã ứng tuyển" />
+            <Tab icon={<HowToReg sx={{ fontSize: 18 }} />} iconPosition="start" label={t('fields.applied')} />
           </Tabs>
 
           <Box sx={{ p: 3 }}>
@@ -136,11 +139,11 @@ const CandidatesPage = () => {
                     ))}
                   </Stack>
                 ) : suggestionsError ? (
-                  <DataErrorState message="Không thể tải gợi ý ứng viên. Vui lòng kiểm tra AI service và thử lại." sx={{ p: 0 }} />
+                  <DataErrorState message={t('candidates.suggestionsLoadError')} sx={{ p: 0 }} />
                 ) : candidates.length === 0 ? (
                   <DataEmptyState
-                    title="Chưa có ứng viên phù hợp"
-                    message="Hệ thống cần thêm thời gian để xây dựng dữ liệu."
+                    title={t('candidates.noMatches')}
+                    message={t('candidates.noMatchesDesc')}
                     icon={<PeopleAlt fontSize="small" />}
                     sx={{ py: 4 }}
                   />

@@ -18,7 +18,7 @@ export const formatChangedField = (field: string): string => {
     working_days: 'Ngày làm việc',
     primary_domain: 'Tên miền chính',
     tax_code: 'Mã số thuế',
-    business_license_url: 'Giấy phép kinh doanh',
+    business_license_url: 'Giấy phép kinh doanh'
   };
   return labelMap[field] ?? field.replace(/_/g, ' ');
 };
@@ -47,8 +47,7 @@ export const getReviewContextMeta = (
 
 export const shouldShowResubmissionHighlight = (company: AdminCompanyItem): boolean =>
   normalizeCompanyVerificationStatus(company.verificationStatus) === 'pending_review' &&
-  (company.reviewContext?.type === 'admin_requested_resubmission' ||
-    company.reviewContext?.type === 'profile_update_after_approved') &&
+  (company.reviewContext?.type === 'admin_requested_resubmission' || company.reviewContext?.type === 'profile_update_after_approved') &&
   company.resubmissionChangedFields.length > 0;
 
 export const formatValueForDisplay = (value?: string | null): string => {
@@ -64,7 +63,10 @@ export const extractLegalDocValue = (docs: Record<string, unknown> | null, key: 
 
 export const stripHtmlTags = (value?: string | null): string => {
   const raw = String(value ?? '');
-  const normalized = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const normalized = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   return normalized.length > 0 ? normalized : 'Không có';
 };
 

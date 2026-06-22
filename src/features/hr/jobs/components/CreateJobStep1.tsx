@@ -33,7 +33,7 @@ export default function CreateJobStep1({
   const { t } = useTranslation();
 
   return (
-    <Stack spacing={2.5} sx={{ mt: 1 }}>
+    <Stack spacing={2.5} sx={{ mt: 3 }}>
       <TextField
         label={t('createJob.company')}
         value={formData.company}
@@ -60,7 +60,9 @@ export default function CreateJobStep1({
           <InputLabel>{t('createJob.industry')}</InputLabel>
           <Select value={formData.jobIndustryId} onChange={onSelectChange('jobIndustryId')} label={t('createJob.industry')}>
             {industries.map((opt) => (
-              <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
             ))}
           </Select>
           {errors.jobIndustryId && <FormHelperText>{errors.jobIndustryId}</FormHelperText>}
@@ -68,9 +70,16 @@ export default function CreateJobStep1({
 
         <FormControl fullWidth size="small" error={!!errors.jobFunctionId} required>
           <InputLabel>{t('createJob.function')}</InputLabel>
-          <Select value={formData.jobFunctionId} onChange={onSelectChange('jobFunctionId')} label={t('createJob.function')} disabled={!formData.jobIndustryId}>
+          <Select
+            value={formData.jobFunctionId}
+            onChange={onSelectChange('jobFunctionId')}
+            label={t('createJob.function')}
+            disabled={!formData.jobIndustryId}
+          >
             {filteredJobFunctions.map((opt) => (
-              <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
             ))}
           </Select>
           {errors.jobFunctionId && <FormHelperText>{errors.jobFunctionId}</FormHelperText>}
@@ -81,25 +90,41 @@ export default function CreateJobStep1({
         <FormControl fullWidth size="small" error={!!errors.jobType} required>
           <InputLabel>{t('createJob.jobType')}</InputLabel>
           <Select value={formData.jobType} onChange={onSelectChange('jobType')} label={t('createJob.jobType')}>
-            {jobTypes.map((opt) => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
+            {jobTypes.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
           </Select>
           {errors.jobType && <FormHelperText>{errors.jobType}</FormHelperText>}
         </FormControl>
 
         <FormControl fullWidth size="small" error={!!errors.jobExperienceLevelId} required>
           <InputLabel>{t('createJob.experienceLevel')}</InputLabel>
-          <Select value={formData.jobExperienceLevelId} onChange={onSelectChange('jobExperienceLevelId')} label={t('createJob.experienceLevel')}>
-            {experienceLevels.map((opt) => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
+          <Select
+            value={formData.jobExperienceLevelId}
+            onChange={onSelectChange('jobExperienceLevelId')}
+            label={t('createJob.experienceLevel')}
+          >
+            {experienceLevels.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
           </Select>
           {errors.jobExperienceLevelId && <FormHelperText>{errors.jobExperienceLevelId}</FormHelperText>}
         </FormControl>
       </Stack>
 
       <Stack direction="row" spacing={2}>
-        <FormControl fullWidth size="small" error={!!errors.provinceId}>
+        <FormControl fullWidth size="small" error={!!errors.provinceId} required>
           <InputLabel>{t('createJob.province')}</InputLabel>
           <Select value={formData.provinceId} onChange={onSelectChange('provinceId')} label={t('createJob.province')}>
-            {provinces.map((opt) => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
+            {provinces.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
           </Select>
           {errors.provinceId && <FormHelperText>{errors.provinceId}</FormHelperText>}
         </FormControl>
@@ -140,7 +165,11 @@ export default function CreateJobStep1({
         <FormControl sx={{ minWidth: 100 }} size="small">
           <InputLabel>{t('createJob.currency')}</InputLabel>
           <Select value={formData.currencyId} onChange={onSelectChange('currencyId')} label={t('createJob.currency')}>
-            {currencies.map((opt) => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
+            {currencies.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
       </Stack>

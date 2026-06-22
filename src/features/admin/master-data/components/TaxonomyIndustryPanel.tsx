@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import SearchIcon from '@mui/icons-material/Search';
 import ClearIcon from '@mui/icons-material/Clear';
 import type { AdminMasterDataItem } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface TaxonomyIndustryPanelProps {
   search: string;
@@ -26,6 +27,7 @@ export default function TaxonomyIndustryPanel({
   mappingCountByIndustry,
   onSelectIndustry
 }: TaxonomyIndustryPanelProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden', position: 'sticky', top: 80 }}>
       <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
@@ -42,7 +44,7 @@ export default function TaxonomyIndustryPanel({
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder="Search..."
+          placeholder={t('taxonomy.search')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -92,19 +94,14 @@ export default function TaxonomyIndustryPanel({
                 borderLeftColor: isSelected ? 'primary.main' : 'transparent',
                 borderBottom: '1px solid',
                 borderColor: 'divider',
-                bgcolor: isSelected ? 'primary.50' : 'transparent',
+                bgcolor: isSelected ? 'action.selected' : 'transparent',
                 transition: 'background 0.12s, border-color 0.12s',
-                '&:hover': { bgcolor: isSelected ? 'primary.50' : 'action.hover' },
+                '&:hover': { bgcolor: isSelected ? 'action.selected' : 'action.hover' },
                 '&:last-child': { borderBottom: 'none' }
               }}
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  variant="body2"
-                  fontWeight={isSelected ? 700 : 400}
-                  noWrap
-                  color={isSelected ? 'primary.main' : 'text.primary'}
-                >
+                <Typography variant="body2" fontWeight={isSelected ? 700 : 400} noWrap color={isSelected ? 'primary.main' : 'text.primary'}>
                   {item.name}
                 </Typography>
                 <Typography variant="caption" color="text.disabled" noWrap>

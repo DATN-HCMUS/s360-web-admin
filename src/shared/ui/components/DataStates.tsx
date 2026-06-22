@@ -41,14 +41,7 @@ interface DataEmptyStateProps extends Omit<StackProps, 'children' | 'title'> {
   icon?: ReactNode;
 }
 
-export function DataEmptyState({
-  title = 'No data available',
-  message,
-  action,
-  icon,
-  sx,
-  ...rest
-}: DataEmptyStateProps) {
+export function DataEmptyState({ title = 'No data available', message, action, icon, sx, ...rest }: DataEmptyStateProps) {
   return (
     <Stack
       alignItems="center"
@@ -96,13 +89,7 @@ interface DataErrorStateProps extends Omit<BoxProps, 'children' | 'title'> {
   severity?: AlertColor;
 }
 
-export function DataErrorState({
-  message,
-  action,
-  severity = 'error',
-  sx,
-  ...rest
-}: DataErrorStateProps) {
+export function DataErrorState({ message, action, severity = 'error', sx, ...rest }: DataErrorStateProps) {
   return (
     <Box
       sx={[

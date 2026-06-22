@@ -1,4 +1,4 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Analytics,
   Business,
@@ -17,44 +17,13 @@ import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import { useQuery } from '@tanstack/react-query';
 import { jwtDecode } from 'jwt-decode';
+import { useTranslation } from 'react-i18next';
 import apiClient from 'shared/api/client';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
 import { PLATFORM_ROLES } from 'shared/constants/roles';
 
-const navGroups: NavGroup[] = [
-  {
-    id: 'main',
-    title: 'Chính',
-    items: [
-      { label: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
-      { label: 'Phễu tuyển dụng', icon: <Analytics />, path: '/hr/analytics/funnel', color: '#14b8a6' },
-      { label: 'Hiệu suất HR', icon: <Analytics />, path: '/hr/analytics/performance', color: '#0284c7' },
-      { label: 'Việc làm', icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
-      { label: 'Học bổng', icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
-      { label: 'Tìm ứng viên', icon: <PersonSearch />, path: '/hr/sourcing', color: '#6366f1' }
-    ]
-  },
-  {
-    id: 'activities',
-    title: 'Hoạt động',
-    items: [
-      { label: 'Sự kiện', icon: <Event />, path: '/hr/events', color: '#ec4899' },
-      { label: 'Phỏng vấn', icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
-      { label: 'Đánh giá', icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
-    ]
-  },
-  {
-    id: 'management',
-    title: 'Quản trị',
-    items: [
-      { label: 'Hồ sơ công ty', icon: <Business />, path: '/hr/company', color: '#22c55e' },
-      { label: 'Thành viên', icon: <Group />, path: '/hr/team', color: '#06b6d4' },
-      { label: 'Audit Logs', icon: <FactCheck />, path: '/hr/audit-logs', color: '#f97316' }
-    ]
-  }
-];
-
 export default function HRLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { adminLogout } = useAdminAuth();
   const { role, isAuthenticated, accessToken } = useAppSelector((state) => state.adminAuth);
@@ -72,39 +41,75 @@ export default function HRLayout() {
 
   const companyRoleLabel = (() => {
     const r = memberContext?.role;
-    if (!r) return 'Unknown';
-    if (r === 'owner') return 'Owner';
-    if (r === 'admin') return 'Admin HR';
-    if (r === 'member') return 'Member HR';
+    if (!r) return t('layout.hr.unknownRole');
+    if (r === 'owner') return t('layout.hr.ownerRole');
+    if (r === 'admin') return t('layout.hr.adminRole');
+    if (r === 'member') return t('layout.hr.memberRole');
     return r;
   })();
 
   const currentEmail = (() => {
-    if (!accessToken) return 'HR account';
+    if (!accessToken) return t('layout.hr.fallbackAccount');
     try {
       const decoded = jwtDecode<{ email?: string }>(accessToken);
       return decoded.email ?? 'HR account';
     } catch {
-      return 'HR account';
+      return t('layout.hr.fallbackAccount');
     }
   })();
 
+  const navGroups: NavGroup[] = [
+    {
+      id: 'main',
+      title: t('hr.sidebar.overview'),
+      items: [
+        { label: t('hr.sidebar.dashboard'), icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
+        { label: t('hr.sidebar.funnel'), icon: <Analytics />, path: '/hr/analytics/funnel', color: '#14b8a6' },
+        { label: t('hr.sidebar.hrPerformance'), icon: <Analytics />, path: '/hr/analytics/performance', color: '#0284c7' },
+        { label: t('hr.sidebar.jobs'), icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
+        { label: t('hr.sidebar.scholarships'), icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
+        { label: t('hr.sidebar.sourcing'), icon: <PersonSearch />, path: '/hr/sourcing', color: '#6366f1' }
+      ]
+    },
+    {
+      id: 'activities',
+      title: t('hr.sidebar.activities'),
+      items: [
+        { label: t('hr.sidebar.events'), icon: <Event />, path: '/hr/events', color: '#ec4899' },
+        { label: t('hr.sidebar.interviews'), icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
+        { label: t('hr.sidebar.reviews'), icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
+      ]
+    },
+    {
+      id: 'management',
+      title: t('hr.sidebar.management'),
+      items: [
+        { label: t('hr.sidebar.companyProfile'), icon: <Business />, path: '/hr/company', color: '#22c55e' },
+        { label: t('hr.sidebar.team'), icon: <Group />, path: '/hr/team', color: '#06b6d4' },
+        { label: t('layout.hr.auditLogs'), icon: <FactCheck />, path: '/hr/audit-logs', color: '#f97316' }
+      ]
+    }
+  ];
+
   const brandLogo = (
     <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-      <Box component="img" src="/s360.svg" alt="Student360" sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+      <Box component="img" src="/s360.svg" alt={t('layout.hr.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
     </Box>
   );
 
   return (
     <RoleShell
       navGroups={navGroups}
-      brandLabel="Student360"
-      brandSubtitle="Nhà tuyển dụng"
+      brandLabel={t('layout.hr.brandLabel')}
+      brandSubtitle={t('hr.sidebar.brandSubtitle')}
       brandLogo={brandLogo}
       userDisplayName={currentEmail}
       userSubLabel={companyRoleLabel}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'H'}
-      onLogout={() => { adminLogout(); navigate('/auth/login'); }}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
     />
   );
 }

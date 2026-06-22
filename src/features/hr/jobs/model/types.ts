@@ -2,14 +2,7 @@
 
 export type HrJobStatus = 'active' | 'pending' | 'expired' | 'draft';
 
-export type HrJobLifecycleStatus =
-  | 'draft'
-  | 'pending_moderation'
-  | 'hidden_by_report'
-  | 'active'
-  | 'rejected'
-  | 'closed'
-  | 'deleted';
+export type HrJobLifecycleStatus = 'draft' | 'pending_moderation' | 'hidden_by_report' | 'active' | 'rejected' | 'closed' | 'deleted';
 
 export type HrJobStatusUpdate = HrJobStatus | HrJobLifecycleStatus;
 

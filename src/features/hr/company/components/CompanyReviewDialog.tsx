@@ -17,7 +17,7 @@ export default function CompanyReviewDialog({
   isSubmitting,
   isWithdrawing,
   onClose,
-  onConfirm,
+  onConfirm
 }: CompanyReviewDialogProps) {
   const { t } = useTranslation();
 
@@ -41,8 +41,14 @@ export default function CompanyReviewDialog({
       <DialogContent sx={{ pt: 2.5 }}>
         <DialogContentText>
           {type === 'withdraw'
-            ? t('onboarding.withdrawConfirm', 'Công ty sẽ quay về trạng thái nháp để bạn chỉnh sửa thông tin. Bạn có thể gửi duyệt lại bất kỳ lúc nào.')
-            : t('onboarding.submitConfirm', 'Sau khi gửi duyệt, các trường hồ sơ sẽ bị khóa trong thời gian xét duyệt. Bạn có thể rút yêu cầu nếu cần cập nhật.')}
+            ? t(
+                'onboarding.withdrawConfirm',
+                'Công ty sẽ quay về trạng thái nháp để bạn chỉnh sửa thông tin. Bạn có thể gửi duyệt lại bất kỳ lúc nào.'
+              )
+            : t(
+                'onboarding.submitConfirm',
+                'Sau khi gửi duyệt, các trường hồ sơ sẽ bị khóa trong thời gian xét duyệt. Bạn có thể rút yêu cầu nếu cần cập nhật.'
+              )}
         </DialogContentText>
       </DialogContent>
       <Divider />

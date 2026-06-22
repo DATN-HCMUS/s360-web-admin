@@ -7,13 +7,9 @@ import { useScholarshipDetail, useUpdateScholarship, useUploadScholarshipImage }
 import type { HrScholarship as Scholarship } from '../model/types';
 import { useState, useEffect } from 'react';
 import { DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
-import {
-  ScholarshipFormCoreSections,
-  ScholarshipFormActions,
-  TagInputSection,
-  ImageUploadField
-} from '../components';
+import { ScholarshipFormCoreSections, ScholarshipFormActions, TagInputSection, ImageUploadField } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
+import { useTranslation } from 'react-i18next';
 import {
   asNumber,
   asNumberOrUndefined,
@@ -28,6 +24,7 @@ interface ScholarshipEditFormData extends Omit<Scholarship, 'requirements'> {
 }
 
 export default function ScholarshipEdit() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,7 +120,10 @@ export default function ScholarshipEdit() {
   const handleAddMajor = () => addTag('targetMajors', majorsInput, () => setMajorsInput(''));
 
   const handleRemove = (array: string[], index: number, field: 'benefits' | 'requirements' | 'targetMajors') => {
-    setValue(field, array.filter((_, i) => i !== index));
+    setValue(
+      field,
+      array.filter((_, i) => i !== index)
+    );
   };
 
   const handleImageUpload = async (file: File) => {
@@ -199,12 +199,12 @@ export default function ScholarshipEdit() {
   };
 
   if (!routePrefill && isLoadingDetail) {
-    return <DataLoadingState message="Đang tải chi tiết học bổng..." sx={{ minHeight: '70vh' }} />;
+    return <DataLoadingState message={t('scholarships.loadingDetail')} sx={{ minHeight: '70vh' }} />;
   }
 
-  if (!id) return <DataErrorState message="Thiếu ID học bổng." sx={{ p: 0 }} />;
+  if (!id) return <DataErrorState message={t('scholarships.missingId')} sx={{ p: 0 }} />;
   if (!routePrefill && (isDetailError || !scholarship?.id)) {
-    return <DataErrorState message="Không thể tải chi tiết học bổng để chỉnh sửa." sx={{ p: 0 }} />;
+    return <DataErrorState message={t('scholarships.loadEditError')} sx={{ p: 0 }} />;
   }
 
   return (
@@ -214,8 +214,8 @@ export default function ScholarshipEdit() {
           Quay lại học bổng
         </Button>
       }
-      title="Chỉnh sửa học bổng"
-      subtitle="Cập nhật thông tin học bổng và lưu thay đổi."
+      title={t('scholarships.editTitle')}
+      subtitle={t('scholarships.editSubtitle')}
     >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(updateMutation.isError || submitError) && (
@@ -238,7 +238,7 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Ngành mục tiêu"
+              title={t('scholarships.targetIndustries')}
               inputLabel="Thêm ngành"
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
@@ -248,7 +248,7 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Yêu cầu"
+              title={t('scholarships.requirements')}
               inputLabel="Thêm yêu cầu"
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
@@ -258,7 +258,7 @@ export default function ScholarshipEdit() {
             />
 
             <TagInputSection
-              title="Quyền lợi"
+              title={t('scholarships.benefits')}
               inputLabel="Thêm quyền lợi"
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}

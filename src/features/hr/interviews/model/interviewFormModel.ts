@@ -47,14 +47,11 @@ export function createCreateInterviewFormState(now: Date): CreateInterviewFormSt
     note: '',
     slotStart: '09:00',
     slotEnd: '17:00',
-    createError: null,
+    createError: null
   };
 }
 
-export function createInterviewFormReducer(
-  state: CreateInterviewFormState,
-  action: CreateInterviewFormAction,
-): CreateInterviewFormState {
+export function createInterviewFormReducer(state: CreateInterviewFormState, action: CreateInterviewFormAction): CreateInterviewFormState {
   if (action.type === 'set') return { ...state, [action.field]: action.value } as CreateInterviewFormState;
   if (action.type === 'patch') return { ...state, ...action.payload };
   return { ...createCreateInterviewFormState(action.now), ...action.payload };
@@ -77,6 +74,8 @@ export interface EditInterviewFormState {
   editStatus: InterviewStatus;
   editSourceStatus: InterviewStatus;
   editError: string | null;
+  editJobId: string;
+  editApplicationId: string;
 }
 
 export type EditInterviewFormAction =
@@ -102,6 +101,8 @@ export function createEditInterviewFormState(now: Date): EditInterviewFormState 
     editStatus: 'pending_confirmation',
     editSourceStatus: 'pending_confirmation',
     editError: null,
+    editJobId: '',
+    editApplicationId: ''
   };
 }
 
@@ -123,13 +124,12 @@ export function toEditInterviewFormState(item: InterviewItem): EditInterviewForm
     editStatus: item.status,
     editSourceStatus: item.status,
     editError: null,
+    editJobId: (item as any).jobId ?? '',
+    editApplicationId: (item as any).applicationId ?? ''
   };
 }
 
-export function editInterviewFormReducer(
-  state: EditInterviewFormState,
-  action: EditInterviewFormAction,
-): EditInterviewFormState {
+export function editInterviewFormReducer(state: EditInterviewFormState, action: EditInterviewFormAction): EditInterviewFormState {
   if (action.type === 'set') return { ...state, [action.field]: action.value } as EditInterviewFormState;
   if (action.type === 'patch') return { ...state, ...action.payload };
   if (action.type === 'hydrate') return action.payload;

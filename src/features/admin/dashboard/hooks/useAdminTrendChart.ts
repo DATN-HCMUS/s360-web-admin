@@ -1,10 +1,28 @@
 import { useMemo } from 'react';
 import { useTheme } from '@mui/material/styles';
-import { MONTHLY_TRENDS } from '../constants/dashboardData';
+import { useQuery } from '@tanstack/react-query';
+import apiClient from 'shared/api/client';
+
+export interface MonthlyTrendsResponse {
+  categories: string[];
+  jobs: number[];
+  applications: number[];
+}
 
 export function useAdminTrendChart() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+
+  const { data: trendsData } = useQuery<MonthlyTrendsResponse>({
+    queryKey: ['admin', 'dashboard', 'trends'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{ data: MonthlyTrendsResponse }>('/admin/dashboard/trends');
+      return data.data;
+    },
+    staleTime: 1000 * 60 * 10,
+    refetchOnWindowFocus: false,
+    retry: 1
+  });
 
   const trendOptions = useMemo(
     () => ({
@@ -12,49 +30,49 @@ export function useAdminTrendChart() {
       stroke: { width: 3, curve: 'smooth' as const },
       markers: { size: 4, hover: { size: 6 } },
       xaxis: {
-        categories: MONTHLY_TRENDS.categories,
+        categories: trendsData?.categories ?? [],
         labels: { style: { colors: theme.palette.text.secondary, fontSize: '11px' } },
         axisBorder: { show: false },
-        axisTicks: { show: false },
+        axisTicks: { show: false }
       },
       yaxis: [
         {
           seriesName: 'Tin tuyển dụng',
           labels: { style: { colors: theme.palette.primary.main } },
-          title: { text: 'Tin đăng', style: { color: theme.palette.primary.main } },
+          title: { text: 'Tin đăng', style: { color: theme.palette.primary.main } }
         },
         {
           seriesName: 'Lượt ứng tuyển',
           opposite: true,
           labels: { style: { colors: theme.palette.success.main } },
-          title: { text: 'Ứng tuyển', style: { color: theme.palette.success.main } },
-        },
+          title: { text: 'Ứng tuyển', style: { color: theme.palette.success.main } }
+        }
       ],
-      dataLabels: { enabled: false },
-      tooltip: { theme: isDark ? 'dark' : 'light' },
-      colors: [theme.palette.primary.main, theme.palette.success.main],
-      fill: {
-        type: 'gradient',
-        gradient: { shadeIntensity: 0.4, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 100] },
-      },
-      grid: { borderColor: isDark ? '#2a2a2a' : '#f0f0f0', strokeDashArray: 4 },
+      grid: { borderColor: theme.palette.divider, strokeDashArray: 3 },
+      theme: { mode: (isDark ? 'dark' : 'light') as 'dark' | 'light' },
+      tooltip: { shared: true, intersect: false },
+      legend: { show: false },
+      fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.05 } },
+      colors: [theme.palette.primary.main, theme.palette.success.main]
     }),
-    [theme, isDark]
+    [trendsData, theme, isDark]
   );
 
   const trendSeries = useMemo(
     () => [
       {
         name: 'Tin tuyển dụng',
-        data: MONTHLY_TRENDS.jobs,
+        type: 'area',
+        data: trendsData?.jobs ?? []
       },
       {
         name: 'Lượt ứng tuyển',
-        data: MONTHLY_TRENDS.applications,
-      },
+        type: 'area',
+        data: trendsData?.applications ?? []
+      }
     ],
-    []
+    [trendsData]
   );
 
-  return { trendOptions, trendSeries };
+  return { trendOptions, trendSeries, isLoading: !trendsData };
 }

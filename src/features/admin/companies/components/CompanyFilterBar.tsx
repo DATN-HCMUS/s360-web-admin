@@ -23,7 +23,7 @@ export default function CompanyFilterBar({
   contextCounts,
   onStatusChange,
   onContextChange,
-  onSortChange,
+  onSortChange
 }: CompanyFilterBarProps) {
   return (
     <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 3 }}>
@@ -33,13 +33,23 @@ export default function CompanyFilterBar({
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ minWidth: 64 }}>
             Trạng thái
           </Typography>
-          {([
-            { value: 'all', label: `Tất cả (${companies.length})`, meta: null },
-            { value: 'pending_review', label: `Chờ duyệt (${statusCounts.pending})`, meta: getCompanyVerificationStatusMeta('pending_review') },
-            { value: 'requires_resubmission', label: `Cần nộp lại (${statusCounts.requiresResubmission})`, meta: getCompanyVerificationStatusMeta('requires_resubmission') },
-            { value: 'approved', label: `Đã duyệt (${statusCounts.approved})`, meta: getCompanyVerificationStatusMeta('approved') },
-            { value: 'rejected', label: `Đã từ chối (${statusCounts.rejected})`, meta: getCompanyVerificationStatusMeta('rejected') },
-          ] as const).map((item) => (
+          {(
+            [
+              { value: 'all', label: `Tất cả (${companies.length})`, meta: null },
+              {
+                value: 'pending_review',
+                label: `Chờ duyệt (${statusCounts.pending})`,
+                meta: getCompanyVerificationStatusMeta('pending_review')
+              },
+              {
+                value: 'requires_resubmission',
+                label: `Cần nộp lại (${statusCounts.requiresResubmission})`,
+                meta: getCompanyVerificationStatusMeta('requires_resubmission')
+              },
+              { value: 'approved', label: `Đã duyệt (${statusCounts.approved})`, meta: getCompanyVerificationStatusMeta('approved') },
+              { value: 'rejected', label: `Đã từ chối (${statusCounts.rejected})`, meta: getCompanyVerificationStatusMeta('rejected') }
+            ] as const
+          ).map((item) => (
             <Chip
               key={item.value}
               size="small"
@@ -58,12 +68,14 @@ export default function CompanyFilterBar({
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ minWidth: 64 }}>
             Ngữ cảnh
           </Typography>
-          {([
-            { value: 'all', label: `Tất cả (${companies.length})`, color: 'primary' },
-            { value: 'first_submission', label: `Onboarding mới (${contextCounts.firstSubmission})`, color: 'primary' },
-            { value: 'admin_requested_resubmission', label: `Admin yêu cầu (${contextCounts.adminResubmission})`, color: 'warning' },
-            { value: 'profile_update_after_approved', label: `Cập nhật hồ sơ (${contextCounts.profileUpdate})`, color: 'success' },
-          ] as const).map((item) => (
+          {(
+            [
+              { value: 'all', label: `Tất cả (${companies.length})`, color: 'primary' },
+              { value: 'first_submission', label: `Onboarding mới (${contextCounts.firstSubmission})`, color: 'primary' },
+              { value: 'admin_requested_resubmission', label: `Admin yêu cầu (${contextCounts.adminResubmission})`, color: 'warning' },
+              { value: 'profile_update_after_approved', label: `Cập nhật hồ sơ (${contextCounts.profileUpdate})`, color: 'success' }
+            ] as const
+          ).map((item) => (
             <Chip
               key={item.value}
               size="small"
@@ -76,7 +88,13 @@ export default function CompanyFilterBar({
             />
           ))}
           <Box sx={{ flex: 1 }} />
-          <Select size="small" value={sortBy} onChange={(e) => onSortChange(e.target.value as SortOption)} sx={{ minWidth: 190 }} displayEmpty>
+          <Select
+            size="small"
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value as SortOption)}
+            sx={{ minWidth: 190 }}
+            displayEmpty
+          >
             <MenuItem value="updated_desc">Cập nhật gần nhất</MenuItem>
             <MenuItem value="status_priority">Ưu tiên trạng thái</MenuItem>
             <MenuItem value="name_asc">Tên công ty (A-Z)</MenuItem>

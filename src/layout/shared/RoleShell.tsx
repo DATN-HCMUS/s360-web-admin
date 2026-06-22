@@ -1,5 +1,5 @@
 /**
- * RoleShell — single shared layout chrome for every role (Admin / HR / Manager / Mod).
+ * RoleShell ï¿½ single shared layout chrome for every role (Admin / HR / Manager / Mod).
  *
  * Architecture goal: replace 4 nearly-identical layout files with one system.
  * Each layout simply passes its nav config and brand tokens here.
@@ -35,7 +35,7 @@ export interface RoleShellProps {
   /** Brand word mark in sidebar header */
   brandLabel: string;
   brandSubtitle?: string;
-  /** Custom icon/logo shown in sidebar header — should be a ReactNode */
+  /** Custom icon/logo shown in sidebar header ï¿½ should be a ReactNode */
   brandLogo?: ReactNode;
   /** Role-level accent color; used for active states */
   accentColor?: string;
@@ -84,7 +84,18 @@ export default function RoleShell({
   const { notifications, loadingNotifs, unreadCount, markingSeenId, notifAnchor, setNotifAnchor, handleNotificationClick } =
     useRoleShellNotifications({ showNotifications, enableNotificationPolling });
 
-  const sidebarProps = { navGroups, brandLabel, brandSubtitle, brandLogo, accentColor, userDisplayName, userSubLabel, userAvatarChar, onLogout, sidebarFooterExtra };
+  const sidebarProps = {
+    navGroups,
+    brandLabel,
+    brandSubtitle,
+    brandLogo,
+    accentColor,
+    userDisplayName,
+    userSubLabel,
+    userAvatarChar,
+    onLogout,
+    sidebarFooterExtra
+  };
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -94,7 +105,10 @@ export default function RoleShell({
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: 'block', lg: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: 'background.paper' } }}
+        sx={{
+          display: { xs: 'block', lg: 'none' },
+          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: 'background.paper' }
+        }}
       >
         <RoleShellSidebar {...sidebarProps} onItemClick={() => setMobileOpen(false)} />
       </Drawer>
@@ -102,14 +116,23 @@ export default function RoleShell({
       {/* Desktop floating sidebar */}
       <Drawer
         variant="permanent"
-        sx={{ display: { xs: 'none', lg: 'block' }, width: DRAWER_WIDTH, flexShrink: 0, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: 'transparent', boxShadow: 'none', overflow: 'visible' } }}
+        sx={{
+          display: { xs: 'none', lg: 'block' },
+          width: DRAWER_WIDTH,
+          flexShrink: 0,
+          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: 'transparent', boxShadow: 'none', overflow: 'visible' }
+        }}
         open
       >
         <Box
           sx={(theme) => ({
-            position: 'sticky', top: 0, height: '100vh',
-            m: '12px 0 12px 12px', width: DRAWER_WIDTH - 12,
-            borderRadius: 3, overflow: 'hidden',
+            position: 'sticky',
+            top: 0,
+            height: '100vh',
+            m: '12px 0 12px 12px',
+            width: DRAWER_WIDTH - 12,
+            borderRadius: 3,
+            overflow: 'hidden',
             bgcolor: 'background.paper',
             border: '1px solid',
             borderColor: 'divider',
