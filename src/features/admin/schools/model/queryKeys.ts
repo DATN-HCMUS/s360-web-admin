@@ -1,4 +1,4 @@
-import type { AdminSchoolFilters, AdminSubjectFilters } from './types';
+import type { AdminSchoolFilters, AdminSubjectFilters, AdminTrainingProgramFilters } from './types';
 
 export const adminSchoolKeys = {
   all: () => ['admin-schools'] as const,
@@ -19,5 +19,8 @@ export const adminSchoolKeys = {
       filters?.search?.trim() ?? '',
       filters?.status ?? 'all',
       filters?.gradeScale ?? 'all'
-    ] as const
+    ] as const,
+  trainingProgramsRoot: (schoolId: string) => [...adminSchoolKeys.all(), 'training-programs', schoolId] as const,
+  trainingPrograms: (schoolId: string, filters?: AdminTrainingProgramFilters) =>
+    [...adminSchoolKeys.trainingProgramsRoot(schoolId), filters?.search?.trim() ?? '', filters?.status ?? 'all'] as const
 };

@@ -57,6 +57,16 @@ export interface AdminUpsertSubjectInput {
   status: AdminSubjectStatus;
 }
 
+export interface AdminBulkImportSubjectInput {
+  subject_code: string;
+  subject_name: string;
+  course_code: string;
+  credits: number;
+  grade_scale: string;
+  status: string;
+  description: string;
+}
+
 export interface AdminUpsertSchoolInput {
   id?: string;
   code: string;
@@ -64,4 +74,37 @@ export interface AdminUpsertSchoolInput {
   type: AdminSchoolType;
   city: string;
   status: AdminSchoolStatus;
+}
+
+export type AdminTrainingProgramStatus = 'active' | 'inactive';
+
+export interface AdminTrainingProgram {
+  id: string;
+  schoolId: string;
+  code: string;
+  name: string;
+  description: string;
+  status: AdminTrainingProgramStatus;
+  updatedAt: string;
+}
+
+export interface AdminTrainingProgramFilters {
+  search?: string;
+  status?: AdminTrainingProgramStatus | 'all';
+}
+
+export interface AdminUpsertTrainingProgramInput {
+  id?: string;
+  schoolId: string;
+  code: string;
+  name: string;
+  description: string;
+  status: AdminTrainingProgramStatus;
+}
+
+export interface AdminBulkImportTrainingProgramInput {
+  program_code: string;
+  program_name: string;
+  description: string;
+  status: string;
 }
