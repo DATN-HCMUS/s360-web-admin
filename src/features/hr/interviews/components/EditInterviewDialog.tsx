@@ -38,6 +38,7 @@ interface Job {
 interface Candidate {
   applicationId: string;
   candidate: { fullName: string | null; email: string | null };
+  jobId?: string;
 }
 
 interface EditInterviewDialogProps {
@@ -194,7 +195,7 @@ export default function EditInterviewDialog({
                     >
                       <MenuItem value="">Không chọn</MenuItem>
                       {interviewableCandidates
-                        .filter((c) => !editForm.editJobId || (c as any).jobId === editForm.editJobId || true)
+                        .filter((c) => !editForm.editJobId || c.jobId === editForm.editJobId || true)
                         .map((c) => (
                           <MenuItem key={c.applicationId} value={c.applicationId}>
                             {c.candidate.fullName || c.candidate.email || c.applicationId}

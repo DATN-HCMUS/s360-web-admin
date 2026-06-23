@@ -124,8 +124,8 @@ export function toEditInterviewFormState(item: InterviewItem): EditInterviewForm
     editStatus: item.status,
     editSourceStatus: item.status,
     editError: null,
-    editJobId: (item as any).jobId ?? '',
-    editApplicationId: (item as any).applicationId ?? ''
+    editJobId: item.jobId ?? '',
+    editApplicationId: item.applicationId ?? ''
   };
 }
 

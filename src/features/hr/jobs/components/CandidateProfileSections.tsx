@@ -37,7 +37,7 @@ function formatDate(value: string | Date | null | undefined): string {
 const GENDER_LABELS: Record<string, string> = {
   male: 'Nam',
   female: 'Nữ',
-  other: 'Khác',
+  other: 'Khác'
 };
 
 function normalizeGender(value: string | null | undefined): string {
@@ -59,7 +59,7 @@ const CV_FIELD_LABELS: Record<string, string> = {
   organization: 'Tổ chức',
   role: 'Vai trò',
   duration: 'Thời gian',
-  name: 'Tên',
+  name: 'Tên'
 };
 
 function cvFieldLabel(key: string): string {
@@ -212,15 +212,15 @@ export function CandidateCvSection({ candidate }: DetailsProps) {
   const { candidate: profile } = candidate;
   // Prefer frozen cvData snapshot from application (point-in-time at submission)
   // Fall back to live candidate profile CV data for backward compatibility
-  const cvSource: Pick<typeof profile, 'workExperience' | 'projects' | 'awards' | 'volunteerExperience'> =
-    candidate.cvData
-      ? {
-          workExperience: ((candidate.cvData as any).workExperience ?? (candidate.cvData as any).work_experience) ?? [],
-          projects: ((candidate.cvData as any).projects) ?? [],
-          awards: ((candidate.cvData as any).awards) ?? [],
-          volunteerExperience: ((candidate.cvData as any).volunteerExperience ?? (candidate.cvData as any).volunteer_experience) ?? [],
-        }
-      : profile;
+  const cvData = candidate.cvData as Record<string, unknown> | null;
+  const cvSource: Pick<typeof profile, 'workExperience' | 'projects' | 'awards' | 'volunteerExperience'> = cvData
+    ? {
+        workExperience: (cvData.workExperience ?? cvData.work_experience ?? []) as typeof profile.workExperience,
+        projects: (cvData.projects ?? []) as typeof profile.projects,
+        awards: (cvData.awards ?? []) as typeof profile.awards,
+        volunteerExperience: (cvData.volunteerExperience ?? cvData.volunteer_experience ?? []) as typeof profile.volunteerExperience
+      }
+    : profile;
   const { workExperience, projects, awards, volunteerExperience } = cvSource;
 
   const renderCvList = (items: Record<string, unknown>[] | undefined, label: string) => {
@@ -245,9 +245,7 @@ export function CandidateCvSection({ candidate }: DetailsProps) {
             const hasHeader = companyVal || positionVal;
 
             // Rest of fields (exclude company/position already shown in header)
-            const otherEntries = entries.filter(
-              ([k]) => k !== 'company' && k !== 'position' && k !== 'Công ty' && k !== 'Vị trí'
-            );
+            const otherEntries = entries.filter(([k]) => k !== 'company' && k !== 'position' && k !== 'Công ty' && k !== 'Vị trí');
 
             return (
               <Box key={idx} sx={{ pl: 1, borderLeft: 2, borderColor: 'divider', borderRadius: 0 }}>
@@ -280,14 +278,9 @@ export function CandidateCvSection({ candidate }: DetailsProps) {
   };
 
   const hasAny =
-    (workExperience?.length ?? 0) > 0 ||
-    (projects?.length ?? 0) > 0 ||
-    (awards?.length ?? 0) > 0 ||
-    (volunteerExperience?.length ?? 0) > 0;
+    (workExperience?.length ?? 0) > 0 || (projects?.length ?? 0) > 0 || (awards?.length ?? 0) > 0 || (volunteerExperience?.length ?? 0) > 0;
 
   if (!hasAny) return null;
-
-  const theme = useTheme();
 
   return (
     <Stack spacing={2.5}>

@@ -40,7 +40,6 @@ function FieldRow({
   href?: string | null;
   mailTo?: string | null;
 }) {
-  const { t } = useTranslation();
   return (
     <Box
       sx={{

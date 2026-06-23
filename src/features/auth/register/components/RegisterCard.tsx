@@ -1,18 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Stack, Divider, InputAdornment, IconButton, Alert, Paper } from '@mui/material';
+import { Box, Button, Card, TextField, Typography, Stack, InputAdornment, IconButton, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  AdminPanelSettingsRounded,
-  EmailOutlined,
-  LockOutlined,
-  PersonOutlined,
-  Visibility,
-  VisibilityOff,
-  ArrowBackRounded
-} from '@mui/icons-material';
+import { AdminPanelSettingsRounded, EmailOutlined, LockOutlined, PersonOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useAdminAuth } from 'features/auth';
 import { registerSchema, type RegisterInput } from '../validation/registerSchema';
 import { useTranslation } from 'shared/hooks';

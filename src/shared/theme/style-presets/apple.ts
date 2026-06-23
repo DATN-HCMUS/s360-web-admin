@@ -17,7 +17,6 @@ const BG_DARK = '#000000';
 const FG = '#1C1C1E';
 const FG_DARK = '#F5F5F7';
 const CARD = '#FFFFFF';
-const CARD_DARK = '#1C1C1E';
 const BORDER = '#D1D1D6';
 const MUTED = '#F2F2F7';
 const SUCCESS = '#34C759';

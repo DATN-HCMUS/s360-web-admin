@@ -20,8 +20,8 @@ const AdminDashboardPage = () => {
   const { data: dashboardStats, isLoading: isLoadingStats } = useAdminDashboardStats();
   const { data: marketInsights } = useAdminMarketInsights();
 
-  const marketIndustries = marketInsights?.industries ?? [];
-  const hotRolesByIndustry = marketInsights?.hotRolesByIndustry ?? {};
+  const marketIndustries = useMemo(() => marketInsights?.industries ?? [], [marketInsights?.industries]);
+  const hotRolesByIndustry = useMemo(() => marketInsights?.hotRolesByIndustry ?? {}, [marketInsights?.hotRolesByIndustry]);
 
   const firstIndustryId = marketIndustries[0]?.id ?? '';
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('');

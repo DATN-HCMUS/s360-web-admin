@@ -24,7 +24,7 @@ export default function ScholarshipDetail() {
     try {
       await deleteMutation.mutateAsync(id);
       navigate('/hr/scholarships');
-    } catch (error) {
+    } catch {
       notifyError('Không thể xóa học bổng. Vui lòng thử lại.');
     }
   };
@@ -33,7 +33,7 @@ export default function ScholarshipDetail() {
     if (!id) return;
     try {
       await duplicateMutation.mutateAsync(id);
-    } catch (error) {
+    } catch {
       notifyError('Không thể nhân bản học bổng. Vui lòng thử lại.');
     }
   };

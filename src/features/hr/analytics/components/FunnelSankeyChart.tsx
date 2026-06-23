@@ -15,15 +15,12 @@ interface Props {
 }
 
 const SVG_W = 900;
-const SVG_H = 380;
 const NODE_W = 28;
 const MAX_NODE_H = 220;
 const TOP_PAD = 30;
 const BOTTOM_PAD = 60; // space below nodes for drop-off labels
 
 const THROUGH_COLOR = '#0d9488'; // teal-600
-const THROUGH_FILL = 'rgba(13,148,136,0.22)';
-const DROP_FILL = 'rgba(245,158,11,0.22)';
 const DROP_COLOR = '#d97706';
 const NODE_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#059669'];
 

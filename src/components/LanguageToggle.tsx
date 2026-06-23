@@ -5,7 +5,6 @@ import { useTranslation as useI18nTranslation } from 'react-i18next';
 import { alpha } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 
 interface LanguageToggleProps {
   /** Extra sx forwarded to the IconButton */

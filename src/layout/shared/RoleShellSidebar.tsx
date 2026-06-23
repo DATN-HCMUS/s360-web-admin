@@ -3,7 +3,6 @@ import {
   Avatar,
   Box,
   Chip,
-  Divider,
   IconButton,
   List,
   ListItem,
@@ -11,7 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Paper,
-  Stack,
   Tooltip,
   Typography
 } from '@mui/material';
