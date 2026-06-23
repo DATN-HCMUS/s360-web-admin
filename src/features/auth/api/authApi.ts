@@ -3,10 +3,6 @@ import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
 import type { AcceptInviteRequest, AuthLoginRequest, AuthRegisterRequest, AuthRegisterResponse, AuthTokenResponse } from '../model/types';
 import { AUTH_ACCESS_TOKEN_KEY, AUTH_REFRESH_TOKEN_KEY, AUTH_ROLE_KEY } from '../model/types';
-import { devLogin, resolveDevRoleFromEmail } from './devAuth';
-
-const IS_DEV = import.meta.env.DEV;
-
 export const authTokenStorage = {
   save: (accessToken: string, refreshToken: string, role: string) => {
     localStorage.setItem(AUTH_ACCESS_TOKEN_KEY, accessToken);
@@ -36,13 +32,6 @@ const resolveRole = (accessToken: string): string => {
 
 export const authApi = {
   login: async (email: string, password: string): Promise<AuthTokenResponse> => {
-    if (IS_DEV) {
-      const tokens = await devLogin(email, password);
-      const role = resolveDevRoleFromEmail(email);
-      authTokenStorage.save(tokens.access_token, tokens.refresh_token, role);
-      return tokens;
-    }
-
     const { data } = await apiClient.post<ApiResponse<AuthTokenResponse>>('/admin/auth/login', {
       email,
       password

@@ -15,6 +15,8 @@ const SkillsAdmin = Loadable(lazy(() => import('features/admin/skills/pages/Skil
 const AdminAuditLogs = Loadable(lazy(() => import('features/admin/audit-logs/pages/AdminAuditLogsPage')));
 const ModJobsQueue = Loadable(lazy(() => import('features/mod/queue/pages/JobsQueuePage')));
 const ModAppealsQueue = Loadable(lazy(() => import('features/mod/queue/pages/AppealsQueuePage')));
+const AllClubs = Loadable(lazy(() => import('features/admin/system/pages/AllClubsPage')));
+const ClubApprovals = Loadable(lazy(() => import('features/admin/system/pages/ClubApprovalsPage')));
 const ComingSoon = Loadable(lazy(() => import('shared/ui/components/ComingSoon')));
 
 export const adminRoutes: RouteObject = {
@@ -37,6 +39,9 @@ export const adminRoutes: RouteObject = {
     { path: 'audit-logs', element: <AdminAuditLogs /> },
     { path: 'moderation/jobs', element: <ModJobsQueue /> },
     { path: 'moderation/appeals', element: <ModAppealsQueue /> },
+    { path: 'system/clubs', element: <AllClubs /> },
+    { path: 'system/club-approvals', element: <ClubApprovals /> },
+    { path: 'system/organizations', element: <ClubApprovals /> },
     { path: '*', element: <ComingSoon /> }
   ]
 };
