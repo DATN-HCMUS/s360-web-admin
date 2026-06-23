@@ -10,7 +10,7 @@ import CreateInterviewDialog from '../components/CreateInterviewDialog';
 import EditInterviewDialog from '../components/EditInterviewDialog';
 import InterviewCalendarView from '../components/InterviewCalendarView';
 import { useInterviewsPage } from '../hooks/useInterviewsPage';
-import { formatDateLabel, getLocalDayStart } from '../model/interviewHelpers';
+import { formatDateLabel } from '../model/interviewHelpers';
 import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {

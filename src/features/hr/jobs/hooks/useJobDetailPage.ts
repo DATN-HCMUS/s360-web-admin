@@ -7,7 +7,8 @@ import {
   usePublishJobNow,
   useUpdateJobStatus,
   useCreateModerationAppealMutation,
-  useJobModerationLogs
+  useJobModerationLogs,
+  useRegenerateAiSummaryMutation
 } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { notifyError, notifySuccess } from 'utils/notification';
@@ -30,6 +31,7 @@ export const useJobDetailPage = (id: string) => {
   const publishNowMutation = usePublishJobNow();
   const updateStatusMutation = useUpdateJobStatus();
   const createAppealMutation = useCreateModerationAppealMutation();
+  const regenerateAiSummaryMutation = useRegenerateAiSummaryMutation();
 
   const currentLifecycleStatus = normalizeLifecycleStatus(job?.status);
   const availableTransitions = LIFECYCLE_TRANSITIONS[currentLifecycleStatus] ?? [];
@@ -118,6 +120,14 @@ export const useJobDetailPage = (id: string) => {
     if (!createAppealMutation.isPending) setAppealDialogOpen(false);
   };
 
+  const handleRegenerateAiSummary = () => {
+    if (!id) return;
+    regenerateAiSummaryMutation.mutate(id, {
+      onSuccess: () => notifySuccess('Đã gửi yêu cầu tạo AI Summary.'),
+      onError: (error) => notifyError(parseApiError(error, 'Không thể tạo AI Summary lúc này.').message)
+    });
+  };
+
   const handleSubmitAppeal = () => {
     if (!id) return;
     const reason = appealReason.trim();
@@ -172,6 +182,8 @@ export const useJobDetailPage = (id: string) => {
     handlePublishNow,
     handleOpenAppealDialog,
     handleCloseAppealDialog,
-    handleSubmitAppeal
+    handleSubmitAppeal,
+    handleRegenerateAiSummary,
+    regenerateAiSummaryMutation
   };
 };

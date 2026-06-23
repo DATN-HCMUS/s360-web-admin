@@ -71,15 +71,6 @@ const AdminAuditLogsPage = () => {
       },
       { replace: true }
     );
-  const setRowsPerPage = (v: number) =>
-    setSearchParams(
-      (p) => {
-        if (v !== 20) p.set('limit', String(v));
-        else p.delete('limit');
-        return p;
-      },
-      { replace: true }
-    );
   const setFilterAction = (v: string) =>
     setSearchParams(
       (p) => {

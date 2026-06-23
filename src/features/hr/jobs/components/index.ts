@@ -20,3 +20,4 @@ export { default as JobPublishStatusBadge } from './JobPublishStatusBadge';
 export { default as JobScreeningQuestionsPanel } from './JobScreeningQuestionsPanel';
 export { default as JobModerationLogsPanel } from './JobModerationLogsPanel';
 export { CvViewerDrawer } from './CvViewerDrawer';
+export { default as JobAiSummaryPanel } from './JobAiSummaryPanel';

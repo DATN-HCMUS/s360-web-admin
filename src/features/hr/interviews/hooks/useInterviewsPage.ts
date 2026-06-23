@@ -70,8 +70,8 @@ export function useInterviewsPage() {
   const deleteMutation = useDeleteInterviewMutation();
 
   const jobs = jobsResp?.jobs ?? [];
-  const activeMembers = activeMembersResp ?? [];
-  const candidates = candidatesResp?.data?.candidates ?? [];
+  const activeMembers = useMemo(() => activeMembersResp ?? [], [activeMembersResp]);
+  const candidates = useMemo(() => candidatesResp?.data?.candidates ?? [], [candidatesResp]);
 
   const interviewableCandidates = useMemo(() => candidates.filter((c) => isInterviewableCandidateStatus(c.status)), [candidates]);
 
@@ -80,7 +80,7 @@ export function useInterviewsPage() {
     return unique.length > 0 ? unique.join(', ') : 'không xác định';
   }, [candidates]);
 
-  const monthInterviews = monthInterviewsResp?.data ?? [];
+  const monthInterviews = useMemo(() => monthInterviewsResp?.data ?? [], [monthInterviewsResp]);
 
   const filteredMonthInterviews = useMemo(
     () => (statusFilter === 'all' ? monthInterviews : monthInterviews.filter((i) => i.status === statusFilter)),

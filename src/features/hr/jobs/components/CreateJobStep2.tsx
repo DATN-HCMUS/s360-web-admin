@@ -1,4 +1,4 @@
-import { Box, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography, type SelectChangeEvent } from '@mui/material';
+import { FormControl, InputLabel, MenuItem, Select, Stack, TextField, type SelectChangeEvent } from '@mui/material';
 import RichTextEditor from 'components/third-party/RichTextEditor';
 import { useTranslation } from 'shared/hooks';
 import type { CreateJobFormData } from '../model/createJobTypes';

@@ -1,6 +1,6 @@
 import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
-import { CheckCircleOutline, HighlightOff, Psychology as PsychologyIcon } from '@mui/icons-material';
+import { CheckCircleOutline, HighlightOff, HelpOutline, Psychology as PsychologyIcon } from '@mui/icons-material';
 import { AiScoreChip } from './AiScoreChip';
 import type { CandidateItem } from '../model/types';
 
@@ -16,6 +16,7 @@ export default function CandidateAiSection({ candidate, onRetryAi, isRetryingAi 
   if (!candidate.aiStatus) return null;
 
   const fb = candidate.aiFeedback;
+  const notAssessable = candidate.aiStatus === 'SUCCESS' && fb?.assessable === false;
   const displayScore =
     candidate.aiMatchScore != null ? Math.round(candidate.aiMatchScore >= 1 ? candidate.aiMatchScore : candidate.aiMatchScore * 100) : null;
 
@@ -31,12 +32,34 @@ export default function CandidateAiSection({ candidate, onRetryAi, isRetryingAi 
         <AiScoreChip
           score={candidate.aiMatchScore}
           aiStatus={candidate.aiStatus}
+          assessable={fb?.assessable}
           onRetry={candidate.aiStatus === 'FAILED' && onRetryAi ? () => onRetryAi(candidate.applicationId) : undefined}
           retrying={isRetryingAi}
         />
       </Stack>
 
-      {candidate.aiStatus === 'SUCCESS' && fb && (
+      {notAssessable && (
+        <Box
+          sx={{
+            p: 1.25,
+            borderRadius: 1.5,
+            bgcolor: alpha(theme.palette.text.disabled, 0.06),
+            border: `1px solid ${alpha(theme.palette.divider, 0.6)}`
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={0.75} mb={0.25}>
+            <HelpOutline sx={{ fontSize: 15, color: 'text.secondary' }} />
+            <Typography variant="caption" color="text.secondary" fontWeight={600}>
+              Chưa thể đánh giá
+            </Typography>
+          </Stack>
+          <Typography variant="body2" fontSize="0.8rem" color="text.secondary">
+            Vị trí này chưa có khung kỹ năng nên AI chưa thể chấm điểm. Đây không phải là kết quả loại ứng viên.
+          </Typography>
+        </Box>
+      )}
+
+      {candidate.aiStatus === 'SUCCESS' && fb && !notAssessable && (
         <Stack spacing={1.5}>
           {displayScore != null && (
             <Box>

@@ -348,7 +348,6 @@ function RichTextEditorCore({
   maxHeight = 500,
   onImageUpload
 }: RichTextEditorProps) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
