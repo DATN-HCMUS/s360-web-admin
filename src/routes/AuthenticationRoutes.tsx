@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { RouteObject } from 'react-router-dom';
+import { Navigate, RouteObject } from 'react-router-dom';
 
 // project imports
 import Loadable from 'components/Loadable';
@@ -23,15 +23,27 @@ const AuthenticationRoutes: RouteObject = {
       element: <LoginPage />
     },
     {
-      path: '/auth/register',
+      path: '/hr/auth/register',
       element: <RegisterPage />
     },
     {
-      path: '/auth/accept-invite',
+      path: '/hr/auth/accept-invite',
       element: <AcceptInvitePage />
     },
     {
-      path: '/onboarding',
+      path: '/hr/auth/login',
+      element: <Navigate to="/auth/login" replace />
+    },
+    {
+      path: '/auth/register',
+      element: <Navigate to="/hr/auth/register" replace />
+    },
+    {
+      path: '/auth/accept-invite',
+      element: <Navigate to="/hr/auth/accept-invite" replace />
+    },
+    {
+      path: '/hr/onboarding',
       element: <OnboardingPage />
     }
   ]

@@ -1,9 +1,11 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import { store } from 'app/store/store';
+import { env } from 'config/env';
+import { showNotification } from 'utils/notification';
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: env.VITE_API_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'
@@ -36,6 +38,7 @@ apiClient.interceptors.response.use(
     const isAuthEndpoint =
       requestUrl.includes('/auth/login') ||
       requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/auth/accept-invite') ||
       requestUrl.includes('/admin/auth/login') ||
       requestUrl.includes('/admin/auth/register') ||
       requestUrl.includes('/admin/auth/accept-invite');
@@ -46,6 +49,15 @@ apiClient.interceptors.response.use(
 
       window.location.href = '/auth/login';
     }
+
+    if (error.response?.status === 403) {
+      showNotification('Bạn không có quyền thực hiện thao tác này.', 'error');
+    }
+
+    if (error.response && error.response.status >= 500) {
+      showNotification('Lỗi máy chủ. Vui lòng thử lại sau.', 'error');
+    }
+
     return Promise.reject(error);
   }
 );

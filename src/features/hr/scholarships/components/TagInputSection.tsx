@@ -19,7 +19,7 @@ const TagInputSection = ({
   onAdd,
   items,
   onRemove,
-  addButtonLabel = 'Add'
+  addButtonLabel = 'Thêm'
 }: TagInputSectionProps) => {
   return (
     <Stack>

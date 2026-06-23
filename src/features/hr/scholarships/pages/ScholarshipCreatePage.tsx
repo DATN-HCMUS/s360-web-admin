@@ -3,21 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
-import { Stack, Alert, Paper } from '@mui/material';
+import { Button, Stack, Paper } from '@mui/material';
+import { ArrowBack } from '@mui/icons-material';
+import PageShell from 'shared/ui/components/PageShell';
 import { useCreateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
 import { scholarshipFormSchema } from '../validation/scholarshipSchema';
-import {
-  ScholarshipFormCoreSections,
-  ScholarshipFormHeader,
-  ScholarshipFormActions,
-  TagInputSection,
-  ImageUploadField
-} from '../components';
+import { ScholarshipFormCoreSections, ScholarshipFormActions, TagInputSection, ImageUploadField } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
+import { DataErrorState } from 'shared/ui/components/DataStates';
+import { useTranslation } from 'react-i18next';
 
 type ScholarshipFormData = z.input<typeof scholarshipFormSchema>;
 
 export default function ScholarshipCreate() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [benefitsInput, setBenefitsInput] = useState('');
   const [requirementsInput, setRequirementsInput] = useState('');
@@ -55,11 +54,11 @@ export default function ScholarshipCreate() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const formValues = watch();
   const statusOptions = [
-    { value: 'draft', label: 'Draft' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'active', label: 'Active' },
-    { value: 'expired', label: 'Expired' },
-    { value: 'closed', label: 'Closed' }
+    { value: 'draft', label: 'Nháp' },
+    { value: 'pending', label: 'Chờ duyệt' },
+    { value: 'active', label: 'Đang mở' },
+    { value: 'expired', label: 'Hết hạn' },
+    { value: 'closed', label: 'Đã đóng' }
   ];
 
   const handleAddBenefit = () => {
@@ -119,13 +118,13 @@ export default function ScholarshipCreate() {
           });
         } catch (error) {
           const err = error as { response?: { data?: { message?: string } } };
-          setImageUploadError(err.response?.data?.message || 'Failed to upload image');
+          setImageUploadError(err.response?.data?.message || 'Tải ảnh lên thất bại');
         }
       }
 
       navigate('/hr/scholarships');
     } catch (error) {
-      const parsed = parseApiError(error, 'Failed to create scholarship. Please try again.');
+      const parsed = parseApiError(error, 'Không thể tạo học bổng. Vui lòng thử lại.');
       const hasFieldErrors = Object.keys(parsed.fieldErrors).length > 0;
       setSubmitError(hasFieldErrors ? null : parsed.message);
 
@@ -158,18 +157,18 @@ export default function ScholarshipCreate() {
   };
 
   return (
-    <Stack spacing={2}>
-      <ScholarshipFormHeader
-        title="Create New Scholarship"
-        subtitle="Fill in scholarship details and publish when ready."
-        onBack={() => navigate('/hr/scholarships')}
-      />
-
+    <PageShell
+      eyebrow={
+        <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} size="small">
+          Quay lại học bổng
+        </Button>
+      }
+      title={t('scholarships.createTitle')}
+      subtitle={t('scholarships.createSubtitle')}
+    >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(createMutation.isError || submitError) && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {submitError || 'Failed to create scholarship. Please try again.'}
-          </Alert>
+          <DataErrorState message={submitError || 'Không thể tạo học bổng. Vui lòng thử lại.'} sx={{ p: 0, mb: 2 }} />
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -187,8 +186,8 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Target Majors"
-              inputLabel="Add major"
+              title={t('scholarships.targetIndustries')}
+              inputLabel="Thêm ngành"
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
               onAdd={handleAddMajor}
@@ -197,8 +196,8 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Requirements"
-              inputLabel="Add requirement"
+              title={t('scholarships.requirements')}
+              inputLabel="Thêm yêu cầu"
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
               onAdd={handleAddRequirement}
@@ -207,8 +206,8 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title="Benefits"
-              inputLabel="Add benefit"
+              title={t('createJob.benefits')}
+              inputLabel="Thêm quyền lợi"
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}
               onAdd={handleAddBenefit}
@@ -219,12 +218,12 @@ export default function ScholarshipCreate() {
             <ScholarshipFormActions
               onCancel={() => navigate('/hr/scholarships')}
               isPending={createMutation.isPending}
-              submitLabel="Create Scholarship"
-              pendingLabel="Creating..."
+              submitLabel="Tạo học bổng"
+              pendingLabel="Đang tạo..."
             />
           </Stack>
         </form>
       </Paper>
-    </Stack>
+    </PageShell>
   );
 }

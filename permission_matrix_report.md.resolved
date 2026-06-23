@@ -1,0 +1,57 @@
+# Role Permission Matrix Report
+
+Based on the static configuration in [src/config/roles.ts](file:///d:/DATN/s360-web-admin/src/config/roles.ts) and the documentation in [docs/PERMISSION_SYSTEM.md](file:///d:/DATN/s360-web-admin/docs/PERMISSION_SYSTEM.md), here is the detailed breakdown of the permission matrix for all roles.
+
+## Architecture Overview
+The system uses a hybrid approach:
+- **RBAC (Role-Based Access Control):** Enforced at the layout/route level (e.g., `/admin/*`, `/hr/*`).
+- **PBAC (Permission-Based Access Control):** Enforced at the component level using `"resource.action"` strings (e.g., `"users.create"`).
+
+There are 7 primary resources (`users`, `posts`, `comments`, `reports`, `settings`, `analytics`, `dashboard`) and 5 specific actions (`create`, `read`, `update`, `delete`, `manage`).
+
+---
+
+## Permission Matrix
+
+| Role / Resource | `users` | `posts` | `comments` | `reports` | `settings` | `analytics` | `dashboard` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `manage` | `manage` | `manage` | `manage` | `manage` | `manage` | `manage` |
+| **Manager** | `read`, `update` | `manage` | `manage` | `read` | - | `read` | `read` |
+| **HR** | `read`, `create`, `update` | `manage` | - | `read` | - | `read` | `read` |
+| **Moderator** | - | `read`, `update`, `delete` | `manage` | `read` | - | - | `read` |
+| **User** | - | `read`, `create` | `read`, `create` | - | - | - | `read` |
+| **Viewer** | - | `read` | `read` | - | - | - | `read` |
+
+> *Note: `manage` implies full CRUD access to the resource.*
+
+---
+
+## Deep Dive: HR Role Focus
+
+The **HR (Human Resources)** role plays a specific function in your system focused on managing personnel and overseeing top-level activities without having full administrative privileges.
+
+### HR Route Setup
+The HR role is mapped to the `/hr` route prefix and likely uses its own layout (e.g., `HRLayout`), separating its tools from other roles.
+
+### HR Permissions Breakdown
+
+- **Users (`users.read`, `users.create`, `users.update`)**
+  - **What they can do:** They can view user profiles, onboard new users (`create`), and modify existing user details (`update`).
+  - **What they CANNOT do:** Unlike Admins, they **cannot delete** users.
+  - *Comparison:* They have more user permissions than a Manager (who can only `read` and `update`), which fits typical HR responsibilities (onboarding/offboarding).
+
+- **Posts (`posts.manage`)**
+  - **What they can do:** Full control over posts. They can read, create, update, and delete company posts or announcements.
+
+- **Reports & Analytics (`reports.read`, `analytics.read`)**
+  - **What they can do:** They have read-only access to system analytics and reports, which helps them monitor organization health and activity metrics without altering the data.
+
+- **Dashboard (`dashboard.read`)**
+  - **What they can do:** Basic access to their HR dashboard view.
+
+- **Restrictions**
+  - They have **no access** to Comments (`comments.*`).
+  - They have **no access** to System Settings (`settings.*`).
+
+### Summary of HR Capability
+The HR role is perfectly tailored for **user onboarding/management** (minus deletion for safety) and **company-wide communications** (via posts management), while keeping them out of deeper system configuration (settings) and granular social interactions (comments).

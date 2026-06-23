@@ -1,32 +1,23 @@
 import { useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  Paper,
-  InputBase,
-  Select,
-  MenuItem,
-  Button,
-  Stack,
-  Skeleton,
-  Snackbar,
-  Alert,
-  type SelectChangeEvent
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import { Search, Tune, CheckCircle, HourglassEmpty, Block, DraftsOutlined, WorkOutline, Add } from '@mui/icons-material';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Alert, Button, Snackbar, type SelectChangeEvent } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Add } from '@mui/icons-material';
 
 import type { HrJobFilterParams, HrJobListItem, HrJobStatus } from '../model/types';
 import { useJobs, useJobStatusCounts, useDeleteJob, useDuplicateJob, useCreateJob } from 'features/hr/jobs';
 import { useTranslation } from 'shared/hooks';
+import { useDebouncedValue } from 'shared/hooks';
 import { parseApiError } from 'shared/api/error';
 import { datetimeLocalToISO } from '../utils/publishDateUtils';
 
 import CreateJobDialog, { type CreateJobFormData } from '../components/CreateJobDialog';
-import JobCard, { JobCardSkeleton } from '../components/JobCard';
 import JobDeleteDialog from '../components/JobDeleteDialog';
-import StatusTab from '../components/StatusTab';
+import { buildStatusTabs } from '../constants/statusTabs';
+import JobsStatusTabs from '../components/JobsStatusTabs';
+import JobsListSection from '../components/JobsListSection';
+import JobsFilterControls from '../components/JobsFilterControls';
+import PageShell from 'shared/ui/components/PageShell';
 
 // ==============================|| JOBS PAGE ||============================== //
 
@@ -34,75 +25,78 @@ const Jobs = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filter states
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<HrJobStatus | 'all'>('all');
-  const [selectedStatusTab, setSelectedStatusTab] = useState<HrJobStatus | 'all'>('all');
+  const searchQuery = searchParams.get('search') ?? '';
+  const setSearchQuery = useCallback(
+    (v: string) =>
+      setSearchParams(
+        (p) => {
+          if (v) p.set('search', v);
+          else p.delete('search');
+          return p;
+        },
+        { replace: true }
+      ),
+    [setSearchParams]
+  );
 
-  // Dialog state
+  const selectedStatusTab = (searchParams.get('status') as HrJobStatus | 'all') ?? 'all';
+  const statusFilter = selectedStatusTab;
+  const debouncedSearch = useDebouncedValue(searchQuery, 400);
   const [jobToDelete, setJobToDelete] = useState<HrJobListItem | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createFormErrors, setCreateFormErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
-
-  // Snackbar state
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
     severity: 'success'
   });
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => setSnackbar({ open: true, message, severity }), []);
-
-  // API filter params
   const filterParams: HrJobFilterParams = {
     page: 1,
     limit: 20,
-    search: searchQuery || undefined,
+    search: debouncedSearch || undefined,
     status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined
   };
 
-  // ── API hooks ────────────────────────────────────────────────────────────
-  const { data: jobsData, isLoading: isLoadingJobs } = useJobs(filterParams);
+  const { data: jobsData, isLoading: isLoadingJobs, isError: isJobsError, error: jobsError, refetch: refetchJobs } = useJobs(filterParams);
   const { data: statusCounts, isLoading: isLoadingCounts } = useJobStatusCounts();
   const deleteJobMutation = useDeleteJob();
   const duplicateJobMutation = useDuplicateJob();
   const createJobMutation = useCreateJob();
 
   const jobs = jobsData?.jobs ?? [];
-
-  // ── Handlers ────────────────────────────────────────────────────────────
-  const handleStatusTabChange = useCallback((status: HrJobStatus | 'all') => {
-    setSelectedStatusTab(status);
-    setStatusFilter(status);
-  }, []);
+  const handleStatusTabChange = useCallback(
+    (status: HrJobStatus | 'all') => {
+      setSearchParams(
+        (p) => {
+          if (status && status !== 'all') p.set('status', status);
+          else p.delete('status');
+          return p;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
 
   const handleStatusFilterChange = (event: SelectChangeEvent<string>) => {
     const value = event.target.value as HrJobStatus | 'all';
-    setStatusFilter(value);
-    setSelectedStatusTab(value);
+    setSearchParams(
+      (p) => {
+        if (value && value !== 'all') p.set('status', value);
+        else p.delete('status');
+        return p;
+      },
+      { replace: true }
+    );
   };
 
-  const handleViewJob = useCallback(
-    (job: HrJobListItem) => {
-      navigate(`/hr/jobs/${job.id}`);
-    },
-    [navigate]
-  );
-
-  const handleEditJob = useCallback(
-    (job: HrJobListItem) => {
-      navigate(`/hr/jobs/${job.id}/edit`);
-    },
-    [navigate]
-  );
-
-  const handleDuplicateJob = useCallback(
-    (job: HrJobListItem) => {
-      duplicateJobMutation.mutate(job.id);
-    },
-    [duplicateJobMutation]
-  );
+  const handleViewJob = useCallback((job: HrJobListItem) => navigate(`/hr/jobs/${job.id}`), [navigate]);
+  const handleEditJob = useCallback((job: HrJobListItem) => navigate(`/hr/jobs/${job.id}/edit`), [navigate]);
+  const handleDuplicateJob = useCallback((job: HrJobListItem) => duplicateJobMutation.mutate(job.id), [duplicateJobMutation]);
 
   const handleDeleteClick = useCallback((job: HrJobListItem) => {
     setJobToDelete(job);
@@ -194,171 +188,49 @@ const Jobs = () => {
     [createJobMutation, showSnackbar, t]
   );
 
-  // ── Status tabs config ──────────────────────────────────────────────────
-  const statusTabs: { key: HrJobStatus | 'all'; label: string; color?: string; icon?: React.ReactNode }[] = useMemo(
-    () => [
-      { key: 'all', label: t('job.all'), color: theme.palette.primary.main, icon: <WorkOutline sx={{ fontSize: 16 }} /> },
-      { key: 'active', label: t('job.active'), color: theme.palette.success.main, icon: <CheckCircle sx={{ fontSize: 16 }} /> },
-      { key: 'pending', label: t('job.pending'), color: theme.palette.warning.main, icon: <HourglassEmpty sx={{ fontSize: 16 }} /> },
-      { key: 'expired', label: t('job.expired'), color: theme.palette.error.main, icon: <Block sx={{ fontSize: 16 }} /> },
-      { key: 'draft', label: t('job.draft'), color: theme.palette.text.secondary, icon: <DraftsOutlined sx={{ fontSize: 16 }} /> }
-    ],
-    [
-      t,
-      theme.palette.error.main,
-      theme.palette.primary.main,
-      theme.palette.success.main,
-      theme.palette.text.secondary,
-      theme.palette.warning.main
-    ]
-  );
+  const statusTabs = useMemo(() => buildStatusTabs(t as (key: string, fallback?: string) => string, theme.palette), [t, theme.palette]);
 
   return (
-    <Box>
-      {/* ── Page Header ─────────────────────────────────────────────────── */}
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
-        <Box>
-          <Typography variant="h3" fontWeight={700}>
-            {t('job.title')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            {t('job.manageJobsSubtitle')}
-          </Typography>
-        </Box>
+    <PageShell
+      eyebrow={t('job.pageContext', 'Trung tâm vận hành tuyển dụng')}
+      title={t('job.title')}
+      subtitle={t('job.manageJobsSubtitle')}
+      actions={
         <Button variant="contained" startIcon={<Add />} onClick={() => setCreateDialogOpen(true)} sx={{ whiteSpace: 'nowrap' }}>
           {t('job.createNew')}
         </Button>
-      </Stack>
+      }
+    >
+      <JobsFilterControls
+        theme={theme}
+        t={t as (key: string, fallback?: string) => string}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        statusFilter={statusFilter}
+        onStatusFilterChange={handleStatusFilterChange}
+      />
 
-      {/* ── Search & Filters ────────────────────────────────────────────── */}
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 3 }}>
-        {/* Search Input */}
-        <Paper
-          elevation={0}
-          sx={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            px: 2,
-            py: 0.5,
-            borderRadius: 2,
-            border: '1px solid',
-            borderColor: 'divider',
-            '&:focus-within': {
-              borderColor: 'primary.main',
-              boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.15)}`
-            }
-          }}
-        >
-          <Search sx={{ color: 'text.secondary', mr: 1 }} />
-          <InputBase
-            fullWidth
-            placeholder={t('job.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            sx={{ fontSize: '0.95rem' }}
-          />
-        </Paper>
+      <JobsStatusTabs
+        isLoading={isLoadingCounts}
+        tabs={statusTabs}
+        counts={statusCounts}
+        selected={selectedStatusTab}
+        onSelect={handleStatusTabChange}
+      />
 
-        {/* Status Filter Dropdown */}
-        <Select
-          value={statusFilter}
-          onChange={handleStatusFilterChange}
-          size="small"
-          displayEmpty
-          sx={{
-            minWidth: 180,
-            borderRadius: 2,
-            '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: 'divider'
-            }
-          }}
-        >
-          <MenuItem value="all">{t('job.allStatuses')}</MenuItem>
-          <MenuItem value="active">{t('job.active')}</MenuItem>
-          <MenuItem value="pending">{t('job.pending')}</MenuItem>
-          <MenuItem value="expired">{t('job.expired')}</MenuItem>
-          <MenuItem value="draft">{t('job.draft')}</MenuItem>
-        </Select>
-
-        {/* Advanced Filter Button */}
-        <Button
-          variant="outlined"
-          startIcon={<Tune />}
-          sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 3,
-            borderColor: 'divider',
-            color: 'text.primary',
-            '&:hover': {
-              borderColor: 'primary.main',
-              bgcolor: alpha(theme.palette.primary.main, 0.04)
-            }
-          }}
-        >
-          {t('job.advancedFilter')}
-        </Button>
-      </Stack>
-
-      {/* ── Status Summary Tabs ─────────────────────────────────────────── */}
-      <Stack direction="row" spacing={2} sx={{ mb: 3, overflowX: 'auto', pb: 0.5 }}>
-        {isLoadingCounts
-          ? statusTabs.map((tab) => (
-              <Skeleton key={tab.key} variant="rounded" sx={{ flex: 1, minWidth: 140, height: 80, borderRadius: 3 }} />
-            ))
-          : statusTabs.map((tab) => (
-              <StatusTab
-                key={tab.key}
-                count={statusCounts?.[tab.key] ?? 0}
-                label={tab.label}
-                selected={selectedStatusTab === tab.key}
-                onClick={() => handleStatusTabChange(tab.key)}
-                color={tab.color}
-                icon={tab.icon}
-              />
-            ))}
-      </Stack>
-
-      {/* ── Job List ────────────────────────────────────────────────────── */}
-      <Stack spacing={2}>
-        {isLoadingJobs ? (
-          // Loading skeletons
-          Array.from({ length: 3 }).map((_, index) => <JobCardSkeleton key={index} />)
-        ) : jobs.length === 0 ? (
-          // Empty state
-          <Paper
-            elevation={0}
-            sx={{
-              p: 6,
-              borderRadius: 3,
-              border: '1px solid',
-              borderColor: 'divider',
-              textAlign: 'center'
-            }}
-          >
-            <Typography variant="h5" color="text.secondary" gutterBottom>
-              {t('job.noJobsFound')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {searchQuery ? `${t('job.noSearchResults')} "${searchQuery}"` : t('job.noJobsInCategory')}
-            </Typography>
-          </Paper>
-        ) : (
-          // Job cards
-          jobs.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              onView={handleViewJob}
-              onEdit={handleEditJob}
-              onDuplicate={handleDuplicateJob}
-              onDelete={handleDeleteClick}
-            />
-          ))
-        )}
-      </Stack>
+      <JobsListSection
+        t={t as (key: string, fallback?: string) => string}
+        jobs={jobs}
+        isLoading={isLoadingJobs}
+        isError={isJobsError}
+        error={jobsError}
+        searchQuery={searchQuery}
+        onRetry={refetchJobs}
+        onView={handleViewJob}
+        onEdit={handleEditJob}
+        onDuplicate={handleDuplicateJob}
+        onDelete={handleDeleteClick}
+      />
 
       {/* ── Create Job Dialog ──────────────────────────────────────────── */}
       <CreateJobDialog
@@ -395,7 +267,7 @@ const Jobs = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
-    </Box>
+    </PageShell>
   );
 };
 

@@ -9,7 +9,7 @@ export const useModerateReportMutation = () => {
     mutationFn: moderationApi.moderateReport,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: moderationQueueKeys.reports() });
-    },
+    }
   });
 };
 
@@ -20,7 +20,7 @@ export const useModerateJobMutation = () => {
     mutationFn: moderationApi.moderateJob,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: moderationQueueKeys.jobs() });
-    },
+    }
   });
 };
 
@@ -32,6 +32,6 @@ export const useReviewModerationAppealMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: moderationQueueKeys.appeals() });
       queryClient.invalidateQueries({ queryKey: moderationQueueKeys.jobs() });
-    },
+    }
   });
 };

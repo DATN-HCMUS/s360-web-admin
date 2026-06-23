@@ -1,5 +1,5 @@
 // project imports
-import { extendPaletteWithChannels } from 'utils/colorUtils';
+import { extendPaletteWithChannels } from 'shared/utils/colorUtils';
 
 // assets
 import defaultColor from './theme/default';

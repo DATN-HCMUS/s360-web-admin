@@ -7,6 +7,7 @@ export default function TableRow(theme: Theme) {
     MuiTableRow: {
       styleOverrides: {
         root: {
+          transition: 'background-color 140ms ease',
           '&:last-of-type td, &:last-of-type th': {
             borderBottom: 0
           },
@@ -15,6 +16,9 @@ export default function TableRow(theme: Theme) {
           },
           '&:hover:not(.MuiTableRow-head)': {
             background: theme.vars.palette.action.hover
+          },
+          '&.Mui-selected': {
+            background: theme.vars.palette.action.selected
           }
         }
       }

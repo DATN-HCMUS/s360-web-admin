@@ -1,10 +1,6 @@
 export type MasterDataStatus = 'active' | 'inactive' | 'deprecated';
 
-export type MasterDataResource =
-  | 'job-industries'
-  | 'job-functions'
-  | 'job-experience-levels'
-  | 'skills';
+export type MasterDataResource = 'job-industries' | 'job-functions' | 'job-experience-levels' | 'skills';
 
 export interface AdminMasterDataItem {
   id: string;

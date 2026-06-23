@@ -1,15 +1,13 @@
-export type ModerationStatus = 'pending' | 'approved' | 'rejected' | 'banned';
+import type { JobModerationStatus, JobModerationStatusFilter } from 'shared/status/jobModerationStatus';
+import type { ModerationAppealStatus, ModerationAppealStatusFilter } from 'shared/status/moderationAppealStatus';
+import type { ModerationReportStatus, ModerationReportStatusFilter } from 'shared/status/moderationReportStatus';
 
-export type ModerationStatusFilter = ModerationStatus | 'all';
+export type { JobModerationStatus, JobModerationStatusFilter };
+export type { ModerationAppealStatus, ModerationAppealStatusFilter };
 
-export type JobModerationStatus =
-  | 'pending_moderation'
-  | 'hidden_by_report'
-  | 'active'
-  | 'rejected'
-  | 'deleted';
+export type ModerationStatus = ModerationReportStatus;
 
-export type JobModerationStatusFilter = JobModerationStatus | 'all';
+export type ModerationStatusFilter = ModerationReportStatusFilter;
 
 export interface ModerationPostSummary {
   id: string;
@@ -64,15 +62,30 @@ export interface ModerationJobsResponse {
   jobs: ModerationJob[];
 }
 
+export interface ModerationJobDetail extends ModerationJob {
+  description: string | null;
+  requirements: string | null;
+  benefits: string | null;
+  jobType: string | null;
+  address: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  currency: string | null;
+  applicationMethod: string | null;
+  applicationUrl: string | null;
+  applicationEmail: string | null;
+  industry: string | null;
+  jobFunction: string | null;
+  experienceLevel: string | null;
+  province: string | null;
+  skills: string[];
+}
+
 export interface ModerateJobInput {
   jobId: string;
   status: 'approved' | 'rejected' | 'deleted' | 'restored';
   reason?: string;
 }
-
-export type ModerationAppealStatus = 'pending' | 'approved' | 'rejected';
-
-export type ModerationAppealStatusFilter = ModerationAppealStatus | 'all';
 
 export interface ModerationAppeal {
   id: string;

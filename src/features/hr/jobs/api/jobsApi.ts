@@ -24,7 +24,6 @@ import { mapCandidateItem, mapCandidatesResponse, mapJobQuestionsResponse, mapMo
 
 const HR_JOBS_BASE = '/admin/hr/jobs';
 const HR_JOBS_MAX_LIMIT = 50;
-
 type AnyRecord = Record<string, any>;
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -40,11 +39,9 @@ const asNumber = (value: unknown): number => {
 
 const mapIdAndName = (value: unknown): { id: string; name: string } | null => {
   if (!value || typeof value !== 'object') return null;
-
   const ref = value as AnyRecord;
   const id = asString(ref.id ?? ref._id ?? ref.value);
   const name = asString(ref.name ?? ref.label);
-
   return id || name ? { id, name } : null;
 };
 
@@ -79,6 +76,7 @@ const mapJobLocation = (raw: AnyRecord | null | undefined): HrJobListItem['locat
 const mapJobSalary = (raw: AnyRecord | null | undefined): HrJobListItem['salary'] => ({
   min: raw?.min ?? raw?.salary_min ?? 0,
   max: raw?.max ?? raw?.salary_max ?? 0,
+  type: (raw?.type ?? raw?.salary_type ?? 'negotiable') as HrJobListItem['salary']['type'],
   currency: {
     id: asString(raw?.currency?.id ?? raw?.currency_id),
     code: asString(raw?.currency?.code ?? raw?.currency_code),
@@ -104,6 +102,7 @@ const mapJobCommon = (raw: AnyRecord) => ({
   jobExperienceLevel: mapIdAndName(raw.jobExperienceLevel ?? raw.job_experience_level),
   skills: Array.isArray(raw.skills) ? raw.skills.map(mapJobSkill) : [],
   applyCount: asNumber(raw.applyCount ?? raw.apply_count),
+  viewCount: asNumber(raw.viewCount ?? raw.view_count),
   deadline: asString(raw.deadline),
   isActive: Boolean(raw.isActive ?? raw.is_active),
   createdAt: asString(raw.createdAt ?? raw.created_at),
@@ -150,7 +149,6 @@ const mapIndustryFunctionMappings = (raw: unknown): NonNullable<FilterOptionsRes
 
 const mapFunctionSkillMappings = (raw: unknown): NonNullable<FilterOptionsResponseData['taxonomy']>['functionSkills'] => {
   if (!Array.isArray(raw)) return [];
-
   return raw
     .map((item) => {
       const row = (item ?? {}) as AnyRecord;
@@ -166,9 +164,7 @@ const mapFilterTaxonomy = (raw: unknown): FilterOptionsResponseData['taxonomy'] 
   if (!raw || typeof raw !== 'object') {
     return undefined;
   }
-
   const taxonomy = raw as AnyRecord;
-
   return {
     industryFunctions: mapIndustryFunctionMappings(taxonomy.industryFunctions ?? taxonomy.industry_functions),
     functionSkills: mapFunctionSkillMappings(taxonomy.functionSkills ?? taxonomy.function_skills)
@@ -181,7 +177,6 @@ export const hrJobsApi = {
       typeof params.limit === 'number' && Number.isFinite(params.limit)
         ? Math.min(Math.max(1, params.limit), HR_JOBS_MAX_LIMIT)
         : params.limit;
-
     const { data } = await apiClient.get<ApiResponse<{ jobs: HrJobListItem[] }>>(HR_JOBS_BASE, {
       params: {
         page: params.page,
@@ -264,15 +259,12 @@ export const hrJobsApi = {
     const { data } = await apiClient.post<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/appeals`, {
       reason
     });
-
     return mapModerationAppeal((data as any).data ?? {});
   },
 
   getCandidates: async (jobId: string, params?: GetCandidatesParams): Promise<{ data: CandidatesResponse; meta: any }> => {
     const { data } = await apiClient.get<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates`, { params });
-
     const payload = ((data as any)?.data ?? {}) as Record<string, any>;
-
     return {
       data: mapCandidatesResponse(payload, jobId),
       meta: (data as any).meta
@@ -299,12 +291,27 @@ export const hrJobsApi = {
     const payload: Record<string, unknown> = { status };
     if (offerExpiresAt) payload.offerExpiresAt = offerExpiresAt;
     if (note && note.trim()) payload.note = note.trim();
-
-    const { data } = await apiClient.patch<ApiResponse<any>>(
-      `${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`,
-      payload,
-    );
-
+    const { data } = await apiClient.patch<ApiResponse<any>>(`${HR_JOBS_BASE}/${jobId}/candidates/${applicationId}/status`, payload);
     return mapCandidateItem((data as any).data ?? {});
+  },
+
+  getApplicationResumeUrl: async (applicationId: string): Promise<{ presignedUrl: string; expiresAt: string; contentType: string }> => {
+    const { data } = await apiClient.get<
+      ApiResponse<{
+        presigned_url?: string;
+        presignedUrl?: string;
+        expires_at?: string;
+        expiresAt?: string;
+        content_type?: string;
+        contentType?: string;
+      }>
+    >(`/admin/hr/applications/${applicationId}/resume-url`);
+    // TransformInterceptor converts camelCase → snake_case; handle both
+    const result = (data as any).data ?? {};
+    return {
+      presignedUrl: result.presigned_url ?? result.presignedUrl ?? '',
+      expiresAt: result.expires_at ?? result.expiresAt ?? '',
+      contentType: result.content_type ?? result.contentType ?? 'application/pdf'
+    };
   }
 };

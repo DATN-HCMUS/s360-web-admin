@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useCallback, useRef } from 'react';
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -11,6 +12,8 @@ import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Box, IconButton, Divider, Stack, Tooltip, Paper } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
+import ErrorBoundary from 'components/ErrorBoundary';
+import { useTranslation } from 'react-i18next';
 import {
   FormatBold,
   FormatItalic,
@@ -78,6 +81,7 @@ interface MenuBarProps {
 }
 
 const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -153,40 +157,40 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           isActive={editor.isActive('bold')}
-          tooltip="In đậm (Ctrl+B)"
+          tooltip={t('editor.bold')}
         >
           <FormatBold />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleItalic().run()}
           isActive={editor.isActive('italic')}
-          tooltip="In nghiêng (Ctrl+I)"
+          tooltip={t('editor.italic')}
         >
           <FormatItalic />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           isActive={editor.isActive('underline')}
-          tooltip="Gạch chân (Ctrl+U)"
+          tooltip={t('editor.underline')}
         >
           <FormatUnderlined />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleStrike().run()}
           isActive={editor.isActive('strike')}
-          tooltip="Gạch ngang"
+          tooltip={t('editor.strikethrough')}
         >
           <FormatStrikethrough />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHighlight().run()}
           isActive={editor.isActive('highlight')}
-          tooltip="Highlight"
+          tooltip={t('editor.highlight')}
         >
           <HighlightIcon />
         </ToolbarButton>
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <ToolbarButton onClick={() => document.getElementById('tiptap-color-picker')?.click()} tooltip="Màu chữ">
+          <ToolbarButton onClick={() => document.getElementById('tiptap-color-picker')?.click()} tooltip={t('editor.textColor')}>
             <FormatColorText sx={{ color: editor.getAttributes('textStyle').color || 'inherit' }} />
           </ToolbarButton>
           <input
@@ -197,7 +201,11 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
             style={{ position: 'absolute', opacity: 0, width: 0, height: 0, overflow: 'hidden' }}
           />
         </Box>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} isActive={editor.isActive('code')} tooltip="Inline code">
+        <ToolbarButton
+          onClick={() => editor.chain().focus().toggleCode().run()}
+          isActive={editor.isActive('code')}
+          tooltip={t('editor.inlineCode')}
+        >
           <CodeIcon />
         </ToolbarButton>
       </Stack>
@@ -209,14 +217,14 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           isActive={editor.isActive('heading', { level: 2 })}
-          tooltip="Heading 2"
+          tooltip={t('editor.heading2')}
         >
           <HeadingIcon />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           isActive={editor.isActive('heading', { level: 3 })}
-          tooltip="Heading 3"
+          tooltip={t('editor.heading3')}
         >
           <Box component="span" sx={{ fontSize: 13, fontWeight: 700 }}>
             H3
@@ -231,21 +239,21 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           isActive={editor.isActive('bulletList')}
-          tooltip="Danh sách"
+          tooltip={t('editor.bulletList')}
         >
           <FormatListBulleted />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           isActive={editor.isActive('orderedList')}
-          tooltip="Danh sách số"
+          tooltip={t('editor.orderedList')}
         >
           <FormatListNumbered />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           isActive={editor.isActive('blockquote')}
-          tooltip="Trích dẫn"
+          tooltip={t('editor.blockquote')}
         >
           <FormatQuote />
         </ToolbarButton>
@@ -258,21 +266,21 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('left').run()}
           isActive={editor.isActive({ textAlign: 'left' })}
-          tooltip="Căn trái"
+          tooltip={t('editor.alignLeft')}
         >
           <FormatAlignLeft />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('center').run()}
           isActive={editor.isActive({ textAlign: 'center' })}
-          tooltip="Căn giữa"
+          tooltip={t('editor.alignCenter')}
         >
           <FormatAlignCenter />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setTextAlign('right').run()}
           isActive={editor.isActive({ textAlign: 'right' })}
-          tooltip="Căn phải"
+          tooltip={t('editor.alignRight')}
         >
           <FormatAlignRight />
         </ToolbarButton>
@@ -282,18 +290,18 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Insert */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} tooltip="Chèn liên kết">
+        <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} tooltip={t('editor.insertLink')}>
           <LinkIcon />
         </ToolbarButton>
         {editor.isActive('link') && (
-          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} tooltip="Gỡ liên kết">
+          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} tooltip={t('editor.unlink')}>
             <LinkOffIcon />
           </ToolbarButton>
         )}
-        <ToolbarButton onClick={addImage} tooltip="Chèn ảnh">
+        <ToolbarButton onClick={addImage} tooltip={t('editor.insertImage')}>
           <ImageIcon />
         </ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} tooltip="Đường kẻ ngang">
+        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} tooltip={t('editor.horizontalRule')}>
           <HrIcon />
         </ToolbarButton>
       </Stack>
@@ -302,10 +310,10 @@ const MenuBar = ({ editor, onImageUpload }: MenuBarProps) => {
 
       {/* Undo/Redo */}
       <Stack direction="row" gap={0.25}>
-        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} tooltip="Hoàn tác (Ctrl+Z)">
+        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} tooltip={t('editor.undo')}>
           <Undo />
         </ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} tooltip="Làm lại (Ctrl+Y)">
+        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} tooltip={t('editor.redo')}>
           <Redo />
         </ToolbarButton>
       </Stack>
@@ -333,7 +341,7 @@ interface RichTextEditorProps {
   onImageUpload?: (file: File) => Promise<string>;
 }
 
-export default function RichTextEditor({
+function RichTextEditorCore({
   content,
   onChange,
   placeholder = 'Nhập nội dung...',
@@ -341,6 +349,7 @@ export default function RichTextEditor({
   maxHeight = 500,
   onImageUpload
 }: RichTextEditorProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -494,5 +503,13 @@ export default function RichTextEditor({
       <MenuBar editor={editor} onImageUpload={onImageUpload} />
       <EditorContent editor={editor} />
     </Box>
+  );
+}
+
+export default function RichTextEditor(props: Parameters<typeof RichTextEditorCore>[0]) {
+  return (
+    <ErrorBoundary>
+      <RichTextEditorCore {...props} />
+    </ErrorBoundary>
   );
 }

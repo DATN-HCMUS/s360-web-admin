@@ -12,11 +12,11 @@ export const useCreateScholarshipMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
-      notifySuccess('Scholarship created successfully');
+      notifySuccess('Đã tạo học bổng thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to create scholarship');
+      notifyError(err.response?.data?.message || 'Tạo học bổng thất bại');
     }
   });
 };
@@ -38,11 +38,11 @@ export const useUpdateScholarshipMutation = () => {
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
-      notifySuccess('Scholarship updated successfully');
+      notifySuccess('Đã cập nhật học bổng thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to update scholarship');
+      notifyError(err.response?.data?.message || 'Cập nhật học bổng thất bại');
     }
   });
 };
@@ -55,11 +55,11 @@ export const useDeleteScholarshipMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
-      notifySuccess('Scholarship deleted successfully');
+      notifySuccess('Đã xóa học bổng thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to delete scholarship');
+      notifyError(err.response?.data?.message || 'Xóa học bổng thất bại');
     }
   });
 };
@@ -72,11 +72,11 @@ export const useDuplicateScholarshipMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.stats() });
-      notifySuccess('Scholarship duplicated successfully');
+      notifySuccess('Đã nhân bản học bổng thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to duplicate scholarship');
+      notifyError(err.response?.data?.message || 'Nhân bản học bổng thất bại');
     }
   });
 };
@@ -90,11 +90,11 @@ export const useUploadScholarshipImageMutation = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: hrScholarshipsKeys.lists() });
-      notifySuccess('Image uploaded successfully');
+      notifySuccess('Tải ảnh lên thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to upload image');
+      notifyError(err.response?.data?.message || 'Tải ảnh lên thất bại');
     }
   });
 };
@@ -119,11 +119,11 @@ export const useUpdateScholarshipApplicationStatusMutation = () => {
       queryClient.invalidateQueries({
         queryKey: hrScholarshipsKeys.applicationDetail(variables.scholarshipId, variables.applicationId)
       });
-      notifySuccess('Application status updated successfully');
+      notifySuccess('Đã cập nhật trạng thái ứng tuyển thành công');
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      notifyError(err.response?.data?.message || 'Failed to update application status');
+      notifyError(err.response?.data?.message || 'Cập nhật trạng thái ứng tuyển thất bại');
     }
   });
 };

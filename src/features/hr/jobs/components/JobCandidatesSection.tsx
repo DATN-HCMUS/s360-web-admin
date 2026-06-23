@@ -3,6 +3,7 @@ import { Box, Button, Stack, Paper, Typography, Chip, Avatar, LinearProgress, To
 import { Psychology, OpenInNew, ExpandMore, ExpandLess } from '@mui/icons-material';
 import { useSuggestedCandidates, useMatchFeedback } from 'shared/api/aiMatchingService';
 import type { SuggestedCandidate } from 'shared/api/aiMatchingService';
+import { useTranslation } from 'react-i18next';
 
 // Lazy-loaded — ExplanationModal pulls in the LLM explanation query, defer until needed
 const ExplanationModal = lazy(() => import('features/hr/candidates/components/ExplanationModal'));
@@ -22,6 +23,7 @@ const CandidateRow = ({
   jobId: string;
   onExplain: (userId: string, name: string | null) => void;
 }) => {
+  const { t } = useTranslation();
   const { mutate: sendFeedback } = useMatchFeedback();
 
   return (
@@ -72,12 +74,12 @@ const CandidateRow = ({
       </Stack>
 
       <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
-        <Tooltip title="Xem lý do phù hợp">
+        <Tooltip title={t('jobs.viewMatchReason')}>
           <IconButton size="small" color="primary" onClick={() => onExplain(candidate.user_id, candidate.full_name)}>
             <Psychology fontSize="small" />
           </IconButton>
         </Tooltip>
-        <Tooltip title="Xem CV">
+        <Tooltip title={t('jobs.viewResume')}>
           <span>
             <IconButton
               size="small"

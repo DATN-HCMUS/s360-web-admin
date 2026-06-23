@@ -1,5 +1,4 @@
 import type { UserRole } from 'shared/access-control/types';
-import { MOCK_USERS } from '../login/mockUsers';
 
 /** Fake JWT for local dev — decoded by jwt-decode in useAdminAuthController. */
 export function createDevAccessToken(role: UserRole): string {
@@ -15,29 +14,26 @@ export function createDevAccessToken(role: UserRole): string {
   return `${header}.${payload}.dev-mock-signature`;
 }
 
-/** Resolve role from mock user list or email pattern (no API). */
+/** Resolve role from email pattern (no API, no mockUsers). */
 export function resolveDevRoleFromEmail(email: string): UserRole {
   const normalized = email.trim().toLowerCase();
-  const mock = MOCK_USERS.find((u) => u.email.toLowerCase() === normalized);
-  if (mock) return mock.user.role;
 
-  if (normalized.includes('manager_club') || normalized.startsWith('club@') || normalized.startsWith('club-')) {
+  if (normalized.includes('manager_club') || normalized.includes('club') || normalized.includes('clb')) {
     return 'manager_clubs';
   }
   if (normalized.startsWith('admin')) return 'admin';
   if (normalized.startsWith('hr')) return 'hr';
   if (normalized.startsWith('mod')) return 'mod';
   if (normalized.startsWith('manager')) return 'manager';
+  if (normalized.startsWith('sponsor')) return 'sponsor';
 
-  return 'hr';
+  return 'manager_clubs';
 }
 
-/** Dev-only login — uses mockUsers, never calls backend. */
-export async function devLogin(email: string, password: string): Promise<{ access_token: string; refresh_token: string }> {
-  const { mockLogin } = await import('../login/mockUsers');
-  const { user, token } = await mockLogin(email, password);
-  const role = user.role || resolveDevRoleFromEmail(email);
-  const access = token || createDevAccessToken(role);
+/** Dev-only login — no API call, no mockUsers. */
+export async function devLogin(email: string, _password: string): Promise<{ access_token: string; refresh_token: string }> {
+  const role = resolveDevRoleFromEmail(email);
+  const access = createDevAccessToken(role);
   return {
     access_token: access,
     refresh_token: `${access}_refresh`
