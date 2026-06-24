@@ -449,7 +449,21 @@
       "appealHint": "Clearly describe why this posting should be considered for restoration.",
       "appealReasonLabel": "Appeal reason *",
       "submitting": "Submitting...",
-      "submitAppeal": "Submit appeal"
+      "submitAppeal": "Submit appeal",
+      "aiSummaryTitle": "AI job summary",
+      "aiQueued": "AI summary has been queued.",
+      "aiQueueError": "Unable to queue AI summary.",
+      "aiRegenerate": "Regenerate",
+      "aiRegenerating": "Queuing...",
+      "aiEmpty": "No AI summary has been generated yet.",
+      "aiGeneratedAt": "Generated at",
+      "aiStatus": {
+        "not_generated": "Not generated",
+        "queued": "Queued",
+        "generating": "Generating",
+        "success": "Ready",
+        "failed": "Failed"
+      }
     },
     "analytics": {
       "funnel": {

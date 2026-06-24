@@ -12,9 +12,10 @@ export {
 
 export type {
   HrJob,
-  HrJobDetail,
   HrJobAiSummary,
+  HrJobAiSummaryContent,
   HrJobAiSummaryStatus,
+  HrJobDetail,
   HrJobLifecycleStatus,
   HrJobListItem,
   HrJobModerationLog,
@@ -61,6 +62,7 @@ export {
   useDuplicateJobMutation,
   useUpdateJobStatusMutation,
   usePublishJobNowMutation,
+  useRegenerateJobAiSummaryMutation,
   useCreateModerationAppealMutation,
   useRegenerateAiSummaryMutation
 } from './hooks/useJobMutations';
@@ -77,6 +79,7 @@ export { useDeleteJobMutation as useDeleteJob } from './hooks/useJobMutations';
 export { useDuplicateJobMutation as useDuplicateJob } from './hooks/useJobMutations';
 export { useUpdateJobStatusMutation as useUpdateJobStatus } from './hooks/useJobMutations';
 export { usePublishJobNowMutation as usePublishJobNow } from './hooks/useJobMutations';
+export { useRegenerateJobAiSummaryMutation as useRegenerateJobAiSummary } from './hooks/useJobMutations';
 export { useJobQuestionsQuery as useJobQuestions } from './hooks/useJobQuestions';
 export { useUpsertJobQuestionsMutation as useUpsertJobQuestions } from './hooks/useJobQuestions';
 export { useJobModerationLogsQuery as useJobModerationLogs } from './hooks/useJobModerationLogsQuery';

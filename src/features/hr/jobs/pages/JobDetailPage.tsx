@@ -35,6 +35,7 @@ import { DataErrorState } from 'shared/ui/components/DataStates';
 import {
   JobAiSummaryPanel,
   JobCandidatesTab,
+  JobSuggestedSkillsPanel,
   JobDetailHeader,
   JobDetailSidebar,
   JobDetailSkeleton,
