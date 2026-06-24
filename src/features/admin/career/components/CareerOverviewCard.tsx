@@ -22,7 +22,7 @@ const MetricItem = ({ label, value, color }: { label: string; value: number | st
   return (
     <Box sx={{ p: 1 }}>
       <Box sx={{ p: 2, borderRadius: 2, bgcolor: background, textAlign: 'center', minHeight: 88 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, color: '#ffffff' }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.common.white }}>
           {formatNumber(value)}
         </Typography>
         <Typography variant="caption" color="#fff2f2" sx={{ mt: 0.5, display: 'block' }}>

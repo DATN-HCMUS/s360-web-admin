@@ -30,7 +30,6 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useTranslation } from 'react-i18next';
 
 function ElevationScroll({ children, window = undefined }) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const trigger = useScrollTrigger({
     disableHysteresis: true,

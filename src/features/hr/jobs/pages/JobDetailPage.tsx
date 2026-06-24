@@ -33,8 +33,8 @@ import {
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import {
-  JobCandidatesTab,
   JobAiSummaryPanel,
+  JobCandidatesTab,
   JobSuggestedSkillsPanel,
   JobDetailHeader,
   JobDetailSidebar,
@@ -95,7 +95,9 @@ const JobDetailPage = () => {
     handlePublishNow,
     handleOpenAppealDialog,
     handleCloseAppealDialog,
-    handleSubmitAppeal
+    handleSubmitAppeal,
+    handleRegenerateAiSummary,
+    regenerateAiSummaryMutation
   } = useJobDetailPage(id ?? '');
 
   if (isLoading) return <JobDetailSkeleton />;
@@ -224,8 +226,11 @@ const JobDetailPage = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
-                  <JobAiSummaryPanel job={job} />
-                  <JobSuggestedSkillsPanel job={job} />
+                  <JobAiSummaryPanel
+                    job={job}
+                    onRegenerate={handleRegenerateAiSummary}
+                    isRegenerating={regenerateAiSummaryMutation.isPending}
+                  />
                   <JobRichTextSection
                     title={t('hr.jobDetail.sectionDesc', 'Mô tả công việc')}
                     html={job.description}

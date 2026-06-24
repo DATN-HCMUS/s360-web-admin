@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import PageShell from 'shared/ui/components/PageShell';
 import SectionCard from 'shared/ui/components/SectionCard';
-import { Alert, Avatar, Button, Card, CardContent, Chip, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Avatar, Button, Card, CardContent, Chip, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { ModerationDecisionDialog } from '../components/ModerationDecisionDialog';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';

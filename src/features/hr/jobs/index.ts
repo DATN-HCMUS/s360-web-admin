@@ -63,7 +63,8 @@ export {
   useUpdateJobStatusMutation,
   usePublishJobNowMutation,
   useRegenerateJobAiSummaryMutation,
-  useCreateModerationAppealMutation
+  useCreateModerationAppealMutation,
+  useRegenerateAiSummaryMutation
 } from './hooks/useJobMutations';
 
 // Compatibility aliases for current pages/components.
@@ -82,3 +83,4 @@ export { useRegenerateJobAiSummaryMutation as useRegenerateJobAiSummary } from '
 export { useJobQuestionsQuery as useJobQuestions } from './hooks/useJobQuestions';
 export { useUpsertJobQuestionsMutation as useUpsertJobQuestions } from './hooks/useJobQuestions';
 export { useJobModerationLogsQuery as useJobModerationLogs } from './hooks/useJobModerationLogsQuery';
+export { useRegenerateAiSummaryMutation as useRegenerateAiSummary } from './hooks/useJobMutations';

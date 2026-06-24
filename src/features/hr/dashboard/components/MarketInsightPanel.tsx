@@ -11,8 +11,8 @@ const MarketInsightPanel = () => {
   const theme = useTheme();
   const { data: marketInsights, isLoading } = useMarketInsights();
 
-  const marketIndustries = marketInsights?.industries ?? [];
-  const hotRolesByIndustry = marketInsights?.hotRolesByIndustry ?? {};
+  const marketIndustries = useMemo(() => marketInsights?.industries ?? [], [marketInsights]);
+  const hotRolesByIndustry = useMemo(() => marketInsights?.hotRolesByIndustry ?? {}, [marketInsights]);
 
   const firstIndustryId = marketIndustries[0]?.id ?? '';
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('');

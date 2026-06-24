@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Paper, Stack, Typography, LinearProgress, Select, Skeleton } from '@mui/material';
+import { Box, Paper, Typography, LinearProgress, Select, Skeleton } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import ReactApexChart from 'react-apexcharts';
 import PageShell from 'shared/ui/components/PageShell';
@@ -41,7 +41,7 @@ const FunnelAnalyticsPage = () => {
     queryFn: () => hrAnalyticsApi.getFunnel(timeRangeToFrom(timeRange))
   });
 
-  const stages = data?.funnel ?? [];
+  const stages = useMemo(() => data?.funnel ?? [], [data?.funnel]);
   const sankeyStages = stages.length > 0 ? stages : [];
 
   const chartOptions = useMemo(

@@ -218,7 +218,7 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
               </IconButton>
             </Tooltip>
           )}
-          {jobId && onExplain && (
+          {onExplain && (
             <Tooltip title={t('sourcing.viewMatchReason')} arrow>
               <IconButton
                 size="small"

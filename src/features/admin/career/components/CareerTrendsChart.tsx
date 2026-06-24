@@ -6,9 +6,10 @@ import useCareerTrends from '../hooks/useCareerTrends';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
+import type { Palette } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 
-const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: any): ApexOptions => ({
+const defaultOptions = (categories: string[], themeMode: 'light' | 'dark', palette: Palette): ApexOptions => ({
   chart: { toolbar: { show: false }, zoom: { enabled: false } },
   stroke: { width: 3, curve: 'smooth' as const },
   markers: { size: 4 },
@@ -40,7 +41,7 @@ export default function CareerTrendsChart({ metric = 'applications' }: { metric?
     }
   ];
 
-  const options = defaultOptions(categories, theme.palette.mode as any, theme.palette);
+  const options = defaultOptions(categories, theme.palette.mode, theme.palette);
 
   return (
     <MainCard title={t('admin.career.careerTrends')} darkTitle>

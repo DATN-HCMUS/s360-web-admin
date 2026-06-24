@@ -15,8 +15,6 @@ import {
 } from '@mui/material';
 import {
   Business as BusinessIcon,
-  Language as LanguageIcon,
-  Email as EmailIcon,
   People as PeopleIcon,
   CalendarMonth as CalendarIcon,
   CloudUpload,
