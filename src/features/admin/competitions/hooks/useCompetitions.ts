@@ -6,7 +6,9 @@ import type { CompetitionFilters } from '../model/types';
 export const useCompetitions = (filters?: CompetitionFilters) => {
   return useQuery({
     queryKey: adminCompetitionKeys.lists(filters),
-    queryFn: () => adminCompetitionApi.listCompetitions(filters)
+    queryFn: () => adminCompetitionApi.listCompetitions(filters),
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 };
 

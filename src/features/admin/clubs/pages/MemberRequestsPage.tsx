@@ -113,10 +113,11 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
   ];
 
   const counts = {
-    pending: pendingResult?.total ?? 0,
-    approved: approvedResult?.total ?? 0,
-    rejected: rejectedResult?.total ?? 0,
+    pending: pendingLoading ? undefined : (pendingResult?.total ?? 0),
+    approved: approvedLoading ? undefined : (approvedResult?.total ?? 0),
+    rejected: rejectedLoading ? undefined : (rejectedResult?.total ?? 0),
     get all() {
+      if (this.pending === undefined || this.approved === undefined || this.rejected === undefined) return undefined;
       return this.pending + this.approved + this.rejected;
     }
   };
@@ -170,7 +171,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
           {STATUS_TABS.map((tb) => (
             <Chip
               key={tb.key}
-              label={`${tb.label} (${counts[tb.key]})`}
+              label={counts[tb.key] === undefined ? tb.label : `${tb.label} (${counts[tb.key]})`}
               clickable
               color={tab === tb.key ? 'primary' : 'default'}
               variant={tab === tb.key ? 'filled' : 'outlined'}

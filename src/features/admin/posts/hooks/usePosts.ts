@@ -6,7 +6,9 @@ import type { PostFilters } from '../model/types';
 export const usePosts = (filters?: PostFilters) => {
   return useQuery({
     queryKey: adminPostKeys.lists(filters),
-    queryFn: () => adminPostApi.listPosts(filters)
+    queryFn: () => adminPostApi.listPosts(filters),
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 };
 

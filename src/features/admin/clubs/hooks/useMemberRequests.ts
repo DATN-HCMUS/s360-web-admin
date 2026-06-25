@@ -7,7 +7,9 @@ export const useMemberRequests = (clubId: string, filters?: MemberRequestFilters
   return useQuery({
     queryKey: adminClubKeys.requests(clubId, filters),
     queryFn: () => adminClubApi.listMemberRequests(clubId, filters),
-    enabled: !!clubId
+    enabled: !!clubId,
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 };
 
