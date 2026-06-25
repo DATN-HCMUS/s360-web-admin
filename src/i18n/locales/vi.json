@@ -1456,9 +1456,18 @@
       },
       "approvalChip": "{{mode}} approval"
     },
+    "myClubs": {
+      "title": "CLB của tôi",
+      "subtitle": "Chọn một CLB để xem và quản lý.",
+      "members": "Thành viên",
+      "pending": "Đơn chờ",
+      "posts": "Bài viết",
+      "events": "Sự kiện"
+    },
     "management": {
       "title": "Quản lý CLB",
       "subtitle": "Tổng quan, thành viên, form đơn và cài đặt.",
+      "backBtn": "Quay lại CLB của tôi",
       "createNew": "Tạo CLB mới",
       "createFirst": "Tạo CLB đầu tiên",
       "noClubsTitle": "Bạn chưa quản lý CLB nào",

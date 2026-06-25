@@ -1456,9 +1456,18 @@
       },
       "approvalChip": "{{mode}} approval"
     },
+    "myClubs": {
+      "title": "My Clubs",
+      "subtitle": "Select a club to view and manage.",
+      "members": "Members",
+      "pending": "Pending",
+      "posts": "Posts",
+      "events": "Events"
+    },
     "management": {
       "title": "Club Management",
       "subtitle": "Overview, members, application form and settings.",
+      "backBtn": "Back to My Clubs",
       "createNew": "Create New Club",
       "createFirst": "Create First Club",
       "noClubsTitle": "You are not managing any clubs",
