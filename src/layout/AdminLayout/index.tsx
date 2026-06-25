@@ -8,6 +8,7 @@ import {
   Dashboard,
   Description,
   Folder,
+  Groups,
   Hub,
   LocalOffer,
   Mail,
@@ -18,7 +19,9 @@ import {
   Settings,
   ShoppingCart,
   Tune,
-  WorkOutline
+  WorkOutline,
+  AccountTree,
+  HowToReg
 } from '@mui/icons-material';
 import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -113,6 +116,15 @@ export default function AdminLayout() {
       items: [
         { label: t('layout.admin.overview'), icon: <Dashboard />, path: '/admin/dashboard' },
         { label: t('layout.admin.analytics'), icon: <Assessment />, path: '/admin/analytics' }
+      ]
+    },
+    {
+      id: 'club-system',
+      title: 'Quản lý hệ thống',
+      items: [
+        { label: 'Tất cả CLB', icon: <Groups />, path: '/admin/system/clubs' },
+        { label: 'Duyệt tạo CLB', icon: <HowToReg />, path: '/admin/system/club-approvals' },
+        { label: 'Tổ chức', icon: <AccountTree />, path: '/admin/system/organizations' }
       ]
     },
     {
