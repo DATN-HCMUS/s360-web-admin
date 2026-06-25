@@ -28,6 +28,7 @@ import {
 } from '@mui/material';
 import { Add, Search, MoreVert, Edit, Delete, People } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -35,14 +36,6 @@ import { useCompetitions, useDeleteCompetition } from '../index';
 import type { AdminCompetition, CompetitionStatus } from '../model/types';
 
 type TabStatus = CompetitionStatus | 'all';
-
-const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
-  { key: 'registration', label: 'Registration' },
-  { key: 'ongoing', label: 'Ongoing' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'draft', label: 'Draft' },
-  { key: 'all', label: 'All' }
-];
 
 const statusColor = (status: CompetitionStatus) => {
   if (status === 'registration') return 'primary' as const;
@@ -55,7 +48,6 @@ const statusColor = (status: CompetitionStatus) => {
 const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 function ActionMenu({
-  competition,
   onEdit,
   onTeams,
   onDelete
@@ -65,6 +57,7 @@ function ActionMenu({
   onTeams: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
 
   return (
@@ -85,7 +78,7 @@ function ActionMenu({
             onEdit();
           }}
         >
-          <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+          <Edit fontSize="small" sx={{ mr: 1 }} /> {t('competitions.actions.edit')}
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -93,7 +86,7 @@ function ActionMenu({
             onTeams();
           }}
         >
-          <People fontSize="small" sx={{ mr: 1 }} /> Manage Teams
+          <People fontSize="small" sx={{ mr: 1 }} /> {t('competitions.actions.manageTeams')}
         </MenuItem>
         <Divider />
         <MenuItem
@@ -103,7 +96,7 @@ function ActionMenu({
           }}
           sx={{ color: 'error.main' }}
         >
-          <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+          <Delete fontSize="small" sx={{ mr: 1 }} /> {t('competitions.actions.delete')}
         </MenuItem>
       </Menu>
     </>
@@ -111,6 +104,7 @@ function ActionMenu({
 }
 
 export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const [tab, setTab] = useState<TabStatus>('registration');
@@ -118,6 +112,14 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [deleteTarget, setDeleteTarget] = useState<AdminCompetition | null>(null);
+
+  const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
+    { key: 'registration', label: t('competitions.tabs.registration') },
+    { key: 'ongoing', label: t('competitions.tabs.ongoing') },
+    { key: 'completed', label: t('competitions.tabs.completed') },
+    { key: 'draft', label: t('competitions.tabs.draft') },
+    { key: 'all', label: t('competitions.tabs.all') }
+  ];
 
   const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
   const { data: result, isLoading, isError } = useCompetitions(filters);
@@ -130,10 +132,10 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync({ competitionId: deleteTarget.id });
-      notifySuccess(`"${deleteTarget.name}" deleted.`);
+      notifySuccess(t('competitions.success.deleted', { name: deleteTarget.name }));
       setDeleteTarget(null);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to delete competition.').message);
+      notifyError(parseApiError(error, t('competitions.errors.deleteFailed')).message);
     }
   };
 
@@ -142,52 +144,52 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h3" fontWeight={700}>
-            Competitions
+            {t('competitions.title')}
           </Typography>
-          <Typography color="text.secondary">
-            {clubId ? 'Manage competitions for this club.' : 'Manage club competitions and team registrations.'}
-          </Typography>
+          <Typography color="text.secondary">{clubId ? t('competitions.subtitleClub') : t('competitions.subtitleAdmin')}</Typography>
         </Box>
         <Button
           variant="contained"
           startIcon={<Add />}
           onClick={() => navigate(`${base}/competitions/create${clubId ? `?clubId=${clubId}` : ''}`)}
         >
-          Create Competition
+          {t('competitions.createBtn')}
         </Button>
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {STATUS_TABS.map((t) => (
+          {STATUS_TABS.map((tabItem) => (
             <Chip
-              key={t.key}
-              label={t.label}
+              key={tabItem.key}
+              label={tabItem.label}
               clickable
-              color={tab === t.key ? 'primary' : 'default'}
-              variant={tab === t.key ? 'filled' : 'outlined'}
+              color={tab === tabItem.key ? 'primary' : 'default'}
+              variant={tab === tabItem.key ? 'filled' : 'outlined'}
               onClick={() => {
-                setTab(t.key);
+                setTab(tabItem.key);
                 setPage(0);
               }}
-              sx={{ fontWeight: tab === t.key ? 700 : 500 }}
+              sx={{ fontWeight: tab === tabItem.key ? 700 : 500 }}
             />
           ))}
         </Stack>
         <TextField
           size="small"
-          placeholder="Search competitions..."
+          placeholder={t('competitions.search')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(0);
           }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
+                </InputAdornment>
+              )
+            }
           }}
           sx={{ minWidth: 280 }}
         />
@@ -198,8 +200,8 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
           <CircularProgress />
         </Stack>
       )}
-      {isError && <Alert severity="error">Failed to load competitions.</Alert>}
-      {!isLoading && competitions.length === 0 && <Alert severity="info">No competitions found.</Alert>}
+      {isError && <Alert severity="error">{t('competitions.errors.loadFailed')}</Alert>}
+      {!isLoading && competitions.length === 0 && <Alert severity="info">{t('competitions.empty')}</Alert>}
 
       {!isLoading && competitions.length > 0 && (
         <Card variant="outlined" sx={{ borderRadius: 3 }}>
@@ -217,12 +219,12 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
                     }
                   }}
                 >
-                  <TableCell>Competition</TableCell>
-                  <TableCell>Start Date</TableCell>
-                  <TableCell>End Date</TableCell>
-                  <TableCell>Teams</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('competitions.table.competition')}</TableCell>
+                  <TableCell>{t('competitions.table.startDate')}</TableCell>
+                  <TableCell>{t('competitions.table.endDate')}</TableCell>
+                  <TableCell>{t('competitions.table.teams')}</TableCell>
+                  <TableCell>{t('competitions.table.status')}</TableCell>
+                  <TableCell align="right">{t('competitions.table.actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -254,7 +256,7 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
                           {comp.approvedTeamCount}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          / {comp.teamCount} total
+                          / {comp.teamCount} {t('competitions.table.total')}
                         </Typography>
                       </Stack>
                     </TableCell>
@@ -290,16 +292,16 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
       )}
 
       <Dialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} fullWidth maxWidth="xs">
-        <DialogTitle>Delete Competition</DialogTitle>
+        <DialogTitle>{t('competitions.deleteDialog.title')}</DialogTitle>
         <DialogContent>
-          <DialogContentText>Are you sure you want to delete "{deleteTarget?.name}"? This action cannot be undone.</DialogContentText>
+          <DialogContentText>{t('competitions.deleteDialog.message', { name: deleteTarget?.name })}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteTarget(null)} disabled={deleteMutation.isPending}>
-            Cancel
+            {t('competitions.deleteDialog.cancel')}
           </Button>
           <Button variant="contained" color="error" onClick={handleDelete} disabled={deleteMutation.isPending}>
-            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteMutation.isPending ? t('competitions.deleteDialog.confirming') : t('competitions.deleteDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>

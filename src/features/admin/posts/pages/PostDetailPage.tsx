@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { ArrowBack, CalendarMonth, CheckCircleOutline, CancelOutlined, LinkOutlined, LocationOn, OpenInNew } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -32,6 +33,7 @@ const statusColor = (status: string) => {
 const isEventPost = (post: AdminPost) => post.tags.some((tag) => tag.toLowerCase() === 'event') || Boolean(post.eventMetadata);
 
 export default function PostDetailPage() {
+  const { t } = useTranslation();
   const { postId = '' } = useParams<{ postId: string }>();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
@@ -47,9 +49,9 @@ export default function PostDetailPage() {
     if (!post) return;
     try {
       await approveMutation.mutateAsync({ postId: post.id, clubId: post.clubId });
-      notifySuccess('Post approved and published.');
+      notifySuccess(t('posts.detail.success.approved'));
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to approve post.').message);
+      notifyError(parseApiError(error, t('posts.detail.errors.approveFailed')).message);
     }
   };
 
@@ -57,11 +59,11 @@ export default function PostDetailPage() {
     if (!post || !declineReason.trim()) return;
     try {
       await declineMutation.mutateAsync({ postId: post.id, reason: declineReason.trim(), clubId: post.clubId });
-      notifySuccess('Post declined.');
+      notifySuccess(t('posts.detail.success.declined'));
       setShowDeclineForm(false);
       setDeclineReason('');
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to decline post.').message);
+      notifyError(parseApiError(error, t('posts.detail.errors.declineFailed')).message);
     }
   };
 
@@ -69,7 +71,7 @@ export default function PostDetailPage() {
     <Stack spacing={3} sx={{ pt: 2 }}>
       <Stack direction="row" alignItems="center" spacing={1}>
         <Button startIcon={<ArrowBack />} onClick={() => navigate(`${base}/posts`)} variant="text" color="inherit">
-          Back to Posts
+          {t('posts.detail.backBtn')}
         </Button>
       </Stack>
 
@@ -79,7 +81,7 @@ export default function PostDetailPage() {
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load post.</Alert>}
+      {isError && <Alert severity="error">{t('posts.detail.errors.loadFailed')}</Alert>}
 
       {!isLoading && post && (
         <Box
@@ -127,7 +129,7 @@ export default function PostDetailPage() {
                         <Stack direction="row" alignItems="center" spacing={1}>
                           <CalendarMonth fontSize="small" color="secondary" />
                           <Typography variant="subtitle2" fontWeight={700}>
-                            Thông tin Event
+                            {t('posts.detail.eventInfo')}
                           </Typography>
                           <Chip label="Event" size="small" color="secondary" sx={{ ml: 'auto' }} />
                         </Stack>
@@ -188,13 +190,13 @@ export default function PostDetailPage() {
             <Card variant="outlined" sx={{ borderRadius: 3 }}>
               <CardContent sx={{ p: 3 }}>
                 <Typography variant="h6" fontWeight={700} gutterBottom>
-                  Review Panel
+                  {t('posts.detail.panel.title')}
                 </Typography>
 
                 <Stack spacing={2}>
                   <Box>
                     <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
-                      AUTHOR
+                      {t('posts.detail.panel.author')}
                     </Typography>
                     <Stack direction="row" alignItems="center" spacing={1.5}>
                       <Avatar src={post.author.avatarUrl ?? undefined} sx={{ width: 40, height: 40 }}>
@@ -215,21 +217,21 @@ export default function PostDetailPage() {
 
                   <Box>
                     <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
-                      CLUB
+                      {t('posts.detail.panel.club')}
                     </Typography>
                     <Typography variant="body2">{post.clubName}</Typography>
                   </Box>
 
                   <Box>
                     <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
-                      SUBMITTED
+                      {t('posts.detail.panel.submitted')}
                     </Typography>
                     <Typography variant="body2">{formatDate(post.submittedAt)}</Typography>
                   </Box>
 
                   <Box>
                     <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
-                      STATUS
+                      {t('posts.detail.panel.status')}
                     </Typography>
                     <Chip label={post.status} color={statusColor(post.status)} size="small" />
                   </Box>
@@ -237,7 +239,7 @@ export default function PostDetailPage() {
                   {post.declineReason && (
                     <Box>
                       <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
-                        DECLINE REASON
+                        {t('posts.detail.panel.declineReason')}
                       </Typography>
                       <Typography variant="body2" color="error.main">
                         {post.declineReason}
@@ -252,7 +254,7 @@ export default function PostDetailPage() {
               <Card variant="outlined" sx={{ borderRadius: 3 }}>
                 <CardContent sx={{ p: 3 }}>
                   <Typography variant="h6" fontWeight={700} gutterBottom>
-                    Review Actions
+                    {t('posts.detail.actions.title')}
                   </Typography>
 
                   <Stack spacing={1.5}>
@@ -264,7 +266,7 @@ export default function PostDetailPage() {
                       onClick={handleApprove}
                       disabled={approveMutation.isPending}
                     >
-                      {approveMutation.isPending ? 'Publishing...' : 'Approve & Publish'}
+                      {approveMutation.isPending ? t('posts.detail.actions.approving') : t('posts.detail.actions.approvePublish')}
                     </Button>
 
                     {!showDeclineForm ? (
@@ -275,19 +277,19 @@ export default function PostDetailPage() {
                         startIcon={<CancelOutlined />}
                         onClick={() => setShowDeclineForm(true)}
                       >
-                        Decline
+                        {t('posts.detail.actions.decline')}
                       </Button>
                     ) : (
                       <Stack spacing={1.5}>
                         <TextField
-                          label="Decline reason"
+                          label={t('posts.detail.actions.declineReason')}
                           value={declineReason}
                           onChange={(e) => setDeclineReason(e.target.value)}
                           multiline
                           minRows={3}
                           fullWidth
                           required
-                          helperText="This reason will be visible to the author."
+                          helperText={t('posts.detail.actions.declineReasonHelper')}
                         />
                         <Stack direction="row" spacing={1}>
                           <Button
@@ -297,10 +299,10 @@ export default function PostDetailPage() {
                             onClick={handleDecline}
                             disabled={declineMutation.isPending || !declineReason.trim()}
                           >
-                            {declineMutation.isPending ? 'Declining...' : 'Confirm Decline'}
+                            {declineMutation.isPending ? t('posts.detail.actions.declining') : t('posts.detail.actions.confirmDecline')}
                           </Button>
                           <Button fullWidth variant="outlined" onClick={() => setShowDeclineForm(false)}>
-                            Cancel
+                            {t('posts.detail.actions.cancel')}
                           </Button>
                         </Stack>
                       </Stack>

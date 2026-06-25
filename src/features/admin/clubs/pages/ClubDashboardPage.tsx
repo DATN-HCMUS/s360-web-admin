@@ -23,6 +23,7 @@ import {
 import { People, Newspaper, CalendarMonth, HowToReg, ArrowForward, EditNote, Settings, Event } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubDashboard, useManagedClubs } from '../index';
 
 const StatCard = ({
@@ -67,6 +68,7 @@ const StatCard = ({
 const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN');
 
 export default function ClubDashboardPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: clubs = [], isLoading: clubsLoading } = useManagedClubs();
   const [selectedClubId, setSelectedClubId] = useState<string>('');
@@ -78,25 +80,25 @@ export default function ClubDashboardPage() {
 
   const quickActions = [
     {
-      label: 'View Requests',
+      label: t('clubManager.dashboard.quickActions.viewRequests'),
       icon: <HowToReg />,
       path: `/admin/clubs/${activeClubId}/requests`,
       color: 'primary' as const
     },
     {
-      label: 'Edit Form',
+      label: t('clubManager.dashboard.quickActions.editForm'),
       icon: <EditNote />,
       path: `/admin/clubs/${activeClubId}/form`,
       color: 'secondary' as const
     },
     {
-      label: 'Manage Events',
+      label: t('clubManager.dashboard.quickActions.manageEvents'),
       icon: <Event />,
       path: '/admin/events',
       color: 'success' as const
     },
     {
-      label: 'Settings',
+      label: t('clubManager.dashboard.quickActions.settings'),
       icon: <Settings />,
       path: `/admin/clubs/${activeClubId}/settings`,
       color: 'warning' as const
@@ -108,17 +110,17 @@ export default function ClubDashboardPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h3" fontWeight={700}>
-            Club Dashboard
+            {t('clubManager.dashboard.title')}
           </Typography>
-          <Typography color="text.secondary">Manage your club — members, content, events, and settings.</Typography>
+          <Typography color="text.secondary">{t('clubManager.dashboard.subtitle')}</Typography>
         </Box>
 
         {clubs.length > 1 && (
           <FormControl size="small" sx={{ minWidth: 220 }}>
-            <InputLabel id="club-switcher-label">Switch Club</InputLabel>
+            <InputLabel id="club-switcher-label">{t('clubManager.dashboard.switchClub')}</InputLabel>
             <Select
               labelId="club-switcher-label"
-              label="Switch Club"
+              label={t('clubManager.dashboard.switchClub')}
               value={activeClubId}
               onChange={(e) => setSelectedClubId(e.target.value)}
             >
@@ -138,9 +140,9 @@ export default function ClubDashboardPage() {
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load club dashboard. Please try again.</Alert>}
+      {isError && <Alert severity="error">{t('clubManager.dashboard.loadError')}</Alert>}
 
-      {!isLoading && !dashboard && !isError && clubs.length === 0 && <Alert severity="info">You are not managing any clubs yet.</Alert>}
+      {!isLoading && !dashboard && !isError && clubs.length === 0 && <Alert severity="info">{t('clubManager.dashboard.noClubs')}</Alert>}
 
       {!isLoading && dashboard && (
         <>
@@ -157,7 +159,12 @@ export default function ClubDashboardPage() {
                   </Typography>
                   <Stack direction="row" spacing={1} sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
                     <Chip size="small" label={dashboard.club.privacyMode} variant="outlined" />
-                    <Chip size="small" label={`${dashboard.club.approvalMode} approval`} variant="outlined" color="primary" />
+                    <Chip
+                      size="small"
+                      label={t('clubManager.dashboard.approvalChip', { mode: dashboard.club.approvalMode })}
+                      variant="outlined"
+                      color="primary"
+                    />
                   </Stack>
                 </Box>
               </Stack>
@@ -166,16 +173,36 @@ export default function ClubDashboardPage() {
 
           {/* Stats grid */}
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-            <StatCard label="Total Members" value={dashboard.stats.totalMembers} icon={<People />} color="primary" />
-            <StatCard label="Pending Requests" value={dashboard.stats.pendingRequests} icon={<HowToReg />} color="warning" />
-            <StatCard label="Total Posts" value={dashboard.stats.totalPosts} icon={<Newspaper />} color="secondary" />
-            <StatCard label="Total Events" value={dashboard.stats.totalEvents} icon={<CalendarMonth />} color="success" />
+            <StatCard
+              label={t('clubManager.dashboard.stats.totalMembers')}
+              value={dashboard.stats.totalMembers}
+              icon={<People />}
+              color="primary"
+            />
+            <StatCard
+              label={t('clubManager.dashboard.stats.pendingRequests')}
+              value={dashboard.stats.pendingRequests}
+              icon={<HowToReg />}
+              color="warning"
+            />
+            <StatCard
+              label={t('clubManager.dashboard.stats.totalPosts')}
+              value={dashboard.stats.totalPosts}
+              icon={<Newspaper />}
+              color="secondary"
+            />
+            <StatCard
+              label={t('clubManager.dashboard.stats.totalEvents')}
+              value={dashboard.stats.totalEvents}
+              icon={<CalendarMonth />}
+              color="success"
+            />
           </Box>
 
           {/* Quick actions */}
           <Box>
             <Typography variant="h6" fontWeight={600} sx={{ mb: 1.5 }}>
-              Quick Actions
+              {t('clubManager.dashboard.quickActions.title')}
             </Typography>
             <Box
               sx={{
@@ -226,16 +253,16 @@ export default function ClubDashboardPage() {
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
               <Typography variant="h6" fontWeight={600}>
-                Recent Member Requests
+                {t('clubManager.dashboard.recentRequests.title')}
               </Typography>
               <Button size="small" endIcon={<ArrowForward />} onClick={() => navigate(`/admin/clubs/${activeClubId}/requests`)}>
-                View All
+                {t('clubManager.dashboard.recentRequests.viewAll')}
               </Button>
             </Stack>
 
             {dashboard.recentRequests.length === 0 ? (
               <Stack alignItems="center" sx={{ py: 4 }}>
-                <Typography color="text.secondary">No recent requests</Typography>
+                <Typography color="text.secondary">{t('clubManager.dashboard.recentRequests.empty')}</Typography>
               </Stack>
             ) : (
               <Box sx={{ overflowX: 'auto' }}>
@@ -244,10 +271,10 @@ export default function ClubDashboardPage() {
                     <TableRow
                       sx={{ '& th': { fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', color: 'text.secondary' } }}
                     >
-                      <TableCell>Name</TableCell>
-                      <TableCell>University</TableCell>
-                      <TableCell>Submitted</TableCell>
-                      <TableCell>Status</TableCell>
+                      <TableCell>{t('clubManager.dashboard.recentRequests.name')}</TableCell>
+                      <TableCell>{t('clubManager.dashboard.recentRequests.university')}</TableCell>
+                      <TableCell>{t('clubManager.dashboard.recentRequests.submitted')}</TableCell>
+                      <TableCell>{t('clubManager.dashboard.recentRequests.status')}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -270,7 +297,7 @@ export default function ClubDashboardPage() {
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2" color="text.secondary">
-                            {req.user.university ?? 'N/A'}
+                            {req.user.university ?? t('clubManager.memberRequests.naFallback')}
                           </Typography>
                         </TableCell>
                         <TableCell>

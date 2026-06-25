@@ -35,38 +35,40 @@ import {
 } from '@mui/icons-material';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
 
 const DRAWER_WIDTH = 280;
 
-const menuGroups = [
-  {
-    id: 'clubs',
-    title: 'CLB & Cộng đồng',
-    items: [
-      { title: 'CLB của tôi', icon: <Groups />, path: '/club-manager/clubs' },
-      { title: 'My Requests', icon: <AssignmentTurnedIn />, path: '/club-manager/my-requests' }
-    ]
-  },
-  {
-    id: 'content',
-    title: 'Nội dung',
-    items: [
-      { title: 'Bài viết', icon: <Newspaper />, path: '/club-manager/posts' },
-      { title: 'Cuộc thi', icon: <EmojiEvents />, path: '/club-manager/competitions' }
-    ]
-  }
-];
-
 export default function ClubManagerLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { adminLogout } = useAdminAuth();
   const { role } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const menuGroups = [
+    {
+      id: 'clubs',
+      title: t('layout.clubManager.groups.clubs'),
+      items: [
+        { title: t('layout.clubManager.nav.myClubs'), icon: <Groups />, path: '/club-manager/clubs' },
+        { title: t('layout.clubManager.nav.myRequests'), icon: <AssignmentTurnedIn />, path: '/club-manager/my-requests' }
+      ]
+    },
+    {
+      id: 'content',
+      title: t('layout.clubManager.groups.content'),
+      items: [
+        { title: t('layout.clubManager.nav.posts'), icon: <Newspaper />, path: '/club-manager/posts' },
+        { title: t('layout.clubManager.nav.competitions'), icon: <EmojiEvents />, path: '/club-manager/competitions' }
+      ]
+    }
+  ];
 
   const isPathActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
 
@@ -91,10 +93,10 @@ export default function ClubManagerLayout() {
         </Box>
         <Box>
           <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-            Quản lý CLB
+            {t('layout.clubManager.brandLabel')}
           </Typography>
           <Typography variant="caption" color="text.secondary" fontWeight={500}>
-            Trưởng nhóm / Manager
+            {t('layout.clubManager.brandSubtitle')}
           </Typography>
         </Box>
       </Box>
@@ -169,10 +171,10 @@ export default function ClubManagerLayout() {
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="subtitle2" noWrap fontWeight={700}>
-              Trưởng nhóm
+              {t('layout.clubManager.userRole')}
             </Typography>
             <Chip
-              label="Manager CLB"
+              label={t('layout.clubManager.userRoleChip')}
               size="small"
               color="secondary"
               variant="outlined"
@@ -272,7 +274,7 @@ export default function ClubManagerLayout() {
                 }}
               >
                 <Search sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />
-                <InputBase placeholder="Tìm trong CLB..." sx={{ fontSize: '0.9rem', width: '100%' }} />
+                <InputBase placeholder={t('layout.clubManager.searchPlaceholder')} sx={{ fontSize: '0.9rem', width: '100%' }} />
               </Box>
             </Stack>
 
@@ -297,13 +299,13 @@ export default function ClubManagerLayout() {
                 <ListItemIcon>
                   <Person fontSize="small" />
                 </ListItemIcon>
-                Hồ sơ
+                {t('layout.clubManager.menu.profile')}
               </MenuItem>
               <MenuItem onClick={() => setAnchorEl(null)}>
                 <ListItemIcon>
                   <Settings fontSize="small" />
                 </ListItemIcon>
-                Cài đặt
+                {t('layout.clubManager.menu.settings')}
               </MenuItem>
               <MenuItem
                 onClick={() => {
@@ -316,7 +318,7 @@ export default function ClubManagerLayout() {
                 <ListItemIcon>
                   <Logout fontSize="small" color="error" />
                 </ListItemIcon>
-                Đăng xuất
+                {t('layout.clubManager.menu.logout')}
               </MenuItem>
             </Menu>
           </Toolbar>

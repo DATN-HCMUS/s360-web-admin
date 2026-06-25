@@ -18,23 +18,14 @@ import {
 } from '@mui/material';
 import { Save } from '@mui/icons-material';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useManagedClubs, useClubSettings, useUpdateClubSettings } from '../index';
 import type { ClubPrivacyMode, WhoCanJoin, UpdateClubSettingsInput } from '../model/types';
 
-const PRIVACY_OPTIONS: Array<{ value: ClubPrivacyMode; label: string; description: string }> = [
-  { value: 'public', label: 'Công khai', description: 'Ai cũng có thể tìm thấy và tham gia CLB.' },
-  { value: 'private', label: 'Riêng tư', description: 'CLB hiển thị nhưng phải được duyệt mới vào được.' },
-  { value: 'invite_only', label: 'Chỉ mời', description: 'Chỉ thành viên được mời mới có thể tham gia.' }
-];
-
-const WHO_CAN_JOIN_OPTIONS: Array<{ value: WhoCanJoin; label: string; description: string }> = [
-  { value: 'anyone', label: 'Tất cả mọi người', description: 'Không giới hạn đối tượng tham gia.' },
-  { value: 'students_only', label: 'Chỉ sinh viên', description: 'Yêu cầu email trường đại học đã xác thực.' }
-];
-
 export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: string } = {}) {
+  const { t } = useTranslation();
   const { clubId: clubIdParam } = useParams<{ clubId?: string }>();
   const { data: clubs = [] } = useManagedClubs();
   const activeClubId = clubIdProp || clubIdParam || clubs[0]?.id || '';
@@ -68,24 +59,51 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
   const handleSave = async () => {
     try {
       await updateMutation.mutateAsync({ clubId: activeClubId, input: form });
-      notifySuccess('Cài đặt CLB đã được lưu.');
+      notifySuccess(t('clubManager.settings.saveSuccess'));
       setIsDirty(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Lưu cài đặt thất bại.').message);
+      notifyError(parseApiError(error, t('clubManager.settings.saveError')).message);
     }
   };
+
+  const PRIVACY_OPTIONS: Array<{ value: ClubPrivacyMode; label: string; description: string }> = [
+    {
+      value: 'public',
+      label: t('clubManager.settings.privacyOptions.public'),
+      description: t('clubManager.settings.privacyOptions.publicDesc')
+    },
+    {
+      value: 'private',
+      label: t('clubManager.settings.privacyOptions.private'),
+      description: t('clubManager.settings.privacyOptions.privateDesc')
+    },
+    {
+      value: 'invite_only',
+      label: t('clubManager.settings.privacyOptions.invite_only'),
+      description: t('clubManager.settings.privacyOptions.invite_onlyDesc')
+    }
+  ];
+
+  const WHO_CAN_JOIN_OPTIONS: Array<{ value: WhoCanJoin; label: string; description: string }> = [
+    { value: 'anyone', label: t('clubManager.settings.whoCanJoin.anyone'), description: t('clubManager.settings.whoCanJoin.anyoneDesc') },
+    {
+      value: 'students_only',
+      label: t('clubManager.settings.whoCanJoin.students_only'),
+      description: t('clubManager.settings.whoCanJoin.students_onlyDesc')
+    }
+  ];
 
   return (
     <Stack spacing={3} sx={{ pt: 2 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h3" fontWeight={700}>
-            Cài đặt CLB
+            {t('clubManager.settings.title')}
           </Typography>
-          <Typography color="text.secondary">Quản lý quyền riêng tư, điều kiện gia nhập và quyền thành viên.</Typography>
+          <Typography color="text.secondary">{t('clubManager.settings.subtitle')}</Typography>
         </Box>
         <Button variant="contained" startIcon={<Save />} onClick={handleSave} disabled={!isDirty || updateMutation.isPending}>
-          {updateMutation.isPending ? 'Đang lưu...' : 'Lưu cài đặt'}
+          {updateMutation.isPending ? t('clubManager.settings.saving') : t('clubManager.settings.save')}
         </Button>
       </Stack>
 
@@ -94,7 +112,7 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
           <CircularProgress />
         </Stack>
       )}
-      {isError && <Alert severity="error">Không thể tải cài đặt CLB.</Alert>}
+      {isError && <Alert severity="error">{t('clubManager.settings.loadError')}</Alert>}
 
       {!isLoading && settings && (
         <Stack spacing={2.5}>
@@ -102,15 +120,15 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
-                Quyền riêng tư
+                {t('clubManager.settings.privacyTitle')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Kiểm soát ai có thể thấy và tham gia CLB.
+                {t('clubManager.settings.privacySubtitle')}
               </Typography>
               <FormControl fullWidth>
-                <InputLabel>Chế độ hiển thị</InputLabel>
+                <InputLabel>{t('clubManager.settings.visibilityLabel')}</InputLabel>
                 <Select
-                  label="Chế độ hiển thị"
+                  label={t('clubManager.settings.visibilityLabel')}
                   value={form.privacyMode ?? settings.privacyMode}
                   onChange={(e) => updateField('privacyMode', e.target.value as ClubPrivacyMode)}
                 >
@@ -135,16 +153,16 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
-                Điều kiện gia nhập
+                {t('clubManager.settings.membershipTitle')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Quy định đối tượng và quy trình xét duyệt thành viên.
+                {t('clubManager.settings.membershipSubtitle')}
               </Typography>
               <Stack spacing={2.5}>
                 <FormControl fullWidth>
-                  <InputLabel>Ai được tham gia</InputLabel>
+                  <InputLabel>{t('clubManager.settings.whoCanJoinLabel')}</InputLabel>
                   <Select
-                    label="Ai được tham gia"
+                    label={t('clubManager.settings.whoCanJoinLabel')}
                     value={form.whoCanJoin ?? settings.whoCanJoin}
                     onChange={(e) => updateField('whoCanJoin', e.target.value as WhoCanJoin)}
                   >
@@ -173,10 +191,10 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
                   label={
                     <Box>
                       <Typography variant="body2" fontWeight={600}>
-                        Yêu cầu admin duyệt
+                        {t('clubManager.settings.requireApproval')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Mỗi đơn xin gia nhập cần admin xét duyệt thủ công.
+                        {t('clubManager.settings.requireApprovalDesc')}
                       </Typography>
                     </Box>
                   }
@@ -192,10 +210,10 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
                   label={
                     <Box>
                       <Typography variant="body2" fontWeight={600}>
-                        Bật form đơn đăng ký
+                        {t('clubManager.settings.applicationForm')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Người xin vào CLB phải trả lời các câu hỏi trong form đơn.
+                        {t('clubManager.settings.applicationFormDesc')}
                       </Typography>
                     </Box>
                   }
@@ -208,10 +226,10 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
-                Quyền thành viên
+                {t('clubManager.settings.permissionsTitle')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Kiểm soát những gì thành viên thường có thể làm.
+                {t('clubManager.settings.permissionsSubtitle')}
               </Typography>
               <Stack spacing={2}>
                 <FormControlLabel
@@ -224,10 +242,10 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
                   label={
                     <Box>
                       <Typography variant="body2" fontWeight={600}>
-                        Cho phép thành viên đăng bài
+                        {t('clubManager.settings.allowPosts')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Bài viết của thành viên sẽ qua vòng kiểm duyệt trước khi đăng.
+                        {t('clubManager.settings.allowPostsDesc')}
                       </Typography>
                     </Box>
                   }
@@ -242,10 +260,10 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
                   label={
                     <Box>
                       <Typography variant="body2" fontWeight={600}>
-                        Cho phép thành viên tạo sự kiện
+                        {t('clubManager.settings.allowEvents')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Sự kiện do thành viên đề xuất cần admin xét duyệt.
+                        {t('clubManager.settings.allowEventsDesc')}
                       </Typography>
                     </Box>
                   }
@@ -258,19 +276,19 @@ export default function ClubSettingsPage({ clubId: clubIdProp }: { clubId?: stri
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
-                Giới hạn thành viên
+                {t('clubManager.settings.memberCapTitle')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Đặt số lượng thành viên tối đa. Để trống = không giới hạn.
+                {t('clubManager.settings.memberCapSubtitle')}
               </Typography>
               <TextField
-                label="Số thành viên tối đa"
+                label={t('clubManager.settings.memberCapLabel')}
                 type="number"
                 value={form.maxMembers ?? ''}
                 onChange={(e) => updateField('maxMembers', e.target.value === '' ? null : Number(e.target.value))}
-                inputProps={{ min: 1 }}
+                slotProps={{ htmlInput: { min: 1 } }}
                 sx={{ maxWidth: 240 }}
-                helperText="Để trống = không giới hạn"
+                helperText={t('clubManager.settings.memberCapHelper')}
               />
             </CardContent>
           </Card>

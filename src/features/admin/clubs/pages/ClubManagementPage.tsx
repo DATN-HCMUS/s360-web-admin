@@ -22,6 +22,7 @@ import {
 } from '@mui/material';
 import { Add, EditNote, EmojiEvents, ExpandMore, HowToReg, Newspaper, People, Settings } from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import type { AdminClub } from '../model/types';
 import { useClubDashboard, useManagedClubs, useMemberRequests } from '../index';
 import PostsReviewPage from 'features/admin/posts/pages/PostsReviewPage';
@@ -87,20 +88,21 @@ const StatCard = ({ label, value, icon, color }: StatCardProps) => {
   );
 };
 
-const TABS = [
-  { label: 'Tổng quan', icon: <People fontSize="small" /> },
-  { label: 'Thành viên', icon: <People fontSize="small" /> },
-  { label: 'Bài viết', icon: <Newspaper fontSize="small" /> },
-  { label: 'Cuộc thi', icon: <EmojiEvents fontSize="small" /> },
-  { label: 'Đơn xin vào', icon: <HowToReg fontSize="small" /> },
-  { label: 'Form đơn', icon: <EditNote fontSize="small" /> },
-  { label: 'Cài đặt', icon: <Settings fontSize="small" /> }
-] as const;
+const TAB_ICONS = [
+  <People fontSize="small" />,
+  <People fontSize="small" />,
+  <Newspaper fontSize="small" />,
+  <EmojiEvents fontSize="small" />,
+  <HowToReg fontSize="small" />,
+  <EditNote fontSize="small" />,
+  <Settings fontSize="small" />
+];
 
 const formatDate = (v: string) => new Date(v).toLocaleDateString('vi-VN');
 
 // ── Club switcher button ───────────────────────────────────────────────────
 function ClubSwitcher({ clubs, activeId, onChange }: { clubs: AdminClub[]; activeId: string; onChange: (id: string) => void }) {
+  const { t } = useTranslation();
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   if (clubs.length <= 1) return null;
 
@@ -140,7 +142,7 @@ function ClubSwitcher({ clubs, activeId, onChange }: { clubs: AdminClub[]; activ
       >
         <Box sx={{ px: 2, py: 1.5 }}>
           <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Chọn câu lạc bộ
+            {t('clubManager.management.clubSwitcher')}
           </Typography>
         </Box>
         <Divider />
@@ -177,8 +179,19 @@ function ClubSwitcher({ clubs, activeId, onChange }: { clubs: AdminClub[]; activ
 
 // ── Club members tab ───────────────────────────────────────────────────────
 function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
+  const { t } = useTranslation();
   const { data: result, isLoading } = useMemberRequests(clubId, { status: 'approved' });
-  const members = result?.data ?? [];
+
+  // Deduplicate: keep only the most-recent approved request per user
+  const members = Object.values(
+    (result?.data ?? []).reduce<Record<string, (typeof result.data)[0]>>((acc, req) => {
+      const existing = acc[req.user.id];
+      if (!existing || req.submittedAt > existing.submittedAt) {
+        acc[req.user.id] = req;
+      }
+      return acc;
+    }, {})
+  );
 
   if (isLoading) {
     return (
@@ -206,10 +219,10 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
           <People sx={{ fontSize: 28 }} />
         </Box>
         <Typography variant="subtitle1" fontWeight={700}>
-          Chưa có thành viên
+          {t('clubManager.management.members.emptyTitle')}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Khi đơn xin vào được duyệt, thành viên sẽ xuất hiện ở đây.
+          {t('clubManager.management.members.emptySubtitle')}
         </Typography>
       </Stack>
     );
@@ -219,7 +232,7 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
     <Stack spacing={2}>
       <Box>
         <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
-          Ban quản lý
+          {t('clubManager.management.members.managementSection')}
         </Typography>
         <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5}>
@@ -228,10 +241,10 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="body2" fontWeight={700}>
-                Quản trị viên CLB
+                {t('clubManager.management.members.adminLabel')}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {club.contactEmail || club.organizationName || 'Đang quản lý câu lạc bộ này'}
+                {club.contactEmail || club.organizationName || t('clubManager.management.members.managingLabel')}
               </Typography>
             </Box>
             <Chip label="Admin" size="small" color="primary" variant="outlined" sx={{ ml: 'auto' }} />
@@ -241,7 +254,7 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="subtitle1" fontWeight={700}>
-          {members.length} thành viên
+          {t('clubManager.management.members.memberCount', { count: members.length })}
         </Typography>
       </Stack>
 
@@ -249,9 +262,10 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
         <Table size="small">
           <TableHead>
             <TableRow sx={{ bgcolor: 'grey.50' }}>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Thành viên</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Email</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Ngày tham gia</TableCell>
+              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colMember')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colEmail')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colUniversity')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colJoinDate')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -274,6 +288,11 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
                 </TableCell>
                 <TableCell>
                   <Typography variant="body2" color="text.secondary">
+                    {req.user.university ?? '—'}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body2" color="text.secondary">
                     {new Date(req.submittedAt).toLocaleDateString('vi-VN')}
                   </Typography>
                 </TableCell>
@@ -288,11 +307,22 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
 
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function ClubManagementPage() {
+  const { t } = useTranslation();
   const { data: clubs = [], isLoading: clubsLoading } = useManagedClubs();
 
   const [selectedClubId, setSelectedClubId] = useState('');
   const [tab, setTab] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+
+  const TABS = [
+    { label: t('clubManager.management.tabs.overview'), icon: TAB_ICONS[0] },
+    { label: t('clubManager.management.tabs.members'), icon: TAB_ICONS[1] },
+    { label: t('clubManager.management.tabs.posts'), icon: TAB_ICONS[2] },
+    { label: t('clubManager.management.tabs.competitions'), icon: TAB_ICONS[3] },
+    { label: t('clubManager.management.tabs.requests'), icon: TAB_ICONS[4] },
+    { label: t('clubManager.management.tabs.form'), icon: TAB_ICONS[5] },
+    { label: t('clubManager.management.tabs.settings'), icon: TAB_ICONS[6] }
+  ];
 
   const activeClubId = selectedClubId || clubs[0]?.id || '';
   const { data: dashboard, isLoading: dashLoading } = useClubDashboard(activeClubId);
@@ -321,14 +351,14 @@ export default function ClubManagementPage() {
             </Box>
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="h6" fontWeight={700}>
-                Bạn chưa quản lý CLB nào
+                {t('clubManager.management.noClubsTitle')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                Tạo CLB đầu tiên để bắt đầu quản lý cộng đồng của bạn.
+                {t('clubManager.management.noClubsSubtitle')}
               </Typography>
             </Box>
             <Button variant="contained" startIcon={<Add />} size="large" onClick={() => setCreateOpen(true)}>
-              Tạo CLB đầu tiên
+              {t('clubManager.management.createFirst')}
             </Button>
           </Stack>
         </Card>
@@ -343,10 +373,10 @@ export default function ClubManagementPage() {
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2} sx={{ mb: 3 }}>
         <Box>
           <Typography variant="h3" fontWeight={800}>
-            Quản lý CLB
+            {t('clubManager.management.title')}
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.25 }}>
-            Tổng quan, thành viên, form đơn và cài đặt.
+            {t('clubManager.management.subtitle')}
           </Typography>
         </Box>
         <Button
@@ -355,7 +385,7 @@ export default function ClubManagementPage() {
           onClick={() => setCreateOpen(true)}
           sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
         >
-          Tạo CLB mới
+          {t('clubManager.management.createNew')}
         </Button>
       </Stack>
 
@@ -413,13 +443,7 @@ export default function ClubManagementPage() {
                   <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }} flexWrap="wrap" useFlexGap>
                     <Chip
                       size="small"
-                      label={
-                        dashboard.club.privacyMode === 'public'
-                          ? 'Công khai'
-                          : dashboard.club.privacyMode === 'private'
-                            ? 'Riêng tư'
-                            : 'Chỉ mời'
-                      }
+                      label={t(`clubManager.management.privacy.${dashboard.club.privacyMode}`)}
                       variant="outlined"
                       sx={{ height: 22, fontSize: '0.7rem' }}
                     />
@@ -452,10 +476,30 @@ export default function ClubManagementPage() {
 
             {/* Stats row */}
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 2.5 }}>
-              <StatCard label="Thành viên" value={dashboard.stats.totalMembers} icon={<People />} color="primary" />
-              <StatCard label="Đơn chờ duyệt" value={dashboard.stats.pendingRequests} icon={<HowToReg />} color="warning" />
-              <StatCard label="Bài viết" value={dashboard.stats.totalPosts} icon={<Newspaper />} color="secondary" />
-              <StatCard label="Cuộc thi" value={dashboard.stats.totalEvents} icon={<EmojiEvents />} color="success" />
+              <StatCard
+                label={t('clubManager.management.tabs.members')}
+                value={dashboard.stats.totalMembers}
+                icon={<People />}
+                color="primary"
+              />
+              <StatCard
+                label={t('clubManager.management.tabs.requests')}
+                value={dashboard.stats.pendingRequests}
+                icon={<HowToReg />}
+                color="warning"
+              />
+              <StatCard
+                label={t('clubManager.management.tabs.posts')}
+                value={dashboard.stats.totalPosts}
+                icon={<Newspaper />}
+                color="secondary"
+              />
+              <StatCard
+                label={t('clubManager.management.tabs.competitions')}
+                value={dashboard.stats.totalEvents}
+                icon={<EmojiEvents />}
+                color="success"
+              />
             </Box>
           </Box>
 
@@ -467,12 +511,12 @@ export default function ClubManagementPage() {
               sx={{ minHeight: 48 }}
               TabIndicatorProps={{ style: { height: 3, borderRadius: '3px 3px 0 0' } }}
             >
-              {TABS.map((t, i) => (
+              {TABS.map((tabItem, i) => (
                 <Tab
                   key={i}
-                  icon={t.icon}
+                  icon={tabItem.icon}
                   iconPosition="start"
-                  label={t.label}
+                  label={tabItem.label}
                   sx={{
                     minHeight: 48,
                     textTransform: 'none',
@@ -495,40 +539,45 @@ export default function ClubManagementPage() {
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: 'repeat(6, 1fr)' }, gap: 1.5 }}>
                   {[
                     {
-                      label: 'Review Applications',
-                      desc: dashboard.stats.pendingRequests > 0 ? `${dashboard.stats.pendingRequests} đơn chờ duyệt` : 'Không có đơn mới',
+                      label: t('clubManager.management.quickActions.reviewApplications'),
+                      desc:
+                        dashboard.stats.pendingRequests > 0
+                          ? t('clubManager.management.quickActions.reviewApplicationsPendingDesc', {
+                              count: dashboard.stats.pendingRequests
+                            })
+                          : t('clubManager.management.quickActions.reviewApplicationsNoneDesc'),
                       icon: <HowToReg />,
                       tabIdx: 4,
                       color: 'warning' as const,
                       badge: dashboard.stats.pendingRequests
                     },
                     {
-                      label: 'Review Posts',
-                      desc: `${dashboard.stats.totalPosts} bài viết`,
+                      label: t('clubManager.management.quickActions.reviewPosts'),
+                      desc: t('clubManager.management.quickActions.reviewPostsDesc', { count: dashboard.stats.totalPosts }),
                       icon: <Newspaper />,
                       tabIdx: 2,
                       color: 'secondary' as const,
                       badge: 0
                     },
                     {
-                      label: 'Manage Competitions',
-                      desc: `${dashboard.stats.totalEvents} cuộc thi`,
+                      label: t('clubManager.management.quickActions.manageCompetitions'),
+                      desc: t('clubManager.management.quickActions.manageCompetitionsDesc', { count: dashboard.stats.totalEvents }),
                       icon: <EmojiEvents />,
                       tabIdx: 3,
                       color: 'success' as const,
                       badge: 0
                     },
                     {
-                      label: 'Edit Form Questions',
-                      desc: 'Chỉnh sửa câu hỏi',
+                      label: t('clubManager.management.quickActions.editFormQuestions'),
+                      desc: t('clubManager.management.quickActions.editFormQuestionsDesc'),
                       icon: <EditNote />,
                       tabIdx: 5,
                       color: 'secondary' as const,
                       badge: 0
                     },
                     {
-                      label: 'Membership Settings',
-                      desc: 'Quyền riêng tư & quy tắc',
+                      label: t('clubManager.management.quickActions.membershipSettings'),
+                      desc: t('clubManager.management.quickActions.membershipSettingsDesc'),
                       icon: <Settings />,
                       tabIdx: 6,
                       color: 'primary' as const,
@@ -576,10 +625,10 @@ export default function ClubManagementPage() {
                   <Box>
                     <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
                       <Typography variant="subtitle1" fontWeight={700}>
-                        Đơn xin vào gần đây
+                        {t('clubManager.management.recentRequests.title')}
                       </Typography>
                       <Button size="small" sx={{ textTransform: 'none' }} onClick={() => setTab(4)}>
-                        Xem tất cả →
+                        {t('clubManager.management.recentRequests.viewAll')}
                       </Button>
                     </Stack>
                     <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
@@ -619,7 +668,7 @@ export default function ClubManagementPage() {
                           </Typography>
                           <Chip
                             size="small"
-                            label={req.status === 'pending' ? 'Chờ duyệt' : req.status === 'approved' ? 'Đã duyệt' : 'Từ chối'}
+                            label={t(`clubManager.management.status.${req.status}`)}
                             color={req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'error' : 'warning'}
                             sx={{ fontSize: '0.7rem' }}
                           />
@@ -659,14 +708,15 @@ export default function ClubManagementPage() {
 
 // ── Inline page header ─────────────────────────────────────────────────────
 function PageHeader({ onCreateClick }: { onCreateClick: () => void }) {
+  const { t } = useTranslation();
   return (
     <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
       <Box>
         <Typography variant="h3" fontWeight={800}>
-          Quản lý CLB
+          {t('clubManager.management.title')}
         </Typography>
         <Typography color="text.secondary" sx={{ mt: 0.25 }}>
-          Tổng quan, thành viên, form đơn và cài đặt.
+          {t('clubManager.management.subtitle')}
         </Typography>
       </Box>
       <Button
@@ -675,7 +725,7 @@ function PageHeader({ onCreateClick }: { onCreateClick: () => void }) {
         onClick={onCreateClick}
         sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
       >
-        Tạo CLB mới
+        {t('clubManager.management.createNew')}
       </Button>
     </Stack>
   );

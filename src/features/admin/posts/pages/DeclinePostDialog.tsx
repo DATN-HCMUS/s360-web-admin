@@ -1,5 +1,6 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { AdminPost } from '../model/types';
 
 interface DeclinePostDialogProps {
@@ -11,6 +12,7 @@ interface DeclinePostDialogProps {
 }
 
 export default function DeclinePostDialog({ post, open, isPending, onClose, onConfirm }: DeclinePostDialogProps) {
+  const { t } = useTranslation();
   const [reason, setReason] = useState('');
 
   const handleClose = () => {
@@ -25,7 +27,7 @@ export default function DeclinePostDialog({ post, open, isPending, onClose, onCo
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Decline Post</DialogTitle>
+      <DialogTitle>{t('posts.declineDialog.title')}</DialogTitle>
       <DialogContent>
         <Stack spacing={1.5} sx={{ pt: 0.5 }}>
           {post && (
@@ -34,23 +36,23 @@ export default function DeclinePostDialog({ post, open, isPending, onClose, onCo
             </Typography>
           )}
           <TextField
-            label="Decline reason"
+            label={t('posts.declineDialog.reasonLabel')}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             multiline
             minRows={3}
             fullWidth
             required
-            helperText="Required. This reason will be visible to the post author."
+            helperText={t('posts.declineDialog.reasonHelper')}
           />
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} disabled={isPending}>
-          Cancel
+          {t('posts.declineDialog.cancel')}
         </Button>
         <Button variant="contained" color="error" onClick={handleConfirm} disabled={isPending || !reason.trim()}>
-          {isPending ? 'Declining...' : 'Confirm Decline'}
+          {isPending ? t('posts.declineDialog.confirming') : t('posts.declineDialog.confirm')}
         </Button>
       </DialogActions>
     </Dialog>

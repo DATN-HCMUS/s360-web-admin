@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { Add, Search, CheckCircleOutline, CancelOutlined, OpenInNew } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -29,13 +30,6 @@ import DeclinePostDialog from './DeclinePostDialog';
 import CreateEventPostDialog from './CreateEventPostDialog';
 
 type TabStatus = 'all' | PostStatus;
-
-const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
-  { key: 'pending', label: 'Pending' },
-  { key: 'published', label: 'Published' },
-  { key: 'declined', label: 'Declined' },
-  { key: 'all', label: 'All' }
-];
 
 const statusColor = (status: PostStatus) => {
   if (status === 'published') return 'success';
@@ -47,29 +41,74 @@ const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN'
 const isEventPost = (post: AdminPost) => post.tags.some((tag) => tag.toLowerCase() === 'event');
 
 export default function PostsReviewPage({ clubId, clubName }: { clubId?: string; clubName?: string } = {}) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
-  const [tab, setTab] = useState<TabStatus>('pending');
+  const [tab, setTab] = useState<TabStatus>('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [declineTarget, setDeclineTarget] = useState<AdminPost | null>(null);
   const [createEventOpen, setCreateEventOpen] = useState(false);
 
-  const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
-  const { data: result, isLoading, isError } = usePosts(filters);
+  const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
+    { key: 'all', label: t('posts.review.tabs.all') },
+    { key: 'pending', label: t('posts.review.tabs.pending') },
+    { key: 'published', label: t('posts.review.tabs.published') },
+    { key: 'declined', label: t('posts.review.tabs.declined') }
+  ];
+
+  const baseFilters = { search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
+  const { data: pendingResult, isLoading: pendingLoading, isError: pendingError } = usePosts({ ...baseFilters, status: 'pending' });
+  const { data: publishedResult, isLoading: publishedLoading, isError: publishedError } = usePosts({ ...baseFilters, status: 'published' });
+  const { data: declinedResult, isLoading: declinedLoading, isError: declinedError } = usePosts({ ...baseFilters, status: 'declined' });
+
   const approveMutation = useApprovePost(clubId);
   const declineMutation = useDeclinePost(clubId);
 
-  const rows = result?.data ?? [];
-  const total = result?.total ?? 0;
+  const counts = {
+    pending: pendingResult?.total ?? 0,
+    published: publishedResult?.total ?? 0,
+    declined: declinedResult?.total ?? 0,
+    get all() {
+      return this.pending + this.published + this.declined;
+    }
+  };
+
+  const activeResult =
+    tab === 'pending' ? pendingResult : tab === 'published' ? publishedResult : tab === 'declined' ? declinedResult : null;
+
+  const rows =
+    tab === 'all'
+      ? [...(pendingResult?.data ?? []), ...(publishedResult?.data ?? []), ...(declinedResult?.data ?? [])]
+      : (activeResult?.data ?? []);
+
+  const total = tab === 'all' ? counts.all : (activeResult?.total ?? 0);
+
+  const isLoading =
+    tab === 'all'
+      ? pendingLoading || publishedLoading || declinedLoading
+      : tab === 'pending'
+        ? pendingLoading
+        : tab === 'published'
+          ? publishedLoading
+          : declinedLoading;
+
+  const isError =
+    tab === 'all'
+      ? pendingError || publishedError || declinedError
+      : tab === 'pending'
+        ? pendingError
+        : tab === 'published'
+          ? publishedError
+          : declinedError;
 
   const handleApprove = async (post: AdminPost) => {
     try {
       await approveMutation.mutateAsync({ postId: post.id });
-      notifySuccess(`"${post.title}" approved and published.`);
+      notifySuccess(t('posts.review.success.approved', { title: post.title }));
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to approve post.').message);
+      notifyError(parseApiError(error, t('posts.review.errors.approveFailed')).message);
     }
   };
 
@@ -77,10 +116,10 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
     if (!declineTarget) return;
     try {
       await declineMutation.mutateAsync({ postId: declineTarget.id, reason });
-      notifySuccess(`"${declineTarget.title}" declined.`);
+      notifySuccess(t('posts.review.success.declined', { title: declineTarget.title }));
       setDeclineTarget(null);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to decline post.').message);
+      notifyError(parseApiError(error, t('posts.review.errors.declineFailed')).message);
     }
   };
 
@@ -89,50 +128,50 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h3" fontWeight={700}>
-            Post Review
+            {t('posts.review.title')}
           </Typography>
-          <Typography color="text.secondary">
-            {clubId ? 'Review posts and create Event posts for this club.' : 'Review and moderate club post submissions.'}
-          </Typography>
+          <Typography color="text.secondary">{clubId ? t('posts.review.subtitleClub') : t('posts.review.subtitleAdmin')}</Typography>
         </Box>
         {clubId && (
           <Button variant="contained" startIcon={<Add />} onClick={() => setCreateEventOpen(true)}>
-            Tạo Event post
+            {t('posts.review.createEventBtn')}
           </Button>
         )}
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {STATUS_TABS.map((t) => (
+          {STATUS_TABS.map((tabItem) => (
             <Chip
-              key={t.key}
-              label={t.label}
+              key={tabItem.key}
+              label={`${tabItem.label} (${counts[tabItem.key]})`}
               clickable
-              color={tab === t.key ? 'primary' : 'default'}
-              variant={tab === t.key ? 'filled' : 'outlined'}
+              color={tab === tabItem.key ? 'primary' : 'default'}
+              variant={tab === tabItem.key ? 'filled' : 'outlined'}
               onClick={() => {
-                setTab(t.key);
+                setTab(tabItem.key);
                 setPage(0);
               }}
-              sx={{ fontWeight: tab === t.key ? 700 : 500 }}
+              sx={{ fontWeight: tab === tabItem.key ? 700 : 500 }}
             />
           ))}
         </Stack>
         <TextField
           size="small"
-          placeholder="Search by title or author..."
+          placeholder={t('posts.review.search')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(0);
           }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
+                </InputAdornment>
+              )
+            }
           }}
           sx={{ minWidth: 280 }}
         />
@@ -144,8 +183,8 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load posts.</Alert>}
-      {!isLoading && rows.length === 0 && <Alert severity="info">No posts found.</Alert>}
+      {isError && <Alert severity="error">{t('posts.review.errors.loadFailed')}</Alert>}
+      {!isLoading && rows.length === 0 && <Alert severity="info">{t('posts.review.empty')}</Alert>}
 
       {!isLoading && rows.length > 0 && (
         <Card variant="outlined" sx={{ borderRadius: 3 }}>
@@ -163,12 +202,12 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                     }
                   }}
                 >
-                  <TableCell>Post</TableCell>
-                  <TableCell>Author</TableCell>
-                  <TableCell>Club</TableCell>
-                  <TableCell>Submitted</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('posts.review.table.post')}</TableCell>
+                  <TableCell>{t('posts.review.table.author')}</TableCell>
+                  <TableCell>{t('posts.review.table.club')}</TableCell>
+                  <TableCell>{t('posts.review.table.submitted')}</TableCell>
+                  <TableCell>{t('posts.review.table.status')}</TableCell>
+                  <TableCell align="right">{t('posts.review.table.actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -232,7 +271,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                           startIcon={<OpenInNew />}
                           onClick={() => navigate(`${base}/posts/${post.id}`)}
                         >
-                          View
+                          {t('posts.review.actions.view')}
                         </Button>
                         {post.status === 'pending' && (
                           <>
@@ -244,7 +283,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                               onClick={() => handleApprove(post)}
                               disabled={approveMutation.isPending}
                             >
-                              Approve
+                              {t('posts.review.actions.approve')}
                             </Button>
                             <Button
                               size="small"
@@ -253,7 +292,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                               startIcon={<CancelOutlined />}
                               onClick={() => setDeclineTarget(post)}
                             >
-                              Decline
+                              {t('posts.review.actions.decline')}
                             </Button>
                           </>
                         )}

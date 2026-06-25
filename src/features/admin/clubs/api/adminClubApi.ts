@@ -49,7 +49,7 @@ function mapJoinRequest(item: any): AdminMemberRequest {
       fullName: item.user_name ?? '',
       email: item.user_email ?? '',
       avatarUrl: item.user_avatar_url ?? null,
-      university: null
+      university: item.user_university ?? null
     },
     status: item.status ?? 'pending',
     answers: (item.application_data ?? []).map((a: any) => ({

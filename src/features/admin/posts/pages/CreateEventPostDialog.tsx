@@ -16,6 +16,7 @@ import {
   Typography
 } from '@mui/material';
 import { Close, PushPin } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -52,6 +53,7 @@ export default function CreateEventPostDialog({
   clubId: string;
   clubName?: string;
 }) {
+  const { t } = useTranslation();
   const createMutation = useCreateEventPost();
   const [form, setForm] = useState(defaultForm());
   const [errors, setErrors] = useState<FormErrors>({});
@@ -69,18 +71,19 @@ export default function CreateEventPostDialog({
 
   const validate = () => {
     const nextErrors: FormErrors = {};
-    if (!form.title.trim()) nextErrors.title = 'Nhập tiêu đề event.';
-    if (!form.content.trim()) nextErrors.content = 'Nhập mô tả/nội dung event.';
-    if (!form.startDateTime) nextErrors.startDateTime = 'Chọn thời gian bắt đầu.';
-    if (!form.endDateTime) nextErrors.endDateTime = 'Chọn thời gian kết thúc.';
+    if (!form.title.trim()) nextErrors.title = t('posts.createEventDialog.errors.titleRequired');
+    if (!form.content.trim()) nextErrors.content = t('posts.createEventDialog.errors.contentRequired');
+    if (!form.startDateTime) nextErrors.startDateTime = t('posts.createEventDialog.errors.startRequired');
+    if (!form.endDateTime) nextErrors.endDateTime = t('posts.createEventDialog.errors.endRequired');
     if (form.startDateTime && form.endDateTime && form.endDateTime <= form.startDateTime) {
-      nextErrors.endDateTime = 'Thời gian kết thúc phải sau thời gian bắt đầu.';
+      nextErrors.endDateTime = t('posts.createEventDialog.errors.endBeforeStart');
     }
     if (!form.location.trim() && !form.onlinePlatform.trim()) {
-      nextErrors.location = 'Nhập địa điểm hoặc nền tảng online.';
+      nextErrors.location = t('posts.createEventDialog.errors.locationRequired');
     }
-    if (!form.registrationUrl.trim()) nextErrors.registrationUrl = 'Nhập link đăng ký ngoài.';
-    else if (!/^https?:\/\//.test(form.registrationUrl.trim())) nextErrors.registrationUrl = 'Link phải bắt đầu bằng http(s)://';
+    if (!form.registrationUrl.trim()) nextErrors.registrationUrl = t('posts.createEventDialog.errors.registrationRequired');
+    else if (!/^https?:\/\//.test(form.registrationUrl.trim()))
+      nextErrors.registrationUrl = t('posts.createEventDialog.errors.registrationFormat');
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -102,10 +105,10 @@ export default function CreateEventPostDialog({
         attachments: toUrlList(form.attachmentUrls),
         pinned: true
       });
-      notifySuccess('Event post đã được tạo và ghim lên đầu tab Posts.');
+      notifySuccess(t('posts.createEventDialog.success'));
       handleClose();
     } catch (error) {
-      notifyError(parseApiError(error, 'Tạo event post thất bại.').message);
+      notifyError(parseApiError(error, t('posts.createEventDialog.createFailed')).message);
     }
   };
 
@@ -115,10 +118,10 @@ export default function CreateEventPostDialog({
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Box>
             <Typography variant="h6" fontWeight={700}>
-              Tạo Event post
+              {t('posts.createEventDialog.title')}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Event được lưu như một bài post thuộc CLB, không quản lý danh sách đăng ký trong hệ thống.
+              {t('posts.createEventDialog.subtitle')}
             </Typography>
           </Box>
           <IconButton size="small" onClick={handleClose}>
@@ -130,12 +133,12 @@ export default function CreateEventPostDialog({
         <Stack spacing={2.5}>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <Chip label="type: Event" color="secondary" size="small" />
-            <Chip icon={<PushPin />} label="Pinned mặc định" color="primary" variant="outlined" size="small" />
+            <Chip icon={<PushPin />} label={t('posts.createEventDialog.pinnedDefault')} color="primary" variant="outlined" size="small" />
             <Chip label={clubName || clubId} variant="outlined" size="small" />
           </Stack>
 
           <TextField
-            label="Tiêu đề"
+            label={t('posts.createEventDialog.fields.title')}
             required
             value={form.title}
             onChange={(e) => set('title', e.target.value)}
@@ -145,7 +148,7 @@ export default function CreateEventPostDialog({
             autoFocus
           />
           <TextField
-            label="Content / description"
+            label={t('posts.createEventDialog.fields.content')}
             required
             value={form.content}
             onChange={(e) => set('content', e.target.value)}
@@ -158,7 +161,7 @@ export default function CreateEventPostDialog({
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <TextField
-              label="Start date time"
+              label={t('posts.createEventDialog.fields.startDateTime')}
               type="datetime-local"
               required
               value={form.startDateTime}
@@ -169,7 +172,7 @@ export default function CreateEventPostDialog({
               fullWidth
             />
             <TextField
-              label="End date time"
+              label={t('posts.createEventDialog.fields.endDateTime')}
               type="datetime-local"
               required
               value={form.endDateTime}
@@ -183,37 +186,37 @@ export default function CreateEventPostDialog({
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <TextField
-              label="Location"
+              label={t('posts.createEventDialog.fields.location')}
               value={form.location}
               onChange={(e) => set('location', e.target.value)}
               error={!!errors.location}
-              helperText={errors.location ?? 'Nhập nếu event offline/hybrid'}
+              helperText={errors.location ?? t('posts.createEventDialog.fields.locationHelper')}
               fullWidth
             />
             <TextField
-              label="Online platform"
+              label={t('posts.createEventDialog.fields.onlinePlatform')}
               value={form.onlinePlatform}
               onChange={(e) => set('onlinePlatform', e.target.value)}
-              helperText="Vd: Google Meet, Zoom, MS Teams"
+              helperText={t('posts.createEventDialog.fields.onlinePlatformHelper')}
               fullWidth
             />
           </Box>
 
           <TextField
-            label="Registration URL"
+            label={t('posts.createEventDialog.fields.registrationUrl')}
             required
             value={form.registrationUrl}
             onChange={(e) => set('registrationUrl', e.target.value)}
             error={!!errors.registrationUrl}
-            helperText={errors.registrationUrl ?? 'Link Google Form / MS Form / form ngoài. Nút đăng ký sẽ mở link này.'}
+            helperText={errors.registrationUrl ?? t('posts.createEventDialog.fields.registrationUrlHelper')}
             fullWidth
           />
 
           <Divider />
 
           <ImageUploadField
-            label="Ảnh event"
-            hint="Dùng làm thumbnail/ảnh đầu tiên của event post"
+            label={t('posts.createEventDialog.fields.imageLabel')}
+            hint={t('posts.createEventDialog.fields.imageHint')}
             aspectRatio="16:9"
             value={form.imageUrl}
             onChange={(url) => set('imageUrl', url)}
@@ -221,21 +224,21 @@ export default function CreateEventPostDialog({
 
           <Box>
             <TextField
-              label="Attachments / image URLs"
+              label={t('posts.createEventDialog.fields.attachments')}
               value={form.attachmentUrls}
               onChange={(e) => set('attachmentUrls', e.target.value)}
               multiline
               minRows={3}
               fullWidth
-              placeholder="Mỗi dòng một URL"
+              placeholder={t('posts.createEventDialog.fields.attachmentsPlaceholder')}
             />
-            <FormHelperText>Tuỳ chọn. Dùng cho file/ảnh đã có URL.</FormHelperText>
+            <FormHelperText>{t('posts.createEventDialog.fields.attachmentsHelper')}</FormHelperText>
           </Box>
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={handleClose} disabled={createMutation.isPending}>
-          Huỷ
+          {t('posts.createEventDialog.cancel')}
         </Button>
         <Button
           variant="contained"
@@ -243,7 +246,7 @@ export default function CreateEventPostDialog({
           disabled={createMutation.isPending}
           startIcon={createMutation.isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
         >
-          {createMutation.isPending ? 'Đang tạo...' : 'Tạo Event post'}
+          {createMutation.isPending ? t('posts.createEventDialog.submitting') : t('posts.createEventDialog.submit')}
         </Button>
       </DialogActions>
     </Dialog>

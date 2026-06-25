@@ -120,11 +120,11 @@ export default function AdminLayout() {
     },
     {
       id: 'club-system',
-      title: 'Quản lý hệ thống',
+      title: t('layout.admin.clubSystem'),
       items: [
-        { label: 'Tất cả CLB', icon: <Groups />, path: '/admin/system/clubs' },
-        { label: 'Duyệt tạo CLB', icon: <HowToReg />, path: '/admin/system/club-approvals' },
-        { label: 'Tổ chức', icon: <AccountTree />, path: '/admin/system/organizations' }
+        { label: t('layout.admin.allClubs'), icon: <Groups />, path: '/admin/system/clubs' },
+        { label: t('layout.admin.clubApprovals'), icon: <HowToReg />, path: '/admin/system/club-approvals' },
+        { label: t('layout.admin.organizations'), icon: <AccountTree />, path: '/admin/system/organizations' }
       ]
     },
     {

@@ -29,6 +29,7 @@ import {
 } from '@mui/material';
 import { ArrowBack, Search, Close, CheckCircleOutline, CancelOutlined } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -36,13 +37,6 @@ import { useCompetition, useTeams, useApproveTeam, useRejectTeam } from '../inde
 import type { AdminTeam, TeamStatus } from '../model/types';
 
 type TabStatus = TeamStatus | 'all';
-
-const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
-  { key: 'pending', label: 'Pending' },
-  { key: 'approved', label: 'Approved' },
-  { key: 'rejected', label: 'Rejected' },
-  { key: 'all', label: 'All' }
-];
 
 const statusColor = (status: TeamStatus) => {
   if (status === 'approved') return 'success' as const;
@@ -54,6 +48,7 @@ const statusColor = (status: TeamStatus) => {
 const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN');
 
 export default function CompetitionTeamsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const { competitionId = '' } = useParams<{ competitionId: string }>();
@@ -68,6 +63,13 @@ export default function CompetitionTeamsPage() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [rejectDialog, setRejectDialog] = useState<{ team: AdminTeam } | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+
+  const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
+    { key: 'pending', label: t('competitions.teams.tabs.pending') },
+    { key: 'approved', label: t('competitions.teams.tabs.approved') },
+    { key: 'rejected', label: t('competitions.teams.tabs.rejected') },
+    { key: 'all', label: t('competitions.teams.tabs.all') }
+  ];
 
   const filters = { status: tab, search: search.trim() || undefined, page, pageSize };
   const { data: result, isLoading, isError } = useTeams(competitionId, filters);
@@ -85,10 +87,10 @@ export default function CompetitionTeamsPage() {
   const handleApprove = async (team: AdminTeam) => {
     try {
       await approveMutation.mutateAsync({ teamId: team.id });
-      notifySuccess(`Team "${team.name}" approved.`);
+      notifySuccess(t('competitions.teams.success.approved', { name: team.name }));
       if (selectedTeam?.id === team.id) setPanelOpen(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to approve team.').message);
+      notifyError(parseApiError(error, t('competitions.teams.errors.approveFailed')).message);
     }
   };
 
@@ -96,11 +98,11 @@ export default function CompetitionTeamsPage() {
     if (!rejectDialog) return;
     try {
       await rejectMutation.mutateAsync({ teamId: rejectDialog.team.id, reason: rejectReason.trim() || undefined });
-      notifySuccess(`Team "${rejectDialog.team.name}" rejected.`);
+      notifySuccess(t('competitions.teams.success.rejected', { name: rejectDialog.team.name }));
       setRejectDialog(null);
       if (selectedTeam?.id === rejectDialog.team.id) setPanelOpen(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to reject team.').message);
+      notifyError(parseApiError(error, t('competitions.teams.errors.rejectFailed')).message);
     }
   };
 
@@ -108,48 +110,50 @@ export default function CompetitionTeamsPage() {
     <Stack spacing={3} sx={{ pt: 2 }}>
       <Stack direction="row" alignItems="center" spacing={1}>
         <Button startIcon={<ArrowBack />} onClick={() => navigate(`${base}/competitions`)} variant="text" color="inherit">
-          Back to Competitions
+          {t('competitions.teams.backBtn')}
         </Button>
       </Stack>
 
       <Stack>
         <Typography variant="h3" fontWeight={700}>
-          Teams — {competition?.name ?? '...'}
+          {t('competitions.teams.title', { name: competition?.name ?? '...' })}
         </Typography>
-        <Typography color="text.secondary">Review and manage team registrations for this competition.</Typography>
+        <Typography color="text.secondary">{t('competitions.teams.subtitle')}</Typography>
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {STATUS_TABS.map((t) => (
+          {STATUS_TABS.map((tabItem) => (
             <Chip
-              key={t.key}
-              label={t.label}
+              key={tabItem.key}
+              label={tabItem.label}
               clickable
-              color={tab === t.key ? 'primary' : 'default'}
-              variant={tab === t.key ? 'filled' : 'outlined'}
+              color={tab === tabItem.key ? 'primary' : 'default'}
+              variant={tab === tabItem.key ? 'filled' : 'outlined'}
               onClick={() => {
-                setTab(t.key);
+                setTab(tabItem.key);
                 setPage(0);
               }}
-              sx={{ fontWeight: tab === t.key ? 700 : 500 }}
+              sx={{ fontWeight: tab === tabItem.key ? 700 : 500 }}
             />
           ))}
         </Stack>
         <TextField
           size="small"
-          placeholder="Search teams..."
+          placeholder={t('competitions.teams.search')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(0);
           }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
+                </InputAdornment>
+              )
+            }
           }}
           sx={{ minWidth: 280 }}
         />
@@ -160,8 +164,8 @@ export default function CompetitionTeamsPage() {
           <CircularProgress />
         </Stack>
       )}
-      {isError && <Alert severity="error">Failed to load teams.</Alert>}
-      {!isLoading && teams.length === 0 && <Alert severity="info">No teams found.</Alert>}
+      {isError && <Alert severity="error">{t('competitions.teams.errors.loadFailed')}</Alert>}
+      {!isLoading && teams.length === 0 && <Alert severity="info">{t('competitions.teams.empty')}</Alert>}
 
       {!isLoading && teams.length > 0 && (
         <Card variant="outlined" sx={{ borderRadius: 3 }}>
@@ -179,11 +183,11 @@ export default function CompetitionTeamsPage() {
                     }
                   }}
                 >
-                  <TableCell>Team</TableCell>
-                  <TableCell>Members</TableCell>
-                  <TableCell>Registered</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('competitions.teams.table.team')}</TableCell>
+                  <TableCell>{t('competitions.teams.table.members')}</TableCell>
+                  <TableCell>{t('competitions.teams.table.registered')}</TableCell>
+                  <TableCell>{t('competitions.teams.table.status')}</TableCell>
+                  <TableCell align="right">{t('competitions.teams.table.actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -206,7 +210,7 @@ export default function CompetitionTeamsPage() {
                         ))}
                       </AvatarGroup>
                       <Typography variant="caption" color="text.secondary">
-                        {team.members.length} members
+                        {t('competitions.teams.memberCount', { count: team.members.length })}
                       </Typography>
                     </TableCell>
                     <TableCell>
@@ -220,7 +224,7 @@ export default function CompetitionTeamsPage() {
                     <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                       {team.status === 'pending' && (
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                          <Tooltip title="Approve team">
+                          <Tooltip title={t('competitions.teams.actions.approve')}>
                             <IconButton
                               size="small"
                               color="success"
@@ -230,7 +234,7 @@ export default function CompetitionTeamsPage() {
                               <CheckCircleOutline fontSize="small" />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Reject team">
+                          <Tooltip title={t('competitions.teams.actions.reject')}>
                             <IconButton
                               size="small"
                               color="error"
@@ -247,7 +251,7 @@ export default function CompetitionTeamsPage() {
                       )}
                       {team.status !== 'pending' && (
                         <Button size="small" variant="outlined" onClick={() => handleViewTeam(team)}>
-                          View
+                          {t('competitions.teams.actions.view')}
                         </Button>
                       )}
                     </TableCell>
@@ -276,13 +280,13 @@ export default function CompetitionTeamsPage() {
         anchor="right"
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
-        PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3 } }}
+        slotProps={{ paper: { sx: { width: { xs: '100%', sm: 480 }, p: 3 } } }}
       >
         {selectedTeam && (
           <Stack spacing={3}>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
               <Typography variant="h6" fontWeight={700}>
-                Team Details
+                {t('competitions.teams.panel.title')}
               </Typography>
               <IconButton size="small" onClick={() => setPanelOpen(false)}>
                 <Close />
@@ -295,7 +299,11 @@ export default function CompetitionTeamsPage() {
               </Typography>
               <Stack direction="row" spacing={1}>
                 <Chip label={selectedTeam.status} color={statusColor(selectedTeam.status)} size="small" />
-                <Chip label={`Registered ${formatDate(selectedTeam.registeredAt)}`} variant="outlined" size="small" />
+                <Chip
+                  label={t('competitions.teams.panel.registered', { date: formatDate(selectedTeam.registeredAt) })}
+                  variant="outlined"
+                  size="small"
+                />
               </Stack>
             </Stack>
 
@@ -303,7 +311,7 @@ export default function CompetitionTeamsPage() {
 
             <Stack spacing={1.5}>
               <Typography variant="subtitle2" fontWeight={700} color="text.secondary">
-                TEAM MEMBERS ({selectedTeam.members.length})
+                {t('competitions.teams.panel.members', { count: selectedTeam.members.length })}
               </Typography>
               {selectedTeam.members.map((member) => (
                 <Stack key={member.userId} direction="row" alignItems="center" spacing={1.5}>
@@ -315,7 +323,9 @@ export default function CompetitionTeamsPage() {
                       <Typography variant="body2" fontWeight={600}>
                         {member.fullName}
                       </Typography>
-                      {member.isCaptain && <Chip label="Captain" size="small" color="primary" variant="outlined" />}
+                      {member.isCaptain && (
+                        <Chip label={t('competitions.teams.panel.captain')} size="small" color="primary" variant="outlined" />
+                      )}
                     </Stack>
                     <Typography variant="caption" color="text.secondary">
                       {member.email}
@@ -330,7 +340,7 @@ export default function CompetitionTeamsPage() {
                 <Divider />
                 <Box>
                   <Typography variant="subtitle2" fontWeight={700} color="text.secondary" gutterBottom>
-                    REJECT REASON
+                    {t('competitions.teams.panel.rejectReason')}
                   </Typography>
                   <Typography variant="body2" color="error.main">
                     {selectedTeam.rejectReason}
@@ -351,7 +361,7 @@ export default function CompetitionTeamsPage() {
                     onClick={() => handleApprove(selectedTeam)}
                     disabled={approveMutation.isPending}
                   >
-                    Approve
+                    {t('competitions.teams.panel.approve')}
                   </Button>
                   <Button
                     fullWidth
@@ -363,7 +373,7 @@ export default function CompetitionTeamsPage() {
                     }}
                     disabled={rejectMutation.isPending}
                   >
-                    Reject
+                    {t('competitions.teams.panel.reject')}
                   </Button>
                 </Stack>
               </>
@@ -374,27 +384,27 @@ export default function CompetitionTeamsPage() {
 
       {/* Reject dialog */}
       <Dialog open={Boolean(rejectDialog)} onClose={() => setRejectDialog(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Reject Team</DialogTitle>
+        <DialogTitle>{t('competitions.teams.rejectDialog.title')}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ pt: 1 }}>
             <Typography variant="body2" color="text.secondary">
               {rejectDialog?.team.name}
             </Typography>
             <TextField
-              label="Reason (optional)"
+              label={t('competitions.teams.rejectDialog.reasonLabel')}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               multiline
               minRows={3}
               fullWidth
-              helperText="This may be shown to the team."
+              helperText={t('competitions.teams.rejectDialog.reasonHelper')}
             />
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRejectDialog(null)}>Cancel</Button>
+          <Button onClick={() => setRejectDialog(null)}>{t('competitions.teams.rejectDialog.cancel')}</Button>
           <Button variant="contained" color="error" onClick={handleConfirmReject} disabled={rejectMutation.isPending}>
-            {rejectMutation.isPending ? 'Rejecting...' : 'Confirm Reject'}
+            {rejectMutation.isPending ? t('competitions.teams.rejectDialog.confirming') : t('competitions.teams.rejectDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>

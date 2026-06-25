@@ -38,6 +38,7 @@ import {
 import { alpha } from '@mui/material/styles';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -133,6 +134,7 @@ const defaultForm = (): FormState => ({
 
 // ── Main ───────────────────────────────────────────────────────────────────
 export default function EventFormPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const { eventId } = useParams<{ eventId: string }>();
@@ -213,14 +215,14 @@ export default function EventFormPage() {
     try {
       if (isEdit && eventId) {
         await updateMutation.mutateAsync({ eventId, input });
-        notifySuccess('Cập nhật sự kiện thành công.');
+        notifySuccess(t('events.form.success.updated'));
       } else {
         await createMutation.mutateAsync(input);
-        notifySuccess(asDraft ? 'Đã lưu nháp sự kiện.' : 'Tạo sự kiện thành công.');
+        notifySuccess(asDraft ? t('events.form.success.draft') : t('events.form.success.created'));
       }
       navigate(`${base}/events`);
     } catch (error) {
-      notifyError(parseApiError(error, isEdit ? 'Cập nhật thất bại.' : 'Tạo sự kiện thất bại.').message);
+      notifyError(parseApiError(error, isEdit ? t('events.form.errors.updateFailed') : t('events.form.errors.createFailed')).message);
     }
   };
 
@@ -246,7 +248,7 @@ export default function EventFormPage() {
           color="inherit"
           sx={{ textTransform: 'none', fontWeight: 500, color: 'text.secondary', px: 0 }}
         >
-          Sự kiện
+          {t('events.form.backBtn')}
         </Button>
       </Box>
 
@@ -260,10 +262,10 @@ export default function EventFormPage() {
       >
         <Box>
           <Typography variant="h3" fontWeight={800} sx={{ lineHeight: 1.2 }}>
-            {isEdit ? 'Chỉnh sửa sự kiện' : 'Tạo sự kiện mới'}
+            {isEdit ? t('events.form.editTitle') : t('events.form.createTitle')}
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            {isEdit ? 'Cập nhật thông tin sự kiện của câu lạc bộ.' : 'Thiết lập sự kiện mới cho câu lạc bộ của bạn.'}
+            {isEdit ? t('events.form.editSubtitle') : t('events.form.createSubtitle')}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.5}>
@@ -275,7 +277,7 @@ export default function EventFormPage() {
               disabled={isMutating}
               sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
             >
-              Lưu nháp
+              {t('events.form.saveDraft')}
             </Button>
           )}
           <Button
@@ -286,7 +288,7 @@ export default function EventFormPage() {
             size="large"
             sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, whiteSpace: 'nowrap' }}
           >
-            {isMutating ? 'Đang lưu...' : isEdit ? 'Cập nhật' : 'Xuất bản'}
+            {isMutating ? t('events.form.saving') : isEdit ? t('competitions.form.submitUpdate') : t('events.form.submit')}
           </Button>
         </Stack>
       </Stack>
@@ -625,7 +627,7 @@ export default function EventFormPage() {
                     disabled={isMutating}
                     sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
                   >
-                    Lưu nháp
+                    {t('events.form.saveDraft')}
                   </Button>
                 )}
                 <Button
@@ -636,7 +638,7 @@ export default function EventFormPage() {
                   disabled={isMutating}
                   sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
                 >
-                  {isMutating ? 'Đang lưu...' : isEdit ? 'Cập nhật' : 'Xuất bản'}
+                  {isMutating ? t('events.form.saving') : isEdit ? t('competitions.form.submitUpdate') : t('events.form.submit')}
                 </Button>
               </Stack>
             </Stack>

@@ -24,6 +24,7 @@ import {
 } from '@mui/material';
 import { Add, Search, MoreVert, Edit, Delete, LocationOn, Computer, People, CalendarMonth } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -31,14 +32,6 @@ import { useEvents, useDeleteEvent } from '../index';
 import type { AdminEvent, EventStatus } from '../model/types';
 
 type TabStatus = EventStatus | 'all';
-
-const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
-  { key: 'upcoming', label: 'Upcoming' },
-  { key: 'ongoing', label: 'Ongoing' },
-  { key: 'past', label: 'Past' },
-  { key: 'draft', label: 'Draft' },
-  { key: 'all', label: 'All' }
-];
 
 const statusColor = (status: EventStatus) => {
   if (status === 'upcoming') return 'primary' as const;
@@ -52,6 +45,7 @@ const formatDate = (value: string) =>
   new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function EventCard({ event, onEdit, onDelete }: { event: AdminEvent; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
 
   return (
@@ -101,7 +95,7 @@ function EventCard({ event, onEdit, onDelete }: { event: AdminEvent; onEdit: () 
                 <LocationOn sx={{ fontSize: 14, color: 'text.secondary' }} />
               )}
               <Typography variant="caption" color="text.secondary" noWrap>
-                {event.locationType === 'online' ? 'Online' : (event.location ?? 'TBD')}
+                {event.locationType === 'online' ? t('events.location.online') : (event.location ?? t('events.location.tbd'))}
               </Typography>
             </Stack>
             {event.maxParticipants && (
@@ -127,7 +121,7 @@ function EventCard({ event, onEdit, onDelete }: { event: AdminEvent; onEdit: () 
             onEdit();
           }}
         >
-          <Edit fontSize="small" sx={{ mr: 1 }} /> Edit
+          <Edit fontSize="small" sx={{ mr: 1 }} /> {t('events.actions.edit')}
         </MenuItem>
         <Divider />
         <MenuItem
@@ -137,7 +131,7 @@ function EventCard({ event, onEdit, onDelete }: { event: AdminEvent; onEdit: () 
           }}
           sx={{ color: 'error.main' }}
         >
-          <Delete fontSize="small" sx={{ mr: 1 }} /> Delete
+          <Delete fontSize="small" sx={{ mr: 1 }} /> {t('events.actions.delete')}
         </MenuItem>
       </Menu>
     </Card>
@@ -145,11 +139,20 @@ function EventCard({ event, onEdit, onDelete }: { event: AdminEvent; onEdit: () 
 }
 
 export default function EventsPage({ clubId }: { clubId?: string } = {}) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const [tab, setTab] = useState<TabStatus>('upcoming');
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<AdminEvent | null>(null);
+
+  const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
+    { key: 'upcoming', label: t('events.tabs.upcoming') },
+    { key: 'ongoing', label: t('events.tabs.ongoing') },
+    { key: 'past', label: t('events.tabs.past') },
+    { key: 'draft', label: t('events.tabs.draft') },
+    { key: 'all', label: t('events.tabs.all') }
+  ];
 
   const filters = { status: tab, search: search.trim() || undefined, ...(clubId && { clubId }) };
   const { data: result, isLoading, isError } = useEvents(filters);
@@ -161,10 +164,10 @@ export default function EventsPage({ clubId }: { clubId?: string } = {}) {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync({ eventId: deleteTarget.id });
-      notifySuccess(`"${deleteTarget.title}" deleted.`);
+      notifySuccess(t('events.success.deleted', { title: deleteTarget.title }));
       setDeleteTarget(null);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to delete event.').message);
+      notifyError(parseApiError(error, t('events.errors.deleteFailed')).message);
     }
   };
 
@@ -173,40 +176,42 @@ export default function EventsPage({ clubId }: { clubId?: string } = {}) {
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h3" fontWeight={700}>
-            Events
+            {t('events.title')}
           </Typography>
-          <Typography color="text.secondary">Manage club events, workshops, and activities.</Typography>
+          <Typography color="text.secondary">{t('events.subtitle')}</Typography>
         </Box>
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate(`${base}/events/create`)}>
-          Create Event
+          {t('events.createBtn')}
         </Button>
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {STATUS_TABS.map((t) => (
+          {STATUS_TABS.map((tabItem) => (
             <Chip
-              key={t.key}
-              label={t.label}
+              key={tabItem.key}
+              label={tabItem.label}
               clickable
-              color={tab === t.key ? 'primary' : 'default'}
-              variant={tab === t.key ? 'filled' : 'outlined'}
-              onClick={() => setTab(t.key)}
-              sx={{ fontWeight: tab === t.key ? 700 : 500 }}
+              color={tab === tabItem.key ? 'primary' : 'default'}
+              variant={tab === tabItem.key ? 'filled' : 'outlined'}
+              onClick={() => setTab(tabItem.key)}
+              sx={{ fontWeight: tab === tabItem.key ? 700 : 500 }}
             />
           ))}
         </Stack>
         <TextField
           size="small"
-          placeholder="Search events..."
+          placeholder={t('events.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search sx={{ color: 'text.secondary', fontSize: 18 }} />
+                </InputAdornment>
+              )
+            }
           }}
           sx={{ minWidth: 280 }}
         />
@@ -218,8 +223,8 @@ export default function EventsPage({ clubId }: { clubId?: string } = {}) {
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load events.</Alert>}
-      {!isLoading && events.length === 0 && <Alert severity="info">No events found.</Alert>}
+      {isError && <Alert severity="error">{t('events.errors.loadFailed')}</Alert>}
+      {!isLoading && events.length === 0 && <Alert severity="info">{t('events.empty')}</Alert>}
 
       {!isLoading && events.length > 0 && (
         <Box
@@ -245,16 +250,16 @@ export default function EventsPage({ clubId }: { clubId?: string } = {}) {
       )}
 
       <Dialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} fullWidth maxWidth="xs">
-        <DialogTitle>Delete Event</DialogTitle>
+        <DialogTitle>{t('events.deleteDialog.title')}</DialogTitle>
         <DialogContent>
-          <DialogContentText>Are you sure you want to delete "{deleteTarget?.title}"? This action cannot be undone.</DialogContentText>
+          <DialogContentText>{t('events.deleteDialog.message', { title: deleteTarget?.title })}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteTarget(null)} disabled={deleteMutation.isPending}>
-            Cancel
+            {t('events.deleteDialog.cancel')}
           </Button>
           <Button variant="contained" color="error" onClick={handleDelete} disabled={deleteMutation.isPending}>
-            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteMutation.isPending ? t('events.deleteDialog.confirming') : t('events.deleteDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>

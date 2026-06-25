@@ -28,6 +28,7 @@ import {
 } from '@mui/material';
 import { Search, Close, CheckCircleOutline, CancelOutlined } from '@mui/icons-material';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
 import { useManagedClubs, useMemberRequests, useApproveRequest, useRejectRequest } from '../index';
@@ -37,14 +38,8 @@ type TabStatus = 'all' | MemberRequestStatus;
 
 const formatDate = (value: string) => new Date(value).toLocaleString('vi-VN');
 
-const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
-  { key: 'all', label: 'All' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'approved', label: 'Approved' },
-  { key: 'rejected', label: 'Rejected' }
-];
-
 export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: string } = {}) {
+  const { t } = useTranslation();
   const { clubId: clubIdParam } = useParams<{ clubId?: string }>();
   const [searchParams] = useSearchParams();
   const defaultRequestId = searchParams.get('requestId');
@@ -52,7 +47,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
   const { data: clubs = [] } = useManagedClubs();
   const activeClubId = clubIdProp || clubIdParam || clubs[0]?.id || '';
 
-  const [tab, setTab] = useState<TabStatus>('pending');
+  const [tab, setTab] = useState<TabStatus>('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -61,19 +56,70 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
   const [rejectReason, setRejectReason] = useState('');
   const [panelOpen, setPanelOpen] = useState(!!defaultRequestId);
 
-  const filters = {
-    status: tab,
-    search: search.trim() || undefined,
-    page,
-    pageSize
-  };
+  const baseFilters = { search: search.trim() || undefined, page, pageSize };
 
-  const { data: result, isLoading, isError } = useMemberRequests(activeClubId, filters);
+  const {
+    data: pendingResult,
+    isLoading: pendingLoading,
+    isError: pendingError
+  } = useMemberRequests(activeClubId, { ...baseFilters, status: 'pending' });
+  const {
+    data: approvedResult,
+    isLoading: approvedLoading,
+    isError: approvedError
+  } = useMemberRequests(activeClubId, { ...baseFilters, status: 'approved' });
+  const {
+    data: rejectedResult,
+    isLoading: rejectedLoading,
+    isError: rejectedError
+  } = useMemberRequests(activeClubId, { ...baseFilters, status: 'rejected' });
+
   const approveMutation = useApproveRequest(activeClubId);
   const rejectMutation = useRejectRequest(activeClubId);
 
-  const rows = result?.data ?? [];
-  const total = result?.total ?? 0;
+  const activeResult = tab === 'pending' ? pendingResult : tab === 'approved' ? approvedResult : tab === 'rejected' ? rejectedResult : null;
+
+  const rows =
+    tab === 'all'
+      ? [...(pendingResult?.data ?? []), ...(approvedResult?.data ?? []), ...(rejectedResult?.data ?? [])]
+      : (activeResult?.data ?? []);
+
+  const total =
+    tab === 'all' ? (pendingResult?.total ?? 0) + (approvedResult?.total ?? 0) + (rejectedResult?.total ?? 0) : (activeResult?.total ?? 0);
+
+  const isLoading =
+    tab === 'all'
+      ? pendingLoading || approvedLoading || rejectedLoading
+      : tab === 'pending'
+        ? pendingLoading
+        : tab === 'approved'
+          ? approvedLoading
+          : rejectedLoading;
+
+  const isError =
+    tab === 'all'
+      ? pendingError || approvedError || rejectedError
+      : tab === 'pending'
+        ? pendingError
+        : tab === 'approved'
+          ? approvedError
+          : rejectedError;
+
+  const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
+    { key: 'all', label: t('clubManager.memberRequests.tabs.all') },
+    { key: 'pending', label: t('clubManager.memberRequests.tabs.pending') },
+    { key: 'approved', label: t('clubManager.memberRequests.tabs.approved') },
+    { key: 'rejected', label: t('clubManager.memberRequests.tabs.rejected') }
+  ];
+
+  const counts = {
+    pending: pendingResult?.total ?? 0,
+    approved: approvedResult?.total ?? 0,
+    rejected: rejectedResult?.total ?? 0,
+    get all() {
+      return this.pending + this.approved + this.rejected;
+    }
+  };
 
   const handleViewRequest = (req: AdminMemberRequest) => {
     setSelectedRequest(req);
@@ -83,10 +129,10 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
   const handleApprove = async (req: AdminMemberRequest) => {
     try {
       await approveMutation.mutateAsync({ requestId: req.id });
-      notifySuccess('Member request approved.');
+      notifySuccess(t('clubManager.memberRequests.success.approved'));
       if (selectedRequest?.id === req.id) setPanelOpen(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to approve request.').message);
+      notifyError(parseApiError(error, t('clubManager.memberRequests.errors.approveFailed')).message);
     }
   };
 
@@ -99,51 +145,46 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
     if (!rejectDialog) return;
     try {
       await rejectMutation.mutateAsync({ requestId: rejectDialog.request.id, reason: rejectReason.trim() || undefined });
-      notifySuccess('Member request rejected.');
+      notifySuccess(t('clubManager.memberRequests.success.rejected'));
       setRejectDialog(null);
       if (selectedRequest?.id === rejectDialog.request.id) setPanelOpen(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Failed to reject request.').message);
+      notifyError(parseApiError(error, t('clubManager.memberRequests.errors.rejectFailed')).message);
     }
   };
 
-  const counts = {
-    all: total,
-    pending: rows.filter((r) => r.status === 'pending').length,
-    approved: rows.filter((r) => r.status === 'approved').length,
-    rejected: rows.filter((r) => r.status === 'rejected').length
-  };
+  const statusColor = (status: string) => (status === 'approved' ? 'success' : status === 'rejected' ? 'error' : 'warning');
 
   return (
     <Stack spacing={3} sx={{ pt: 2 }}>
       <Stack>
         <Typography variant="h3" fontWeight={700}>
-          Member Requests
+          {t('clubManager.memberRequests.title')}
         </Typography>
-        <Typography color="text.secondary">Review and manage club membership applications.</Typography>
+        <Typography color="text.secondary">{t('clubManager.memberRequests.subtitle')}</Typography>
       </Stack>
 
       {/* Filter tabs + search */}
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {STATUS_TABS.map((t) => (
+          {STATUS_TABS.map((tb) => (
             <Chip
-              key={t.key}
-              label={`${t.label}${t.key !== 'all' ? ` (${counts[t.key]})` : ''}`}
+              key={tb.key}
+              label={`${tb.label} (${counts[tb.key]})`}
               clickable
-              color={tab === t.key ? 'primary' : 'default'}
-              variant={tab === t.key ? 'filled' : 'outlined'}
+              color={tab === tb.key ? 'primary' : 'default'}
+              variant={tab === tb.key ? 'filled' : 'outlined'}
               onClick={() => {
-                setTab(t.key);
+                setTab(tb.key);
                 setPage(0);
               }}
-              sx={{ fontWeight: tab === t.key ? 700 : 500 }}
+              sx={{ fontWeight: tab === tb.key ? 700 : 500 }}
             />
           ))}
         </Stack>
         <TextField
           size="small"
-          placeholder="Search by name or email..."
+          placeholder={t('clubManager.memberRequests.search')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -166,9 +207,9 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
         </Stack>
       )}
 
-      {isError && <Alert severity="error">Failed to load member requests.</Alert>}
+      {isError && <Alert severity="error">{t('clubManager.memberRequests.errors.loadFailed')}</Alert>}
 
-      {!isLoading && rows.length === 0 && <Alert severity="info">No member requests found.</Alert>}
+      {!isLoading && rows.length === 0 && <Alert severity="info">{t('clubManager.memberRequests.empty')}</Alert>}
 
       {!isLoading && rows.length > 0 && (
         <Card variant="outlined" sx={{ borderRadius: 3 }}>
@@ -186,11 +227,11 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                     }
                   }}
                 >
-                  <TableCell>Applicant</TableCell>
-                  <TableCell>University</TableCell>
-                  <TableCell>Submitted</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('clubManager.memberRequests.table.applicant')}</TableCell>
+                  <TableCell>{t('clubManager.memberRequests.table.university')}</TableCell>
+                  <TableCell>{t('clubManager.memberRequests.table.submitted')}</TableCell>
+                  <TableCell>{t('clubManager.memberRequests.table.status')}</TableCell>
+                  <TableCell align="right">{t('clubManager.memberRequests.table.actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -213,7 +254,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.secondary">
-                        {req.user.university ?? 'N/A'}
+                        {req.user.university ?? t('clubManager.memberRequests.naFallback')}
                       </Typography>
                     </TableCell>
                     <TableCell>
@@ -224,14 +265,14 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                     <TableCell>
                       <Chip
                         size="small"
-                        label={req.status}
-                        color={req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'error' : 'warning'}
+                        label={t(`clubManager.memberRequests.status.${req.status}`)}
+                        color={statusColor(req.status) as 'success' | 'error' | 'warning'}
                       />
                     </TableCell>
                     <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                       {req.status === 'pending' && (
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                          <Tooltip title="Approve">
+                          <Tooltip title={t('clubManager.memberRequests.actions.approve')}>
                             <IconButton
                               size="small"
                               color="success"
@@ -241,7 +282,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                               <CheckCircleOutline fontSize="small" />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Reject">
+                          <Tooltip title={t('clubManager.memberRequests.actions.reject')}>
                             <IconButton
                               size="small"
                               color="error"
@@ -252,13 +293,13 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                             </IconButton>
                           </Tooltip>
                           <Button size="small" variant="outlined" onClick={() => handleViewRequest(req)}>
-                            Review
+                            {t('clubManager.memberRequests.actions.review')}
                           </Button>
                         </Stack>
                       )}
                       {req.status !== 'pending' && (
                         <Button size="small" variant="outlined" onClick={() => handleViewRequest(req)}>
-                          View
+                          {t('clubManager.memberRequests.actions.view')}
                         </Button>
                       )}
                     </TableCell>
@@ -295,7 +336,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
           <Stack spacing={3} sx={{ height: '100%' }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
               <Typography variant="h6" fontWeight={700}>
-                Application Detail
+                {t('clubManager.memberRequests.panel.title')}
               </Typography>
               <IconButton size="small" onClick={() => setPanelOpen(false)}>
                 <Close />
@@ -323,10 +364,14 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
 
             <Stack direction="row" spacing={1}>
               <Chip
-                label={selectedRequest.status}
-                color={selectedRequest.status === 'approved' ? 'success' : selectedRequest.status === 'rejected' ? 'error' : 'warning'}
+                label={t(`clubManager.memberRequests.status.${selectedRequest.status}`)}
+                color={statusColor(selectedRequest.status) as 'success' | 'error' | 'warning'}
               />
-              <Chip label={`Submitted ${formatDate(selectedRequest.submittedAt)}`} variant="outlined" size="small" />
+              <Chip
+                label={t('clubManager.memberRequests.panel.submittedChip', { date: formatDate(selectedRequest.submittedAt) })}
+                variant="outlined"
+                size="small"
+              />
             </Stack>
 
             <Divider />
@@ -334,7 +379,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
             {selectedRequest.answers.length > 0 && (
               <Stack spacing={2}>
                 <Typography variant="subtitle2" fontWeight={700} color="text.secondary">
-                  FORM ANSWERS
+                  {t('clubManager.memberRequests.panel.formAnswers')}
                 </Typography>
                 {selectedRequest.answers.map((ans, idx) => (
                   <Box key={idx}>
@@ -342,7 +387,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                       {ans.question}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      {ans.answer || 'No answer provided'}
+                      {ans.answer || t('clubManager.memberRequests.panel.noAnswer')}
                     </Typography>
                   </Box>
                 ))}
@@ -354,7 +399,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                 <Divider />
                 <Box>
                   <Typography variant="subtitle2" fontWeight={700} color="text.secondary" gutterBottom>
-                    REVIEW NOTE
+                    {t('clubManager.memberRequests.panel.reviewNote')}
                   </Typography>
                   <Typography variant="body2">{selectedRequest.reviewNote}</Typography>
                 </Box>
@@ -374,7 +419,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                     onClick={() => handleApprove(selectedRequest)}
                     disabled={approveMutation.isPending}
                   >
-                    Approve
+                    {t('clubManager.memberRequests.actions.approve')}
                   </Button>
                   <Button
                     fullWidth
@@ -384,7 +429,7 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
                     onClick={() => handleOpenReject(selectedRequest)}
                     disabled={rejectMutation.isPending}
                   >
-                    Reject
+                    {t('clubManager.memberRequests.actions.reject')}
                   </Button>
                 </Stack>
               </>
@@ -395,27 +440,29 @@ export default function MemberRequestsPage({ clubId: clubIdProp }: { clubId?: st
 
       {/* Reject reason dialog */}
       <Dialog open={Boolean(rejectDialog)} onClose={() => setRejectDialog(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Reject Member Request</DialogTitle>
+        <DialogTitle>{t('clubManager.memberRequests.rejectDialog.title')}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ pt: 1 }}>
             <Typography variant="body2" color="text.secondary">
               {rejectDialog?.request.user.fullName}
             </Typography>
             <TextField
-              label="Reason (optional)"
+              label={t('clubManager.memberRequests.rejectDialog.reasonLabel')}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               multiline
               minRows={3}
               fullWidth
-              helperText="This note may be shown to the applicant."
+              helperText={t('clubManager.memberRequests.rejectDialog.reasonHelper')}
             />
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRejectDialog(null)}>Cancel</Button>
+          <Button onClick={() => setRejectDialog(null)}>{t('clubManager.memberRequests.rejectDialog.cancel')}</Button>
           <Button variant="contained" color="error" onClick={handleConfirmReject} disabled={rejectMutation.isPending}>
-            {rejectMutation.isPending ? 'Rejecting...' : 'Confirm Reject'}
+            {rejectMutation.isPending
+              ? t('clubManager.memberRequests.rejectDialog.confirming')
+              : t('clubManager.memberRequests.rejectDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Box,
@@ -59,20 +60,6 @@ type DraftQuestion = Omit<AdminFormQuestion, 'id' | 'clubId'> & {
   allowMultiple: boolean;
 };
 
-const QUESTION_TYPES: Array<{ value: QuestionType; label: string; icon: React.ReactNode; description: string }> = [
-  { value: 'short_text', label: 'Trả lời ngắn', icon: <TextFields fontSize="small" />, description: 'Câu trả lời một dòng ngắn gọn' },
-  { value: 'paragraph', label: 'Đoạn văn', icon: <Subject fontSize="small" />, description: 'Câu trả lời dài, nhiều đoạn' },
-  { value: 'multiple_choice', label: 'Trắc nghiệm', icon: <CheckBox fontSize="small" />, description: 'Chọn một hoặc nhiều đáp án' },
-  { value: 'file_attachment', label: 'Đính kèm file', icon: <AttachFile fontSize="small" />, description: 'Upload CV, portfolio, ảnh...' }
-];
-
-const TYPE_LABEL: Record<QuestionType, string> = {
-  short_text: 'Trả lời ngắn',
-  paragraph: 'Đoạn văn',
-  multiple_choice: 'Trắc nghiệm',
-  file_attachment: 'Đính kèm file'
-};
-
 const createDraft = (order: number): DraftQuestion => ({
   tempId: `new-${Date.now()}-${order}`,
   order,
@@ -95,6 +82,7 @@ function FormPreviewDialog({
   questions: DraftQuestion[];
   clubName: string;
 }) {
+  const { t } = useTranslation();
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
 
   const setAnswer = (tempId: string, value: string | string[]) => {
@@ -108,7 +96,7 @@ function FormPreviewDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 4, maxHeight: '90vh' } }}>
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 4, maxHeight: '90vh' } } }}>
       <DialogTitle sx={{ pb: 0 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Stack direction="row" alignItems="center" spacing={1.5}>
@@ -128,10 +116,10 @@ function FormPreviewDialog({
             </Box>
             <Box>
               <Typography variant="subtitle1" fontWeight={700}>
-                Xem trước form đăng ký
+                {t('clubManager.form.previewDialog.title')}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Hiển thị đúng như người dùng thấy
+                {t('clubManager.form.previewDialog.subtitle')}
               </Typography>
             </Box>
           </Stack>
@@ -171,17 +159,17 @@ function FormPreviewDialog({
             <Groups sx={{ fontSize: 28 }} />
           </Box>
           <Typography variant="h6" fontWeight={800}>
-            {clubName || 'Câu lạc bộ'}
+            {clubName || t('clubManager.form.previewDialog.clubFallback')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Form đăng ký xin gia nhập
+            {t('clubManager.form.previewDialog.registrationForm')}
           </Typography>
         </Box>
 
         {/* Empty state */}
         {questions.length === 0 && (
           <Box sx={{ textAlign: 'center', py: 6 }}>
-            <Typography color="text.secondary">Chưa có câu hỏi nào trong form.</Typography>
+            <Typography color="text.secondary">{t('clubManager.form.previewDialog.noQuestions')}</Typography>
           </Box>
         )}
 
@@ -192,7 +180,7 @@ function FormPreviewDialog({
               {/* Question label */}
               <Stack direction="row" alignItems="flex-start" spacing={0.5} sx={{ mb: 1.5 }}>
                 <Typography variant="body1" fontWeight={600} sx={{ lineHeight: 1.4 }}>
-                  {idx + 1}. {q.label || <em style={{ color: '#aaa' }}>Câu hỏi chưa có nội dung</em>}
+                  {idx + 1}. {q.label || <em style={{ color: '#aaa' }}>{t('clubManager.form.previewDialog.noContent')}</em>}
                 </Typography>
                 {q.required && (
                   <Typography variant="body2" color="error" fontWeight={700} sx={{ lineHeight: 1.4 }}>
@@ -206,7 +194,7 @@ function FormPreviewDialog({
                 <TextField
                   fullWidth
                   size="small"
-                  placeholder="Nhập câu trả lời..."
+                  placeholder={t('clubManager.form.previewDialog.shortAnswerPlaceholder')}
                   value={(answers[q.tempId] as string) ?? ''}
                   onChange={(e) => setAnswer(q.tempId, e.target.value)}
                   variant="outlined"
@@ -220,7 +208,7 @@ function FormPreviewDialog({
                   size="small"
                   multiline
                   minRows={3}
-                  placeholder="Nhập câu trả lời..."
+                  placeholder={t('clubManager.form.previewDialog.shortAnswerPlaceholder')}
                   value={(answers[q.tempId] as string) ?? ''}
                   onChange={(e) => setAnswer(q.tempId, e.target.value)}
                   variant="outlined"
@@ -231,7 +219,7 @@ function FormPreviewDialog({
               {q.type === 'multiple_choice' && !q.allowMultiple && (
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-                    Chọn một đáp án
+                    {t('clubManager.form.previewDialog.chooseOne')}
                   </Typography>
                   <RadioGroup value={(answers[q.tempId] as string) ?? ''} onChange={(e) => setAnswer(q.tempId, e.target.value)}>
                     {(q.options ?? []).map((opt, i) => (
@@ -239,7 +227,9 @@ function FormPreviewDialog({
                         key={i}
                         value={opt}
                         control={<Radio size="small" />}
-                        label={<Typography variant="body2">{opt || `Đáp án ${i + 1}`}</Typography>}
+                        label={
+                          <Typography variant="body2">{opt || `${t('clubManager.form.multipleChoice.addOption')} ${i + 1}`}</Typography>
+                        }
                         sx={{
                           mx: 0,
                           px: 1.5,
@@ -261,7 +251,7 @@ function FormPreviewDialog({
               {q.type === 'multiple_choice' && q.allowMultiple && (
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-                    Có thể chọn nhiều đáp án
+                    {t('clubManager.form.previewDialog.chooseMany')}
                   </Typography>
                   <FormControl component="fieldset" fullWidth>
                     <FormLabel component="legend" sx={{ display: 'none' }}>
@@ -274,7 +264,9 @@ function FormPreviewDialog({
                           <FormControlLabel
                             key={i}
                             control={<Checkbox size="small" checked={checked} onChange={() => toggleCheckbox(q.tempId, opt)} />}
-                            label={<Typography variant="body2">{opt || `Đáp án ${i + 1}`}</Typography>}
+                            label={
+                              <Typography variant="body2">{opt || `${t('clubManager.form.multipleChoice.addOption')} ${i + 1}`}</Typography>
+                            }
                             sx={{
                               mx: 0,
                               px: 1.5,
@@ -312,10 +304,10 @@ function FormPreviewDialog({
                 >
                   <CloudUpload sx={{ fontSize: 32, color: 'primary.light', mb: 1 }} />
                   <Typography variant="body2" fontWeight={600}>
-                    Nhấn để chọn file
+                    {t('clubManager.form.previewDialog.uploadHint')}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    PDF, DOCX, JPG, PNG — tối đa 10 MB
+                    {t('clubManager.form.previewDialog.uploadTypes')}
                   </Typography>
                 </Box>
               )}
@@ -331,12 +323,12 @@ function FormPreviewDialog({
               variant="contained"
               size="large"
               sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}
-              onClick={() => notifySuccess('(Preview) Đây là nút nộp đơn của người dùng.')}
+              onClick={() => notifySuccess(t('clubManager.form.previewDialog.previewSubmitToast'))}
             >
-              Nộp đơn đăng ký
+              {t('clubManager.form.previewDialog.submitBtn')}
             </Button>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 1 }}>
-              Đây là bản xem trước — dữ liệu sẽ không được lưu.
+              {t('clubManager.form.previewDialog.previewNote')}
             </Typography>
           </Box>
         )}
@@ -347,6 +339,7 @@ function FormPreviewDialog({
 
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string } = {}) {
+  const { t } = useTranslation();
   const { clubId: clubIdParam } = useParams<{ clubId?: string }>();
   const { data: clubs = [] } = useManagedClubs();
   const activeClubId = clubIdProp || clubIdParam || clubs[0]?.id || '';
@@ -358,6 +351,40 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
   const [drafts, setDrafts] = useState<DraftQuestion[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  const QUESTION_TYPES: Array<{ value: QuestionType; label: string; icon: React.ReactNode; description: string }> = [
+    {
+      value: 'short_text',
+      label: t('clubManager.form.types.short_text'),
+      icon: <TextFields fontSize="small" />,
+      description: t('clubManager.form.types.short_textDesc')
+    },
+    {
+      value: 'paragraph',
+      label: t('clubManager.form.types.paragraph'),
+      icon: <Subject fontSize="small" />,
+      description: t('clubManager.form.types.paragraphDesc')
+    },
+    {
+      value: 'multiple_choice',
+      label: t('clubManager.form.types.multiple_choice'),
+      icon: <CheckBox fontSize="small" />,
+      description: t('clubManager.form.types.multiple_choiceDesc')
+    },
+    {
+      value: 'file_attachment',
+      label: t('clubManager.form.types.file_attachment'),
+      icon: <AttachFile fontSize="small" />,
+      description: t('clubManager.form.types.file_attachmentDesc')
+    }
+  ];
+
+  const TYPE_LABEL: Record<QuestionType, string> = {
+    short_text: t('clubManager.form.types.short_text'),
+    paragraph: t('clubManager.form.types.paragraph'),
+    multiple_choice: t('clubManager.form.types.multiple_choice'),
+    file_attachment: t('clubManager.form.types.file_attachment')
+  };
 
   useEffect(() => {
     if (questions.length > 0) {
@@ -427,12 +454,12 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
   const handleSave = async (action: 'save_draft' | 'publish') => {
     const invalid = drafts.find((d) => !d.label.trim());
     if (invalid) {
-      notifyError('Tất cả câu hỏi phải có nội dung.');
+      notifyError(t('clubManager.form.errors.allRequired'));
       return;
     }
     const choiceInvalid = drafts.find((d) => d.type === 'multiple_choice' && (!d.options || d.options.filter(Boolean).length < 2));
     if (choiceInvalid) {
-      notifyError('Câu hỏi trắc nghiệm cần ít nhất 2 đáp án.');
+      notifyError(t('clubManager.form.errors.minOptions'));
       return;
     }
 
@@ -452,10 +479,10 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
           }))
         }
       });
-      notifySuccess(action === 'publish' ? 'Form đơn đã được xuất bản.' : 'Bản nháp đã được lưu.');
+      notifySuccess(action === 'publish' ? t('clubManager.form.success.published') : t('clubManager.form.success.saved'));
       setIsDirty(false);
     } catch (error) {
-      notifyError(parseApiError(error, 'Lưu form thất bại.').message);
+      notifyError(parseApiError(error, t('clubManager.form.errors.saveFailed')).message);
     }
   };
 
@@ -465,10 +492,10 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
       <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
         <Box>
           <Typography variant="h5" fontWeight={800}>
-            Form đơn đăng ký
+            {t('clubManager.form.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Thiết kế câu hỏi người xin vào CLB phải trả lời.
+            {t('clubManager.form.subtitle')}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.5} flexWrap="wrap">
@@ -478,7 +505,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
             onClick={() => setPreviewOpen(true)}
             sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
           >
-            Xem trước
+            {t('clubManager.form.previewBtn')}
           </Button>
           <ButtonGroup
             variant="contained"
@@ -486,10 +513,10 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
             sx={{ '& .MuiButton-root': { textTransform: 'none', fontWeight: 600 } }}
           >
             <Button startIcon={<Save />} onClick={() => handleSave('save_draft')}>
-              {updateMutation.isPending ? 'Đang lưu...' : 'Lưu nháp'}
+              {updateMutation.isPending ? t('clubManager.form.saving') : t('clubManager.form.saveDraft')}
             </Button>
             <Button startIcon={<Publish />} onClick={() => handleSave('publish')} color="success">
-              Xuất bản
+              {t('clubManager.form.publish')}
             </Button>
           </ButtonGroup>
         </Stack>
@@ -500,11 +527,11 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
           <CircularProgress />
         </Stack>
       )}
-      {isError && <Alert severity="error">Không thể tải câu hỏi form đơn.</Alert>}
+      {isError && <Alert severity="error">{t('clubManager.form.errors.loadFailed')}</Alert>}
 
       {!isLoading && (
         <Stack spacing={2}>
-          {drafts.length === 0 && <Alert severity="info">Chưa có câu hỏi nào. Nhấn "Thêm câu hỏi" để bắt đầu.</Alert>}
+          {drafts.length === 0 && <Alert severity="info">{t('clubManager.form.noQuestions')}</Alert>}
 
           {drafts.map((draft, idx) => (
             <Card key={draft.tempId} variant="outlined" sx={{ borderRadius: 3, borderColor: 'divider', overflow: 'hidden' }}>
@@ -529,23 +556,25 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                   variant="filled"
                   sx={{ fontSize: '0.7rem', bgcolor: 'action.selected' }}
                 />
-                {draft.required && <Chip label="Bắt buộc" size="small" color="error" variant="outlined" sx={{ fontSize: '0.7rem' }} />}
+                {draft.required && (
+                  <Chip label={t('clubManager.form.required')} size="small" color="error" variant="outlined" sx={{ fontSize: '0.7rem' }} />
+                )}
                 <Box sx={{ flex: 1 }} />
-                <Tooltip title="Di chuyển lên">
+                <Tooltip title={t('clubManager.form.moveUp')}>
                   <span>
                     <IconButton size="small" onClick={() => moveQuestion(draft.tempId, 'up')} disabled={idx === 0}>
                       <ArrowUpward fontSize="small" />
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Tooltip title="Di chuyển xuống">
+                <Tooltip title={t('clubManager.form.moveDown')}>
                   <span>
                     <IconButton size="small" onClick={() => moveQuestion(draft.tempId, 'down')} disabled={idx === drafts.length - 1}>
                       <ArrowDownward fontSize="small" />
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Tooltip title="Xóa câu hỏi">
+                <Tooltip title={t('clubManager.form.deleteQuestion')}>
                   <IconButton size="small" color="error" onClick={() => removeQuestion(draft.tempId)}>
                     <Delete fontSize="small" />
                   </IconButton>
@@ -557,17 +586,17 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                   {/* Question text + type + required */}
                   <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'flex-start' }}>
                     <TextField
-                      label="Nội dung câu hỏi"
+                      label={t('clubManager.form.questionLabel')}
                       value={draft.label}
                       onChange={(e) => updateDraft(draft.tempId, { label: e.target.value })}
                       fullWidth
                       required
-                      placeholder="Vd: Tại sao bạn muốn tham gia CLB?"
+                      placeholder={t('clubManager.form.questionPlaceholder')}
                     />
                     <FormControl sx={{ minWidth: 200, flexShrink: 0 }}>
-                      <InputLabel>Loại câu hỏi</InputLabel>
+                      <InputLabel>{t('clubManager.form.questionType')}</InputLabel>
                       <Select
-                        label="Loại câu hỏi"
+                        label={t('clubManager.form.questionType')}
                         value={draft.type}
                         onChange={(e) => {
                           const newType = e.target.value as QuestionType;
@@ -577,16 +606,16 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                           });
                         }}
                       >
-                        {QUESTION_TYPES.map((t) => (
-                          <MenuItem key={t.value} value={t.value}>
+                        {QUESTION_TYPES.map((qt) => (
+                          <MenuItem key={qt.value} value={qt.value}>
                             <Stack direction="row" alignItems="center" spacing={1}>
-                              {t.icon}
+                              {qt.icon}
                               <Box>
                                 <Typography variant="body2" fontWeight={600}>
-                                  {t.label}
+                                  {qt.label}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
-                                  {t.description}
+                                  {qt.description}
                                 </Typography>
                               </Box>
                             </Stack>
@@ -604,7 +633,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                       }
                       label={
                         <Typography variant="body2" fontWeight={600}>
-                          Bắt buộc
+                          {t('clubManager.form.required')}
                         </Typography>
                       }
                       sx={{ whiteSpace: 'nowrap', alignSelf: 'center', mx: 0 }}
@@ -627,17 +656,17 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                         <Stack direction="row" alignItems="center" justifyContent="space-between">
                           <Box>
                             <Typography variant="body2" fontWeight={700}>
-                              Kiểu chọn đáp án
+                              {t('clubManager.form.multipleChoice.answerType')}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
                               {draft.allowMultiple
-                                ? 'Người dùng có thể chọn nhiều đáp án (checkbox)'
-                                : 'Người dùng chỉ được chọn một đáp án (radio)'}
+                                ? t('clubManager.form.multipleChoice.multipleDesc')
+                                : t('clubManager.form.multipleChoice.singleDesc')}
                             </Typography>
                           </Box>
                           <Stack direction="row" alignItems="center" spacing={1}>
                             <Typography variant="caption" color={!draft.allowMultiple ? 'primary.main' : 'text.secondary'} fontWeight={600}>
-                              1 đáp án
+                              {t('clubManager.form.multipleChoice.oneAnswer')}
                             </Typography>
                             <Switch
                               size="small"
@@ -645,7 +674,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                               onChange={(e) => updateDraft(draft.tempId, { allowMultiple: e.target.checked })}
                             />
                             <Typography variant="caption" color={draft.allowMultiple ? 'primary.main' : 'text.secondary'} fontWeight={600}>
-                              Nhiều đáp án
+                              {t('clubManager.form.multipleChoice.manyAnswers')}
                             </Typography>
                           </Stack>
                         </Stack>
@@ -653,11 +682,10 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                         {/* Options list */}
                         <Stack spacing={1}>
                           <Typography variant="body2" fontWeight={600} color="text.secondary">
-                            Danh sách đáp án
+                            {t('clubManager.form.multipleChoice.optionList')}
                           </Typography>
                           {(draft.options ?? []).map((opt, optIdx) => (
                             <Stack key={optIdx} direction="row" spacing={1} alignItems="center">
-                              {/* Visual indicator */}
                               <Box sx={{ color: 'text.disabled', flexShrink: 0, display: 'flex', alignItems: 'center' }}>
                                 {draft.allowMultiple ? (
                                   <Checkbox size="small" disabled sx={{ p: 0.5 }} />
@@ -669,7 +697,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                                 size="small"
                                 value={opt}
                                 onChange={(e) => updateOption(draft.tempId, optIdx, e.target.value)}
-                                placeholder={`Đáp án ${optIdx + 1}`}
+                                placeholder={`${t('clubManager.form.multipleChoice.addOption')} ${optIdx + 1}`}
                                 fullWidth
                               />
                               <IconButton
@@ -688,7 +716,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                             onClick={() => addOption(draft.tempId)}
                             sx={{ alignSelf: 'flex-start', textTransform: 'none' }}
                           >
-                            Thêm đáp án
+                            {t('clubManager.form.multipleChoice.addOption')}
                           </Button>
                         </Stack>
                       </Stack>
@@ -700,7 +728,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                     <TextField
                       size="small"
                       disabled
-                      placeholder="Câu trả lời ngắn của người dùng..."
+                      placeholder={t('clubManager.form.previewDialog.shortAnswerPlaceholder')}
                       fullWidth
                       sx={{ bgcolor: 'action.hover', '& fieldset': { borderStyle: 'dashed' } }}
                     />
@@ -709,7 +737,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                     <TextField
                       size="small"
                       disabled
-                      placeholder="Câu trả lời dài của người dùng..."
+                      placeholder={t('clubManager.form.previewDialog.shortAnswerPlaceholder')}
                       fullWidth
                       multiline
                       rows={2}
@@ -728,7 +756,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
                     >
                       <AttachFile sx={{ color: 'text.disabled', mb: 0.5 }} />
                       <Typography variant="caption" color="text.secondary" display="block">
-                        Người dùng sẽ upload file tại đây (PDF, ảnh, DOCX...)
+                        {t('clubManager.form.previewDialog.uploadTypes')}
                       </Typography>
                     </Box>
                   )}
@@ -743,7 +771,7 @@ export default function ClubFormPage({ clubId: clubIdProp }: { clubId?: string }
             onClick={addQuestion}
             sx={{ alignSelf: 'flex-start', borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
           >
-            Thêm câu hỏi
+            {t('clubManager.form.addQuestion')}
           </Button>
         </Stack>
       )}

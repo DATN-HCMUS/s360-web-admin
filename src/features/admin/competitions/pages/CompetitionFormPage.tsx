@@ -43,6 +43,7 @@ import {
 import { alpha } from '@mui/material/styles';
 import ImageUploadField from 'shared/ui/components/ImageUploadField';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
@@ -277,6 +278,7 @@ function PrizeTierRow({
 
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function CompetitionFormPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
   const { competitionId } = useParams<{ competitionId: string }>();
@@ -414,15 +416,17 @@ export default function CompetitionFormPage() {
         const { clubId: _clubId, ...updateInput } = legacyInput;
         void _clubId; // Explicitly use the variable to satisfy linter
         await updateMutation.mutateAsync({ competitionId, input: updateInput });
-        notifySuccess('Cập nhật cuộc thi thành công.');
+        notifySuccess(t('competitions.form.success.updated'));
       } else {
         const createInput = legacyInput;
         await createMutation.mutateAsync(createInput);
-        notifySuccess('Tạo cuộc thi thành công.');
+        notifySuccess(t('competitions.form.success.created'));
       }
       navigate(`${base}/competitions`);
     } catch (error) {
-      notifyError(parseApiError(error, isEdit ? 'Cập nhật thất bại.' : 'Tạo cuộc thi thất bại.').message);
+      notifyError(
+        parseApiError(error, isEdit ? t('competitions.form.errors.updateFailed') : t('competitions.form.errors.createFailed')).message
+      );
     }
   };
 
@@ -430,13 +434,13 @@ export default function CompetitionFormPage() {
   const submitLabel =
     form.publishMode === 'draft'
       ? isEdit
-        ? 'Lưu thay đổi'
-        : 'Lưu nháp'
+        ? t('competitions.form.submitSaveChanges')
+        : t('competitions.form.submitDraft')
       : form.publishMode === 'scheduled'
-        ? 'Hẹn giờ đăng'
+        ? t('competitions.form.submitScheduled')
         : isEdit
-          ? 'Cập nhật'
-          : 'Xuất bản ngay';
+          ? t('competitions.form.submitUpdate')
+          : t('competitions.form.submitPublish');
   const submitIcon = form.publishMode === 'draft' ? <SaveOutlined /> : <PublishOutlined />;
 
   if (isEdit && existingLoading) {
@@ -460,7 +464,7 @@ export default function CompetitionFormPage() {
           color="inherit"
           sx={{ textTransform: 'none', fontWeight: 500, color: 'text.secondary', px: 0 }}
         >
-          Cuộc thi
+          {t('competitions.form.backBtn')}
         </Button>
       </Box>
 
@@ -474,10 +478,10 @@ export default function CompetitionFormPage() {
       >
         <Box>
           <Typography variant="h3" fontWeight={800} sx={{ lineHeight: 1.2 }}>
-            {isEdit ? 'Chỉnh sửa cuộc thi' : 'Tạo cuộc thi mới'}
+            {isEdit ? t('competitions.form.editTitle') : t('competitions.form.createTitle')}
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            {isEdit ? 'Cập nhật thông tin cuộc thi.' : 'Thiết lập cuộc thi mới cho cộng đồng hoặc CLB bạn quản lý.'}
+            {isEdit ? t('competitions.form.editSubtitle') : t('competitions.form.createSubtitle')}
           </Typography>
         </Box>
         <Button
@@ -488,7 +492,7 @@ export default function CompetitionFormPage() {
           size="large"
           sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, whiteSpace: 'nowrap' }}
         >
-          {isMutating ? 'Đang lưu...' : submitLabel}
+          {isMutating ? t('competitions.form.saving') : submitLabel}
         </Button>
       </Stack>
 
