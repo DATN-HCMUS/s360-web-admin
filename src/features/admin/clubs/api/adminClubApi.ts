@@ -45,11 +45,11 @@ function mapJoinRequest(item: any): AdminMemberRequest {
     clubId: item.club_id ?? '',
     userId: item.user_id ?? '',
     user: {
-      id: item.user_id ?? '',
-      fullName: item.user_name ?? '',
-      email: item.user_email ?? '',
-      avatarUrl: item.user_avatar_url ?? null,
-      university: item.user_university ?? null
+      id: item.user_id ?? item.user?.id ?? '',
+      fullName: item.user_name ?? item.user?.full_name ?? item.user?.name ?? '',
+      email: item.user_email ?? item.user?.email ?? '',
+      avatarUrl: item.user_avatar_url ?? item.user?.avatar_url ?? item.user?.avatarUrl ?? null,
+      university: item.user_university ?? item.user?.university ?? null
     },
     status: item.status ?? 'pending',
     answers: (item.application_data ?? []).map((a: any) => ({

@@ -20,15 +20,26 @@ export interface AdminPost {
   submittedAt: string;
   reviewedAt: string | null;
   declineReason: string | null;
+  declineReasons?: string[];
+  declineNote?: string | null;
   tags: string[];
   attachments?: string[];
   pinned?: boolean;
+  visibility?: 'public' | 'members_only' | 'admins_only';
+  allowComments?: boolean;
+  stats?: {
+    likesCount: number;
+    commentsCount: number;
+    viewsCount: number;
+    sharesCount: number;
+  };
   eventMetadata?: {
     startTime: string;
     endTime: string;
     location?: string | null;
     onlinePlatform?: string | null;
     externalRegistrationLink?: string | null;
+    bannerUrl?: string | null;
   } | null;
 }
 

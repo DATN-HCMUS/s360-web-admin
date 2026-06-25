@@ -5,12 +5,14 @@ import type { AdminPost, CreateEventPostInput, PagedResult, PostFilters } from '
 // ─── Mapper ──────────────────────────────────────────────────────────────────
 
 function mapPost(item: any): AdminPost {
+  const meta = item.meta?.event ?? item.event_metadata ?? null;
   return {
     id: item.id ?? '',
     type: item.type ?? 'post',
     title: item.title ?? '',
     content: item.content ?? '',
-    thumbnailUrl: item.thumbnail_url ?? item.images?.[0] ?? null,
+    thumbnailUrl:
+      item.thumbnail_url ?? meta?.banner_url ?? (typeof item.images?.[0] === 'string' ? item.images?.[0] : item.images?.[0]?.url) ?? null,
     status: item.status ?? 'pending',
     author: {
       id: item.author?.id ?? item.author_id ?? '',
@@ -22,11 +24,32 @@ function mapPost(item: any): AdminPost {
     clubName: item.club_name ?? '',
     submittedAt: item.created_at ? new Date(item.created_at).toISOString() : new Date().toISOString(),
     reviewedAt: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : null,
-    declineReason: item.decline_reason ?? null,
-    tags: item.tags ?? [],
-    attachments: item.attachments ?? [],
-    pinned: item.pinned ?? false,
-    eventMetadata: item.event_metadata ?? null
+    declineReason: item.decline_reason ?? item.decline_reasons?.[0] ?? null,
+    declineReasons: item.decline_reasons ?? [],
+    declineNote: item.decline_note ?? null,
+    tags: item.tags ?? item.badges?.map((b: any) => b.code ?? b.name) ?? [],
+    attachments: (item.attachments ?? []).map((a: any) => (typeof a === 'string' ? a : (a.url ?? ''))).filter(Boolean),
+    pinned: item.is_pinned ?? item.pinned ?? false,
+    visibility: item.visibility ?? 'public',
+    allowComments: item.allow_comments ?? true,
+    stats: item.stats
+      ? {
+          likesCount: item.stats.likes_count ?? 0,
+          commentsCount: item.stats.comments_count ?? 0,
+          viewsCount: item.stats.views_count ?? 0,
+          sharesCount: item.stats.shares_count ?? 0
+        }
+      : undefined,
+    eventMetadata: meta
+      ? {
+          startTime: meta.start_datetime ?? meta.start_time ?? '',
+          endTime: meta.end_datetime ?? meta.end_time ?? '',
+          location: meta.location ?? null,
+          onlinePlatform: meta.online_platform ?? null,
+          externalRegistrationLink: meta.registration_url ?? meta.external_registration_link ?? null,
+          bannerUrl: meta.banner_url ?? null
+        }
+      : null
   };
 }
 

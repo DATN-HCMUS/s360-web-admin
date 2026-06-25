@@ -108,7 +108,12 @@ function buildCreatePayload(input: CreateCompetitionInput): Record<string, unkno
 export const adminCompetitionApi = {
   listCompetitions: async (filters?: CompetitionFilters): Promise<PagedResult<AdminCompetition>> => {
     const params: Record<string, string | number> = {};
-    if (filters?.status && filters.status !== 'all') params.status = filters.status;
+    if (filters?.status && filters.status !== 'all') {
+      // reverse-map FE status → BE status
+      const beStatus =
+        filters.status === 'registration' ? 'registration_open' : filters.status === 'completed' ? 'finished' : filters.status;
+      params.status = beStatus;
+    }
     if (filters?.search) params.search = filters.search;
     if (filters?.clubId) params.club_id = filters.clubId;
     if (filters?.page !== undefined) params.page = filters.page + 1;

@@ -18,7 +18,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Add, Search, CheckCircleOutline, CancelOutlined, OpenInNew } from '@mui/icons-material';
+import { Add, Search, CheckCircleOutline, CancelOutlined, OpenInNew, ImageOutlined } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
@@ -204,7 +204,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                 >
                   <TableCell>{t('posts.review.table.post')}</TableCell>
                   <TableCell>{t('posts.review.table.author')}</TableCell>
-                  <TableCell>{t('posts.review.table.club')}</TableCell>
+                  <TableCell>{t('posts.review.table.type')}</TableCell>
                   <TableCell>{t('posts.review.table.submitted')}</TableCell>
                   <TableCell>{t('posts.review.table.status')}</TableCell>
                   <TableCell align="right">{t('posts.review.table.actions')}</TableCell>
@@ -215,13 +215,31 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                   <TableRow key={post.id} hover sx={{ '& td': { py: 1.5 } }}>
                     <TableCell sx={{ maxWidth: 300 }}>
                       <Stack direction="row" alignItems="center" spacing={1.5}>
-                        {post.thumbnailUrl && (
+                        {post.thumbnailUrl ? (
                           <Box
                             component="img"
                             src={post.thumbnailUrl}
                             alt=""
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                            }}
                             sx={{ width: 60, height: 40, objectFit: 'cover', borderRadius: 1, flexShrink: 0 }}
                           />
+                        ) : (
+                          <Box
+                            sx={{
+                              width: 60,
+                              height: 40,
+                              borderRadius: 1,
+                              flexShrink: 0,
+                              bgcolor: 'action.hover',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          >
+                            <ImageOutlined sx={{ fontSize: 20, color: 'text.disabled' }} />
+                          </Box>
                         )}
                         <Typography
                           variant="body2"
@@ -237,7 +255,6 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                         >
                           {post.title}
                         </Typography>
-                        {isEventPost(post) && <Chip label="Event" size="small" color="secondary" sx={{ height: 20, fontSize: '0.7rem' }} />}
                       </Stack>
                     </TableCell>
                     <TableCell>
@@ -251,9 +268,12 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
                       </Stack>
                     </TableCell>
                     <TableCell>
-                      <Typography variant="body2" color="text.secondary">
-                        {post.clubName}
-                      </Typography>
+                      <Chip
+                        label={isEventPost(post) ? t('posts.detail.type.event') : t('posts.detail.type.post')}
+                        size="small"
+                        color={isEventPost(post) ? 'secondary' : 'default'}
+                        variant={isEventPost(post) ? 'filled' : 'outlined'}
+                      />
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.secondary">

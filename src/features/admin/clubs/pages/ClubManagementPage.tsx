@@ -263,7 +263,6 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
           <TableHead>
             <TableRow sx={{ bgcolor: 'grey.50' }}>
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colMember')}</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colEmail')}</TableCell>
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colUniversity')}</TableCell>
               <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colJoinDate')}</TableCell>
             </TableRow>
@@ -280,11 +279,6 @@ function ClubMembersTab({ clubId, club }: { clubId: string; club: AdminClub }) {
                       {req.user.fullName}
                     </Typography>
                   </Stack>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body2" color="text.secondary">
-                    {req.user.email}
-                  </Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="body2" color="text.secondary">
