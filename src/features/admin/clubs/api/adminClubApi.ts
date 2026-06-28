@@ -5,6 +5,7 @@ import type {
   AdminClub,
   AdminClubDashboard,
   AdminMemberRequest,
+  ClubMember,
   AdminClubSettings,
   AdminFormQuestion,
   Organization,
@@ -87,6 +88,23 @@ function mapFormQuestion(item: any): AdminFormQuestion {
     required: item.required ?? false,
     options: item.options ? item.options.map((o: any) => (typeof o === 'string' ? o : o.value)) : null,
     allowMultiple: item.allow_multiple ?? false
+  };
+}
+
+function mapClubMember(item: any): ClubMember {
+  const rawDate = item.joined_at ?? item.created_at;
+  return {
+    id: item.id ?? item.member_id ?? item.user_id ?? '',
+    userId: item.user_id ?? item.id ?? '',
+    user: {
+      id: item.user_id ?? item.id ?? '',
+      fullName: item.name ?? item.full_name ?? item.user_name ?? item.user?.full_name ?? item.user?.name ?? '',
+      email: item.email ?? item.user_email ?? item.user?.email ?? '',
+      avatarUrl: item.avatar_url ?? item.user_avatar_url ?? item.user?.avatar_url ?? null,
+      university: item.major ?? item.university ?? item.user?.major ?? item.user?.university ?? null
+    },
+    role: item.role ?? 'member',
+    joinedAt: rawDate ? new Date(rawDate).toISOString() : new Date().toISOString()
   };
 }
 
@@ -228,6 +246,14 @@ export const adminClubApi = {
     };
   },
 
+  // BE: GET /clubs/:club_id/members
+  listClubMembers: async (clubId: string): Promise<ClubMember[]> => {
+    const response = await apiClient.get(`/clubs/${clubId}/members`);
+    const body = response.data;
+    const items: any[] = body?.data?.members ?? body?.data ?? [];
+    return items.map(mapClubMember);
+  },
+
   // No BE endpoint for single join-request — return fallback
   getMemberRequest: async (_requestId: string): Promise<AdminMemberRequest> => {
     throw new Error('getMemberRequest: no backend endpoint available');
@@ -275,7 +301,8 @@ export const adminClubApi = {
       status: item.status ?? 'pending',
       rejectionReason: item.rejection_reason ?? undefined,
       reviewedAt: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : undefined,
-      reviewedBy: undefined,
+      reviewedBy: item.reviewed_by ?? undefined,
+      reviewedByName: item.reviewed_by_name ?? item.reviewer?.full_name ?? undefined,
       requester: { id: '', fullName: '', email: '', avatarUrl: undefined },
       club: {
         name: item.club_name ?? '',

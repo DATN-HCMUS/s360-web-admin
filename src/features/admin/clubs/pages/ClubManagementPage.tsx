@@ -20,7 +20,7 @@ import { ArrowBack, EditNote, EmojiEvents, HowToReg, Newspaper, People, Settings
 import { alpha, useTheme } from '@mui/material/styles';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useClubDashboard, useMemberRequests } from '../index';
+import { useClubDashboard, useClubMembers } from '../index';
 import PostsReviewPage from 'features/admin/posts/pages/PostsReviewPage';
 import CompetitionsPage from 'features/admin/competitions/pages/CompetitionsPage';
 import MemberRequestsPage from './MemberRequestsPage';
@@ -96,26 +96,12 @@ const TAB_ICONS = [
 const formatDate = (v: string) => new Date(v).toLocaleDateString('vi-VN');
 
 // ── Club members tab ───────────────────────────────────────────────────────
-function ClubMembersTab({
-  clubId,
-  club
-}: {
-  clubId: string;
-  club: { name: string; logoUrl: string | null; contactEmail: string | null; organizationName: string | null };
-}) {
+function ClubMembersTab({ clubId }: { clubId: string }) {
   const { t } = useTranslation();
-  const { data: result, isLoading } = useMemberRequests(clubId, { status: 'approved' });
+  const { data: members = [], isLoading } = useClubMembers(clubId);
 
-  // Deduplicate: keep only the most-recent approved request per user
-  const members = Object.values(
-    (result?.data ?? []).reduce<Record<string, (typeof result.data)[0]>>((acc, req) => {
-      const existing = acc[req.user.id];
-      if (!existing || req.submittedAt > existing.submittedAt) {
-        acc[req.user.id] = req;
-      }
-      return acc;
-    }, {})
-  );
+  const admins = members.filter((m) => m.role === 'admin');
+  const regularMembers = members.filter((m) => m.role !== 'admin');
 
   if (isLoading) {
     return (
@@ -154,71 +140,91 @@ function ClubMembersTab({
 
   return (
     <Stack spacing={2}>
-      <Box>
-        <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
-          {t('clubManager.management.members.managementSection')}
-        </Typography>
-        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 2 }}>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
-            <Avatar src={club.logoUrl ?? undefined} sx={{ width: 40, height: 40, fontSize: '1rem', borderRadius: 1.5 }}>
-              {club.name.charAt(0)}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body2" fontWeight={700}>
-                {t('clubManager.management.members.adminLabel')}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {club.contactEmail || club.organizationName || t('clubManager.management.members.managingLabel')}
-              </Typography>
-            </Box>
-            <Chip label="Admin" size="small" color="primary" variant="outlined" sx={{ ml: 'auto' }} />
-          </Stack>
+      {admins.length > 0 && (
+        <Box>
+          <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
+            {t('clubManager.management.members.managementSection')}
+          </Typography>
+          <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+            {admins.map((admin, idx) => (
+              <Stack
+                key={admin.id}
+                direction="row"
+                alignItems="center"
+                spacing={1.5}
+                sx={{ px: 2, py: 1.5, borderTop: idx > 0 ? '1px solid' : 'none', borderColor: 'divider' }}
+              >
+                <Avatar src={admin.user.avatarUrl ?? undefined} sx={{ width: 40, height: 40, fontSize: '1rem', borderRadius: 1.5 }}>
+                  {admin.user.fullName.charAt(0)}
+                </Avatar>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Typography variant="body2" fontWeight={700} noWrap>
+                    {admin.user.fullName}
+                  </Typography>
+                  {admin.user.university && (
+                    <Typography variant="caption" color="text.secondary">
+                      {admin.user.university}
+                    </Typography>
+                  )}
+                </Box>
+                <Chip label="Admin" size="small" color="primary" variant="outlined" />
+              </Stack>
+            ))}
+          </Box>
         </Box>
-      </Box>
+      )}
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="subtitle1" fontWeight={700}>
-          {t('clubManager.management.members.memberCount', { count: members.length })}
+          {t('clubManager.management.members.memberCount', { count: regularMembers.length })}
         </Typography>
       </Stack>
 
-      <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
-        <Table size="small">
-          <TableHead>
-            <TableRow sx={{ bgcolor: 'grey.50' }}>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colMember')}</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colUniversity')}</TableCell>
-              <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colJoinDate')}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {members.map((req) => (
-              <TableRow key={req.id} sx={{ '&:last-child td': { border: 0 }, '&:hover': { bgcolor: 'action.hover' } }}>
-                <TableCell>
-                  <Stack direction="row" alignItems="center" spacing={1.5}>
-                    <Avatar src={req.user.avatarUrl ?? undefined} sx={{ width: 34, height: 34, fontSize: '0.85rem', borderRadius: 1.5 }}>
-                      {req.user.fullName.charAt(0)}
-                    </Avatar>
-                    <Typography variant="body2" fontWeight={600}>
-                      {req.user.fullName}
-                    </Typography>
-                  </Stack>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body2" color="text.secondary">
-                    {req.user.university ?? '—'}
-                  </Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body2" color="text.secondary">
-                    {new Date(req.submittedAt).toLocaleDateString('vi-VN')}
-                  </Typography>
-                </TableCell>
+      {regularMembers.length === 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+          Chưa có thành viên thường
+        </Typography>
+      )}
+
+      {regularMembers.length > 0 && (
+        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow sx={{ bgcolor: 'grey.50' }}>
+                <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colMember')}</TableCell>
+                <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colUniversity')}</TableCell>
+                <TableCell sx={{ fontWeight: 700, py: 1.5 }}>{t('clubManager.management.members.colJoinDate')}</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Box>
+            </TableHead>
+            <TableBody>
+              {regularMembers.map((req) => (
+                <TableRow key={req.id} sx={{ '&:last-child td': { border: 0 }, '&:hover': { bgcolor: 'action.hover' } }}>
+                  <TableCell>
+                    <Stack direction="row" alignItems="center" spacing={1.5}>
+                      <Avatar src={req.user.avatarUrl ?? undefined} sx={{ width: 34, height: 34, fontSize: '0.85rem', borderRadius: 1.5 }}>
+                        {req.user.fullName.charAt(0)}
+                      </Avatar>
+                      <Typography variant="body2" fontWeight={600}>
+                        {req.user.fullName}
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2" color="text.secondary">
+                      {req.user.university ?? '—'}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2" color="text.secondary">
+                      {new Date(req.joinedAt).toLocaleDateString('vi-VN')}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+      )}
     </Stack>
   );
 }
@@ -534,7 +540,7 @@ export default function ClubManagementPage() {
             )}
 
             {/* Tab 1: Members */}
-            {tab === 1 && <ClubMembersTab clubId={clubId} club={dashboard.club} />}
+            {tab === 1 && <ClubMembersTab clubId={clubId} />}
 
             {/* Tab 2: Posts */}
             {tab === 2 && <PostsReviewPage clubId={clubId} clubName={dashboard.club.name} />}

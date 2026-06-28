@@ -105,7 +105,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
 
   const handleApprove = async (post: AdminPost) => {
     try {
-      await approveMutation.mutateAsync({ postId: post.id });
+      await approveMutation.mutateAsync({ postId: post.id, clubId: post.clubId || clubId });
       notifySuccess(t('posts.review.success.approved', { title: post.title }));
     } catch (error) {
       notifyError(parseApiError(error, t('posts.review.errors.approveFailed')).message);
@@ -115,7 +115,7 @@ export default function PostsReviewPage({ clubId, clubName }: { clubId?: string;
   const handleDeclineConfirm = async (reason: string) => {
     if (!declineTarget) return;
     try {
-      await declineMutation.mutateAsync({ postId: declineTarget.id, reason });
+      await declineMutation.mutateAsync({ postId: declineTarget.id, reason, clubId: declineTarget.clubId || clubId });
       notifySuccess(t('posts.review.success.declined', { title: declineTarget.title }));
       setDeclineTarget(null);
     } catch (error) {

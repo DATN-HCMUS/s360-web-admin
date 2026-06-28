@@ -9,7 +9,8 @@ export const adminClubKeys = {
   settings: (clubId: string) => [...adminClubKeys.all, 'settings', clubId] as const,
   formQuestions: (clubId: string) => [...adminClubKeys.all, 'form-questions', clubId] as const,
   requests: (clubId: string, filters?: MemberRequestFilters) => [...adminClubKeys.all, 'requests', clubId, filters ?? {}] as const,
-  requestDetail: (requestId: string) => [...adminClubKeys.all, 'request', requestId] as const
+  requestDetail: (requestId: string) => [...adminClubKeys.all, 'request', requestId] as const,
+  members: (clubId: string) => [...adminClubKeys.all, 'members', clubId] as const
 };
 
 // Re-export as clubQueryKeys alias for convenience

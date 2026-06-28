@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { BarChart, Dashboard, FolderOpen, Group } from '@mui/icons-material';
+import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
@@ -9,7 +10,17 @@ export default function ManagerLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { adminLogout } = useAdminAuth();
-  const { role } = useAppSelector((state) => state.adminAuth);
+  const { role, accessToken } = useAppSelector((state) => state.adminAuth);
+
+  const currentDisplayName = (() => {
+    if (!accessToken) return t('layout.manager.userDisplayName');
+    try {
+      const decoded = jwtDecode<{ full_name?: string; name?: string; email?: string }>(accessToken);
+      return decoded.full_name ?? decoded.name ?? decoded.email ?? t('layout.manager.userDisplayName');
+    } catch {
+      return t('layout.manager.userDisplayName');
+    }
+  })();
 
   const navGroups: NavGroup[] = [
     {
@@ -30,7 +41,7 @@ export default function ManagerLayout() {
       brandLabel={t('layout.manager.brandLabel')}
       brandSubtitle={t('layout.manager.brandSubtitle')}
       accentColor="#667eea"
-      userDisplayName={t('layout.manager.userDisplayName')}
+      userDisplayName={currentDisplayName}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar="M"
       onLogout={() => {

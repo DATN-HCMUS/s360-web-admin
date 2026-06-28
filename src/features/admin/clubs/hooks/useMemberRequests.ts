@@ -3,6 +3,16 @@ import { adminClubApi } from '../api/adminClubApi';
 import { adminClubKeys } from '../model/queryKeys';
 import type { MemberRequestFilters } from '../model/types';
 
+export const useClubMembers = (clubId: string) => {
+  return useQuery({
+    queryKey: adminClubKeys.members(clubId),
+    queryFn: () => adminClubApi.listClubMembers(clubId),
+    enabled: !!clubId,
+    staleTime: 0,
+    refetchOnMount: 'always'
+  });
+};
+
 export const useMemberRequests = (clubId: string, filters?: MemberRequestFilters) => {
   return useQuery({
     queryKey: adminClubKeys.requests(clubId, filters),

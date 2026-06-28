@@ -282,7 +282,7 @@ function RequestCard({
                 })}
               >
                 <Typography variant="caption" fontWeight={700} color={req.status === 'approved' ? 'success.main' : 'error.main'}>
-                  {req.status === 'approved' ? '✓ Đã duyệt' : '✗ Đã từ chối'} bởi {req.reviewedBy} —{' '}
+                  {req.status === 'approved' ? '✓ Đã duyệt' : '✗ Đã từ chối'} bởi {req.reviewedByName ?? 'Quản trị viên'} —{' '}
                   {req.reviewedAt ? fmt(req.reviewedAt) : ''}
                 </Typography>
                 {req.rejectionReason && (
@@ -333,7 +333,9 @@ function OrganizationsTab() {
 
   const { data: orgs = [], isLoading } = useQuery({
     queryKey: ['system', 'organizations'],
-    queryFn: () => adminSystemApi.listOrganizations()
+    queryFn: () => adminSystemApi.listOrganizations(),
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 
   const approveMutation = useMutation({
@@ -371,88 +373,91 @@ function OrganizationsTab() {
             Chờ duyệt ({pending.length})
           </Typography>
           <Card variant="outlined" sx={{ borderRadius: 3 }}>
-            <Table size="small">
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'grey.50' }}>
-                  <TableCell sx={{ fontWeight: 700 }}>Tổ chức</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Website</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Ngày yêu cầu</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }} align="right">
-                    Hành động
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {pending.map((org: SystemOrganization) => (
-                  <TableRow key={org.id} sx={{ '&:last-child td': { border: 0 } }}>
-                    <TableCell>
-                      <Stack direction="row" alignItems="center" spacing={1.5}>
-                        <Box
-                          sx={(theme) => ({
-                            width: 34,
-                            height: 34,
-                            borderRadius: 1.5,
-                            bgcolor: alpha(theme.palette.info.main, 0.1),
-                            color: 'info.main',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            fontSize: '0.85rem'
-                          })}
-                        >
-                          {org.name.charAt(0)}
-                        </Box>
-                        <Box>
-                          <Typography variant="body2" fontWeight={700}>
-                            {org.name}
-                          </Typography>
-                          {org.description && (
-                            <Typography variant="caption" color="text.secondary">
-                              {org.description}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" color="primary">
-                        {org.website ?? '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" color="text.secondary">
-                        {fmt(org.createdAt)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      <Stack direction="row" justifyContent="flex-end" spacing={1}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="error"
-                          onClick={() => rejectMutation.mutate(org.id)}
-                          disabled={rejectMutation.isPending}
-                          sx={{ textTransform: 'none', borderRadius: 1.5 }}
-                        >
-                          Từ chối
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          color="success"
-                          onClick={() => approveMutation.mutate(org.id)}
-                          disabled={approveMutation.isPending}
-                          sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 700 }}
-                        >
-                          Duyệt
-                        </Button>
-                      </Stack>
+            <Box sx={{ overflowX: 'auto' }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'grey.50' }}>
+                    <TableCell sx={{ fontWeight: 700, minWidth: 200 }}>Tổ chức</TableCell>
+                    <TableCell sx={{ fontWeight: 700, minWidth: 120 }}>Website</TableCell>
+                    <TableCell sx={{ fontWeight: 700, minWidth: 110 }}>Ngày yêu cầu</TableCell>
+                    <TableCell sx={{ fontWeight: 700, minWidth: 160 }} align="right">
+                      Hành động
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {pending.map((org: SystemOrganization) => (
+                    <TableRow key={org.id} sx={{ '&:last-child td': { border: 0 } }}>
+                      <TableCell sx={{ maxWidth: 280 }}>
+                        <Stack direction="row" alignItems="center" spacing={1.5}>
+                          <Box
+                            sx={(theme) => ({
+                              width: 34,
+                              height: 34,
+                              borderRadius: 1.5,
+                              bgcolor: alpha(theme.palette.info.main, 0.1),
+                              color: 'info.main',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: '0.85rem',
+                              flexShrink: 0
+                            })}
+                          >
+                            {org.name.charAt(0)}
+                          </Box>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" fontWeight={700} noWrap>
+                              {org.name}
+                            </Typography>
+                            {org.description && (
+                              <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', maxWidth: 220 }}>
+                                {org.description}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Stack>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" color="primary" noWrap>
+                          {org.website ?? '—'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" color="text.secondary" noWrap>
+                          {fmt(org.createdAt)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="right">
+                        <Stack direction="row" justifyContent="flex-end" spacing={1}>
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            onClick={() => rejectMutation.mutate(org.id)}
+                            disabled={rejectMutation.isPending}
+                            sx={{ textTransform: 'none', borderRadius: 1.5 }}
+                          >
+                            Từ chối
+                          </Button>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            color="success"
+                            onClick={() => approveMutation.mutate(org.id)}
+                            disabled={approveMutation.isPending}
+                            sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 700 }}
+                          >
+                            Duyệt
+                          </Button>
+                        </Stack>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Box>
           </Card>
         </Box>
       )}
@@ -554,7 +559,9 @@ export default function ClubApprovalsPage() {
     isError
   } = useQuery({
     queryKey: ['system', 'club-requests', { search }],
-    queryFn: () => adminSystemApi.listClubRequests({ search: search || undefined })
+    queryFn: () => adminSystemApi.listClubRequests({ search: search || undefined }),
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 
   const approveMutation = useMutation({

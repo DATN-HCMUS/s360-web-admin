@@ -48,6 +48,7 @@ function mapClubRequest(r: any): ClubCreationRequest {
     rejectionReason: r.rejection_reason ?? undefined,
     reviewedAt: r.reviewed_at ? new Date(r.reviewed_at).toISOString() : undefined,
     reviewedBy: r.reviewed_by ?? undefined,
+    reviewedByName: r.reviewed_by_name ?? r.reviewer?.full_name ?? r.reviewer_name ?? undefined,
     requester: {
       id: r.requester?.account_id ?? '',
       fullName: r.requester?.full_name ?? '',

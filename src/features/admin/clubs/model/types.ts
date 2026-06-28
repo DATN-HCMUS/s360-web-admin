@@ -65,6 +65,20 @@ export interface AdminClubDashboard {
   recentRequests: AdminMemberRequest[];
 }
 
+export interface ClubMember {
+  id: string;
+  userId: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    avatarUrl: string | null;
+    university: string | null;
+  };
+  role: string;
+  joinedAt: string;
+}
+
 export interface AdminMemberRequest {
   id: string;
   clubId: string;

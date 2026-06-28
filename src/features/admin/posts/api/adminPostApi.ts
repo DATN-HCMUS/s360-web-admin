@@ -56,19 +56,17 @@ function mapPost(item: any): AdminPost {
 // ─── API ─────────────────────────────────────────────────────────────────────
 
 export const adminPostApi = {
-  // BE: GET /clubs/:club_id/posts?status=pending&page=1&limit=20
-  // Requires clubId in URL — returns empty if none provided
+  // Without clubId → GET /club-manager/posts  (all clubs the JWT-user manages)
+  // With    clubId → GET /clubs/:clubId/posts  (specific club tab inside ClubManagementPage)
   listPosts: async (filters?: PostFilters): Promise<PagedResult<AdminPost>> => {
-    if (!filters?.clubId) {
-      return { data: [], total: 0, page: 0, pageSize: filters?.pageSize ?? 10 };
-    }
     const params: Record<string, string | number> = {};
-    if (filters.status && filters.status !== 'all') params.status = filters.status;
-    if (filters.search) params.search = filters.search;
-    if (filters.page !== undefined) params.page = filters.page + 1; // FE 0-based → BE 1-based
-    if (filters.pageSize !== undefined) params.limit = filters.pageSize;
+    if (filters?.status && filters.status !== 'all') params.status = filters.status;
+    if (filters?.search) params.search = filters.search;
+    if (filters?.page !== undefined) params.page = filters.page + 1; // FE 0-based → BE 1-based
+    if (filters?.pageSize !== undefined) params.limit = filters.pageSize;
 
-    const response = await apiClient.get(`/clubs/${filters.clubId}/posts`, { params });
+    const url = filters?.clubId ? `/clubs/${filters.clubId}/posts` : '/club-manager/posts';
+    const response = await apiClient.get(url, { params });
     const body = response.data;
     const items: any[] = body?.data?.posts ?? body?.data ?? [];
     const meta = body?.meta;
@@ -116,8 +114,12 @@ export const adminPostApi = {
   },
 
   // BE: POST /clubs/:club_id/posts/:post_id/decline
+  // BE expects { reasons: string[], note: string } — NOT { reason: string }
   declinePost: async ({ clubId, postId, reason }: { clubId: string; postId: string; reason: string }): Promise<AdminPost> => {
-    const response = await apiClient.post(`/clubs/${clubId}/posts/${postId}/decline`, { reason });
+    const response = await apiClient.post(`/clubs/${clubId}/posts/${postId}/decline`, {
+      reasons: ['other'],
+      note: reason
+    });
     return mapPost(response.data?.data ?? { id: postId, status: 'declined' });
   }
 };

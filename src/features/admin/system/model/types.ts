@@ -46,6 +46,7 @@ export interface ClubCreationRequest {
   rejectionReason?: string;
   reviewedAt?: string;
   reviewedBy?: string;
+  reviewedByName?: string;
   // Requester (will become manager_clubs on approval)
   requester: {
     id: string;

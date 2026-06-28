@@ -34,8 +34,9 @@ import {
   Settings
 } from '@mui/icons-material';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
@@ -47,8 +48,18 @@ export default function ClubManagerLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { adminLogout } = useAdminAuth();
-  const { role } = useAppSelector((state) => state.adminAuth);
+  const { role, accessToken } = useAppSelector((state) => state.adminAuth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const userDisplayName = useMemo(() => {
+    if (!accessToken) return null;
+    try {
+      const decoded = jwtDecode<{ full_name?: string; name?: string; email?: string }>(accessToken);
+      return decoded.full_name ?? decoded.name ?? decoded.email ?? null;
+    } catch {
+      return null;
+    }
+  }, [accessToken]);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const menuGroups = [
@@ -167,11 +178,11 @@ export default function ClubManagerLayout() {
           }}
         >
           <Avatar sx={{ width: 40, height: 40, bgcolor: 'secondary.light', color: 'secondary.dark' }}>
-            {role?.charAt(0).toUpperCase() || 'M'}
+            {(userDisplayName ?? role)?.charAt(0).toUpperCase() || 'M'}
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography variant="subtitle2" noWrap fontWeight={700}>
-              {t('layout.clubManager.userRole')}
+              {userDisplayName ?? t('layout.clubManager.userRole')}
             </Typography>
             <Chip
               label={t('layout.clubManager.userRoleChip')}

@@ -93,7 +93,7 @@ function RequestCard({ request }: { request: ClubCreationRequest }) {
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               NGƯỜI DUYỆT
             </Typography>
-            <Typography variant="body2">{request.reviewedBy || '—'}</Typography>
+            <Typography variant="body2">{request.reviewedByName ?? 'Quản trị viên'}</Typography>
           </Box>
         </Box>
 
