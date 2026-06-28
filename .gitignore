@@ -49,3 +49,6 @@ yarn-error.log*
 # cache
 .eslintcache
 .stylelintcache
+
+# CodeGraph local index (per-machine, not committed)
+.codegraph/
