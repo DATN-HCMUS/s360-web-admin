@@ -449,7 +449,21 @@
       "appealHint": "Mô tả rõ lý do vì sao tin tuyển dụng cần được xem xét khôi phục.",
       "appealReasonLabel": "Lý do kháng nghị *",
       "submitting": "Đang gửi...",
-      "submitAppeal": "Gửi kháng nghị"
+      "submitAppeal": "Gửi kháng nghị",
+      "aiSummaryTitle": "Tóm tắt AI cho tin tuyển dụng",
+      "aiQueued": "Đã đưa tóm tắt AI vào hàng đợi.",
+      "aiQueueError": "Không thể đưa tóm tắt AI vào hàng đợi.",
+      "aiRegenerate": "Tạo lại",
+      "aiRegenerating": "Đang đưa vào hàng đợi...",
+      "aiEmpty": "Chưa có tóm tắt AI cho tin này.",
+      "aiGeneratedAt": "Tạo lúc",
+      "aiStatus": {
+        "not_generated": "Chưa tạo",
+        "queued": "Đang chờ",
+        "generating": "Đang tạo",
+        "success": "Sẵn sàng",
+        "failed": "Lỗi"
+      }
     },
     "analytics": {
       "funnel": {

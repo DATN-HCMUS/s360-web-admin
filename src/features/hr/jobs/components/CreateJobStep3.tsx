@@ -1,6 +1,4 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
 import { useTranslation } from 'shared/hooks';
 import { formatPublishDateForDisplay } from '../utils/publishDateUtils';
 import type { CreateJobFormData, SelectOption } from '../model/createJobTypes';
@@ -23,7 +21,6 @@ export default function CreateJobStep3({
   getFunctionLabel,
   getProvinceLabel
 }: CreateJobStep3Props) {
-  const theme = useTheme();
   const { t } = useTranslation();
 
   return (

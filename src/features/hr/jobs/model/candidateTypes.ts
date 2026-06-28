@@ -50,6 +50,8 @@ export interface AiFeedback {
   matched_skills?: string[];
   missing_skills?: string[];
   recommendation?: string;
+  /** false when the job has no skill graph → applicant cannot be scored (not a rejection) */
+  assessable?: boolean;
 }
 
 export interface CandidateAnswer {

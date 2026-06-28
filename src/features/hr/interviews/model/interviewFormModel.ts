@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { InterviewStatus } from './types';
 import type { InterviewLocationMode, CreateMode } from './interviewHelpers';
 import { toDateInputValue, toTimeInputValue } from './interviewHelpers';
@@ -125,8 +124,8 @@ export function toEditInterviewFormState(item: InterviewItem): EditInterviewForm
     editStatus: item.status,
     editSourceStatus: item.status,
     editError: null,
-    editJobId: (item as any).jobId ?? '',
-    editApplicationId: (item as any).applicationId ?? ''
+    editJobId: item.jobId ?? '',
+    editApplicationId: item.applicationId ?? ''
   };
 }
 

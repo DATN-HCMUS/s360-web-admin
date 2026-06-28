@@ -89,6 +89,81 @@ const mapJobSkill = (raw: AnyRecord): HrJobListItem['skills'][number] => ({
   name: asString(raw.name)
 });
 
+const mapAiSummary = (raw: unknown): HrJobListItem['aiSummary'] => {
+  if (!raw || typeof raw !== 'object') return null;
+  const summary = raw as AnyRecord;
+  const bullets = Array.isArray(summary.bullets) ? summary.bullets.map((item: unknown) => asString(item)).filter(Boolean) : [];
+  if (bullets.length === 0) return null;
+  return {
+    highlight: asString(summary.highlight),
+    bullets,
+    mustHaveSkills: Array.isArray(summary.mustHaveSkills ?? summary.must_have_skills)
+      ? (summary.mustHaveSkills ?? summary.must_have_skills).map((item: unknown) => asString(item)).filter(Boolean)
+      : [],
+    benefits: Array.isArray(summary.benefits) ? summary.benefits.map((item: unknown) => asString(item)).filter(Boolean) : [],
+    salaryNote: asString(summary.salaryNote ?? summary.salary_note)
+  };
+};
+
+const mapAiExtractedSkill = (raw: AnyRecord): NonNullable<HrJobListItem['aiExtractedSkills']>[number] => ({
+  id: asString(raw.id ?? raw._id) || undefined,
+  name: asString(raw.name),
+  confidence: asNumber(raw.confidence),
+  source: asString(raw.source) === 'job_function' ? 'job_function' : 'job_text',
+  evidence: asString(raw.evidence) || undefined
+});
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+const mapAiSummaryContent = (raw: AnyRecord | null | undefined): HrJobListItem['aiSummary'] => {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const keyPoints = Array.isArray(raw.keyPoints ?? raw.key_points)
+    ? ((raw.keyPoints ?? raw.key_points) as string[])
+    : Array.isArray(raw.bullets)
+      ? (raw.bullets as string[])
+      : [];
+
+  const translations =
+    raw.translations && typeof raw.translations === 'object'
+      ? Object.fromEntries(
+          Object.entries(raw.translations as Record<string, AnyRecord>).map(([locale, value]) => {
+            const localizedKeyPoints = Array.isArray(value.keyPoints ?? value.key_points)
+              ? ((value.keyPoints ?? value.key_points) as string[])
+              : Array.isArray(value.bullets)
+                ? (value.bullets as string[])
+                : [];
+            return [
+              locale,
+              {
+                highlight: asString(value.highlight) || undefined,
+                summary: asString(value.summary) || undefined,
+                keyPoints: localizedKeyPoints,
+                bullets: Array.isArray(value.bullets) ? (value.bullets as string[]) : localizedKeyPoints,
+                mustHaveSkills: Array.isArray(value.mustHaveSkills ?? value.must_have_skills)
+                  ? ((value.mustHaveSkills ?? value.must_have_skills) as string[])
+                  : [],
+                benefits: Array.isArray(value.benefits) ? (value.benefits as string[]) : [],
+                salaryNote: asString(value.salaryNote ?? value.salary_note) || undefined
+              }
+            ];
+          })
+        )
+      : undefined;
+
+  return {
+    highlight: asString(raw.highlight) || undefined,
+    summary: asString(raw.summary) || undefined,
+    keyPoints,
+    bullets: Array.isArray(raw.bullets) ? (raw.bullets as string[]) : keyPoints,
+    mustHaveSkills: Array.isArray(raw.mustHaveSkills ?? raw.must_have_skills)
+      ? ((raw.mustHaveSkills ?? raw.must_have_skills) as string[])
+      : [],
+    benefits: Array.isArray(raw.benefits) ? (raw.benefits as string[]) : [],
+    salaryNote: asString(raw.salaryNote ?? raw.salary_note) || undefined,
+    translations
+  };
+};
+
 const mapJobCommon = (raw: AnyRecord) => ({
   id: asString(raw.id ?? raw._id),
   title: asString(raw.title),
@@ -101,6 +176,13 @@ const mapJobCommon = (raw: AnyRecord) => ({
   jobFunction: mapIdAndName(raw.jobFunction ?? raw.job_function),
   jobExperienceLevel: mapIdAndName(raw.jobExperienceLevel ?? raw.job_experience_level),
   skills: Array.isArray(raw.skills) ? raw.skills.map(mapJobSkill) : [],
+  aiSummary: mapAiSummary(raw.aiSummary ?? raw.ai_summary),
+  aiSummaryStatus: asString(raw.aiSummaryStatus ?? raw.ai_summary_status) as HrJobListItem['aiSummaryStatus'],
+  aiSummaryGeneratedAt: asString(raw.aiSummaryGeneratedAt ?? raw.ai_summary_generated_at) || undefined,
+  aiSummaryError: asString(raw.aiSummaryError ?? raw.ai_summary_error) || null,
+  aiExtractedSkills: Array.isArray(raw.aiExtractedSkills ?? raw.ai_extracted_skills)
+    ? ((raw.aiExtractedSkills ?? raw.ai_extracted_skills) as AnyRecord[]).map(mapAiExtractedSkill)
+    : [],
   applyCount: asNumber(raw.applyCount ?? raw.apply_count),
   viewCount: asNumber(raw.viewCount ?? raw.view_count),
   deadline: asString(raw.deadline),
@@ -238,6 +320,11 @@ export const hrJobsApi = {
   publishNow: async (id: string): Promise<HrJob> => {
     const { data } = await apiClient.post<ApiResponse<HrJob>>(`${HR_JOBS_BASE}/${id}/publish-now`);
     return mapJobPayload<HrJob>(data.data as AnyRecord);
+  },
+
+  regenerateAiSummary: async (id: string): Promise<HrJobDetail> => {
+    const { data } = await apiClient.post<ApiResponse<HrJobDetail>>(`${HR_JOBS_BASE}/${id}/ai-summary/regenerate`);
+    return mapJobDetail(data.data as AnyRecord);
   },
 
   getQuestions: async (jobId: string): Promise<HrJobQuestionsResponse> => {

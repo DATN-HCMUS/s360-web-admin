@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import {
   Box,
   Card,
@@ -6,7 +5,6 @@ import {
   IconButton,
   InputAdornment,
   LinearProgress,
-  MenuItem,
   Stack,
   Table,
   TableBody,

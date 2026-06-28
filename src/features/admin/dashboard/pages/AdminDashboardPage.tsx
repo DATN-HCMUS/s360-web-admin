@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import Grid from '@mui/material/Grid';
 import { Box, FormControl, InputLabel, LinearProgress, MenuItem, Paper, Select, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -21,8 +20,8 @@ const AdminDashboardPage = () => {
   const { data: dashboardStats, isLoading: isLoadingStats } = useAdminDashboardStats();
   const { data: marketInsights } = useAdminMarketInsights();
 
-  const marketIndustries = marketInsights?.industries ?? [];
-  const hotRolesByIndustry = marketInsights?.hotRolesByIndustry ?? {};
+  const marketIndustries = useMemo(() => marketInsights?.industries ?? [], [marketInsights?.industries]);
+  const hotRolesByIndustry = useMemo(() => marketInsights?.hotRolesByIndustry ?? {}, [marketInsights?.hotRolesByIndustry]);
 
   const firstIndustryId = marketIndustries[0]?.id ?? '';
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('');

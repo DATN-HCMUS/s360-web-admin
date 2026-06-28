@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useMemo, useState } from 'react';
 import { Box, Chip, FormControl, InputLabel, LinearProgress, MenuItem, Paper, Select, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -12,8 +11,8 @@ const MarketInsightPanel = () => {
   const theme = useTheme();
   const { data: marketInsights, isLoading } = useMarketInsights();
 
-  const marketIndustries = marketInsights?.industries ?? [];
-  const hotRolesByIndustry = marketInsights?.hotRolesByIndustry ?? {};
+  const marketIndustries = useMemo(() => marketInsights?.industries ?? [], [marketInsights]);
+  const hotRolesByIndustry = useMemo(() => marketInsights?.hotRolesByIndustry ?? {}, [marketInsights]);
 
   const firstIndustryId = marketIndustries[0]?.id ?? '';
   const [selectedIndustryId, setSelectedIndustryId] = useState<string>('');

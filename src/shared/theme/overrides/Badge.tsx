@@ -1,5 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export default function Badge(theme: any) {
+import type { Theme } from '@mui/material/styles';
+
+export default function Badge(theme: Theme) {
   return {
     MuiBadge: {
       styleOverrides: {

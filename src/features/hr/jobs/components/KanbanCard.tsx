@@ -1,4 +1,5 @@
-/* eslint-disable mui-theme-tokens/prefer-sx-over-style */
+/* eslint-disable mui-theme-tokens/prefer-sx-over-style -- the draggable Paper needs dnd-kit's
+   CSS.Transform inline style; sx can't carry the rapidly-updating drag transform. */
 import { Box, Stack, Typography, Avatar, Paper, IconButton, Tooltip } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { CalendarMonth, Edit as EditIcon, DragIndicator } from '@mui/icons-material';
@@ -98,6 +99,7 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
             <AiScoreChip
               score={item.aiMatchScore}
               aiStatus={item.aiStatus}
+              assessable={item.aiFeedback?.assessable}
               onRetry={item.aiStatus === 'FAILED' ? onRetryAi : undefined}
               retrying={isRetryingAi}
             />

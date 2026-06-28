@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -68,15 +67,6 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v > 0) p.set('page', String(v));
         else p.delete('page');
-        return p;
-      },
-      { replace: true }
-    );
-  const setRowsPerPage = (v: number) =>
-    setSearchParams(
-      (p) => {
-        if (v !== 20) p.set('limit', String(v));
-        else p.delete('limit');
         return p;
       },
       { replace: true }

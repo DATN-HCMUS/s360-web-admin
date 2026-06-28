@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { Box, Button, Divider, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
@@ -41,7 +40,6 @@ function FieldRow({
   href?: string | null;
   mailTo?: string | null;
 }) {
-  const { t } = useTranslation();
   return (
     <Box
       sx={{

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
 import { useMemo } from 'react';
 import Grid from '@mui/material/Grid';
 import { Button } from '@mui/material';
@@ -9,7 +8,6 @@ import { useJobs, useJobStatusCounts } from 'features/hr/jobs';
 import { parseApiError } from 'shared/api/error';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import PageShell from 'shared/ui/components/PageShell';
-import { AiBackfillWidget } from '../components';
 import DashboardStatCard from '../components/DashboardStatCard';
 import JobStatusBreakdown from '../components/JobStatusBreakdown';
 import RecentJobsPanel from '../components/RecentJobsPanel';
@@ -56,7 +54,7 @@ const HrDashboardPage = () => {
     refetch: refetchTopViews
   } = useJobs({ page: 1, limit: 50, sortBy: 'apply_count', sortOrder: 'desc' });
 
-  const recentJobs = recentJobsData?.jobs ?? [];
+  const recentJobs = useMemo(() => recentJobsData?.jobs ?? [], [recentJobsData]);
   const realTopViewedJobs = useMemo<TopViewedJobItem[]>(
     () =>
       [...(topViewedJobsData?.jobs ?? [])]
@@ -81,19 +79,12 @@ const HrDashboardPage = () => {
   );
   const today = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 
-  const totalApplications = useMemo(() => recentJobs.reduce((sum, job) => sum + (job.applyCount ?? 0), 0), [recentJobs]);
-
   const totalJobViews = useMemo(
     () => recentJobs.reduce((sum, job) => sum + (job.viewCount && job.viewCount > 0 ? job.viewCount : (job.applyCount ?? 0) * 12), 0),
     [recentJobs]
   );
 
   const companyFollowers = useMemo(() => Math.max(...recentJobs.map((job) => job.company?.followerCount ?? 0), 0), [recentJobs]);
-
-  const rankingScore = useMemo(() => {
-    const engagementScore = totalApplications + totalJobViews * 0.1 + companyFollowers * 0.05;
-    return Math.max(1, Math.min(100, Math.round(40 + engagementScore / 60)));
-  }, [totalApplications, totalJobViews, companyFollowers]);
 
   const metricStyles = useMemo(
     () => ({

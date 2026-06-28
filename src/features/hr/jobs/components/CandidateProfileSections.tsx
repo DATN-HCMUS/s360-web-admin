@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, no-unused-vars, @typescript-eslint/no-unused-vars, react-hooks/rules-of-hooks */
 import { Avatar, Box, Chip, Stack, Typography } from '@mui/material';
 import { CalendarMonth as CalendarIcon } from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -213,12 +212,13 @@ export function CandidateCvSection({ candidate }: DetailsProps) {
   const { candidate: profile } = candidate;
   // Prefer frozen cvData snapshot from application (point-in-time at submission)
   // Fall back to live candidate profile CV data for backward compatibility
-  const cvSource: Pick<typeof profile, 'workExperience' | 'projects' | 'awards' | 'volunteerExperience'> = candidate.cvData
+  const cvData = candidate.cvData as Record<string, unknown> | null;
+  const cvSource: Pick<typeof profile, 'workExperience' | 'projects' | 'awards' | 'volunteerExperience'> = cvData
     ? {
-        workExperience: (candidate.cvData as any).workExperience ?? (candidate.cvData as any).work_experience ?? [],
-        projects: (candidate.cvData as any).projects ?? [],
-        awards: (candidate.cvData as any).awards ?? [],
-        volunteerExperience: (candidate.cvData as any).volunteerExperience ?? (candidate.cvData as any).volunteer_experience ?? []
+        workExperience: (cvData.workExperience ?? cvData.work_experience ?? []) as typeof profile.workExperience,
+        projects: (cvData.projects ?? []) as typeof profile.projects,
+        awards: (cvData.awards ?? []) as typeof profile.awards,
+        volunteerExperience: (cvData.volunteerExperience ?? cvData.volunteer_experience ?? []) as typeof profile.volunteerExperience
       }
     : profile;
   const { workExperience, projects, awards, volunteerExperience } = cvSource;
@@ -281,8 +281,6 @@ export function CandidateCvSection({ candidate }: DetailsProps) {
     (workExperience?.length ?? 0) > 0 || (projects?.length ?? 0) > 0 || (awards?.length ?? 0) > 0 || (volunteerExperience?.length ?? 0) > 0;
 
   if (!hasAny) return null;
-
-  const theme = useTheme();
 
   return (
     <Stack spacing={2.5}>

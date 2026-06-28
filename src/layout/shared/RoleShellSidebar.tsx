@@ -1,10 +1,8 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { type ReactNode } from 'react';
 import {
   Avatar,
   Box,
   Chip,
-  Divider,
   IconButton,
   List,
   ListItem,
@@ -12,7 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Paper,
-  Stack,
   Tooltip,
   Typography
 } from '@mui/material';

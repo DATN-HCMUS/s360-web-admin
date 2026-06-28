@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useTranslation } from 'react-i18next';
 import { Button, Card, CardContent, Grid, Stack, Tab, Tabs, Typography } from '@mui/material';
 import type { DatesSetArg } from '@fullcalendar/core';
@@ -11,7 +10,7 @@ import CreateInterviewDialog from '../components/CreateInterviewDialog';
 import EditInterviewDialog from '../components/EditInterviewDialog';
 import InterviewCalendarView from '../components/InterviewCalendarView';
 import { useInterviewsPage } from '../hooks/useInterviewsPage';
-import { formatDateLabel, getLocalDayStart } from '../model/interviewHelpers';
+import { formatDateLabel } from '../model/interviewHelpers';
 import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from 'shared/api/client';
 import type { ApiResponse } from 'shared/types/common';
 import type {
@@ -13,7 +12,16 @@ import type {
 const HR_INTERVIEWS_BASE = '/admin/hr/interviews';
 const HR_INTERVIEWS_MAX_LIMIT = 100;
 
-type AnyRecord = Record<string, any>;
+type AnyRecord = Record<string, unknown>;
+
+interface InterviewListMeta {
+  page?: number;
+  limit?: number;
+  total?: number;
+  totalPages?: number;
+}
+
+type ListEnvelope = ApiResponse<InterviewItem[]> & { meta?: InterviewListMeta };
 
 const asStringOrNull = (value: unknown): string | null => {
   if (typeof value === 'string') return value;
@@ -98,7 +106,7 @@ const mapInterviewStats = (raw: AnyRecord | null | undefined): InterviewStats =>
 });
 
 export const hrInterviewsApi = {
-  getList: async (params?: InterviewListParams): Promise<{ data: InterviewItem[]; meta: any }> => {
+  getList: async (params?: InterviewListParams): Promise<{ data: InterviewItem[]; meta?: InterviewListMeta }> => {
     const normalizedParams = {
       ...params,
       page: typeof params?.page === 'number' && Number.isFinite(params.page) ? Math.max(1, params.page) : params?.page,
@@ -108,40 +116,40 @@ export const hrInterviewsApi = {
           : params?.limit
     };
 
-    const { data } = await apiClient.get<ApiResponse<InterviewItem[]>>(HR_INTERVIEWS_BASE, {
+    const { data } = await apiClient.get<ListEnvelope>(HR_INTERVIEWS_BASE, {
       params: normalizedParams
     });
 
-    const payload = (((data as any).data ?? []) as AnyRecord[]).map((item) => mapInterviewItem(item));
+    const payload = ((data.data ?? []) as unknown as AnyRecord[]).map((item) => mapInterviewItem(item));
 
     return {
       data: payload,
-      meta: (data as any).meta
+      meta: data.meta
     };
   },
 
   getStats: async (): Promise<InterviewStats> => {
     const { data } = await apiClient.get<ApiResponse<InterviewStats>>(`${HR_INTERVIEWS_BASE}/stats`);
 
-    return mapInterviewStats((data as any).data as AnyRecord);
+    return mapInterviewStats(data.data as unknown as AnyRecord);
   },
 
   getDetail: async (id: string): Promise<InterviewItem> => {
     const { data } = await apiClient.get<ApiResponse<InterviewItem>>(`${HR_INTERVIEWS_BASE}/${id}`);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    return mapInterviewItem((data.data ?? {}) as unknown as AnyRecord);
   },
 
   create: async (payload: CreateInterviewPayload): Promise<InterviewItem> => {
     const { data } = await apiClient.post<ApiResponse<InterviewItem>>(HR_INTERVIEWS_BASE, payload);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    return mapInterviewItem((data.data ?? {}) as unknown as AnyRecord);
   },
 
   update: async (id: string, payload: UpdateInterviewPayload): Promise<InterviewItem> => {
     const { data } = await apiClient.patch<ApiResponse<InterviewItem>>(`${HR_INTERVIEWS_BASE}/${id}`, payload);
 
-    return mapInterviewItem(((data as any).data ?? {}) as AnyRecord);
+    return mapInterviewItem((data.data ?? {}) as unknown as AnyRecord);
   },
 
   remove: async (id: string): Promise<void> => {
@@ -151,6 +159,6 @@ export const hrInterviewsApi = {
   generateSlots: async (payload: GenerateSlotsPayload): Promise<InterviewItem[]> => {
     const { data } = await apiClient.post<ApiResponse<InterviewItem[]>>(`${HR_INTERVIEWS_BASE}/generate-slots`, payload);
 
-    return (((data as any).data ?? []) as AnyRecord[]).map((item) => mapInterviewItem(item));
+    return ((data.data ?? []) as unknown as AnyRecord[]).map((item) => mapInterviewItem(item));
   }
 };

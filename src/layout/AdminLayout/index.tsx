@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Assessment,
@@ -15,7 +14,6 @@ import {
   ManageSearch,
   People,
   Person,
-  School,
   Settings,
   ShoppingCart,
   Tune,
@@ -30,50 +28,6 @@ import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
 import { useTranslation } from 'react-i18next';
-
-const navGroups: NavGroup[] = [
-  {
-    id: 'dashboard',
-    title: 'Dashboard',
-    items: [
-      { label: 'Overview', icon: <Dashboard />, path: '/admin/dashboard' },
-      { label: 'Analytics', icon: <Assessment />, path: '/admin/analytics' }
-    ]
-  },
-  {
-    id: 'management',
-    title: 'Management',
-    items: [
-      { label: 'Users', icon: <People />, path: '/admin/users' },
-      { label: 'Company Reviews', icon: <Business />, path: '/admin/companies/review' },
-      { label: 'Provision Accounts', icon: <Person />, path: '/admin/companies/provision' },
-      { label: 'Job Moderation', icon: <WorkOutline />, path: '/admin/moderation/jobs' },
-      { label: 'Skills', icon: <Hub />, path: '/admin/skills' },
-      { label: 'Schools', icon: <School />, path: '/admin/schools' },
-      { label: 'Master Data', icon: <Tune />, path: '/admin/master-data/job-industries' },
-      { label: 'Audit Logs', icon: <ManageSearch />, path: '/admin/audit-logs' },
-      { label: 'Products', icon: <LocalOffer />, path: '/admin/products' },
-      { label: 'Orders', icon: <ShoppingCart />, path: '/admin/orders' }
-    ]
-  },
-  {
-    id: 'apps',
-    title: 'Apps',
-    items: [
-      { label: 'Mail', icon: <Mail />, path: '/admin/mail', badge: 2 },
-      { label: 'Chat', icon: <Chat />, path: '/admin/chat' },
-      { label: 'Tasks', icon: <Assignment />, path: '/admin/tasks' }
-    ]
-  },
-  {
-    id: 'other',
-    title: 'Other',
-    items: [
-      { label: 'Files', icon: <Folder />, path: '/admin/files' },
-      { label: 'Reports', icon: <Description />, path: '/admin/reports' }
-    ]
-  }
-];
 
 function PermissionDemoLink() {
   const { t } = useTranslation();

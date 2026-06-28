@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Avatar,
@@ -13,7 +12,6 @@ import {
   Paper,
   Stack,
   Typography,
-  CircularProgress,
   Chip,
   TextField,
   MenuItem
@@ -23,11 +21,9 @@ import { useApplicationDetail, useGetApplications, useScholarshipDetail, useUpda
 import { useEffect, useMemo, useState } from 'react';
 import { DataEmptyState, DataLoadingState } from 'shared/ui/components/DataStates';
 import PageShell from 'shared/ui/components/PageShell';
-import SectionCard from 'shared/ui/components/SectionCard';
-import DialogHeader from 'shared/ui/components/DialogHeader';
 import { formatDateTimeSafe } from 'shared/formatters/dateTime';
 import type { HrApplicationActionStatus, HrScholarshipApplicationItem, HrScholarshipApplicationsParams } from 'features/hr/scholarships';
-import { applicationActionStatusOptions, getApplicationStatusColor, getApplicationStatusLabel } from '../constants/applicationStatus';
+import { getApplicationStatusColor, getApplicationStatusLabel } from '../constants/applicationStatus';
 import ApplicationDetailDialog from '../components/ApplicationDetailDialog';
 import { useTranslation } from 'react-i18next';
 

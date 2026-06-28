@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars, no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PropTypes from 'prop-types';
 import { cloneElement, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -30,7 +30,6 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useTranslation } from 'react-i18next';
 
 function ElevationScroll({ children, window = undefined }) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const trigger = useScrollTrigger({
     disableHysteresis: true,

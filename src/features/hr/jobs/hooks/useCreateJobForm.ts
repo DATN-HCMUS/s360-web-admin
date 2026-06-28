@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useMemo } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import type { SelectChangeEvent } from '@mui/material';
@@ -30,8 +29,8 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
   const STEP_LABELS = [t('createJob.stepBasicInfo'), t('createJob.stepRequirements'), t('createJob.stepConfirm')];
 
   const { data: filterOptionsData } = useJobFilterOptions();
-  const filterFields = filterOptionsData?.filters ?? [];
-  const industryFunctionMappings = filterOptionsData?.taxonomy?.industryFunctions ?? [];
+  const filterFields = useMemo(() => filterOptionsData?.filters ?? [], [filterOptionsData]);
+  const industryFunctionMappings = useMemo(() => filterOptionsData?.taxonomy?.industryFunctions ?? [], [filterOptionsData]);
 
   const mappedFunctionIdsByIndustry = useMemo(() => {
     const mapping = new Map<string, Set<string>>();
@@ -43,7 +42,10 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
   }, [industryFunctionMappings]);
 
   const industries: SelectOption[] = filterFields.find((f) => f.field === 'job_industry_id')?.options ?? [];
-  const jobFunctions: SelectOption[] = filterFields.find((f) => f.field === 'job_function_id')?.options ?? [];
+  const jobFunctions: SelectOption[] = useMemo(
+    () => filterFields.find((f) => f.field === 'job_function_id')?.options ?? [],
+    [filterFields]
+  );
   const experienceLevels: SelectOption[] = filterFields.find((f) => f.field === 'job_experience_level_id')?.options ?? [];
   const provinces: SelectOption[] = filterFields.find((f) => f.field === 'province_id')?.options ?? [];
   const jobTypes: SelectOption[] = filterFields.find((f) => f.field === 'job_type')?.options ?? [];

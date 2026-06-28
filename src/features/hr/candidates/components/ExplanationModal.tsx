@@ -17,7 +17,12 @@ import {
   Paper
 } from '@mui/material';
 import { Psychology, Close, Send, AutoAwesome } from '@mui/icons-material';
-import { useMatchExplanationStream, useMatchChatStream, type ChatMessage } from 'shared/api/aiMatchingService';
+import {
+  useMatchExplanationStream,
+  useMatchChatStream,
+  useFreeQueryExplanationStream,
+  type ChatMessage
+} from 'shared/api/aiMatchingService';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import RenderedText from './RenderedText';
 import { extractSuggestedQuestions, FALLBACK_QUESTIONS } from '../utils/explanationParser';
@@ -26,14 +31,20 @@ import { useTranslation } from 'react-i18next';
 interface ExplanationModalProps {
   open: boolean;
   onClose: () => void;
-  jobId: string;
+  // Either jobId (job-based explain + chat) OR queryText (free-query explain, no chat)
+  jobId?: string;
+  queryText?: string;
   userId: string;
   candidateName: string | null;
 }
 
-const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: ExplanationModalProps) => {
+const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateName }: ExplanationModalProps) => {
   const { t } = useTranslation();
-  // Initial AI explanation (auto-fires on open)
+  const isFreeQuery = !!queryText && !jobId;
+
+  // Both hooks always called (React rules). Inactive one stays idle via empty input guards.
+  const jobStream = useMatchExplanationStream(jobId ?? '', userId);
+  const freeStream = useFreeQueryExplanationStream(queryText ?? '', userId);
   const {
     metadata,
     text: initialText,
@@ -42,10 +53,16 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
     loading: initialLoading,
     start,
     stop
-  } = useMatchExplanationStream(jobId, userId);
+  } = isFreeQuery ? freeStream : jobStream;
 
-  // Multi-turn chat (manual send)
-  const { reply: chatReply, loading: chatLoading, error: chatError, send: chatSend, stop: chatStop } = useMatchChatStream(jobId, userId);
+  // Chat is job-based only — ai-service /chat endpoint needs a real job_id.
+  const {
+    reply: chatReply,
+    loading: chatLoading,
+    error: chatError,
+    send: chatSend,
+    stop: chatStop
+  } = useMatchChatStream(jobId ?? '', userId);
 
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -53,7 +70,7 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
 
   // Auto-fire initial explanation
   useEffect(() => {
-    if (open && jobId && userId) {
+    if (open && userId && (jobId || queryText)) {
       setChatHistory([]);
       setInput('');
       start();
@@ -63,7 +80,7 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
       chatStop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, jobId, userId]);
+  }, [open, jobId, queryText, userId]);
 
   // When chat reply finishes (loading flips off after streaming), commit it to history
   const prevChatLoadingRef = useRef(false);
@@ -181,27 +198,28 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
               </Box>
             )}
 
-            {/* Chat history */}
-            {chatHistory.map((msg, idx) => (
-              <Paper
-                key={idx}
-                elevation={0}
-                sx={{
-                  p: 1.5,
-                  bgcolor: msg.role === 'user' ? 'primary.50' : 'grey.50',
-                  border: '1px solid',
-                  borderColor: msg.role === 'user' ? 'primary.100' : 'grey.200'
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" gutterBottom display="block">
-                  {msg.role === 'user' ? 'HR' : 'AI'}
-                </Typography>
-                <RenderedText text={msg.content} />
-              </Paper>
-            ))}
+            {/* Chat history (job mode only) */}
+            {!isFreeQuery &&
+              chatHistory.map((msg, idx) => (
+                <Paper
+                  key={idx}
+                  elevation={0}
+                  sx={{
+                    p: 1.5,
+                    bgcolor: msg.role === 'user' ? 'primary.50' : 'grey.50',
+                    border: '1px solid',
+                    borderColor: msg.role === 'user' ? 'primary.100' : 'grey.200'
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary" gutterBottom display="block">
+                    {msg.role === 'user' ? 'HR' : 'AI'}
+                  </Typography>
+                  <RenderedText text={msg.content} />
+                </Paper>
+              ))}
 
-            {/* Live chat reply being streamed */}
-            {chatLoading && (
+            {/* Live chat reply being streamed (job mode only) */}
+            {!isFreeQuery && chatLoading && (
               <Paper elevation={0} sx={{ p: 1.5, bgcolor: 'grey.50', border: '1px solid', borderColor: 'grey.200' }}>
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
                   <Typography variant="caption" color="text.secondary">
@@ -213,10 +231,10 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
               </Paper>
             )}
 
-            {chatError && <Alert severity="warning">Chat ngắt: {chatError}</Alert>}
+            {!isFreeQuery && chatError && <Alert severity="warning">Chat ngắt: {chatError}</Alert>}
 
-            {/* Suggested questions — LLM-tailored when available, else fallback */}
-            {initialDone && chatHistory.length === 0 && !chatLoading && (
+            {/* Suggested questions — job mode only (chat depends on job_id) */}
+            {!isFreeQuery && initialDone && chatHistory.length === 0 && !chatLoading && (
               <Box>
                 <Typography variant="caption" color="text.secondary" gutterBottom display="block">
                   {suggestedFromLlm.length > 0 ? 'CÂU HỎI ĐỀ XUẤT (AI)' : 'GỢI Ý CÂU HỎI THÊM'}
@@ -246,26 +264,28 @@ const ExplanationModal = ({ open, onClose, jobId, userId, candidateName }: Expla
       </DialogContent>
 
       <DialogActions sx={{ flexDirection: 'column', alignItems: 'stretch', gap: 1, p: 2 }}>
-        {/* Chat input — enabled once initial explanation done */}
-        <Stack direction="row" spacing={1} sx={{ width: '100%' }}>
-          <TextField
-            fullWidth
-            size="small"
-            placeholder={initialDone ? 'Hỏi thêm về ứng viên...' : 'Đang chờ phân tích ban đầu...'}
-            value={input}
-            disabled={!initialDone || chatLoading}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-          />
-          <IconButton color="primary" disabled={!canSend} onClick={() => handleSend()}>
-            <Send />
-          </IconButton>
-        </Stack>
+        {/* Chat input — job mode only (free-query has no chat backend) */}
+        {!isFreeQuery && (
+          <Stack direction="row" spacing={1} sx={{ width: '100%' }}>
+            <TextField
+              fullWidth
+              size="small"
+              placeholder={initialDone ? 'Hỏi thêm về ứng viên...' : 'Đang chờ phân tích ban đầu...'}
+              value={input}
+              disabled={!initialDone || chatLoading}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+            />
+            <IconButton color="primary" disabled={!canSend} onClick={() => handleSend()}>
+              <Send />
+            </IconButton>
+          </Stack>
+        )}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button onClick={onClose} startIcon={<Close />} size="small">
             Đóng

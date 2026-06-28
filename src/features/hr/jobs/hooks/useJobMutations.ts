@@ -81,6 +81,30 @@ export const usePublishJobNowMutation = () => {
   });
 };
 
+export const useRegenerateAiSummaryMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hrJobsApi.regenerateAiSummary(id),
+    onSuccess: (_, jobId) => {
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(jobId) });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
+    }
+  });
+};
+
+export const useRegenerateJobAiSummaryMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hrJobsApi.regenerateAiSummary(id),
+    onSuccess: (_, jobId) => {
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(jobId) });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
+    }
+  });
+};
+
 export const useCreateModerationAppealMutation = () => {
   const queryClient = useQueryClient();
 

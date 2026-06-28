@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import PropTypes from 'prop-types';
 import { Activity, useState, type ReactNode } from 'react';
 
@@ -45,7 +44,6 @@ function CustomTabPanel({
   index: number;
   [key: string]: unknown;
 }) {
-  const { t } = useTranslation();
   return (
     <div role="tabpanel" hidden={value !== index} id={`simple-tabpanel-${index}`} aria-labelledby={`simple-tab-${index}`} {...other}>
       <Activity mode={value === index ? 'visible' : 'hidden'}>

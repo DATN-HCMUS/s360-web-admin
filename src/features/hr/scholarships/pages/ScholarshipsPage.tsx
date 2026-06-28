@@ -1,13 +1,12 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Box, Typography, InputBase, Select, MenuItem, Button, Stack, type SelectChangeEvent } from '@mui/material';
+import { Typography, InputBase, Select, MenuItem, Button, Stack, type SelectChangeEvent } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Search, Tune, Add } from '@mui/icons-material';
 
 import type { HrScholarshipListItem as ScholarshipListItem, HrScholarshipStatus as ScholarshipStatus } from '../model/types';
 import { useScholarships, useDeleteScholarship, useDuplicateScholarship, useStatsSummary } from 'features/hr/scholarships';
-import { MetricCard, ScholarshipCard } from '../components';
+import { ScholarshipCard } from '../components';
 import { DataEmptyState, DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
 import PageShell from 'shared/ui/components/PageShell';
 import FilterBar from 'shared/ui/components/FilterBar';

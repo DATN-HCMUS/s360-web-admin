@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Grid, Stack } from '@mui/material';
 import { notifyError } from 'utils/notification';
@@ -25,7 +24,7 @@ export default function ScholarshipDetail() {
     try {
       await deleteMutation.mutateAsync(id);
       navigate('/hr/scholarships');
-    } catch (error) {
+    } catch {
       notifyError('Không thể xóa học bổng. Vui lòng thử lại.');
     }
   };
@@ -34,7 +33,7 @@ export default function ScholarshipDetail() {
     if (!id) return;
     try {
       await duplicateMutation.mutateAsync(id);
-    } catch (error) {
+    } catch {
       notifyError('Không thể nhân bản học bổng. Vui lòng thử lại.');
     }
   };

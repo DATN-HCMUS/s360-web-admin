@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 import {
   Box,
@@ -11,8 +10,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Tooltip,
-  IconButton,
   CircularProgress,
   InputAdornment
 } from '@mui/material';

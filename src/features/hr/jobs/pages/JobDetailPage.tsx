@@ -17,8 +17,7 @@ import {
   Stack,
   Tab,
   Tabs,
-  TextField,
-  Typography
+  TextField
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
@@ -35,7 +34,9 @@ import {
 import DialogHeader from 'shared/ui/components/DialogHeader';
 import { DataErrorState } from 'shared/ui/components/DataStates';
 import {
+  JobAiSummaryPanel,
   JobCandidatesTab,
+  JobSuggestedSkillsPanel,
   JobDetailHeader,
   JobDetailSidebar,
   JobDetailSkeleton,
@@ -45,7 +46,7 @@ import {
   JobStatCard
 } from '../components';
 import { formatDate } from '../utils/formatters';
-import { LIFECYCLE_STATUS_META, LIFECYCLE_TRANSITIONS, getTransitionLabel } from '../model/jobLifecycle';
+import { LIFECYCLE_STATUS_META, getTransitionLabel } from '../model/jobLifecycle';
 import { useJobDetailPage } from '../hooks/useJobDetailPage';
 import type { HrJobLifecycleStatus } from '../model/types';
 
@@ -95,7 +96,9 @@ const JobDetailPage = () => {
     handlePublishNow,
     handleOpenAppealDialog,
     handleCloseAppealDialog,
-    handleSubmitAppeal
+    handleSubmitAppeal,
+    handleRegenerateAiSummary,
+    regenerateAiSummaryMutation
   } = useJobDetailPage(id ?? '');
 
   if (isLoading) return <JobDetailSkeleton />;
@@ -224,6 +227,11 @@ const JobDetailPage = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 8 }}>
                 <Stack spacing={3}>
+                  <JobAiSummaryPanel
+                    job={job}
+                    onRegenerate={handleRegenerateAiSummary}
+                    isRegenerating={regenerateAiSummaryMutation.isPending}
+                  />
                   <JobRichTextSection
                     title={t('hr.jobDetail.sectionDesc', 'Mô tả công việc')}
                     html={job.description}

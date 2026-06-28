@@ -1,10 +1,8 @@
-/* eslint-disable no-unused-vars, @typescript-eslint/no-unused-vars */
 import { useMemo, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import PageShell from 'shared/ui/components/PageShell';
 import {
   Badge,
-  Box,
   Button,
   Chip,
   Dialog,
