@@ -25,6 +25,7 @@ import {
 import { CheckCircle, Groups, OpenInNew, PauseCircle, Search } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { adminSystemApi } from '../api/adminSystemApi';
 import type { SystemClub, SystemClubStatus } from '../model/types';
@@ -69,6 +70,7 @@ function StatBadge({ label, count, color }: { label: string; count: number; colo
 // ── Main ───────────────────────────────────────────────────────────────────
 export default function AllClubsPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<FilterStatus>('all');
   const [page, setPage] = useState(0);
@@ -316,7 +318,7 @@ export default function AllClubsPage() {
                       <TableCell align="right">
                         <Stack direction="row" justifyContent="flex-end" spacing={0.5}>
                           <Tooltip title="Xem chi tiết">
-                            <IconButton size="small">
+                            <IconButton size="small" onClick={() => navigate(`/admin/system/clubs/${club.id}`)}>
                               <OpenInNew fontSize="small" />
                             </IconButton>
                           </Tooltip>

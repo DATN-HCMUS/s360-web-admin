@@ -109,6 +109,16 @@ export const adminSystemApi = {
     };
   },
 
+  getClub: async (clubId: string): Promise<SystemClub & { contactEmail?: string; coverUrl?: string }> => {
+    const response = await apiClient.get(`/clubs/${clubId}`);
+    const c = response.data?.data ?? {};
+    return {
+      ...mapClub({ ...c, members_count: c.stats?.members_count ?? c.members_count ?? 0 }),
+      contactEmail: c.contact_email ?? undefined,
+      coverUrl: c.cover_url ?? undefined
+    };
+  },
+
   suspendClub: async (clubId: string): Promise<void> => {
     await apiClient.patch(`/admin/system/clubs/${clubId}/suspend`);
   },
