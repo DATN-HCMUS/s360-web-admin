@@ -217,13 +217,12 @@ export const adminClubApi = {
     const payload = {
       action: input.action,
       questions: input.questions.map((q) => ({
-        id: q.id,
-        order: q.order,
+        ...(q.id ? { id: q.id } : {}),
+        order_no: q.order,
         label: q.label,
         type: q.type,
         required: q.required,
-        options: q.options,
-        allow_multiple: q.allowMultiple
+        options: q.options ? q.options.map((val, idx) => (typeof val === 'string' ? { value: val, order_no: idx + 1 } : val)) : null
       }))
     };
     const response = await apiClient.patch(`/clubs/${clubId}/form-questions`, payload);
