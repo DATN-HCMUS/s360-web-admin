@@ -327,9 +327,18 @@ function RequestCard({
   );
 }
 
+const ORG_STATUS_CFG = {
+  pending: { label: 'Chờ duyệt', color: 'warning' as const },
+  active: { label: 'Hoạt động', color: 'success' as const },
+  approved: { label: 'Đã duyệt', color: 'success' as const },
+  rejected: { label: 'Từ chối', color: 'error' as const }
+};
+
 // ── Organizations tab ──────────────────────────────────────────────────────
 function OrganizationsTab() {
   const queryClient = useQueryClient();
+  const [orgStatusFilter, setOrgStatusFilter] = useState<'all' | 'pending' | 'active' | 'approved' | 'rejected'>('all');
+  const [orgSearch, setOrgSearch] = useState('');
 
   const { data: orgs = [], isLoading } = useQuery({
     queryKey: ['system', 'organizations'],
@@ -362,32 +371,87 @@ function OrganizationsTab() {
       </Stack>
     );
 
-  const pending = orgs.filter((o: SystemOrganization) => o.status === 'pending');
-  const others = orgs.filter((o: SystemOrganization) => o.status !== 'pending');
+  const countByStatus = (s: string) => orgs.filter((o: SystemOrganization) => o.status === s).length;
+
+  const filtered = orgs.filter((o: SystemOrganization) => {
+    const matchStatus = orgStatusFilter === 'all' || o.status === orgStatusFilter;
+    const matchSearch = !orgSearch || o.name.toLowerCase().includes(orgSearch.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  const filterOptions = [
+    { key: 'all' as const, label: 'Tất cả', count: orgs.length, color: 'default' as const },
+    { key: 'pending' as const, label: 'Chờ duyệt', count: countByStatus('pending'), color: 'warning' as const },
+    { key: 'active' as const, label: 'Hoạt động', count: countByStatus('active'), color: 'success' as const },
+    { key: 'rejected' as const, label: 'Từ chối', count: countByStatus('rejected'), color: 'error' as const }
+  ];
 
   return (
-    <Stack spacing={3}>
-      {pending.length > 0 && (
-        <Box>
-          <Typography variant="subtitle2" fontWeight={700} color="warning.main" sx={{ mb: 1.5 }}>
-            Chờ duyệt ({pending.length})
-          </Typography>
-          <Card variant="outlined" sx={{ borderRadius: 3 }}>
-            <Box sx={{ overflowX: 'auto' }}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow sx={{ bgcolor: 'grey.50' }}>
-                    <TableCell sx={{ fontWeight: 700, minWidth: 200 }}>Tổ chức</TableCell>
-                    <TableCell sx={{ fontWeight: 700, minWidth: 120 }}>Website</TableCell>
-                    <TableCell sx={{ fontWeight: 700, minWidth: 110 }}>Ngày yêu cầu</TableCell>
-                    <TableCell sx={{ fontWeight: 700, minWidth: 160 }} align="right">
-                      Hành động
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {pending.map((org: SystemOrganization) => (
-                    <TableRow key={org.id} sx={{ '&:last-child td': { border: 0 } }}>
+    <Stack spacing={2.5}>
+      {/* Filter bar */}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+        <TextField
+          placeholder="Tìm tên tổ chức..."
+          value={orgSearch}
+          onChange={(e) => setOrgSearch(e.target.value)}
+          size="small"
+          sx={{ maxWidth: 320 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search fontSize="small" />
+                </InputAdornment>
+              )
+            }
+          }}
+        />
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          {filterOptions.map(({ key, label, count, color }) => (
+            <Chip
+              key={key}
+              label={`${label}${count > 0 ? ` (${count})` : ''}`}
+              color={orgStatusFilter === key ? color : 'default'}
+              variant={orgStatusFilter === key ? 'filled' : 'outlined'}
+              onClick={() => setOrgStatusFilter(key)}
+              sx={{ fontWeight: 600, cursor: 'pointer' }}
+            />
+          ))}
+        </Stack>
+      </Stack>
+
+      {/* Table */}
+      {filtered.length === 0 ? (
+        <Alert severity="info" sx={{ borderRadius: 2 }}>
+          Không có tổ chức nào
+          {orgStatusFilter !== 'all' ? ` ở trạng thái "${filterOptions.find((f) => f.key === orgStatusFilter)?.label}"` : ''}.
+        </Alert>
+      ) : (
+        <Card variant="outlined" sx={{ borderRadius: 3 }}>
+          <Box sx={{ overflowX: 'auto' }}>
+            <Table size="small">
+              <TableHead>
+                <TableRow sx={{ bgcolor: 'grey.50' }}>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 220 }}>Tổ chức</TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 130 }}>Website</TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 110 }}>Ngày yêu cầu</TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 90 }} align="center">
+                    Số CLB
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 110 }} align="center">
+                    Trạng thái
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 160 }} align="right">
+                    Hành động
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {filtered.map((org: SystemOrganization) => {
+                  const cfg = ORG_STATUS_CFG[org.status as keyof typeof ORG_STATUS_CFG] ?? { label: org.status, color: 'default' as const };
+                  const isPending = org.status === 'pending';
+                  return (
+                    <TableRow key={org.id} hover sx={{ '&:last-child td': { border: 0 } }}>
                       <TableCell sx={{ maxWidth: 280 }}>
                         <Stack direction="row" alignItems="center" spacing={1.5}>
                           <Box
@@ -395,8 +459,8 @@ function OrganizationsTab() {
                               width: 34,
                               height: 34,
                               borderRadius: 1.5,
-                              bgcolor: alpha(theme.palette.info.main, 0.1),
-                              color: 'info.main',
+                              bgcolor: alpha(isPending ? theme.palette.warning.main : theme.palette.primary.main, 0.1),
+                              color: isPending ? 'warning.main' : 'primary.main',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -420,7 +484,7 @@ function OrganizationsTab() {
                         </Stack>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" color="primary" noWrap>
+                        <Typography variant="body2" color={org.website ? 'primary' : 'text.secondary'} noWrap>
                           {org.website ?? '—'}
                         </Typography>
                       </TableCell>
@@ -429,114 +493,58 @@ function OrganizationsTab() {
                           {fmt(org.createdAt)}
                         </Typography>
                       </TableCell>
+                      <TableCell align="center">
+                        <Typography variant="body2" fontWeight={700}>
+                          {org.clubCount}
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="center">
+                        <Chip
+                          label={cfg.label}
+                          color={cfg.color}
+                          size="small"
+                          variant="outlined"
+                          sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+                        />
+                      </TableCell>
                       <TableCell align="right">
-                        <Stack direction="row" justifyContent="flex-end" spacing={1}>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            color="error"
-                            onClick={() => rejectMutation.mutate(org.id)}
-                            disabled={rejectMutation.isPending}
-                            sx={{ textTransform: 'none', borderRadius: 1.5 }}
-                          >
-                            Từ chối
-                          </Button>
-                          <Button
-                            size="small"
-                            variant="contained"
-                            color="success"
-                            onClick={() => approveMutation.mutate(org.id)}
-                            disabled={approveMutation.isPending}
-                            sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 700 }}
-                          >
-                            Duyệt
-                          </Button>
-                        </Stack>
+                        {isPending ? (
+                          <Stack direction="row" justifyContent="flex-end" spacing={1}>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="error"
+                              onClick={() => rejectMutation.mutate(org.id)}
+                              disabled={rejectMutation.isPending}
+                              sx={{ textTransform: 'none', borderRadius: 1.5 }}
+                            >
+                              Từ chối
+                            </Button>
+                            <Button
+                              size="small"
+                              variant="contained"
+                              color="success"
+                              onClick={() => approveMutation.mutate(org.id)}
+                              disabled={approveMutation.isPending}
+                              sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 700 }}
+                            >
+                              Duyệt
+                            </Button>
+                          </Stack>
+                        ) : (
+                          <Typography variant="caption" color="text.disabled">
+                            —
+                          </Typography>
+                        )}
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Box>
-          </Card>
-        </Box>
-      )}
-
-      {pending.length === 0 && (
-        <Alert severity="success" sx={{ borderRadius: 2 }}>
-          Không có tổ chức nào đang chờ duyệt.
-        </Alert>
-      )}
-
-      <Box>
-        <Typography variant="subtitle2" fontWeight={700} color="text.secondary" sx={{ mb: 1.5 }}>
-          Tất cả tổ chức ({others.length})
-        </Typography>
-        <Card variant="outlined" sx={{ borderRadius: 3 }}>
-          <Table size="small">
-            <TableHead>
-              <TableRow sx={{ bgcolor: 'grey.50' }}>
-                <TableCell sx={{ fontWeight: 700 }}>Tổ chức</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Website</TableCell>
-                <TableCell sx={{ fontWeight: 700 }} align="center">
-                  Số CLB
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700 }} align="center">
-                  Trạng thái
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {others.map((org: SystemOrganization) => (
-                <TableRow key={org.id} hover sx={{ '&:last-child td': { border: 0 } }}>
-                  <TableCell>
-                    <Stack direction="row" alignItems="center" spacing={1.5}>
-                      <Box
-                        sx={(theme) => ({
-                          width: 30,
-                          height: 30,
-                          borderRadius: 1.5,
-                          bgcolor: alpha(theme.palette.primary.main, 0.1),
-                          color: 'primary.main',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontWeight: 700,
-                          fontSize: '0.8rem'
-                        })}
-                      >
-                        {org.name.charAt(0)}
-                      </Box>
-                      <Typography variant="body2" fontWeight={600}>
-                        {org.name}
-                      </Typography>
-                    </Stack>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="body2" color="text.secondary">
-                      {org.website ?? '—'}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center">
-                    <Typography variant="body2" fontWeight={700}>
-                      {org.clubCount}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="center">
-                    <Chip
-                      label={org.status === 'active' ? 'Hoạt động' : 'Từ chối'}
-                      color={org.status === 'active' ? 'success' : 'error'}
-                      size="small"
-                      variant="outlined"
-                      sx={{ fontWeight: 600, fontSize: '0.7rem' }}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Box>
         </Card>
-      </Box>
+      )}
     </Stack>
   );
 }
