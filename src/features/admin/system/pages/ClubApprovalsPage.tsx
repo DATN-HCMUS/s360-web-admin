@@ -551,6 +551,7 @@ export default function ClubApprovalsPage() {
     setTab(location.pathname.includes('organizations') ? 1 : 0);
   }, [location.pathname]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [rejectTarget, setRejectTarget] = useState<string | null>(null);
 
   const {
@@ -583,12 +584,17 @@ export default function ClubApprovalsPage() {
     onError: () => notifyError('Từ chối thất bại.')
   });
 
-  const requests = result?.data ?? [];
-  const pending = requests.filter((r) => r.status === 'pending');
-  const reviewed = requests.filter((r) => r.status !== 'pending');
+  const allRequests = result?.data ?? [];
+  const totalPending = allRequests.filter((r) => r.status === 'pending').length;
+  const totalApproved = allRequests.filter((r) => r.status === 'approved').length;
+  const totalRejected = allRequests.filter((r) => r.status === 'rejected').length;
 
-  const newOrgCount = pending.filter((r) => r.organization.isNew).length;
-  const pendingCount = pending.length;
+  const filtered = statusFilter === 'all' ? allRequests : allRequests.filter((r) => r.status === statusFilter);
+  const pending = filtered.filter((r) => r.status === 'pending');
+  const reviewed = filtered.filter((r) => r.status !== 'pending');
+
+  const newOrgCount = allRequests.filter((r) => r.status === 'pending' && r.organization.isNew).length;
+  const pendingCount = totalPending;
 
   return (
     <Stack spacing={3} sx={{ pt: 2 }}>
@@ -652,20 +658,41 @@ export default function ClubApprovalsPage() {
       {/* ── Tab 0: Club requests ── */}
       {tab === 0 && (
         <Stack spacing={3}>
-          <TextField
-            placeholder="Tìm tên CLB, người yêu cầu, tổ chức..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            size="small"
-            sx={{ maxWidth: 480 }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search fontSize="small" />
-                </InputAdornment>
-              )
-            }}
-          />
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+            <TextField
+              placeholder="Tìm tên CLB, người yêu cầu, tổ chức..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              size="small"
+              sx={{ maxWidth: 400 }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search fontSize="small" />
+                  </InputAdornment>
+                )
+              }}
+            />
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              {(
+                [
+                  { key: 'all', label: 'Tất cả', count: allRequests.length, color: 'default' },
+                  { key: 'pending', label: 'Chờ duyệt', count: totalPending, color: 'warning' },
+                  { key: 'approved', label: 'Đã duyệt', count: totalApproved, color: 'success' },
+                  { key: 'rejected', label: 'Từ chối', count: totalRejected, color: 'error' }
+                ] as const
+              ).map(({ key, label, count, color }) => (
+                <Chip
+                  key={key}
+                  label={`${label}${count > 0 ? ` (${count})` : ''}`}
+                  color={statusFilter === key ? color : 'default'}
+                  variant={statusFilter === key ? 'filled' : 'outlined'}
+                  onClick={() => setStatusFilter(key)}
+                  sx={{ fontWeight: 600, cursor: 'pointer' }}
+                />
+              ))}
+            </Stack>
+          </Stack>
 
           {isLoading && (
             <Stack alignItems="center" sx={{ py: 6 }}>
@@ -676,15 +703,27 @@ export default function ClubApprovalsPage() {
 
           {!isLoading && !isError && (
             <Stack spacing={3}>
-              {/* Pending */}
+              {filtered.length === 0 && (
+                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                  Không có đơn nào
+                  {statusFilter !== 'all'
+                    ? ` ở trạng thái "${STATUS_CFG[statusFilter as keyof typeof STATUS_CFG]?.label ?? statusFilter}"`
+                    : ''}
+                  .
+                </Alert>
+              )}
+
+              {/* Pending group — only shown when filter is 'all' or 'pending' */}
               {pending.length > 0 && (
                 <Box>
-                  <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-                    <Typography variant="subtitle1" fontWeight={700} color="warning.main">
-                      Đang chờ duyệt
-                    </Typography>
-                    <Chip label={pending.length} size="small" color="warning" sx={{ fontWeight: 700 }} />
-                  </Stack>
+                  {statusFilter === 'all' && (
+                    <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+                      <Typography variant="subtitle1" fontWeight={700} color="warning.main">
+                        Đang chờ duyệt
+                      </Typography>
+                      <Chip label={pending.length} size="small" color="warning" sx={{ fontWeight: 700 }} />
+                    </Stack>
+                  )}
                   <Stack spacing={2}>
                     {pending.map((req) => (
                       <RequestCard
@@ -700,21 +739,17 @@ export default function ClubApprovalsPage() {
                 </Box>
               )}
 
-              {pending.length === 0 && (
-                <Alert severity="success" sx={{ borderRadius: 2 }}>
-                  Không có đơn nào đang chờ duyệt.
-                </Alert>
-              )}
-
-              {/* Reviewed */}
+              {/* Reviewed group */}
               {reviewed.length > 0 && (
                 <Box>
-                  <Divider sx={{ my: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      Đã xử lý ({reviewed.length})
-                    </Typography>
-                  </Divider>
-                  <Stack spacing={2} sx={{ mt: 2 }}>
+                  {statusFilter === 'all' && (
+                    <Divider sx={{ my: 1 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        Đã xử lý ({reviewed.length})
+                      </Typography>
+                    </Divider>
+                  )}
+                  <Stack spacing={2} sx={{ mt: statusFilter === 'all' ? 2 : 0 }}>
                     {reviewed.map((req) => (
                       <RequestCard
                         key={req.id}
