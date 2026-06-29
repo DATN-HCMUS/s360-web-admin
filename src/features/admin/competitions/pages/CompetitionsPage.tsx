@@ -29,9 +29,11 @@ import {
 import { Add, Search, MoreVert, Edit, Delete, People } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { useClubManagerAreaPrefix } from 'shared/hooks/useClubManagerBasePath';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { parseApiError } from 'shared/api/error';
+import { adminClubApi } from 'features/admin/clubs/api/adminClubApi';
 import { useCompetitions, useDeleteCompetition } from '../index';
 import type { AdminCompetition, CompetitionStatus } from '../model/types';
 
@@ -103,7 +105,7 @@ function ActionMenu({
   );
 }
 
-export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
+export default function CompetitionsPage({ clubId, managedOnly }: { clubId?: string; managedOnly?: boolean } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useClubManagerAreaPrefix();
@@ -112,6 +114,8 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [deleteTarget, setDeleteTarget] = useState<AdminCompetition | null>(null);
+  // selected club filter when managedOnly=true; null = all managed clubs
+  const [selectedManagedClub, setSelectedManagedClub] = useState<string | null>(null);
 
   const STATUS_TABS: Array<{ key: TabStatus; label: string }> = [
     { key: 'registration', label: t('competitions.tabs.registration') },
@@ -121,12 +125,27 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
     { key: 'all', label: t('competitions.tabs.all') }
   ];
 
-  const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(clubId && { clubId }) };
-  const { data: result, isLoading, isError } = useCompetitions(filters);
-  const deleteMutation = useDeleteCompetition();
+  // Managed-only mode: fetch clubs first so user can pick one
+  const managedClubsQuery = useQuery({
+    queryKey: ['clubs', 'managed'],
+    queryFn: () => adminClubApi.listManagedClubs(),
+    enabled: !!managedOnly,
+    staleTime: 60_000
+  });
+  const managedClubs = managedClubsQuery.data ?? [];
 
+  // Resolve effective clubId: explicit prop > selected chip > first managed club (fallback)
+  const effectiveClubId = clubId ?? selectedManagedClub ?? managedClubs[0]?.id ?? undefined;
+
+  // Single API call — server-side pagination & filters
+  const filters = { status: tab, search: search.trim() || undefined, page, pageSize, ...(effectiveClubId && { clubId: effectiveClubId }) };
+  const { data: result, isLoading: isLoadingCompetitions, isError } = useCompetitions(filters);
+
+  const isLoading = isLoadingCompetitions || (!!managedOnly && managedClubsQuery.isLoading);
   const competitions = result?.data ?? [];
   const total = result?.total ?? 0;
+
+  const deleteMutation = useDeleteCompetition();
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -156,6 +175,32 @@ export default function CompetitionsPage({ clubId }: { clubId?: string } = {}) {
           {t('competitions.createBtn')}
         </Button>
       </Stack>
+
+      {/* Club selector — only shown in managed-only mode with multiple clubs */}
+      {managedOnly && managedClubs.length > 1 && (
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+          <Typography variant="body2" color="text.secondary" fontWeight={600}>
+            CLB:
+          </Typography>
+          {managedClubs.map((club) => {
+            const isActive = effectiveClubId === club.id;
+            return (
+              <Chip
+                key={club.id}
+                label={club.name}
+                clickable
+                color={isActive ? 'secondary' : 'default'}
+                variant={isActive ? 'filled' : 'outlined'}
+                onClick={() => {
+                  setSelectedManagedClub(club.id);
+                  setPage(0);
+                }}
+                size="small"
+              />
+            );
+          })}
+        </Stack>
+      )}
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>

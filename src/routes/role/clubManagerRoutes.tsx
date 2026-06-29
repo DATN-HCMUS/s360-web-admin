@@ -34,7 +34,7 @@ export const clubManagerRoutes: RouteObject = {
     { path: 'events', element: <Events /> },
     { path: 'events/create', element: <EventForm /> },
     { path: 'events/:eventId/edit', element: <EventForm /> },
-    { path: 'competitions', element: <Competitions /> },
+    { path: 'competitions', element: <Competitions managedOnly /> },
     { path: 'competitions/create', element: <CompetitionForm /> },
     { path: 'competitions/:competitionId/edit', element: <CompetitionForm /> },
     { path: 'competitions/:competitionId/teams', element: <CompetitionTeams /> },
