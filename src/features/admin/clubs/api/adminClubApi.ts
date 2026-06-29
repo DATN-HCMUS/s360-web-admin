@@ -123,10 +123,13 @@ function mapOrganization(item: any): Organization {
 // ─── API ─────────────────────────────────────────────────────────────────────
 
 export const adminClubApi = {
-  // BE: GET /organizations
+  // BE: GET /organizations?status=approved&limit=100
   listOrganizations: async (search?: string): Promise<Organization[]> => {
-    const response = await apiClient.get('/organizations', { params: search ? { search } : {} });
-    const items: any[] = response.data?.data ?? [];
+    const params: Record<string, string | number> = { status: 'active', limit: 100 };
+    if (search) params.search = search;
+    const response = await apiClient.get('/organizations', { params });
+    const body = response.data;
+    const items: any[] = body?.data?.organizations ?? body?.data ?? [];
     return Array.isArray(items) ? items.map(mapOrganization) : [];
   },
 
@@ -144,18 +147,20 @@ export const adminClubApi = {
     return mapOrganization(response.data?.data ?? {});
   },
 
-  // BE: POST /clubs (deprecated — new flow via /club-requests)
+  // BE: POST /club-requests
   createClub: async (input: CreateClubPayload): Promise<AdminClub> => {
-    const payload = {
-      name: input.name,
-      description: input.description,
-      tags: input.tags,
-      organization_id: input.organizationId,
-      logo_url: input.logoUrl,
-      contact_email: input.contactEmail,
-      website_url: input.websiteUrl
+    const payload: Record<string, unknown> = {
+      club_name: input.name,
+      club_privacy_mode: input.privacyMode ?? 'public',
+      organization_id: input.organizationId
     };
-    const response = await apiClient.post('/clubs', payload);
+    if (input.description) payload.club_description = input.description;
+    if (input.tags?.length) payload.club_tags = input.tags;
+    if (input.contactEmail) payload.club_contact_email = input.contactEmail;
+    if (input.logoUrl) payload.club_logo_url = input.logoUrl;
+    if (input.bannerUrl) payload.club_banner_url = input.bannerUrl;
+
+    const response = await apiClient.post('/club-requests', payload);
     return mapClub(response.data?.data ?? {});
   },
 

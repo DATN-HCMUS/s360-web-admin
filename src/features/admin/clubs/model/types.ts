@@ -50,6 +50,7 @@ export interface CreateClubPayload {
   websiteUrl?: string;
   meetingSchedule?: string;
   meetingLocation?: string;
+  privacyMode?: 'public' | 'private';
   visibilityMode: VisibilityMode;
   scheduledPublishAt?: string;
 }

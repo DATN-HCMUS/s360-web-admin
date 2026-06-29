@@ -2,6 +2,7 @@
 import {
   AppBar,
   Avatar,
+  Badge,
   Box,
   Chip,
   Container,
@@ -18,6 +19,7 @@ import {
   Paper,
   Stack,
   Toolbar,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -40,6 +42,7 @@ import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import DarkModeToggle from 'components/DarkModeToggle';
+import LanguageToggle from 'components/LanguageToggle';
 
 const DRAWER_WIDTH = 280;
 
@@ -272,34 +275,62 @@ export default function ClubManagerLayout() {
                 <MenuIcon />
               </IconButton>
               <Box
+                component="label"
                 sx={{
                   display: { xs: 'none', sm: 'flex' },
                   alignItems: 'center',
-                  px: 2,
+                  gap: 1,
+                  px: 1.75,
                   py: 0.75,
-                  borderRadius: 3,
+                  borderRadius: 2.5,
                   bgcolor: 'action.hover',
                   border: '1px solid',
                   borderColor: 'divider',
-                  width: 280
+                  cursor: 'text',
+                  width: { sm: 220, md: 280 },
+                  transition: 'border-color 150ms',
+                  '&:focus-within': { borderColor: 'secondary.main' }
                 }}
               >
-                <Search sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />
-                <InputBase placeholder={t('layout.clubManager.searchPlaceholder')} sx={{ fontSize: '0.9rem', width: '100%' }} />
+                <Search sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }} />
+                <InputBase placeholder={t('layout.clubManager.searchPlaceholder')} sx={{ fontSize: '0.875rem', flex: 1, minWidth: 0 }} />
+                <Box
+                  sx={{
+                    flexShrink: 0,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 1,
+                    px: 0.75,
+                    py: 0.1,
+                    bgcolor: 'background.paper',
+                    color: 'text.secondary',
+                    fontSize: '0.68rem',
+                    fontWeight: 700
+                  }}
+                >
+                  ⌘K
+                </Box>
               </Box>
             </Stack>
 
             <Stack direction="row" alignItems="center" spacing={1}>
               <DarkModeToggle />
-              <IconButton
-                sx={(theme) => ({
-                  bgcolor: alpha(theme.palette.warning.main, 0.12),
-                  color: 'warning.main',
-                  borderRadius: 2
-                })}
-              >
-                <Notifications fontSize="small" />
-              </IconButton>
+              <LanguageToggle />
+              <Tooltip title={t('common.notifications')}>
+                <IconButton
+                  size="small"
+                  sx={(theme) => ({
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: 'primary.main',
+                    borderRadius: 2,
+                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.18) }
+                  })}
+                >
+                  <Badge color="error" max={99}>
+                    <Notifications fontSize="small" />
+                  </Badge>
+                </IconButton>
+              </Tooltip>
               <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.5 }}>
                 <Avatar sx={{ width: 36, height: 36, bgcolor: 'secondary.main' }}>{role?.charAt(0).toUpperCase() || 'M'}</Avatar>
               </IconButton>
