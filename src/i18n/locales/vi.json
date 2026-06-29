@@ -1,4 +1,17 @@
 {
+  "jobType": {
+    "full_time": "Toàn thời gian",
+    "part_time": "Bán thời gian",
+    "internship": "Thực tập",
+    "contract": "Hợp đồng",
+    "freelance": "Freelance",
+    "remote": "Làm từ xa"
+  },
+  "applicationMethod": {
+    "internal": "Qua nền tảng",
+    "external": "Qua đường link",
+    "email": "Qua email"
+  },
   "app": {
     "title": "Bảng Điều Khiển",
     "description": "Quản lý ứng dụng của bạn"
@@ -122,6 +135,14 @@
   },
   "job": {
     "title": "Việc làm",
+    "pageContext": "Trung tâm vận hành tuyển dụng",
+    "loadError": "Không thể tải danh sách công việc. Vui lòng thử lại.",
+    "sortBy": "Sắp xếp theo",
+    "sortNewest": "Mới đăng nhất",
+    "sortOldest": "Đăng lâu nhất",
+    "sortDeadline": "Hạn nộp sắp tới",
+    "sortApplicants": "Nhiều ứng viên nhất",
+    "sortTitle": "Tên công việc A-Z",
     "searchPlaceholder": "Tìm kiếm theo tiêu đề, ngành nghề...",
     "allStatuses": "Tất cả trạng thái",
     "advancedFilter": "Lọc nâng cao",
@@ -134,9 +155,41 @@
     "statusPending": "Chờ duyệt",
     "statusExpired": "Hết hạn",
     "statusDraft": "Nháp",
+    "statusPublished": "Đã đăng",
+    "statusScheduled": "Lên lịch lúc {{time}}",
+    "statusScheduledGeneric": "Đã lên lịch",
+    "statusLabel": "Trạng thái",
+    "deadlineLabel": "Hết hạn",
+    "daysLeftLabel": "còn {{days}} ngày",
+    "expiredLabel": "đã hết hạn",
+    "publishNow": "Đăng ngay",
+    "publishingNow": "Đang đăng...",
+    "updateStatus": "Cập nhật trạng thái",
+    "updatingStatus": "Đang cập nhật...",
+    "edit": "Chỉnh sửa",
+    "duplicate": "Nhân bản",
+    "delete": "Xóa",
+    "jobStatus": {
+      "draft": "Nháp",
+      "pending_moderation": "Chờ duyệt",
+      "hidden_by_report": "Ẩn do báo cáo",
+      "active": "Đang tuyển",
+      "rejected": "Từ chối",
+      "closed": "Đã đóng",
+      "deleted": "Đã xóa mềm"
+    },
+    "jobTransition": {
+      "submitForReview": "Gửi duyệt",
+      "resubmitForReview": "Gửi duyệt lại",
+      "approveAndPublish": "Duyệt và kích hoạt",
+      "reject": "Từ chối công việc",
+      "close": "Đóng công việc",
+      "delete": "Xóa công việc",
+      "changeTo": "Chuyển sang {{status}}"
+    },
     "viewDetail": "Xem chi tiết",
     "edit": "Chỉnh sửa",
-    "duplicate": "Sao chép",
+    "duplicate": "Nhân bản",
     "delete": "Xóa",
     "views": "lượt xem",
     "applicants": "ứng viên",
@@ -146,10 +199,15 @@
     "noJobsInCategory": "Chưa có việc làm nào trong danh mục này",
     "noSearchResults": "Không có kết quả phù hợp với",
     "confirmDelete": "Xác nhận xóa",
-    "confirmDeleteMessage": "Bạn có chắc chắn muốn xóa tin tuyển dụng này không? Hành động này không thể hoàn tác.",
-    "cancel": "Hủy",
-    "manageJobsSubtitle": "Tạo và quản lý các tin tuyển dụng của bạn",
-    "createNew": "Tạo tin mới"
+    "confirmDeleteMessage": "Bạn có chắc chắn muốn xóa công việc này không? Hành động này không thể hoàn tác.",
+    "manageJobsSubtitle": "Tạo và quản lý các công việc của bạn",
+    "createNew": "Tạo tin mới",
+    "notify": {
+      "duplicateSuccess": "Nhân bản việc làm thành công!",
+      "duplicateError": "Nhân bản việc làm thất bại.",
+      "deleteSuccess": "Xóa việc làm thành công!",
+      "deleteError": "Xóa việc làm thất bại."
+    }
   },
   "validation": {
     "required": "Trường này là bắt buộc",
@@ -175,19 +233,20 @@
     }
   },
   "createJob": {
-    "title": "Tạo tin tuyển dụng mới",
+    "title": "Tạo công việc mới",
     "step": "Bước {{current}}/{{total}} - {{label}}",
     "stepBasicInfo": "Thông tin cơ bản",
     "stepRequirements": "Yêu cầu & Quyền lợi",
-    "stepConfirm": "Xác nhận & Đăng tin",
+    "stepConfirm": "Xác nhận & Đăng",
     "company": "Công ty",
-    "jobTitle": "Tiêu đề tin tuyển dụng",
+    "jobTitle": "Tiêu đề công việc",
     "jobTitlePlaceholder": "VD: Frontend Developer Intern",
     "industry": "Ngành nghề",
     "function": "Chức năng công việc",
     "jobType": "Loại hình",
     "experienceLevel": "Cấp bậc",
     "province": "Tỉnh/Thành phố",
+    "requiredSkills": "Kỹ năng yêu cầu",
     "address": "Địa chỉ",
     "addressPlaceholder": "Số nhà, tên đường...",
     "salaryMin": "Lương tối thiểu",
@@ -206,16 +265,17 @@
     "deadline": "Hạn nộp hồ sơ",
     "applicationUrl": "Trang ứng tuyển (URL)",
     "applicationEmail": "Email nhận hồ sơ",
-    "reviewBeforeSubmit": "Xem lại thông tin trước khi đăng tin",
+    "reviewBeforeSubmit": "Xem lại thông tin trước khi lưu",
     "back": "Quay lại",
     "next": "Tiếp tục",
-    "submit": "Đăng tin tuyển dụng",
+    "submit": "Lưu công việc",
     "validation": {
       "titleRequired": "Vui lòng nhập tiêu đề",
       "industryRequired": "Vui lòng chọn ngành nghề",
       "functionRequired": "Vui lòng chọn chức năng",
       "levelRequired": "Vui lòng chọn cấp bậc",
       "provinceRequired": "Vui lòng chọn địa điểm",
+      "jobTypeRequired": "Vui lòng chọn loại hình công việc",
       "salaryMinRequired": "Vui lòng nhập lương tối thiểu",
       "salaryMaxRequired": "Vui lòng nhập lương tối đa",
       "descriptionRequired": "Vui lòng nhập mô tả",
@@ -224,7 +284,7 @@
       "deadlineRequired": "Vui lòng chọn hạn nộp"
     },
     "notify": {
-      "success": "Tạo tin tuyển dụng thành công!",
+      "success": "Tạo công việc thành công!",
       "errorPrefix": "Lỗi: ",
       "errorDefault": "Có lỗi xảy ra. Vui lòng thử lại."
     }
@@ -235,6 +295,42 @@
     "expiredDaysAgo": "Đã hết hạn {{days}} ngày",
     "expiresToday": "Hết hạn hôm nay",
     "expiresInDays": "Còn {{days}} ngày ({{date}})"
+  },
+  "jobDetail": {
+    "sidebar": {
+      "info": "Thông tin việc làm",
+      "publishStatus": "Trạng thái công khai",
+      "skills": "Kỹ năng yêu cầu",
+      "applicationMethod": "Cách ứng tuyển",
+      "applicationLink": "Đường link ứng tuyển",
+      "aboutCompany": "Về công ty",
+      "employeesCount": "{{count}} nhân viên"
+    },
+    "questions": {
+      "loading": "Đang tải bộ câu hỏi...",
+      "limitHint": "Thiết lập tối đa {{count}} câu hỏi. Câu bắt buộc phải được ứng viên trả lời trước khi nộp hồ sơ.",
+      "addBtn": "Thêm câu hỏi",
+      "saveBtn": "Lưu bộ câu hỏi",
+      "savingBtn": "Đang lưu...",
+      "emptyHint": "Chưa có câu hỏi sàng lọc. Bạn có thể thêm câu hỏi để đánh giá ứng viên tốt hơn.",
+      "saveSuccess": "Đã cập nhật bộ câu hỏi sàng lọc.",
+      "saveError": "Không thể lưu bộ câu hỏi sàng lọc."
+    },
+    "candidates": {
+      "title": "Danh sách ứng viên",
+      "count": "{{count}} ứng viên",
+      "customizeCols": "Tùy chỉnh cột hiển thị",
+      "colsBtn": "Cột",
+      "colsPopoverTitle": "Hiển thị cột (tối thiểu 2)",
+      "sortNewest": "Nộp mới nhất",
+      "sortOldest": "Nộp sớm nhất",
+      "gpaDesc": "GPA cao nhất",
+      "gpaAsc": "GPA thấp nhất",
+      "emptyTitle": "Chưa có ứng viên nào",
+      "emptySearchHint": "Thử thay đổi từ khoá tìm kiếm",
+      "emptyHint": "Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile",
+      "toggleTerminal": "{{action}} ứng viên đã kết thúc ({{count}})"
+    }
   },
   "mod": {
     "queue": {
@@ -269,21 +365,21 @@
       }
     },
     "jobsQueue": {
-      "eyebrow": "Tin tuyển dụng",
+      "eyebrow": "Công việc",
       "title": "Hàng đợi kiểm duyệt",
-      "subtitle": "Duyệt và kiểm soát chất lượng tin đăng.",
+      "subtitle": "Duyệt và kiểm soát chất lượng công việc.",
       "searchPlaceholder": "Tìm theo tiêu đề / công ty...",
       "jobCount": "{{count}} tin",
       "loading": "Đang tải hàng đợi...",
       "loadError": "Không thể tải hàng đợi kiểm duyệt.",
       "colIndex": "#",
-      "colTitle": "Tin tuyển dụng",
+      "colTitle": "Công việc",
       "colStatus": "Trạng thái",
       "colApplyCount": "Ứng tuyển / BC",
       "colDeadline": "Hạn nộp",
       "colUpdatedAt": "Cập nhật",
       "colActions": "Thao tác",
-      "noJobs": "Không có tin tuyển dụng nào.",
+      "noJobs": "Không có công việc nào.",
       "noTitle": "Chưa có tiêu đề",
       "reportCount": "{{count}} báo cáo",
       "fallbackNone": "Không có",
@@ -300,7 +396,7 @@
       "dialogSubmitting": "Đang lưu...",
       "dialogConfirm": "Xác nhận",
       "notify": {
-        "decisionSuccess": "Đã {{action}} tin tuyển dụng.",
+        "decisionSuccess": "Đã {{action}} công việc.",
         "decisionError": "Không thể cập nhật quyết định."
       }
     },
@@ -309,11 +405,11 @@
       "title": "Hàng đợi kháng nghị",
       "subtitle": "Xử lý kháng nghị từ nhà tuyển dụng bị từ chối.",
       "statusFilter": "Trạng thái",
-      "searchLabel": "Tìm theo tin tuyển dụng/công ty",
+      "searchLabel": "Tìm theo công việc/công ty",
       "loading": "Đang tải hàng đợi kháng nghị...",
       "loadError": "Không thể tải hàng đợi kháng nghị.",
       "noAppeals": "Không có kháng nghị nào trong trạng thái đã chọn.",
-      "noJobTitle": "Tin tuyển dụng chưa có tiêu đề",
+      "noJobTitle": "Công việc chưa có tiêu đề",
       "createdAt": "Tạo lúc",
       "company": "Công ty",
       "appealReason": "Lý do kháng nghị",
@@ -346,17 +442,21 @@
     "dashboard": {
       "eyebrow": "HR",
       "title": "Tổng quan tuyển dụng",
-      "createJob": "Đăng tin mới",
+      "createJob": "Tạo công việc mới",
       "errorLoadStats": "Không thể tải số liệu tuyển dụng.",
       "retry": "Thử lại",
       "statActiveLabel": "Đang hoạt động",
-      "statActiveSubtitle": "Tin tuyển dụng đang chạy",
+      "statActiveSubtitle": "Công việc đang tuyển",
       "statPendingLabel": "Chờ duyệt",
       "statPendingSubtitle": "Cần xem xét phê duyệt",
-      "statAllLabel": "Tổng tin đăng",
-      "statAllSubtitle": "Tất cả tin tuyển dụng",
+      "statAllLabel": "Tổng số công việc",
+      "statAllSubtitle": "Tất cả công việc",
       "statExpiredLabel": "Đã hết hạn",
-      "statExpiredSubtitle": "Tin tuyển dụng hết hạn",
+      "statExpiredSubtitle": "Công việc hết hạn",
+      "statViewsLabel": "Lượt xem công việc",
+      "statViewsSubtitle": "Tổng lượt xem các công việc gần đây",
+      "statFollowersLabel": "Người theo dõi công ty",
+      "statFollowersSubtitle": "Số người theo dõi thương hiệu",
       "status": {
         "active": "Đang hoạt động",
         "pending": "Chờ duyệt",
@@ -365,21 +465,21 @@
         "total": "Tổng"
       },
       "statusPanel": {
-        "title": "Phân bố trạng thái tin đăng",
-        "subtitle": "Tổng quan tình trạng tất cả tin tuyển dụng",
-        "error": "Không thể tải phân bố trạng thái tin đăng.",
-        "emptyTitle": "Chưa có tin tuyển dụng nào",
-        "emptyMessage": "Tạo tin đăng đầu tiên để xem phân bố trạng thái.",
-        "createFirst": "Đăng tin đầu tiên"
+        "title": "Phân bố trạng thái công việc",
+        "subtitle": "Tổng quan tình trạng tất cả công việc",
+        "error": "Không thể tải phân bố trạng thái công việc.",
+        "emptyTitle": "Chưa có công việc nào",
+        "emptyMessage": "Tạo công việc đầu tiên để xem phân bố trạng thái.",
+        "createFirst": "Tạo công việc đầu tiên"
       },
       "recentPanel": {
-        "title": "Tin tuyển dụng gần đây",
-        "subtitle": "Các tin đăng mới nhất của bạn",
+        "title": "Công việc gần đây",
+        "subtitle": "Các công việc mới nhất của bạn",
         "viewAll": "Xem tất cả",
-        "error": "Không thể tải danh sách tin tuyển dụng gần đây.",
-        "emptyTitle": "Chưa có tin tuyển dụng nào",
-        "emptyMessage": "Danh sách gần đây sẽ xuất hiện sau khi bạn tạo tin đăng.",
-        "createFirst": "Đăng tin đầu tiên",
+        "error": "Không thể tải danh sách công việc gần đây.",
+        "emptyTitle": "Chưa có công việc nào",
+        "emptyMessage": "Danh sách gần đây sẽ xuất hiện sau khi bạn tạo công việc.",
+        "createFirst": "Tạo công việc đầu tiên",
         "candidatesCount": "{{count}} ứng viên"
       },
       "market": {
@@ -389,12 +489,23 @@
         "topIndustries": "Top ngành nghề theo lượt ứng tuyển",
         "applications": "{{count}} đơn",
         "topRoles": "Vai trò hot nhất trong CNTT",
-        "topBadge": "#1 ngành"
+        "topBadge": "#1 ngành",
+        "hotRoles": "Vai trò hot nhất theo ngành",
+        "noData": "Chưa có dữ liệu thị trường",
+        "industryLabel": "Ngành"
+      },
+      "topViewed": {
+        "title": "Top 10 công việc theo lượt xem",
+        "subtitle": "Theo dõi mức độ quan tâm của ứng viên theo từng công việc",
+        "viewAll": "Xem tất cả",
+        "error": "Không thể tải danh sách công việc xem nhiều nhất.",
+        "viewsCount": "{{count}} lượt xem",
+        "noData": "Chưa có dữ liệu lượt xem"
       },
       "ai": {
         "title": "Gợi ý ứng viên thông minh",
         "subtitle": "Theo dõi trạng thái dữ liệu gợi ý AI",
-        "jobsIndexed": "{{count}} tin tuyển dụng",
+        "jobsIndexed": "{{count}} công việc",
         "candidatesIndexed": "{{count}} ứng viên",
         "systemUp": "Hệ thống gợi ý đang hoạt động",
         "systemDown": "Hệ thống gợi ý không hoạt động",
@@ -424,8 +535,8 @@
       "backList": "Quay lại danh sách",
       "loadError": "Không thể tải thông tin việc làm. Vui lòng thử lại sau.",
       "deletedAppealAction": "Gửi kháng nghị",
-      "deletedAppealHint": "Tin tuyển dụng đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.",
-      "deletedInfoHint": "Tin tuyển dụng đang ở trạng thái đã xóa.",
+      "deletedAppealHint": "Công việc đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.",
+      "deletedInfoHint": "Công việc đang ở trạng thái đã xóa.",
       "statCandidates": "Ứng viên",
       "statDaysLeft": "Ngày còn lại",
       "statPostedDate": "Đăng ngày",
@@ -446,11 +557,12 @@
       "updating": "Đang cập nhật...",
       "confirm": "Xác nhận",
       "appealDialogTitle": "Gửi kháng nghị kiểm duyệt",
-      "appealHint": "Mô tả rõ lý do vì sao tin tuyển dụng cần được xem xét khôi phục.",
+      "appealHint": "Mô tả rõ lý do vì sao công việc cần được xem xét khôi phục.",
       "appealReasonLabel": "Lý do kháng nghị *",
       "submitting": "Đang gửi...",
       "submitAppeal": "Gửi kháng nghị",
-      "aiSummaryTitle": "Tóm tắt AI cho tin tuyển dụng",
+      "aiHighlight": "Điểm nổi bật AI",
+      "aiSummaryTitle": "Tóm tắt AI cho công việc",
       "aiQueued": "Đã đưa tóm tắt AI vào hàng đợi.",
       "aiQueueError": "Không thể đưa tóm tắt AI vào hàng đợi.",
       "aiRegenerate": "Tạo lại",
@@ -472,7 +584,7 @@
         "subtitle": "Lượng ứng tuyển qua từng giai đoạn",
         "applicationsSeries": "Ứng tuyển",
         "totalApplications": "Tổng số ứng tuyển",
-        "overallConversion": "Tỷ lệ chuyển đổi tổng thể (Applied / Offer Accepted)",
+        "overallConversion": "Tỷ lệ chuyển đổi tổng thể (Nộp đơn / Đã nhận offer)",
         "timeRange": "Lựa chọn thời gian",
         "last7Days": "7 ngày qua",
         "last30Days": "30 ngày qua",
@@ -482,9 +594,18 @@
         "volumeByStage": "Lượng ứng tuyển theo giai đoạn",
         "detailConversion": "Chi tiết tỷ lệ chuyển đổi theo giai đoạn",
         "sankeyAria": "Biểu đồ Sankey phễu tuyển dụng",
-        "conversionFromApplied": "{{rate}}% từ Applied",
+        "conversionFromApplied": "{{rate}}% từ Nộp đơn",
         "legendTransition": "Chuyển tiếp giai đoạn",
-        "legendDropoff": "Rời bỏ"
+        "legendDropoff": "Rời bỏ",
+        "stages": {
+          "applied": "Nộp đơn",
+          "waiting": "Chờ duyệt",
+          "passedcv": "Qua CV",
+          "interview": "Phỏng vấn",
+          "offer": "Gửi offer",
+          "offer_accepted": "Đã nhận offer",
+          "rejected": "Từ chối"
+        }
       }
     },
     "interviews": {
@@ -581,10 +702,10 @@
         "submit": "Lưu thay đổi"
       },
       "detail": {
-        "dialogTitle": "Chi tiết tin tuyển dụng",
-        "jobTitle": "Chi tiết tin tuyển dụng",
+        "dialogTitle": "Chi tiết công việc",
+        "jobTitle": "Chi tiết công việc",
         "loading": "Đang tải chi tiết...",
-        "loadError": "Không thể tải chi tiết tin tuyển dụng.",
+        "loadError": "Không thể tải chi tiết công việc.",
         "sectionGeneral": "Thông tin chung",
         "fieldCompany": "Công ty",
         "fieldStatus": "Trạng thái",
@@ -638,9 +759,17 @@
       }
     },
     "performance": {
-      "eyebrow": "HR Analytics",
-      "title": "HR Performance",
-      "subtitle": "Thời gian tuyển dụng, thời gian điền vị trí, và các chỉ số hoạt động HR"
+      "eyebrow": "Phân tích HR",
+      "title": "Hiệu suất HR",
+      "subtitle": "Thời gian tuyển dụng, thời gian điền vị trí, và các chỉ số hoạt động HR",
+      "avgTimeToHire": "Thời gian trung bình để tuyển dụng",
+      "avgTimeToHireDesc": "Từ khi ứng viên nộp đơn đến khi chấp nhận offer",
+      "avgTimeToFill": "Thời gian trung bình để điền vị trí",
+      "avgTimeToFillDesc": "Từ khi được tạo đến khi ứng viên chấp nhận offer cho vị trí đó",
+      "totalHrActivity": "Tổng hoạt động HR",
+      "totalHrActivityDesc": "Phỏng vấn, liên hệ ứng viên, đăng tin, v.v.",
+      "activityByMember": "Hoạt động theo thành viên HR",
+      "hrActivity": "Hoạt động HR"
     },
     "audit": {
       "eyebrow": "Bảo mật & Giám sát",
@@ -897,7 +1026,7 @@
       "title": "Lĩnh vực nghề nghiệp - Số liệu chính",
       "activeJobs": "Việc đang tuyển",
       "newJobs": "Việc mới",
-      "companiesPosting": "Công ty đăng tin",
+      "companiesPosting": "Công ty tuyển dụng",
       "applications": "Đơn ứng tuyển",
       "interviews": "Phỏng vấn",
       "contactReveals": "Liên hệ lộ",
@@ -970,6 +1099,8 @@
     "email": "Email đăng nhập",
     "password": "Mật khẩu tạm thời",
     "fullName": "Họ và tên",
+    "actions": "Thao tác",
+    "expiresAt": "Hết hạn",
     "reason": "Lý do",
     "reasonOptional": "Lý do (tùy chọn)",
     "phone": "Số điện thoại",
@@ -1066,6 +1197,23 @@
     "employees": "nhân viên",
     "workingDays": "Ngày làm việc",
     "workingDaysPlaceholder": "VD: Thứ 2 - Thứ 6 (8:00 - 17:30)",
+    "noSocialMedia": "Chưa thêm liên kết mạng xã hội",
+    "businessLicense": "Giấy phép kinh doanh",
+    "primaryDomain": "Tên miền email chính",
+    "verificationStatus": "Trạng thái xác minh",
+    "legalDocs": "Hồ sơ pháp lý",
+    "legalDocsDesc": "Cung cấp giấy phép kinh doanh và mã số thuế để xác minh.",
+    "taxCode": "Mã số thuế",
+    "uploading": "Đang tải lên...",
+    "uploadBusinessLicense": "Tải giấy phép kinh doanh (PDF/JPG/PNG)",
+    "remove": "Xóa",
+    "uploadedFile": "File đã tải lên: ",
+    "feedback": {
+      "rejectedMsg": "Bản cập nhật hồ sơ gần nhất đã bị từ chối. Công ty vẫn giữ trạng thái đã duyệt với dữ liệu hiện tại.",
+      "resubmitMsg": "Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.",
+      "adminNote": "Ghi chú admin",
+      "evidenceNote": "Ghi chú bằng chứng"
+    },
     "notify": {
       "success": "Cập nhật hồ sơ công ty thành công!",
       "error": "Có lỗi xảy ra. Vui lòng thử lại."
@@ -1157,7 +1305,7 @@
   },
   "topJobs": {
     "noData": "Chưa có dữ liệu lượt xem",
-    "noDataDesc": "Dữ liệu sẽ xuất hiện khi tin đăng có lượt truy cập."
+    "noDataDesc": "Dữ liệu sẽ xuất hiện khi công việc có lượt truy cập."
   },
   "events": {
     "subtitle": "Quản lý các sự kiện tuyển dụng, ngày hội việc làm và workshop."
@@ -1175,11 +1323,11 @@
     "candidatesLoadError": "Không thể tải danh sách ứng viên. Vui lòng thử lại.",
     "duplicate": "Sao chép tin",
     "deletePost": "Xóa tin",
-    "moderationLoadError": "Không thể tải lịch sử kiểm duyệt của tin tuyển dụng này.",
+    "moderationLoadError": "Không thể tải lịch sử kiểm duyệt của công việc này.",
     "screeningLoadError": "Không thể tải bộ câu hỏi sàng lọc của job này.",
     "updateStatus": "Cập nhật trạng thái",
-    "loadingDetail": "Đang tải chi tiết tin tuyển dụng...",
-    "notFound": "Không tìm thấy tin tuyển dụng."
+    "loadingDetail": "Đang tải chi tiết công việc...",
+    "notFound": "Không tìm thấy công việc."
   },
   "reviews": {
     "subtitle": "Đánh giá ứng viên, quản lý feedback và xếp hạng."
@@ -1191,6 +1339,17 @@
     "newStatus": "Trạng thái mới",
     "feedback": "Phản hồi",
     "advancedFilter": "Lọc nâng cao",
+    "deadlineShort": "Hạn",
+    "applicationsCountText": "{{count}} hồ sơ",
+    "awardedSlotsText": "{{awarded}}/{{total}} đã trao",
+    "majorsCountText": "{{count}} ngành",
+    "targetMajorsLabel": "Ngành đích",
+    "requirementsLabel": "Yêu cầu",
+    "viewApplicationsCount": "Xem hồ sơ ({{count}})",
+    "viewDetails": "Xem chi tiết",
+    "edit": "Chỉnh sửa",
+    "duplicate": "Sao chép",
+    "delete": "Xóa",
     "deleteTitle": "Xóa học bổng",
     "value": "Giá trị học bổng",
     "totalSlots": "Tổng suất",
@@ -1215,6 +1374,7 @@
     "loadingApplications": "Đang tải danh sách ứng tuyển...",
     "noApplications": "Chưa có đơn ứng tuyển",
     "createTitle": "Tạo học bổng mới",
+    "createBtn": "Tạo học bổng",
     "createSubtitle": "Điền thông tin học bổng và đăng khi sẵn sàng.",
     "targetIndustries": "Ngành mục tiêu",
     "requirements": "Yêu cầu",
@@ -1243,6 +1403,44 @@
     "noMatchesDesc": "Thử điều chỉnh tiêu chí tìm kiếm hoặc chọn vị trí khác."
   },
   "team": {
+    "tab": {
+      "overview": "Tổng quan",
+      "members": "Thành viên",
+      "invites": "Lời mời",
+      "domains": "Chính sách tên miền"
+    },
+    "summary": {
+      "totalMembers": "Tổng thành viên",
+      "active": "Đang hoạt động",
+      "deactivated": "Đã vô hiệu hóa",
+      "activeInvites": "Lời mời đang hiệu lực"
+    },
+    "notify": {
+      "enterEmail": "Vui lòng nhập email mời.",
+      "inviteSuccess": "Tạo lời mời thành công."
+    },
+    "role": {
+      "owner": "Chủ sở hữu",
+      "admin_hr": "HR Admin",
+      "member_hr": "HR Member"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Đã vô hiệu hóa",
+      "accepted": "Đã chấp nhận",
+      "sent": "Đã gửi",
+      "pending": "Chờ xử lý",
+      "expired": "Hết hạn",
+      "revoked": "Đã thu hồi"
+    },
+    "deactivateNoReassign": "Không chuyển",
+    "deactivateWarning": "Nếu thành viên này đang sở hữu lịch phỏng vấn hoặc hồ sơ học bổng đang mở, bạn phải chọn người thay thế trước khi vô hiệu hóa.",
+    "deactivateTargetLabel": "Mục tiêu",
+    "domainPolicyDesc": "Chỉ cho phép mời bằng tên miền chính hoặc tên miền whitelist. Tài khoản hiện có phải dùng mật khẩu hiện tại khi chấp nhận lời mời.",
+    "primaryDomainLabel": "Tên miền chính",
+    "notConfigured": "Chưa cấu hình",
+    "noWhitelistDomains": "Chưa cấu hình tên miền whitelist.",
+    "addDomainBtn": "Thêm tên miền",
     "deactivateTitle": "Vô hiệu hóa thành viên",
     "deactivateHelper": "Tùy chọn nếu thành viên này không sở hữu bản ghi đang mở",
     "invitePolicy": "Chính sách lời mời",
@@ -1255,12 +1453,33 @@
     "activeInvites": "Lời mời đang hiệu lực",
     "loadingInvites": "Đang tải lời mời...",
     "noInvites": "Chưa có lời mời",
+    "noInvitesMsg": "Không có lời mời đang hiệu lực.",
+    "none": "Không có",
+    "revokeBtn": "Thu hồi",
+    "sendingInvite": "Đang gửi...",
+    "sendInviteBtn": "Gửi lời mời",
     "teamMembers": "Thành viên đội ngũ",
     "loadingMembers": "Đang tải danh sách thành viên...",
     "noMembers": "Chưa có thành viên",
+    "noMembersFound": "Không tìm thấy thành viên nào.",
+    "currentRole": "Vai trò hiện tại",
+    "changeRoleBtn": "Đổi vai trò",
+    "deactivateBtn": "Vô hiệu hóa",
+    "reactivateBtn": "Kích hoạt lại",
+    "noActions": "Không có thao tác",
     "quickInvite": "Mời nhanh",
     "quickInviteHelper": "Dùng domain chính hoặc domain whitelist đã cấu hình",
+    "lastInviteLabel": "Gần nhất",
+    "invitePolicyDesc": "Chỉ cho phép vào hệ thống qua lời mời. Trùng tên miền không tự động tham gia tenant.",
+    "whitelistDomainsCount": "Số tên miền whitelist",
+    "openDomainPolicyBtn": "Mở Chính sách tên miền",
+    "viewOnlyAlert": "Bạn chỉ có quyền xem đội ngũ. Quản lý lời mời và chính sách tên miền chỉ dành cho chủ sở hữu.",
+    "testModeTokenTitle": "Chế độ kiểm thử: token lời mời thủ công",
+    "testModeTokenDesc": "Dùng token tạm này khi chưa cấu hình gửi email.",
+    "copyTokenBtn": "Sao chép token",
+    "copyAcceptLinkBtn": "Sao chép link chấp nhận",
     "accessPolicySummary": "Tóm tắt chính sách truy cập",
+    "inviteDetailsHint": "Chấp nhận lời mời thực hiện tại /hr/auth/accept-invite bằng invite token. Token được ẩn trên màn hình này để tăng bảo mật và giữ giao diện admin gọn hơn.",
     "eyebrow": "Vận hành tổ chức",
     "title": "Đội ngũ & Lời mời",
     "subtitle": "Quản lý vòng đời thành viên, lời mời và chính sách tên miền dành cho chủ sở hữu."
@@ -1278,7 +1497,7 @@
       "users": "Người dùng",
       "companyReviews": "Duyệt công ty",
       "provisionAccounts": "Tạo tài khoản",
-      "jobModeration": "Duyệt tin tuyển dụng",
+      "jobModeration": "Duyệt công việc",
       "skills": "Kỹ năng",
       "masterData": "Dữ liệu danh mục",
       "auditLogs": "Nhật ký kiểm toán",

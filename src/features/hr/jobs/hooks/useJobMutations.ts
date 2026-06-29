@@ -9,8 +9,7 @@ export const useCreateJobMutation = () => {
   return useMutation({
     mutationFn: (jobData: HrJobCreateInput) => hrJobsApi.create(jobData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.all });
     }
   });
 };
@@ -21,9 +20,7 @@ export const useUpdateJobMutation = () => {
   return useMutation({
     mutationFn: ({ id, jobData }: { id: string; jobData: HrJobUpdateInput }) => hrJobsApi.update({ id, jobData }),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(variables.id) });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.all });
     }
   });
 };
@@ -34,8 +31,7 @@ export const useDeleteJobMutation = () => {
   return useMutation({
     mutationFn: (id: string) => hrJobsApi.remove(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.all });
     }
   });
 };
@@ -46,8 +42,7 @@ export const useDuplicateJobMutation = () => {
   return useMutation({
     mutationFn: (id: string) => hrJobsApi.duplicate(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.all });
     }
   });
 };
@@ -59,10 +54,7 @@ export const useUpdateJobStatusMutation = () => {
     mutationFn: ({ id, status, reason }: { id: string; status: HrJobStatusUpdate; reason?: string }) =>
       hrJobsApi.updateStatus({ id, status, reason }),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.detail(variables.id) });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.statusCounts() });
-      queryClient.invalidateQueries({ queryKey: hrJobKeys.moderationLogs(variables.id) });
+      queryClient.invalidateQueries({ queryKey: hrJobKeys.all });
     }
   });
 };

@@ -74,25 +74,29 @@ export const applePreset = {
   components: {
     MuiPaper: {
       styleOverrides: {
-        root: () => ({
+        root: ({ theme }: { theme: any }) => ({
           borderRadius: `${RADIUS}px`,
           border: `${BORDER_W}px solid ${BORDER}`,
+          backgroundColor: theme.vars.palette.background.paper,
           boxShadow: 'none',
           backgroundImage: 'none',
           '[data-color-scheme="dark"] &': {
-            border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
+            border: `${BORDER_W}px solid rgba(255,255,255,0.10)`,
+            backgroundColor: theme.vars.palette.background.paper
           }
         })
       }
     },
     MuiCard: {
       styleOverrides: {
-        root: () => ({
+        root: ({ theme }: { theme: any }) => ({
           borderRadius: `${RADIUS}px`,
           border: `${BORDER_W}px solid ${BORDER}`,
+          backgroundColor: theme.vars.palette.background.paper,
           boxShadow: 'none',
           '[data-color-scheme="dark"] &': {
-            border: `${BORDER_W}px solid rgba(255,255,255,0.10)`
+            border: `${BORDER_W}px solid rgba(255,255,255,0.10)`,
+            backgroundColor: theme.vars.palette.background.paper
           }
         })
       }

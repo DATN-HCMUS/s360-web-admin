@@ -42,10 +42,7 @@ export function AuditLogFilterBar({
           <Select
             label={t('fields.actionType')}
             value={filterAction}
-            onChange={(e) => {
-              setFilterAction(e.target.value);
-              setPage(0);
-            }}
+            onChange={(e) => setFilterAction(e.target.value)}
           >
             <MenuItem value="">Tất cả</MenuItem>
             {ACTION_OPTIONS.map((action) => (
@@ -61,10 +58,7 @@ export function AuditLogFilterBar({
           <Select
             label={t('fields.object')}
             value={filterResourceType}
-            onChange={(e) => {
-              setFilterResourceType(e.target.value);
-              setPage(0);
-            }}
+            onChange={(e) => setFilterResourceType(e.target.value)}
           >
             <MenuItem value="">Tất cả</MenuItem>
             {RESOURCE_TYPE_OPTIONS.map((rt) => (
@@ -80,10 +74,7 @@ export function AuditLogFilterBar({
           label={t('fields.fromDate')}
           type="date"
           value={filterFrom}
-          onChange={(e) => {
-            setFilterFrom(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setFilterFrom(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }}
           sx={{ width: 160 }}
         />
@@ -93,10 +84,7 @@ export function AuditLogFilterBar({
           label={t('fields.toDate')}
           type="date"
           value={filterTo}
-          onChange={(e) => {
-            setFilterTo(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setFilterTo(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }}
           sx={{ width: 160 }}
         />

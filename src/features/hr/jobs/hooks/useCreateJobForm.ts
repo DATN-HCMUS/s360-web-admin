@@ -8,8 +8,22 @@ import { isoToDatetimeLocal } from '../utils/publishDateUtils';
 import { useTranslation } from 'shared/hooks';
 import { INITIAL_FORM_DATA, extractCompanyFromEmail } from '../model/createJobTypes';
 import type { CreateJobFormData, SelectOption } from '../model/createJobTypes';
+import { useQuery } from '@tanstack/react-query';
+import { skillsApi } from 'features/admin/skills/api/skillsApi';
 
 export type { CreateJobFormData };
+
+export const formatSalaryValue = (val: string | number, currencyLabel: string): string => {
+  const clean = String(val).replace(/\D/g, '');
+  if (!clean) return '';
+  const num = Number(clean);
+  const isUSD = currencyLabel.toUpperCase().includes('USD') || currencyLabel.includes('$');
+  if (isUSD) {
+    return num.toLocaleString('en-US'); // uses comma ","
+  } else {
+    return num.toLocaleString('de-DE'); // uses dot "."
+  }
+};
 
 interface UseCreateJobFormOptions {
   open: boolean;
@@ -27,6 +41,20 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
   const [errors, setErrors] = useState<Partial<Record<keyof CreateJobFormData, string>>>({});
 
   const STEP_LABELS = [t('createJob.stepBasicInfo'), t('createJob.stepRequirements'), t('createJob.stepConfirm')];
+
+  const { data: skillsData } = useQuery({
+    queryKey: ['skills', 'list', 'active'],
+    queryFn: () => skillsApi.list({ status: 'active' }),
+    staleTime: 5 * 60 * 1000,
+    enabled: open
+  });
+
+  const skillsOptions = useMemo<SelectOption[]>(() => {
+    return (skillsData ?? []).map((s) => ({
+      label: s.name,
+      value: s.id
+    }));
+  }, [skillsData]);
 
   const { data: filterOptionsData } = useJobFilterOptions();
   const filterFields = useMemo(() => filterOptionsData?.filters ?? [], [filterOptionsData]);
@@ -46,7 +74,27 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
     () => filterFields.find((f) => f.field === 'job_function_id')?.options ?? [],
     [filterFields]
   );
-  const experienceLevels: SelectOption[] = filterFields.find((f) => f.field === 'job_experience_level_id')?.options ?? [];
+  const experienceLevels = useMemo(() => {
+    const rawOptions = filterFields.find((f) => f.field === 'job_experience_level_id')?.options ?? [];
+    const LEVEL_RANK: Record<string, number> = {
+      intern: 1,
+      fresher: 2,
+      junior: 3,
+      middle: 4,
+      mid: 4,
+      senior: 5,
+      lead: 6,
+      principal: 7,
+      manager: 8
+    };
+    return [...rawOptions].sort((a, b) => {
+      const nameA = a.label.toLowerCase();
+      const nameB = b.label.toLowerCase();
+      const rankA = Object.entries(LEVEL_RANK).find(([key]) => nameA.includes(key))?.[1] ?? 99;
+      const rankB = Object.entries(LEVEL_RANK).find(([key]) => nameB.includes(key))?.[1] ?? 99;
+      return rankA - rankB;
+    });
+  }, [filterFields]);
   const provinces: SelectOption[] = filterFields.find((f) => f.field === 'province_id')?.options ?? [];
   const jobTypes: SelectOption[] = filterFields.find((f) => f.field === 'job_type')?.options ?? [];
   const currencies = useMemo(
@@ -86,13 +134,36 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
 
   useEffect(() => {
     if (!open || !initialData) return;
-    const dataToSet = { ...initialData };
+    const dataToSet = { ...initialData } as any;
     if (initialData.publishDate) dataToSet.publishDate = isoToDatetimeLocal(initialData.publishDate);
+    
+    const currencyLabel = currencies.find((c) => c.value === (initialData.currencyId || dataToSet.currencyId))?.label || '';
+
+    if (initialData.salaryMin !== undefined && initialData.salaryMin !== null && initialData.salaryMin !== '') {
+      dataToSet.salaryMin = formatSalaryValue(initialData.salaryMin, currencyLabel);
+      dataToSet.salaryType = 'range';
+    } else {
+      dataToSet.salaryMin = '';
+    }
+    if (initialData.salaryMax !== undefined && initialData.salaryMax !== null && initialData.salaryMax !== '') {
+      dataToSet.salaryMax = formatSalaryValue(initialData.salaryMax, currencyLabel);
+      dataToSet.salaryType = 'range';
+    } else {
+      dataToSet.salaryMax = '';
+    }
+    if (!dataToSet.salaryType) {
+      dataToSet.salaryType = 'negotiable';
+    }
+
     setFormData((prev) => ({ ...prev, ...dataToSet }));
-  }, [initialData, open]);
+  }, [initialData, open, currencies]);
 
   const handleChange = (field: keyof CreateJobFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const value = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    let value = e.target.value;
+    if (field === 'salaryMin' || field === 'salaryMax') {
+      const currencyLabel = currencies.find((c) => c.value === formData.currencyId)?.label || '';
+      value = formatSalaryValue(value, currencyLabel);
+    }
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
@@ -110,12 +181,36 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
         jobIndustryId: nextValue,
         jobFunctionId: prev.jobIndustryId === nextValue ? prev.jobFunctionId : ''
       }));
+    } else if (field === 'salaryType') {
+      setFormData((prev) => ({
+        ...prev,
+        salaryType: nextValue as 'negotiable' | 'range',
+        ...(nextValue === 'negotiable' ? { salaryMin: '', salaryMax: '' } : {})
+      }));
+    } else if (field === 'currencyId') {
+      const nextCurrencyLabel = currencies.find((c) => c.value === nextValue)?.label || '';
+      setFormData((prev) => ({
+        ...prev,
+        currencyId: nextValue,
+        salaryMin: prev.salaryMin ? formatSalaryValue(prev.salaryMin, nextCurrencyLabel) : '',
+        salaryMax: prev.salaryMax ? formatSalaryValue(prev.salaryMax, nextCurrencyLabel) : ''
+      }));
     } else {
       setFormData((prev) => ({ ...prev, [field]: nextValue }));
     }
     if (errors[field] || (field === 'jobIndustryId' && errors.jobFunctionId)) {
-      setErrors((prev) => ({ ...prev, [field]: undefined, ...(field === 'jobIndustryId' ? { jobFunctionId: undefined } : {}) }));
+      setErrors((prev) => ({ 
+        ...prev, 
+        [field]: undefined, 
+        ...(field === 'jobIndustryId' ? { jobFunctionId: undefined } : {}) 
+      }));
     }
+  };
+
+  const handleMultiSelectChange = (field: keyof CreateJobFormData) => (e: SelectChangeEvent<string[]> | string[]) => {
+    const value = Array.isArray(e) ? e : (e.target.value as string[]);
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   const validateStep = (step: number): boolean => {
@@ -125,7 +220,20 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
       if (!formData.jobIndustryId) newErrors.jobIndustryId = t('createJob.validation.industryRequired');
       if (!formData.jobFunctionId) newErrors.jobFunctionId = t('createJob.validation.functionRequired');
       if (!formData.jobExperienceLevelId) newErrors.jobExperienceLevelId = t('createJob.validation.levelRequired');
+      if (!formData.jobType) newErrors.jobType = t('createJob.validation.jobTypeRequired');
+      if (!formData.provinceId) newErrors.provinceId = t('createJob.validation.provinceRequired');
       if (isRichTextEmpty(formData.description)) newErrors.description = t('createJob.validation.descriptionRequired');
+      if (formData.salaryType === 'range') {
+        if (!formData.salaryMin) newErrors.salaryMin = t('createJob.validation.salaryMinRequired');
+        if (!formData.salaryMax) newErrors.salaryMax = t('createJob.validation.salaryMaxRequired');
+        if (formData.salaryMin && formData.salaryMax) {
+          const minVal = Number(formData.salaryMin.replace(/\D/g, ''));
+          const maxVal = Number(formData.salaryMax.replace(/\D/g, ''));
+          if (minVal > maxVal) {
+            newErrors.salaryMax = t('createJob.validation.salaryMaxInvalid', 'Lương tối đa phải lớn hơn lương tối thiểu');
+          }
+        }
+      }
     } else if (step === 1) {
       if (isRichTextEmpty(formData.requirements)) newErrors.requirements = t('createJob.validation.requirementsRequired');
       if (isRichTextEmpty(formData.benefits)) newErrors.benefits = t('createJob.validation.benefitsRequired');
@@ -165,12 +273,14 @@ export function useCreateJobForm({ open, serverErrors = {}, initialData, onClose
     provinces,
     jobTypes,
     currencies,
+    skillsOptions,
     getIndustryLabel,
     getFunctionLabel,
     getProvinceLabel,
     handleChange,
     handleRichTextChange,
     handleSelectChange,
+    handleMultiSelectChange,
     handleNext,
     handleBack,
     handleSubmit,

@@ -76,6 +76,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('action', v);
         else p.delete('action');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -85,6 +86,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('resourceType', v);
         else p.delete('resourceType');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -94,6 +96,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('actorRole', v);
         else p.delete('actorRole');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -103,6 +106,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('actorAccountId', v);
         else p.delete('actorAccountId');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -112,6 +116,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('from', v);
         else p.delete('from');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -121,6 +126,7 @@ const AdminAuditLogsPage = () => {
       (p) => {
         if (v) p.set('to', v);
         else p.delete('to');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -167,35 +173,17 @@ const AdminAuditLogsPage = () => {
 
       <AuditLogFilters
         filterAction={filterAction}
-        onFilterActionChange={(value) => {
-          setFilterAction(value);
-          setPage(0);
-        }}
+        onFilterActionChange={setFilterAction}
         filterResourceType={filterResourceType}
-        onFilterResourceTypeChange={(value) => {
-          setFilterResourceType(value);
-          setPage(0);
-        }}
+        onFilterResourceTypeChange={setFilterResourceType}
         filterActorRole={filterActorRole}
-        onFilterActorRoleChange={(value) => {
-          setFilterActorRole(value);
-          setPage(0);
-        }}
+        onFilterActorRoleChange={setFilterActorRole}
         filterActorAccountId={filterActorAccountId}
-        onFilterActorAccountIdChange={(value) => {
-          setFilterActorAccountId(value);
-          setPage(0);
-        }}
+        onFilterActorAccountIdChange={setFilterActorAccountId}
         filterFrom={filterFrom}
-        onFilterFromChange={(value) => {
-          setFilterFrom(value);
-          setPage(0);
-        }}
+        onFilterFromChange={setFilterFrom}
         filterTo={filterTo}
-        onFilterToChange={(value) => {
-          setFilterTo(value);
-          setPage(0);
-        }}
+        onFilterToChange={setFilterTo}
         hasActiveFilters={hasActiveFilters}
         onReset={handleResetFilters}
         onRefresh={() => refetch()}

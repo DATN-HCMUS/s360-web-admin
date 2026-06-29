@@ -1,6 +1,6 @@
-import { Box, Button, InputBase, MenuItem, Select, type SelectChangeEvent } from '@mui/material';
+import { Box, IconButton, InputBase, MenuItem, Select, type SelectChangeEvent } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
-import { Search, Tune } from '@mui/icons-material';
+import { Close, Search } from '@mui/icons-material';
 import FilterBar from 'shared/ui/components/FilterBar';
 import type { HrJobStatus } from '../model/types';
 
@@ -11,6 +11,8 @@ interface JobsFilterControlsProps {
   onSearchQueryChange: (value: string) => void;
   statusFilter: HrJobStatus | 'all';
   onStatusFilterChange: (event: SelectChangeEvent<string>) => void;
+  sortBy: string;
+  onSortByChange: (value: string) => void;
 }
 
 const JobsFilterControls = ({
@@ -19,7 +21,9 @@ const JobsFilterControls = ({
   searchQuery,
   onSearchQueryChange,
   statusFilter,
-  onStatusFilterChange
+  onStatusFilterChange,
+  sortBy,
+  onSortByChange
 }: JobsFilterControlsProps) => (
   <FilterBar sticky topOffset={10}>
     <Box
@@ -33,9 +37,11 @@ const JobsFilterControls = ({
         borderRadius: 2,
         border: '1px solid',
         borderColor: 'divider',
+        transition: 'all 0.2s ease-in-out',
+        bgcolor: 'background.paper',
         '&:focus-within': {
           borderColor: 'primary.main',
-          boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.15)}`
+          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.15)}`
         }
       }}
     >
@@ -47,6 +53,11 @@ const JobsFilterControls = ({
         onChange={(e) => onSearchQueryChange(e.target.value)}
         sx={{ fontSize: '0.95rem' }}
       />
+      {searchQuery && (
+        <IconButton size="small" onClick={() => onSearchQueryChange('')} sx={{ p: 0.5, color: 'text.secondary' }}>
+          <Close fontSize="small" />
+        </IconButton>
+      )}
     </Box>
 
     <Select
@@ -55,7 +66,7 @@ const JobsFilterControls = ({
       size="small"
       displayEmpty
       sx={{
-        minWidth: 180,
+        minWidth: 160,
         borderRadius: 2,
         '& .MuiOutlinedInput-notchedOutline': {
           borderColor: 'divider'
@@ -69,24 +80,25 @@ const JobsFilterControls = ({
       <MenuItem value="draft">{t('job.draft')}</MenuItem>
     </Select>
 
-    <Button
-      variant="outlined"
-      startIcon={<Tune />}
+    <Select
+      value={sortBy}
+      onChange={(e) => onSortByChange(e.target.value)}
+      size="small"
+      displayEmpty
       sx={{
+        minWidth: 180,
         borderRadius: 2,
-        textTransform: 'none',
-        fontWeight: 600,
-        px: 3,
-        borderColor: 'divider',
-        color: 'text.primary',
-        '&:hover': {
-          borderColor: 'primary.main',
-          bgcolor: alpha(theme.palette.primary.main, 0.04)
+        '& .MuiOutlinedInput-notchedOutline': {
+          borderColor: 'divider'
         }
       }}
     >
-      {t('job.advancedFilter')}
-    </Button>
+      <MenuItem value="created_at_desc">{t('job.sortNewest', 'Mới đăng nhất')}</MenuItem>
+      <MenuItem value="created_at_asc">{t('job.sortOldest', 'Cũ nhất')}</MenuItem>
+      <MenuItem value="deadline_asc">{t('job.sortDeadline', 'Hạn nộp sắp tới')}</MenuItem>
+      <MenuItem value="apply_count_desc">{t('job.sortApplicants', 'Nhiều ứng viên nhất')}</MenuItem>
+      <MenuItem value="title_asc">{t('job.sortTitle', 'Tên công việc A-Z')}</MenuItem>
+    </Select>
   </FilterBar>
 );
 

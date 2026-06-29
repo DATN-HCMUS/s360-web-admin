@@ -2,7 +2,6 @@ import { Avatar, Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typograph
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   ArrowBack,
-  AttachMoney,
   CalendarToday,
   CheckCircle,
   ContentCopy,
@@ -11,11 +10,15 @@ import {
   HourglassEmpty,
   LocationOn,
   Publish,
-  SyncAlt
+  SyncAlt,
+  Payments,
+  Block,
+  DraftsOutlined
 } from '@mui/icons-material';
-import type { HrJobDetail } from '../model/types';
+import type { HrJobDetail, HrJobLifecycleStatus } from '../model/types';
 import { formatDate, formatSalary } from '../utils/formatters';
-import { getPublishStatusState } from '../utils/publishDateUtils';
+import { isJobPublished } from '../utils/publishDateUtils';
+import { normalizeLifecycleStatus, LIFECYCLE_STATUS_META } from '../model/jobLifecycle';
 import { useTranslation } from 'react-i18next';
 
 interface JobDetailHeaderProps {
@@ -58,19 +61,54 @@ export default function JobDetailHeader({
   const { t } = useTranslation();
   const theme = useTheme();
 
-  const statusStyleMap = {
-    success: { color: theme.palette.success.main, bgColor: alpha(theme.palette.success.main, 0.14) },
-    warning: { color: theme.palette.warning.main, bgColor: alpha(theme.palette.warning.main, 0.14) },
-    error: { color: theme.palette.error.main, bgColor: alpha(theme.palette.error.main, 0.14) },
-    text: { color: theme.palette.text.secondary, bgColor: alpha(theme.palette.text.secondary, 0.12) }
-  } as const;
-  const publishStatus = getPublishStatusState(job.publishDate);
-  const statusStyle = statusStyleMap[publishStatus.color] ?? statusStyleMap.text;
+  const currentStatus = job.status ? normalizeLifecycleStatus(job.status) : 'draft';
+  const published = isJobPublished(job.publishDate);
+  const isDeadlineExpired = job.deadline ? new Date(job.deadline).getTime() < Date.now() : false;
+
+  let statusLabel = '';
+  let statusColor: 'default' | 'success' | 'warning' | 'error' | 'info' = 'default';
+  let statusIcon: React.ReactNode = null;
+
+  if (currentStatus === 'active') {
+    if (isDeadlineExpired) {
+      statusLabel = t('job.statusExpired', 'Hết hạn');
+      statusColor = 'error';
+      statusIcon = <Block sx={{ fontSize: 14 }} />;
+    } else if (published) {
+      statusLabel = t('job.jobStatus.active', 'Đang tuyển');
+      statusColor = 'success';
+      statusIcon = <CheckCircle sx={{ fontSize: 14 }} />;
+    } else {
+      statusLabel = t('job.statusScheduledGeneric', 'Đã lên lịch');
+      statusColor = 'warning';
+      statusIcon = <HourglassEmpty sx={{ fontSize: 14 }} />;
+    }
+  } else {
+    statusLabel = t('job.jobStatus.' + currentStatus, LIFECYCLE_STATUS_META[currentStatus]?.label ?? currentStatus);
+    const colorMap: Record<HrJobLifecycleStatus, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
+      draft: 'default',
+      pending_moderation: 'warning',
+      hidden_by_report: 'warning',
+      active: 'success',
+      rejected: 'error',
+      closed: 'default',
+      deleted: 'error'
+    };
+    statusColor = colorMap[currentStatus] ?? 'default';
+
+    if (currentStatus === 'pending_moderation' || currentStatus === 'hidden_by_report') {
+      statusIcon = <HourglassEmpty sx={{ fontSize: 14 }} />;
+    } else if (currentStatus === 'draft' || currentStatus === 'closed') {
+      statusIcon = <DraftsOutlined sx={{ fontSize: 14 }} />;
+    } else {
+      statusIcon = <Block sx={{ fontSize: 14 }} />;
+    }
+  }
 
   return (
     <>
       <Button startIcon={<ArrowBack />} onClick={onBack} sx={{ mb: 3, textTransform: 'none', color: 'text.secondary', fontWeight: 500 }}>
-        Quay lại danh sách
+        {t('hr.jobDetail.backList', 'Quay lại danh sách')}
       </Button>
 
       <Paper
@@ -95,24 +133,22 @@ export default function JobDetailHeader({
           </Avatar>
 
           <Box sx={{ flex: 1 }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap">
-              <Typography variant="h3" fontWeight={700}>
-                {job.title}
-              </Typography>
+            <Typography variant="h3" fontWeight={700} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+              {job.title}
               <Chip
-                icon={publishStatus.published ? <CheckCircle sx={{ fontSize: 14 }} /> : <HourglassEmpty sx={{ fontSize: 14 }} />}
-                label={publishStatus.label}
+                icon={statusIcon ?? undefined}
+                label={`${t('job.statusLabel', 'Trạng thái')}: ${statusLabel}`}
                 size="small"
+                color={statusColor}
+                variant="outlined"
                 sx={{
-                  color: statusStyle.color,
-                  bgcolor: statusStyle.bgColor,
                   fontWeight: 600,
                   fontSize: '0.75rem',
-                  '& .MuiChip-icon': { color: statusStyle.color }
+                  display: 'inline-flex',
+                  '& .MuiChip-icon': { color: 'inherit' }
                 }}
               />
-              <Chip label={`Trạng thái: ${lifecycleStatusLabel}`} size="small" color={lifecycleStatusColor} variant="outlined" />
-            </Stack>
+            </Typography>
             <Typography component="div" variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
               {job.company?.name}
               {job.company?.isVerified && (
@@ -136,11 +172,11 @@ export default function JobDetailHeader({
               <Stack direction="row" spacing={0.5} alignItems="center">
                 <LocationOn sx={{ fontSize: 16, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
-                  {job.location?.province?.name ?? 'Không xác định'}
+                  {job.location?.province?.name ?? t('job.unknownLocation', 'Không xác định')}
                 </Typography>
               </Stack>
               <Stack direction="row" spacing={0.5} alignItems="center">
-                <AttachMoney sx={{ fontSize: 16, color: 'text.secondary' }} />
+                <Payments sx={{ fontSize: 16, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
                   {formatSalary(job)}
                 </Typography>
@@ -148,56 +184,94 @@ export default function JobDetailHeader({
               <Stack direction="row" spacing={0.5} alignItems="center">
                 <CalendarToday sx={{ fontSize: 14, color: 'text.secondary' }} />
                 <Typography variant="body2" color={daysUntilDeadline < 7 ? 'error.main' : 'text.secondary'}>
-                  Hết hạn: {formatDate(job.deadline)}
-                  {daysUntilDeadline > 0 && daysUntilDeadline <= 30 && ` (còn ${daysUntilDeadline} ngày)`}
-                  {daysUntilDeadline <= 0 && ' (đã hết hạn)'}
+                  {t('job.deadlineLabel', 'Hết hạn')}: {formatDate(job.deadline)}
+                  {daysUntilDeadline > 0 && daysUntilDeadline <= 30 && ` (${t('job.daysLeftLabel', 'còn {{days}} ngày', { days: daysUntilDeadline })})`}
+                  {daysUntilDeadline <= 0 && ` (${t('job.expiredLabel', 'đã hết hạn')})`}
                 </Typography>
               </Stack>
             </Stack>
           </Box>
 
-          <Stack direction="row" spacing={1} flexShrink={0} flexWrap="wrap">
-            <Button
-              variant="outlined"
-              startIcon={<Publish />}
-              onClick={onPublishNow}
-              disabled={!canPublishNow || isPublishingNow}
-              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
-            >
-              {isPublishingNow ? 'Đang đăng...' : 'Đăng ngay'}
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<SyncAlt />}
-              onClick={onOpenLifecycleDialog}
-              disabled={isUpdatingStatus || !canUpdateLifecycle}
-              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
-            >
-              {isUpdatingStatus ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<Edit />}
-              onClick={onEdit}
-              sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
-            >
-              Chỉnh sửa
-            </Button>
-            <Tooltip title={t('jobs.duplicate')}>
+          <Stack direction="row" spacing={1} flexShrink={0} alignItems="center">
+            {canPublishNow && (
+              <Tooltip title={isPublishingNow ? t('job.publishingNow', 'Đang đăng...') : t('job.publishNow', 'Đăng ngay')}>
+                <IconButton
+                  onClick={onPublishNow}
+                  disabled={isPublishingNow}
+                  sx={{
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    borderRadius: 2,
+                    p: 1.25,
+                    '&:hover': { bgcolor: 'primary.dark' },
+                    '&.Mui-disabled': { bgcolor: 'action.disabledBackground', color: 'action.disabled' }
+                  }}
+                >
+                  <Publish fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            {canUpdateLifecycle && (
+              <Tooltip title={isUpdatingStatus ? t('job.updatingStatus', 'Đang cập nhật...') : t('job.updateStatus', 'Cập nhật trạng thái')}>
+                <IconButton
+                  onClick={onOpenLifecycleDialog}
+                  disabled={isUpdatingStatus}
+                  sx={{
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    borderRadius: 2,
+                    p: 1.25,
+                    '&:hover': { bgcolor: 'primary.dark' },
+                    '&.Mui-disabled': { bgcolor: 'action.disabledBackground', color: 'action.disabled' }
+                  }}
+                >
+                  <SyncAlt fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip title={t('job.edit', 'Chỉnh sửa')}>
+              <IconButton
+                onClick={onEdit}
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
+                  borderRadius: 2,
+                  p: 1.25,
+                  '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.04) }
+                }}
+              >
+                <Edit fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={t('job.duplicate', 'Nhân bản')}>
               <IconButton
                 onClick={onDuplicate}
                 disabled={isDuplicating}
-                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  color: 'text.secondary',
+                  borderRadius: 2,
+                  p: 1.25,
+                  '&:hover': { bgcolor: 'action.hover' }
+                }}
               >
                 <ContentCopy fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title={t('jobs.deletePost')}>
+            <Tooltip title={t('job.delete', 'Xóa')}>
               <IconButton
                 onClick={onDelete}
                 disabled={isDeleting}
-                color="error"
-                sx={{ border: '1px solid', borderColor: 'error.main', borderRadius: 2 }}
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'error.main',
+                  color: 'error.main',
+                  borderRadius: 2,
+                  p: 1.25,
+                  '&:hover': { bgcolor: alpha(theme.palette.error.main, 0.04) }
+                }}
               >
                 <Delete fontSize="small" />
               </IconButton>

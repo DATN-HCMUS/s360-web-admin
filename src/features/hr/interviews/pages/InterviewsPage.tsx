@@ -137,7 +137,6 @@ const InterviewsPage = () => {
         ) : (viewMode === 'calendar' ? selectedDayItems : allItemsSorted).length === 0 ? (
           <DataEmptyState
             title={t('hr.interviews.emptyTitle', 'Chưa có lịch')}
-            message={t('hr.interviews.emptyMessage', 'Chưa có lịch phỏng vấn.')}
           />
         ) : (
           <Grid container spacing={2}>

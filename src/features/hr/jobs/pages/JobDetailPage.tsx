@@ -49,8 +49,6 @@ import { LIFECYCLE_STATUS_META, getTransitionLabel } from '../model/jobLifecycle
 import { useJobDetailPage } from '../hooks/useJobDetailPage';
 import type { HrJobLifecycleStatus } from '../model/types';
 
-const JobCandidatesSection = lazy(() => import('../components/JobCandidatesSection'));
-
 const TabPanel = ({ children, value, index }: { children?: React.ReactNode; value: number; index: number }) => (
   <Box role="tabpanel" hidden={value !== index} sx={{ pt: 3 }}>
     {value === index && children}
@@ -100,6 +98,23 @@ const JobDetailPage = () => {
     regenerateAiSummaryMutation
   } = useJobDetailPage(id ?? '');
 
+  const getLocalizedTransitionLabel = (from: HrJobLifecycleStatus, to: HrJobLifecycleStatus) => {
+    if (from === 'draft' && to === 'pending_moderation') return t('job.jobTransition.submitForReview', 'Gửi duyệt');
+    if (from === 'rejected' && to === 'pending_moderation') return t('job.jobTransition.resubmitForReview', 'Gửi duyệt lại');
+    switch (to) {
+      case 'active':
+        return t('job.jobTransition.approveAndPublish', 'Duyệt và kích hoạt');
+      case 'rejected':
+        return t('job.jobTransition.reject', 'Từ chối công việc');
+      case 'closed':
+        return t('job.jobTransition.close', 'Đóng công việc');
+      case 'deleted':
+        return t('job.jobTransition.delete', 'Xóa công việc');
+      default:
+        return t('job.jobTransition.changeTo', 'Chuyển sang {{status}}', { status: t('job.jobStatus.' + to, LIFECYCLE_STATUS_META[to]?.label ?? to) });
+    }
+  };
+
   if (isLoading) return <JobDetailSkeleton />;
   if (isError || !job) {
     return (
@@ -131,8 +146,8 @@ const JobDetailPage = () => {
         isPublishingNow={publishNowMutation.isPending}
         canUpdateLifecycle={canUpdateLifecycle}
         canPublishNow={canPublishNow}
-        lifecycleStatusLabel={LIFECYCLE_STATUS_META[currentLifecycleStatus].label}
-        lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus].color}
+        lifecycleStatusLabel={t('job.jobStatus.' + currentLifecycleStatus, LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus)}
+        lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus]?.color ?? 'default'}
       />
 
       {currentLifecycleStatus === 'deleted' && (
@@ -154,8 +169,8 @@ const JobDetailPage = () => {
           }
         >
           {canCreateAppeal
-            ? t('hr.jobDetail.deletedAppealHint', 'Tin tuyển dụng đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.')
-            : t('hr.jobDetail.deletedInfoHint', 'Tin tuyển dụng đang ở trạng thái đã xóa.')}
+            ? t('hr.jobDetail.deletedAppealHint', 'Công việc đã bị kiểm duyệt xóa. Bạn có thể gửi kháng nghị.')
+            : t('hr.jobDetail.deletedInfoHint', 'Công việc đang ở trạng thái đã xóa.')}
         </Alert>
       )}
 
@@ -272,12 +287,12 @@ const JobDetailPage = () => {
       </Box>
 
       <Dialog open={statusDialogOpen} onClose={handleCloseStatusDialog} fullWidth maxWidth="sm">
-        <DialogHeader title={t('hr.jobDetail.statusDialogTitle', 'Cập nhật trạng thái bài đăng')} onClose={handleCloseStatusDialog} />
+        <DialogHeader title={t('hr.jobDetail.statusDialogTitle', 'Cập nhật trạng thái công việc')} onClose={handleCloseStatusDialog} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info" sx={{ borderRadius: 2 }}>
               {t('hr.jobDetail.currentStatusLabel', 'Trạng thái hiện tại')}:{' '}
-              <strong>{LIFECYCLE_STATUS_META[currentLifecycleStatus].label}</strong>
+              <strong>{t('job.jobStatus.' + currentLifecycleStatus, LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus)}</strong>
             </Alert>
             <TextField
               select
@@ -288,7 +303,7 @@ const JobDetailPage = () => {
             >
               {availableTransitions.map((s) => (
                 <MenuItem key={s} value={s}>
-                  {getTransitionLabel(currentLifecycleStatus, s)}
+                  {getLocalizedTransitionLabel(currentLifecycleStatus, s)}
                 </MenuItem>
               ))}
             </TextField>
@@ -330,7 +345,7 @@ const JobDetailPage = () => {
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info" sx={{ borderRadius: 2 }}>
-              {t('hr.jobDetail.appealHint', 'Mô tả rõ lý do vì sao tin tuyển dụng cần được xem xét khôi phục.')}
+              {t('hr.jobDetail.appealHint', 'Mô tả rõ lý do vì sao công việc cần được xem xét khôi phục.')}
             </Alert>
             <TextField
               fullWidth
@@ -360,23 +375,6 @@ const JobDetailPage = () => {
         </DialogActions>
       </Dialog>
 
-      <Suspense
-        fallback={
-          <Stack spacing={1.5} sx={{ mt: 3, p: 3 }}>
-            {[...Array(3)].map((_, i) => (
-              <Stack key={i} direction="row" spacing={1.5} alignItems="center">
-                <Skeleton variant="circular" width={40} height={40} />
-                <Box sx={{ flex: 1 }}>
-                  <Skeleton width="35%" height={20} />
-                  <Skeleton width="55%" height={16} />
-                </Box>
-              </Stack>
-            ))}
-          </Stack>
-        }
-      >
-        <JobCandidatesSection jobId={id ?? ''} />
-      </Suspense>
     </Box>
   );
 };

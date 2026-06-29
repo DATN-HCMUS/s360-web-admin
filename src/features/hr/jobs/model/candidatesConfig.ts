@@ -17,7 +17,7 @@ export const PIPELINE_STAGES: CandidateUpdatableStatus[] = ['applied', 'waiting'
 
 export const TERMINAL_STATUSES: CandidateStatus[] = ['offer_accepted', 'offer_declined', 'withdrawn', 'closed_by_system'];
 
-export type CandidateSortOrder = 'newest' | 'oldest';
+export type CandidateSortOrder = 'newest' | 'oldest' | 'gpa_desc' | 'gpa_asc';
 
 export const formatCandidateDate = (value: string | Date | null | undefined): string => {
   if (!value) return '—';

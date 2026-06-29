@@ -17,7 +17,7 @@ import { TOP_VIEWED_JOBS_MOCK } from '../model/dashboardConstants';
 import { useTranslation } from 'react-i18next';
 
 const HrDashboardPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
 
@@ -77,7 +77,7 @@ const HrDashboardPage = () => {
     () => (useMockTopViews ? TOP_VIEWED_JOBS_MOCK.map((item) => ({ ...item, isMock: true })) : realTopViewedJobs),
     [realTopViewedJobs, useMockTopViews]
   );
-  const today = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const today = new Date().toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 
   const totalJobViews = useMemo(
     () => recentJobs.reduce((sum, job) => sum + (job.viewCount && job.viewCount > 0 ? job.viewCount : (job.applyCount ?? 0) * 12), 0),
@@ -100,51 +100,51 @@ const HrDashboardPage = () => {
   const statCards = [
     {
       icon: <CheckCircle sx={{ fontSize: 22 }} />,
-      label: 'Đang hoạt động',
+      label: t('hr.dashboard.statActiveLabel'),
       value: statusCounts?.active ?? 0,
       color: statusStyles.active.color,
       bgColor: statusStyles.active.bgColor,
-      subtitle: 'Tin tuyển dụng đang chạy'
+      subtitle: t('hr.dashboard.statActiveSubtitle')
     },
     {
       icon: <HourglassEmpty sx={{ fontSize: 22 }} />,
-      label: 'Chờ duyệt',
+      label: t('hr.dashboard.statPendingLabel'),
       value: statusCounts?.pending ?? 0,
       color: statusStyles.pending.color,
       bgColor: statusStyles.pending.bgColor,
-      subtitle: 'Cần xem xét phê duyệt'
+      subtitle: t('hr.dashboard.statPendingSubtitle')
     },
     {
       icon: <WorkOutline sx={{ fontSize: 22 }} />,
-      label: 'Tổng tin đăng',
+      label: t('hr.dashboard.statAllLabel'),
       value: statusCounts?.all ?? 0,
       color: statusStyles.all.color,
       bgColor: statusStyles.all.bgColor,
-      subtitle: 'Tất cả tin tuyển dụng'
+      subtitle: t('hr.dashboard.statAllSubtitle')
     },
     {
       icon: <Block sx={{ fontSize: 22 }} />,
-      label: 'Đã hết hạn',
+      label: t('hr.dashboard.statExpiredLabel'),
       value: statusCounts?.expired ?? 0,
       color: statusStyles.expired.color,
       bgColor: statusStyles.expired.bgColor,
-      subtitle: 'Tin tuyển dụng hết hạn'
+      subtitle: t('hr.dashboard.statExpiredSubtitle')
     },
     {
       icon: <Visibility sx={{ fontSize: 22 }} />,
-      label: 'Lượt xem tin tuyển dụng',
+      label: t('hr.dashboard.statViewsLabel'),
       value: totalJobViews,
       color: metricStyles.views.color,
       bgColor: metricStyles.views.bgColor,
-      subtitle: 'Tổng lượt xem các tin gần đây'
+      subtitle: t('hr.dashboard.statViewsSubtitle')
     },
     {
       icon: <Groups sx={{ fontSize: 22 }} />,
-      label: 'Người theo dõi công ty',
+      label: t('hr.dashboard.statFollowersLabel'),
       value: companyFollowers,
       color: metricStyles.followers.color,
       bgColor: metricStyles.followers.bgColor,
-      subtitle: 'Số người theo dõi thương hiệu nhà tuyển dụng'
+      subtitle: t('hr.dashboard.statFollowersSubtitle')
     }
   ];
 
@@ -155,7 +155,7 @@ const HrDashboardPage = () => {
       subtitle={today}
       actions={
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/hr/jobs')}>
-          Đăng tin mới
+          {t('hr.dashboard.createJob')}
         </Button>
       }
     >

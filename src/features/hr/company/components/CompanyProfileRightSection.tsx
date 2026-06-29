@@ -86,10 +86,10 @@ function BusinessLicenseUploadField({
       {currentUrl ? (
         <Stack direction="row" alignItems="center" spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
           <Typography variant="body2" sx={{ flex: 1, wordBreak: 'break-all' }} color="success.main" fontWeight={500}>
-            File đã tải lên: {currentUrl.split('/').pop()?.substring(0, 40) || 'file'}
+            {t('companyProfile.uploadedFile', 'File đã tải lên: ')} {currentUrl.split('/').pop()?.substring(0, 40) || 'file'}
           </Typography>
           <Button size="small" color="error" onClick={onRemove}>
-            Xóa
+            {t('companyProfile.remove', 'Xóa')}
           </Button>
         </Stack>
       ) : (
@@ -100,7 +100,7 @@ function BusinessLicenseUploadField({
           disabled={isUploading}
           sx={{ borderRadius: 3 }}
         >
-          {isUploading ? 'Đang tải lên...' : 'Tải giấy phép kinh doanh (PDF/JPG/PNG)'}
+          {isUploading ? t('companyProfile.uploading', 'Đang tải lên...') : t('companyProfile.uploadBusinessLicense', 'Tải giấy phép kinh doanh (PDF/JPG/PNG)')}
         </Button>
       )}
       {isUploading && <LinearProgress sx={{ borderRadius: 1 }} />}

@@ -19,6 +19,7 @@ import JobInfoRow from './JobInfoRow';
 import JobPublishStatusBadge from './JobPublishStatusBadge';
 import { formatDate, formatLocation, formatSalary } from '../utils/formatters';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 
 const JOB_TYPE_LABELS: Record<string, string> = {
   full_time: 'Toàn thời gian',
@@ -48,37 +49,37 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
       {/* Job Info Card */}
       <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-          Thông tin việc làm
+          {t('jobDetail.sidebar.info', 'Thông tin việc làm')}
         </Typography>
         <Stack spacing={2}>
           <JobInfoRow
             icon={<WorkOutline sx={{ fontSize: 18 }} />}
             label={t('createJob.jobType')}
-            value={JOB_TYPE_LABELS[job.jobType] ?? job.jobType ?? 'Không xác định'}
+            value={t(`jobType.${job.jobType}`, JOB_TYPE_LABELS[job.jobType] ?? job.jobType ?? 'Không xác định')}
           />
           <Divider />
-          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label={t('fields.location')} value={formatLocation(job)} />
+          <JobInfoRow icon={<LocationOn sx={{ fontSize: 18 }} />} label={t('fields.location', 'Địa điểm')} value={formatLocation(job)} />
           <Divider />
-          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label={t('fields.salary')} value={formatSalary(job)} />
+          <JobInfoRow icon={<AttachMoney sx={{ fontSize: 18 }} />} label={t('fields.salary', 'Mức lương')} value={formatSalary(job)} />
           <Divider />
           <JobInfoRow icon={<CalendarToday sx={{ fontSize: 18 }} />} label={t('createJob.deadline')} value={formatDate(job.deadline)} />
           <Divider />
           <Box sx={{ py: 0.5 }}>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-              Trạng thái công khai
+              {t('jobDetail.sidebar.publishStatus', 'Trạng thái công khai')}
             </Typography>
             <JobPublishStatusBadge publishDate={job.publishDate} size="small" />
           </Box>
           {job.jobExperienceLevel && (
             <>
               <Divider />
-              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label={t('fields.experience')} value={job.jobExperienceLevel.name} />
+              <JobInfoRow icon={<TrendingUp sx={{ fontSize: 18 }} />} label={t('fields.experience', 'Kinh nghiệm')} value={job.jobExperienceLevel.name} />
             </>
           )}
           {job.jobIndustry && (
             <>
               <Divider />
-              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label={t('fields.industry')} value={job.jobIndustry.name} />
+              <JobInfoRow icon={<BusinessCenter sx={{ fontSize: 18 }} />} label={t('fields.industry', 'Ngành nghề')} value={job.jobIndustry.name} />
             </>
           )}
           {job.jobFunction && (
@@ -86,7 +87,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
               <Divider />
               <JobInfoRow
                 icon={<WorkOutline sx={{ fontSize: 18 }} />}
-                label={t('hr.interviews.detail.function')}
+                label={t('hr.interviews.detail.function', 'Chức năng')}
                 value={job.jobFunction.name}
               />
             </>
@@ -98,7 +99,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
       {job.skills && job.skills.length > 0 && (
         <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-            Kỹ năng yêu cầu
+            {t('jobDetail.sidebar.skills', 'Kỹ năng yêu cầu')}
           </Typography>
           <Stack direction="row" flexWrap="wrap" gap={1}>
             {job.skills.map((skill) => (
@@ -121,10 +122,10 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
       {/* Application Method Card */}
       <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-          Cách ứng tuyển
+          {t('jobDetail.sidebar.applicationMethod', 'Cách ứng tuyển')}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {APPLICATION_METHOD_LABELS[job.applicationMethod] ?? job.applicationMethod}
+          {t(`applicationMethod.${job.applicationMethod}`, APPLICATION_METHOD_LABELS[job.applicationMethod] ?? job.applicationMethod)}
         </Typography>
         {job.applicationUrl && (
           <Button
@@ -138,7 +139,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
             rel="noopener noreferrer"
             sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600, justifyContent: 'flex-start' }}
           >
-            Đường link ứng tuyển
+            {t('jobDetail.sidebar.applicationLink', 'Đường link ứng tuyển')}
           </Button>
         )}
         {job.applicationEmail && (
@@ -165,9 +166,21 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
       {job.company && (
         <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-            Về công ty
+            {t('jobDetail.sidebar.aboutCompany', 'Về công ty')}
           </Typography>
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
+          <Stack
+            component={RouterLink}
+            to="/hr/profile"
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            sx={{
+              mb: 1.5,
+              textDecoration: 'none',
+              color: 'inherit',
+              '&:hover .company-name': { color: 'primary.main', transition: 'color 0.15s' }
+            }}
+          >
             <Avatar
               src={job.company.logoUrl}
               alt={job.company.name}
@@ -177,7 +190,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
               {job.company.name?.charAt(0)}
             </Avatar>
             <Box>
-              <Typography variant="body1" fontWeight={700}>
+              <Typography variant="body1" fontWeight={700} className="company-name">
                 {job.company.name}
               </Typography>
               {job.company.jobIndustry && (
@@ -207,7 +220,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
               <Stack direction="row" spacing={1} alignItems="center">
                 <PeopleAlt sx={{ fontSize: 16, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
-                  {job.company.employeeCount} nhân viên
+                  {t('jobDetail.sidebar.employeesCount', '{{count}} nhân viên', { count: Number(job.company.employeeCount) || 0 })}
                 </Typography>
               </Stack>
             )}

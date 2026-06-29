@@ -53,19 +53,19 @@ const JobEditPage = () => {
 
     const salaryMin =
       typeof rawSalary.min === 'number'
-        ? rawSalary.min
+        ? String(rawSalary.min)
         : typeof rawJob.salaryMin === 'number'
-          ? rawJob.salaryMin
+          ? String(rawJob.salaryMin)
           : typeof rawJob.salary_min === 'number'
-            ? rawJob.salary_min
+            ? String(rawJob.salary_min)
             : '';
     const salaryMax =
       typeof rawSalary.max === 'number'
-        ? rawSalary.max
+        ? String(rawSalary.max)
         : typeof rawJob.salaryMax === 'number'
-          ? rawJob.salaryMax
+          ? String(rawJob.salaryMax)
           : typeof rawJob.salary_max === 'number'
-            ? rawJob.salary_max
+            ? String(rawJob.salary_max)
             : '';
 
     return {
@@ -105,7 +105,8 @@ const JobEditPage = () => {
       applicationUrl: asString(rawJob.applicationUrl) || asString(rawJob.application_url),
       applicationEmail: asString(rawJob.applicationEmail) || asString(rawJob.application_email),
       deadline: asString(rawJob.deadline) ? asString(rawJob.deadline).slice(0, 10) : '',
-      publishDate: isoToDatetimeLocal(asString(rawJob.publishDate) || asString(rawJob.publish_date))
+      publishDate: isoToDatetimeLocal(asString(rawJob.publishDate) || asString(rawJob.publish_date)),
+      skillIds: (job.skills ?? []).map((s) => s.id)
     };
   }, [job]);
 
@@ -122,14 +123,16 @@ const JobEditPage = () => {
       jobFunctionId: formData.jobFunctionId || undefined,
       jobExperienceLevelId: formData.jobExperienceLevelId,
       provinceId: formData.provinceId || undefined,
-      salaryMin: formData.salaryMin === '' ? undefined : Number(formData.salaryMin),
-      salaryMax: formData.salaryMax === '' ? undefined : Number(formData.salaryMax),
-      currencyId: formData.currencyId || undefined,
+      address: formData.address,
+      salaryMin: formData.salaryType === 'range' && formData.salaryMin ? Number(formData.salaryMin.replace(/\D/g, '')) : undefined,
+      salaryMax: formData.salaryType === 'range' && formData.salaryMax ? Number(formData.salaryMax.replace(/\D/g, '')) : undefined,
+      currencyId: formData.salaryType === 'range' ? formData.currencyId || undefined : undefined,
       applicationMethod: formData.applicationMethod,
       applicationUrl: formData.applicationUrl || undefined,
       applicationEmail: formData.applicationEmail || undefined,
       deadline: formData.deadline,
-      publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
+      publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined,
+      skillIds: formData.skillIds || []
     };
 
     setServerErrors({});
@@ -137,11 +140,11 @@ const JobEditPage = () => {
       { id, jobData: payload },
       {
         onSuccess: () => {
-          setSnackbar({ open: true, message: 'Cập nhật tin tuyển dụng thành công', severity: 'success' });
+          setSnackbar({ open: true, message: 'Cập nhật công việc thành công', severity: 'success' });
           navigate(`/hr/jobs/${id}`);
         },
         onError: (error) => {
-          const parsed = parseApiError(error, 'Không thể cập nhật tin tuyển dụng. Vui lòng thử lại.');
+          const parsed = parseApiError(error, 'Không thể cập nhật công việc. Vui lòng thử lại.');
           const mappedFieldErrors: Partial<Record<keyof CreateJobFormData, string>> = {};
           const fieldAliases: Array<[keyof CreateJobFormData, string[]]> = [
             ['title', ['title']],
@@ -189,15 +192,15 @@ const JobEditPage = () => {
   }
 
   return (
-    <PageShell eyebrow={t('mod.jobsQueue.eyebrow')} title="Chỉnh sửa tin tuyển dụng">
+    <PageShell eyebrow={t('mod.jobsQueue.eyebrow')} title="Chỉnh sửa công việc">
       <CreateJobDialog
         open
         onClose={() => navigate(`/hr/jobs/${id}`)}
         onSubmit={handleSubmit}
         serverErrors={serverErrors}
         initialData={initialData}
-        dialogTitle="Chỉnh sửa tin tuyển dụng"
-        submitLabel="Cập nhật tin tuyển dụng"
+        dialogTitle="Chỉnh sửa công việc"
+        submitLabel="Cập nhật công việc"
         mode="page"
       />
 

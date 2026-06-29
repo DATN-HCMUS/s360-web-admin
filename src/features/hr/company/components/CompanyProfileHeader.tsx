@@ -306,12 +306,18 @@ export default function CompanyProfileHeader({
             <Stack spacing={0.75}>
               <Typography variant="body2" fontWeight={700}>
                 {profileUpdateFeedback.status === 'rejected'
-                  ? 'Bản cập nhật hồ sơ gần nhất đã bị từ chối. Công ty vẫn giữ trạng thái đã duyệt với dữ liệu hiện tại.'
-                  : 'Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.'}
+                  ? t('companyProfile.feedback.rejectedMsg', 'Bản cập nhật hồ sơ gần nhất đã bị từ chối. Công ty vẫn giữ trạng thái đã duyệt với dữ liệu hiện tại.')
+                  : t('companyProfile.feedback.resubmitMsg', 'Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.')}
               </Typography>
-              {profileUpdateFeedback.reason && <Typography variant="body2">Ghi chú admin: {profileUpdateFeedback.reason}</Typography>}
+              {profileUpdateFeedback.reason && (
+                <Typography variant="body2">
+                  {t('companyProfile.feedback.adminNote', 'Ghi chú admin')}: {profileUpdateFeedback.reason}
+                </Typography>
+              )}
               {profileUpdateFeedback.evidence && (
-                <Typography variant="body2">Ghi chú bằng chứng: {profileUpdateFeedback.evidence}</Typography>
+                <Typography variant="body2">
+                  {t('companyProfile.feedback.evidenceNote', 'Ghi chú bằng chứng')}: {profileUpdateFeedback.evidence}
+                </Typography>
               )}
             </Stack>
           </Alert>

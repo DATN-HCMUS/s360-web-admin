@@ -54,11 +54,31 @@ const Jobs = () => {
     severity: 'success'
   });
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => setSnackbar({ open: true, message, severity }), []);
+  const [sortBy, setSortBy] = useState<string>('created_at_desc');
+
+  let apiSortBy: HrJobFilterParams['sortBy'] = 'created_at';
+  let apiSortOrder: HrJobFilterParams['sortOrder'] = 'desc';
+  if (sortBy === 'created_at_asc') {
+    apiSortBy = 'created_at';
+    apiSortOrder = 'asc';
+  } else if (sortBy === 'deadline_asc') {
+    apiSortBy = 'deadline';
+    apiSortOrder = 'asc';
+  } else if (sortBy === 'apply_count_desc') {
+    apiSortBy = 'apply_count';
+    apiSortOrder = 'desc';
+  } else if (sortBy === 'title_asc') {
+    apiSortBy = 'title';
+    apiSortOrder = 'asc';
+  }
+
   const filterParams: HrJobFilterParams = {
     page: 1,
     limit: 20,
-    search: debouncedSearch || undefined,
-    status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined
+    search: debouncedSearch && debouncedSearch.trim().length >= 2 ? debouncedSearch.trim() : undefined,
+    status: selectedStatusTab !== 'all' ? selectedStatusTab : undefined,
+    sortBy: apiSortBy,
+    sortOrder: apiSortOrder
   };
 
   const { data: jobsData, isLoading: isLoadingJobs, isError: isJobsError, error: jobsError, refetch: refetchJobs } = useJobs(filterParams);
@@ -67,7 +87,73 @@ const Jobs = () => {
   const duplicateJobMutation = useDuplicateJob();
   const createJobMutation = useCreateJob();
 
-  const jobs = jobsData?.jobs ?? [];
+  const rawJobs = jobsData?.jobs ?? [];
+  const jobs = useMemo(() => {
+    let list = [...rawJobs];
+    const q = debouncedSearch ? debouncedSearch.trim().toLowerCase() : '';
+
+    if (q) {
+      list = list.filter((j) =>
+        (j.title && j.title.toLowerCase().includes(q)) ||
+        (j.company?.name && j.company.name.toLowerCase().includes(q)) ||
+        (j.location?.province?.name && j.location.province.name.toLowerCase().includes(q)) ||
+        (j.skills && j.skills.some((s) => s.name.toLowerCase().includes(q)))
+      );
+    }
+
+    const getScore = (j: typeof rawJobs[number]) => {
+      if (!q) return 0;
+      const title = (j.title || '').toLowerCase();
+      if (title.startsWith(q)) return 100;
+      const words = title.split(/[\s,()./]+/);
+      if (words.some((w) => w.startsWith(q))) return 80;
+      if (title.includes(q)) return 60;
+      const comp = (j.company?.name || '').toLowerCase();
+      if (comp.startsWith(q) || comp.split(/[\s,()./]+/).some((w) => w.startsWith(q))) return 40;
+      if (comp.includes(q)) return 30;
+      return 10;
+    };
+
+    const now = Date.now();
+    list.sort((a, b) => {
+      if (q) {
+        const scoreA = getScore(a);
+        const scoreB = getScore(b);
+        if (scoreA !== scoreB) {
+          return scoreB - scoreA;
+        }
+      }
+
+      if (sortBy === 'created_at_desc') {
+        const timeA = new Date(a.createdAt || 0).getTime();
+        const timeB = new Date(b.createdAt || 0).getTime();
+        return timeB - timeA;
+      }
+      if (sortBy === 'created_at_asc') {
+        const timeA = new Date(a.createdAt || 0).getTime();
+        const timeB = new Date(b.createdAt || 0).getTime();
+        return timeA - timeB;
+      }
+      if (sortBy === 'deadline_asc') {
+        const timeA = new Date(a.deadline || 0).getTime();
+        const timeB = new Date(b.deadline || 0).getTime();
+        const aExpired = timeA < now;
+        const bExpired = timeB < now;
+        if (aExpired !== bExpired) {
+          return aExpired ? 1 : -1;
+        }
+        return timeA - timeB;
+      }
+      if (sortBy === 'apply_count_desc') {
+        return (b.applyCount || 0) - (a.applyCount || 0);
+      }
+      if (sortBy === 'title_asc') {
+        return (a.title || '').localeCompare(b.title || '');
+      }
+      return 0;
+    });
+    return list;
+  }, [rawJobs, debouncedSearch, sortBy]);
   const handleStatusTabChange = useCallback(
     (status: HrJobStatus | 'all') => {
       setSearchParams(
@@ -96,7 +182,20 @@ const Jobs = () => {
 
   const handleViewJob = useCallback((job: HrJobListItem) => navigate(`/hr/jobs/${job.id}`), [navigate]);
   const handleEditJob = useCallback((job: HrJobListItem) => navigate(`/hr/jobs/${job.id}/edit`), [navigate]);
-  const handleDuplicateJob = useCallback((job: HrJobListItem) => duplicateJobMutation.mutate(job.id), [duplicateJobMutation]);
+  
+  const handleDuplicateJob = useCallback(
+    (job: HrJobListItem) => {
+      duplicateJobMutation.mutate(job.id, {
+        onSuccess: () => {
+          showSnackbar(t('job.notify.duplicateSuccess', 'Nhân bản việc làm thành công!'), 'success');
+        },
+        onError: () => {
+          showSnackbar(t('job.notify.duplicateError', 'Nhân bản việc làm thất bại.'), 'error');
+        }
+      });
+    },
+    [duplicateJobMutation, showSnackbar, t]
+  );
 
   const handleDeleteClick = useCallback((job: HrJobListItem) => {
     setJobToDelete(job);
@@ -105,11 +204,18 @@ const Jobs = () => {
 
   const handleDeleteConfirm = useCallback(() => {
     if (jobToDelete) {
-      deleteJobMutation.mutate(jobToDelete.id);
+      deleteJobMutation.mutate(jobToDelete.id, {
+        onSuccess: () => {
+          showSnackbar(t('job.notify.deleteSuccess', 'Xóa việc làm thành công!'), 'success');
+        },
+        onError: () => {
+          showSnackbar(t('job.notify.deleteError', 'Xóa việc làm thất bại.'), 'error');
+        }
+      });
     }
     setDeleteDialogOpen(false);
     setJobToDelete(null);
-  }, [jobToDelete, deleteJobMutation]);
+  }, [jobToDelete, deleteJobMutation, showSnackbar, t]);
 
   const handleDeleteCancel = useCallback(() => {
     setDeleteDialogOpen(false);
@@ -118,8 +224,6 @@ const Jobs = () => {
 
   const handleCreateJob = useCallback(
     (formData: CreateJobFormData) => {
-      // Build a clean payload — omit empty optional strings so @IsUrl/@IsEmail don't reject them
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload: Record<string, any> = {
         company: formData.company || undefined,
         title: formData.title,
@@ -127,11 +231,11 @@ const Jobs = () => {
         jobFunctionId: formData.jobFunctionId,
         jobExperienceLevelId: formData.jobExperienceLevelId,
         jobType: formData.jobType,
-        // address: formData.address || undefined,
+        address: formData.address || undefined,
         provinceId: formData.provinceId,
-        salaryMin: Number(formData.salaryMin),
-        salaryMax: Number(formData.salaryMax),
-        currencyId: formData.currencyId,
+        salaryMin: formData.salaryType === 'range' && formData.salaryMin ? Number(formData.salaryMin.replace(/\D/g, '')) : undefined,
+        salaryMax: formData.salaryType === 'range' && formData.salaryMax ? Number(formData.salaryMax.replace(/\D/g, '')) : undefined,
+        currencyId: formData.salaryType === 'range' ? formData.currencyId : undefined,
         description: formData.description,
         requirements: formData.requirements,
         benefits: formData.benefits,
@@ -139,7 +243,8 @@ const Jobs = () => {
         applicationUrl: formData.applicationUrl || undefined,
         applicationEmail: formData.applicationEmail || undefined,
         deadline: formData.deadline,
-        publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined
+        publishDate: formData.publishDate ? datetimeLocalToISO(formData.publishDate) : undefined,
+        skillIds: formData.skillIds || []
       };
       setCreateFormErrors({});
       createJobMutation.mutate(payload as Parameters<typeof createJobMutation.mutate>[0], {
@@ -171,7 +276,8 @@ const Jobs = () => {
             'applicationUrl',
             'applicationEmail',
             'deadline',
-            'publishDate'
+            'publishDate',
+            'skillIds'
           ];
 
           formKeys.forEach((key) => {
@@ -208,6 +314,8 @@ const Jobs = () => {
         onSearchQueryChange={setSearchQuery}
         statusFilter={statusFilter}
         onStatusFilterChange={handleStatusFilterChange}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
       />
 
       <JobsStatusTabs

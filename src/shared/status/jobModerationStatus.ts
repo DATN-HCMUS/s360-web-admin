@@ -35,10 +35,10 @@ export const getJobDecisionLabel = (status: JobDecisionStatus): string => {
 };
 
 export const getJobDecisionTitle = (status: JobDecisionStatus): string => {
-  if (status === 'approved') return 'Duyệt tin tuyển dụng';
-  if (status === 'rejected') return 'Từ chối tin tuyển dụng';
-  if (status === 'restored') return 'Khôi phục tin tuyển dụng';
-  return 'Xóa tin tuyển dụng';
+  if (status === 'approved') return 'Duyệt công việc';
+  if (status === 'rejected') return 'Từ chối công việc';
+  if (status === 'restored') return 'Khôi phục công việc';
+  return 'Xóa công việc';
 };
 
 export const jobDecisionRequiresReason = (status: JobDecisionStatus): boolean =>

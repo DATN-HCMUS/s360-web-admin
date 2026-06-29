@@ -86,11 +86,11 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
             >
               <TuneIcon sx={{ fontSize: 16 }} />
               <Typography variant="caption" fontWeight={800} sx={{ letterSpacing: 0.5 }}>
-                {searchType === 'JOB_BASED' ? 'THEO TIN TUYỂN DỤNG' : 'TÌM KIẾM TỰ DO'}
+                {searchType === 'JOB_BASED' ? t('sourcing.searchTypeJob', 'THEO CÔNG VIỆC') : t('sourcing.searchTypeFree', 'TÌM KIẾM TỰ DO')}
               </Typography>
             </Box>
             <Box sx={{ flex: 1 }} />
-            <Tooltip title={t('sourcing.aiHint')}>
+            <Tooltip title={t('sourcing.aiHint', 'AI Sourcing Hint')}>
               <IconButton size="small">
                 <HelpIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
               </IconButton>
@@ -119,7 +119,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                         if (!selected)
                           return (
                             <Typography color="text.disabled" variant="h4" fontWeight={500}>
-                              Chọn một tin tuyển dụng...
+                              {t('sourcing.selectJobPlaceholder', 'Chọn một công việc...')}
                             </Typography>
                           );
                         const job = jobs.find((j) => j.id === selected);
@@ -132,7 +132,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                     >
                       {isLoadingJobs ? (
                         <MenuItem disabled>
-                          <CircularProgress size={20} sx={{ mr: 1 }} /> Đang tải...
+                          <CircularProgress size={20} sx={{ mr: 1 }} /> {t('sourcing.loadingJobs', 'Đang tải...')}
                         </MenuItem>
                       ) : jobs.length > 0 ? (
                         jobs.map((job) => (
@@ -143,7 +143,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                           </MenuItem>
                         ))
                       ) : (
-                        <MenuItem disabled>Không có tin tuyển dụng nào đang hoạt động</MenuItem>
+                        <MenuItem disabled>{t('sourcing.noActiveJobs', 'Không có công việc nào đang hoạt động')}</MenuItem>
                       )}
                     </Select>
                   )}
@@ -159,7 +159,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
                     {...field}
                     fullWidth
                     multiline
-                    placeholder={t('sourcing.searchPlaceholder')}
+                    placeholder={t('sourcing.searchPlaceholder', 'Nhập kỹ năng, kinh nghiệm...')}
                     variant="standard"
                     InputProps={{
                       disableUnderline: true,
@@ -192,7 +192,7 @@ export const SourcingSearchForm: React.FC<SourcingSearchFormProps> = ({ onSearch
               }}
               startIcon={isLoading ? <CircularProgress size={18} color="inherit" /> : <SearchIcon />}
             >
-              {isLoading ? 'Đang tìm...' : 'Tìm kiếm'}
+              {isLoading ? t('sourcing.searchingBtn', 'Đang tìm...') : t('sourcing.searchBtn', 'Tìm kiếm')}
             </Button>
           </Box>
         </Stack>

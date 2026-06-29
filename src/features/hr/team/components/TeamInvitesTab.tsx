@@ -77,14 +77,14 @@ export default function TeamInvitesTab({
             >
               {roleOptions.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t('team.role.' + option.value, option.label)}
                 </MenuItem>
               ))}
             </TextField>
           </Stack>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
             <Button variant="contained" startIcon={<PersonAddAlt1 />} onClick={onCreateInvite} disabled={isCreatingInvite}>
-              {isCreatingInvite ? 'Đang gửi...' : 'Gửi lời mời'}
+              {isCreatingInvite ? t('team.sendingInvite', 'Đang gửi...') : t('team.sendInviteBtn', 'Gửi lời mời')}
             </Button>
           </Stack>
         </Stack>
@@ -107,7 +107,7 @@ export default function TeamInvitesTab({
           )}
 
           {!isInvitesLoading && !isInvitesError && sentInvites.length === 0 && (
-            <DataEmptyState title={t('team.noInvites')} message="Không có lời mời đang hiệu lực." sx={{ py: 3 }} />
+            <DataEmptyState title={t('team.noInvites')} sx={{ py: 3 }} />
           )}
 
           {!isInvitesLoading && !isInvitesError && sentInvites.length > 0 && (
@@ -115,11 +115,11 @@ export default function TeamInvitesTab({
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Email</TableCell>
-                    <TableCell>Vai trò</TableCell>
-                    <TableCell>Trạng thái</TableCell>
-                    <TableCell>Hết hạn</TableCell>
-                    <TableCell align="right">Thao tác</TableCell>
+                    <TableCell>{t('fields.email', 'Email')}</TableCell>
+                    <TableCell>{t('fields.role', 'Vai trò')}</TableCell>
+                    <TableCell>{t('fields.status', 'Trạng thái')}</TableCell>
+                    <TableCell>{t('fields.expiresAt', 'Hết hạn')}</TableCell>
+                    <TableCell align="right">{t('fields.actions', 'Thao tác')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -130,13 +130,13 @@ export default function TeamInvitesTab({
                           {invite.email}
                         </Typography>
                       </TableCell>
-                      <TableCell>{formatRole(invite.role)}</TableCell>
+                      <TableCell>{t('team.role.' + invite.role, formatRole(invite.role))}</TableCell>
                       <TableCell>
-                        <Chip size="small" label={formatStatus(invite.status)} color={statusColor(invite.status)} />
+                        <Chip size="small" label={t('team.status.' + invite.status.trim().toLowerCase(), formatStatus(invite.status))} color={statusColor(invite.status)} />
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2" color="text.secondary">
-                          {invite.expiresAt ? new Date(invite.expiresAt).toLocaleString() : 'Không có'}
+                          {invite.expiresAt ? new Date(invite.expiresAt).toLocaleString() : t('team.none', 'Không có')}
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
@@ -147,7 +147,7 @@ export default function TeamInvitesTab({
                           onClick={() => onRevokeInvite(invite.id)}
                           disabled={isRevokingInvite}
                         >
-                          Thu hồi
+                          {t('team.revokeBtn', 'Thu hồi')}
                         </Button>
                       </TableCell>
                     </TableRow>

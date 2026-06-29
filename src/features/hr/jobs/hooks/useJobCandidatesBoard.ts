@@ -52,6 +52,13 @@ export const useJobCandidatesBoard = (jobId: string) => {
           })
         : raw;
     const sorted = [...dateFiltered].sort((a, b) => {
+      if (sortOrder === 'gpa_desc' || sortOrder === 'gpa_asc') {
+        const gpaA = a.candidate?.gpa ?? -1;
+        const gpaB = b.candidate?.gpa ?? -1;
+        if (gpaA !== gpaB) {
+          return sortOrder === 'gpa_desc' ? gpaB - gpaA : gpaA - gpaB;
+        }
+      }
       const aT = new Date(a.appliedAt).getTime();
       const bT = new Date(b.appliedAt).getTime();
       if (isNaN(aT) || isNaN(bT)) return 0;

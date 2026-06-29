@@ -59,7 +59,7 @@ export default function TeamMembersTab({
           )}
 
           {!isLoading && !isError && members.length === 0 && (
-            <DataEmptyState title={t('team.noMembers')} message="Không tìm thấy thành viên nào." sx={{ py: 3 }} />
+            <DataEmptyState title={t('team.noMembers')} message={t('team.noMembersFound', 'Không tìm thấy thành viên nào.')} sx={{ py: 3 }} />
           )}
 
           {!isLoading && !isError && members.length > 0 && (
@@ -67,10 +67,10 @@ export default function TeamMembersTab({
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Email</TableCell>
-                    <TableCell>Vai trò hiện tại</TableCell>
-                    <TableCell>Trạng thái</TableCell>
-                    <TableCell align="center">Hành động</TableCell>
+                    <TableCell>{t('fields.email', 'Email')}</TableCell>
+                    <TableCell>{t('team.currentRole', 'Vai trò hiện tại')}</TableCell>
+                    <TableCell>{t('fields.status', 'Trạng thái')}</TableCell>
+                    <TableCell align="center">{t('fields.actions', 'Thao tác')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -82,10 +82,10 @@ export default function TeamMembersTab({
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Chip size="small" label={formatRole(member.role)} color={statusColor(member.status)} />
+                        <Chip size="small" label={t('team.role.' + member.role, formatRole(member.role))} color={statusColor(member.status)} />
                       </TableCell>
                       <TableCell>
-                        <Chip size="small" label={formatStatus(member.status)} color={statusColor(member.status)} />
+                        <Chip size="small" label={t('team.status.' + member.status.trim().toLowerCase(), formatStatus(member.status))} color={statusColor(member.status)} />
                       </TableCell>
                       <TableCell align="center">
                         {isOwner && member.status === 'active' && (
@@ -96,7 +96,7 @@ export default function TeamMembersTab({
                               onClick={(event) => onOpenRoleMenu(event, member)}
                               disabled={isUpdatingRole}
                             >
-                              Đổi vai trò
+                              {t('team.changeRoleBtn', 'Đổi vai trò')}
                             </Button>
                             <Button
                               size="small"
@@ -105,7 +105,7 @@ export default function TeamMembersTab({
                               onClick={() => onOpenDeactivate(member)}
                               disabled={isDeactivating}
                             >
-                              Vô hiệu hóa
+                              {t('team.deactivateBtn', 'Vô hiệu hóa')}
                             </Button>
                           </Stack>
                         )}
@@ -118,13 +118,13 @@ export default function TeamMembersTab({
                               onClick={() => onReactivate(member)}
                               disabled={isReactivating}
                             >
-                              Kích hoạt lại
+                              {t('team.reactivateBtn', 'Kích hoạt lại')}
                             </Button>
                           </Stack>
                         )}
                         {!isOwner && (
                           <Typography variant="body2" color="text.secondary">
-                            {member.status === 'inactive' ? 'Đã vô hiệu hóa' : 'Không có thao tác'}
+                            {member.status === 'inactive' ? t('team.status.inactive', 'Đã vô hiệu hóa') : t('team.noActions', 'Không có thao tác')}
                           </Typography>
                         )}
                       </TableCell>

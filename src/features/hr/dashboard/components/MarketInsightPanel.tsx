@@ -62,10 +62,7 @@ const MarketInsightPanel = () => {
           </Box>
           <Box>
             <Typography variant="h5" fontWeight={700}>
-              Thị trường tuyển dụng đang nóng
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Dữ liệu toàn nền tảng • Cập nhật thời gian thực
+              {t('hr.dashboard.market.title')}
             </Typography>
           </Box>
         </Stack>
@@ -81,7 +78,7 @@ const MarketInsightPanel = () => {
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
         <Box sx={{ flex: 7 }}>
           <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
-            Top ngành nghề theo lượt ứng tuyển
+            {t('hr.dashboard.market.topIndustries')}
           </Typography>
           <Stack spacing={2.5}>
             {marketIndustries.map((ind: MarketIndustryItem, idx: number) => {
@@ -101,7 +98,7 @@ const MarketInsightPanel = () => {
                       {ind.name}
                     </Typography>
                     <Stack direction="row" spacing={1} alignItems="center">
-                      <Typography variant="body2" fontWeight={700} sx={{ color }}>{`${ind.applications} đơn`}</Typography>
+                      <Typography variant="body2" fontWeight={700} sx={{ color }}>{t('hr.dashboard.market.applications', { count: ind.applications })}</Typography>
                       <Chip
                         size="small"
                         icon={
@@ -133,7 +130,7 @@ const MarketInsightPanel = () => {
             })}
             {marketIndustries.length === 0 && (
               <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
-                Chưa có dữ liệu thị trường
+                {t('hr.dashboard.market.noData')}
               </Typography>
             )}
           </Stack>
@@ -142,14 +139,14 @@ const MarketInsightPanel = () => {
         <Box sx={{ flex: 5 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 2 }}>
             <Typography variant="subtitle2" color="text.secondary" fontWeight={500}>
-              Vai trò hot nhất theo ngành
+              {t('hr.dashboard.market.hotRoles')}
             </Typography>
             <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel id="hr-industry-select-label">Ngành</InputLabel>
+              <InputLabel id="hr-industry-select-label">{t('hr.dashboard.market.industryLabel')}</InputLabel>
               <Select
                 labelId="hr-industry-select-label"
                 value={actualIndustryId}
-                label={t('market.industry')}
+                label={t('hr.dashboard.market.industryLabel')}
                 onChange={(event) => setSelectedIndustryId(event.target.value)}
               >
                 {industryOptions.map((ind) => (
