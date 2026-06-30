@@ -63,16 +63,16 @@ import type {
 } from '../model/types';
 
 const SUBJECT_STATUS_OPTIONS: Array<{ value: AdminSubjectStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' }
+  { value: 'all', label: 'Tất cả trạng thái' },
+  { value: 'active', label: 'Đang hoạt động' },
+  { value: 'inactive', label: 'Ngừng hoạt động' }
 ];
 
 const GRADE_SCALE_OPTIONS: Array<{ value: AdminSubjectGradeScale | 'all'; label: string }> = [
-  { value: 'all', label: 'All grade scales' },
-  { value: '10', label: '10-point' },
-  { value: '4.0', label: '4.0 GPA' },
-  { value: 'letter', label: 'Letter grade' }
+  { value: 'all', label: 'Tất cả thang điểm' },
+  { value: '10', label: 'Thang 10' },
+  { value: '4.0', label: 'Thang 4.0' },
+  { value: 'letter', label: 'Điểm chữ' }
 ];
 
 const emptySubjectForm: AdminUpsertSubjectInput = {
@@ -87,9 +87,9 @@ const emptySubjectForm: AdminUpsertSubjectInput = {
 };
 
 const PROGRAM_STATUS_OPTIONS: Array<{ value: AdminTrainingProgramStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' }
+  { value: 'all', label: 'Tất cả trạng thái' },
+  { value: 'active', label: 'Đang hoạt động' },
+  { value: 'inactive', label: 'Ngừng hoạt động' }
 ];
 
 const emptyTrainingProgramForm: AdminUpsertTrainingProgramInput = {
@@ -116,6 +116,12 @@ const formatDateTime = (value: string) => {
 const statusChipColor = (status: AdminSubjectStatus) => {
   if (status === 'active') return 'success';
   return 'default';
+};
+
+const getStatusLabel = (status: string) => {
+  if (status.toLowerCase() === 'active') return 'Đang hoạt động';
+  if (status.toLowerCase() === 'inactive') return 'Ngừng hoạt động';
+  return status;
 };
 
 type MetricCardProps = {
@@ -233,7 +239,7 @@ export default function AdminSchoolSubjectsPage() {
 
   const openCreateSubject = () => {
     if (!school) {
-      notifyError('School data is not ready.');
+      notifyError('Dữ liệu trường chưa sẵn sàng.');
       return;
     }
 
@@ -267,26 +273,26 @@ export default function AdminSchoolSubjectsPage() {
 
   const handleSaveSubject = async () => {
     if (!subjectForm.schoolId) {
-      notifyError('School is required.');
+      notifyError('Trường là bắt buộc.');
       return;
     }
 
     if (!subjectForm.code.trim() || !subjectForm.name.trim() || !subjectForm.courseCode.trim()) {
-      notifyError('Subject code, name and course code are required.');
+      notifyError('Mã môn, tên môn và mã học phần là bắt buộc.');
       return;
     }
 
     if (!Number.isFinite(subjectForm.credits) || subjectForm.credits < 1 || subjectForm.credits > 20) {
-      notifyError('Credits must be between 1 and 20.');
+      notifyError('Số tín chỉ phải từ 1 đến 20.');
       return;
     }
 
     try {
       await upsertSubjectMutation.mutateAsync(subjectForm);
-      notifySuccess(subjectForm.id ? 'Subject updated.' : 'Subject created.');
+      notifySuccess(subjectForm.id ? 'Đã cập nhật môn học.' : 'Đã tạo môn học.');
       closeSubjectDialog();
     } catch {
-      notifyError('Failed to save subject.');
+      notifyError('Không thể lưu môn học.');
     }
   };
 
@@ -298,16 +304,16 @@ export default function AdminSchoolSubjectsPage() {
         subjectId: deleteSubjectTarget.id,
         schoolId: deleteSubjectTarget.schoolId
       });
-      notifySuccess('Subject deleted.');
+      notifySuccess('Đã xóa môn học.');
       setDeleteSubjectTarget(null);
     } catch {
-      notifyError('Failed to delete subject.');
+      notifyError('Không thể xóa môn học.');
     }
   };
 
   const openCreateTrainingProgram = () => {
     if (!school) {
-      notifyError('School data is not ready.');
+      notifyError('Dữ liệu trường chưa sẵn sàng.');
       return;
     }
 
@@ -338,21 +344,21 @@ export default function AdminSchoolSubjectsPage() {
 
   const handleSaveTrainingProgram = async () => {
     if (!trainingProgramForm.schoolId) {
-      notifyError('School is required.');
+      notifyError('Trường là bắt buộc.');
       return;
     }
 
     if (!trainingProgramForm.code.trim() || !trainingProgramForm.name.trim()) {
-      notifyError('Program code and name are required.');
+      notifyError('Mã chương trình và tên chương trình là bắt buộc.');
       return;
     }
 
     try {
       await upsertTrainingProgramMutation.mutateAsync(trainingProgramForm);
-      notifySuccess(trainingProgramForm.id ? 'Training program updated.' : 'Training program created.');
+      notifySuccess(trainingProgramForm.id ? 'Đã cập nhật chương trình đào tạo.' : 'Đã tạo chương trình đào tạo.');
       closeTrainingProgramDialog();
     } catch {
-      notifyError('Failed to save training program.');
+      notifyError('Không thể lưu chương trình đào tạo.');
     }
   };
 
@@ -364,10 +370,10 @@ export default function AdminSchoolSubjectsPage() {
         programId: deleteTrainingProgramTarget.id,
         schoolId: deleteTrainingProgramTarget.schoolId
       });
-      notifySuccess('Training program deleted.');
+      notifySuccess('Đã xóa chương trình đào tạo.');
       setDeleteTrainingProgramTarget(null);
     } catch {
-      notifyError('Failed to delete training program.');
+      notifyError('Không thể xóa chương trình đào tạo.');
     }
   };
 
@@ -429,7 +435,7 @@ export default function AdminSchoolSubjectsPage() {
   };
 
   const validateSubjectImportRows = () => {
-    if (subjectImportRows.length === 0) return 'No subjects to import.';
+    if (subjectImportRows.length === 0) return 'Không có môn học nào để import.';
     const invalidRow = subjectImportRows.find(
       (row) =>
         !row.subject_code.trim() ||
@@ -441,13 +447,13 @@ export default function AdminSchoolSubjectsPage() {
         !row.grade_scale.trim() ||
         !row.status.trim()
     );
-    return invalidRow ? 'Please complete subject code, name, course code, credits, grade scale and status for all rows.' : null;
+    return invalidRow ? 'Vui lòng nhập đủ mã môn, tên môn, mã học phần, số tín chỉ, thang điểm và trạng thái cho tất cả các dòng.' : null;
   };
 
   const validateProgramImportRows = () => {
-    if (programImportRows.length === 0) return 'No training programs to import.';
+    if (programImportRows.length === 0) return 'Không có chương trình đào tạo nào để import.';
     const invalidRow = programImportRows.find((row) => !row.program_code.trim() || !row.program_name.trim() || !row.status.trim());
-    return invalidRow ? 'Please complete program code, program name and status for all rows.' : null;
+    return invalidRow ? 'Vui lòng nhập đủ mã chương trình, tên chương trình và trạng thái cho tất cả các dòng.' : null;
   };
 
   const handleImportSubjectFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -462,7 +468,7 @@ export default function AdminSchoolSubjectsPage() {
       try {
         const rows = parseCsvText(text);
         if (rows.length <= 1) {
-          notifyError('File is empty or contains only header');
+          notifyError('File trống hoặc chỉ chứa dòng tiêu đề.');
           return;
         }
 
@@ -476,7 +482,7 @@ export default function AdminSchoolSubjectsPage() {
         const descriptionIndex = header.indexOf('description');
 
         if (codeIndex === -1 || nameIndex === -1) {
-          notifyError('Invalid template. Headers "subject_code" and "subject_name" are required.');
+          notifyError('Mẫu file không hợp lệ. Bắt buộc phải có cột "subject_code" và "subject_name".');
           return;
         }
 
@@ -507,7 +513,7 @@ export default function AdminSchoolSubjectsPage() {
         }
 
         if (subjects.length === 0) {
-          notifyError('No valid subjects found to import');
+          notifyError('Không tìm thấy môn học hợp lệ để import.');
           return;
         }
 
@@ -516,7 +522,7 @@ export default function AdminSchoolSubjectsPage() {
         setSubjectImportPreviewOpen(true);
         if (fileInputSubjectRef.current) fileInputSubjectRef.current.value = '';
       } catch (error: unknown) {
-        notifyError(getErrorMessage(error, 'Failed to import subjects.'));
+        notifyError(getErrorMessage(error, 'Không thể import môn học.'));
       }
     };
     reader.readAsText(file);
@@ -534,7 +540,7 @@ export default function AdminSchoolSubjectsPage() {
       try {
         const rows = parseCsvText(text);
         if (rows.length <= 1) {
-          notifyError('File is empty or contains only header');
+          notifyError('File trống hoặc chỉ chứa dòng tiêu đề.');
           return;
         }
 
@@ -545,7 +551,7 @@ export default function AdminSchoolSubjectsPage() {
         const statusIndex = header.indexOf('status');
 
         if (codeIndex === -1 || nameIndex === -1) {
-          notifyError('Invalid template. Headers "program_code" and "program_name" are required.');
+          notifyError('Mẫu file không hợp lệ. Bắt buộc phải có cột "program_code" và "program_name".');
           return;
         }
 
@@ -570,7 +576,7 @@ export default function AdminSchoolSubjectsPage() {
         }
 
         if (programs.length === 0) {
-          notifyError('No valid training programs found to import');
+          notifyError('Không tìm thấy chương trình đào tạo hợp lệ để import.');
           return;
         }
 
@@ -579,7 +585,7 @@ export default function AdminSchoolSubjectsPage() {
         setProgramImportPreviewOpen(true);
         if (fileInputProgramRef.current) fileInputProgramRef.current.value = '';
       } catch (error: unknown) {
-        notifyError(getErrorMessage(error, 'Failed to import training programs.'));
+        notifyError(getErrorMessage(error, 'Không thể import chương trình đào tạo.'));
       }
     };
     reader.readAsText(file);
@@ -605,10 +611,10 @@ export default function AdminSchoolSubjectsPage() {
         description: row.description
       }));
       await bulkImportSubjectsMutation.mutateAsync({ schoolId: school.id, subjects });
-      notifySuccess('Subjects imported successfully.');
+      notifySuccess('Đã import môn học thành công.');
       closeSubjectImportPreview();
     } catch (error: unknown) {
-      notifyError(getErrorMessage(error, 'Failed to import subjects.'));
+      notifyError(getErrorMessage(error, 'Không thể import môn học.'));
     }
   };
 
@@ -629,28 +635,28 @@ export default function AdminSchoolSubjectsPage() {
         status: row.status
       }));
       await bulkImportTrainingProgramsMutation.mutateAsync({ schoolId: school.id, programs });
-      notifySuccess('Training programs imported successfully.');
+      notifySuccess('Đã import chương trình đào tạo thành công.');
       closeProgramImportPreview();
     } catch (error: unknown) {
-      notifyError(getErrorMessage(error, 'Failed to import training programs.'));
+      notifyError(getErrorMessage(error, 'Không thể import chương trình đào tạo.'));
     }
   };
 
   const handleDownloadSubjectTemplate = async () => {
     try {
       await adminSchoolsApi.downloadSubjectTemplate();
-      notifySuccess('Subject template downloaded.');
+      notifySuccess('Đã tải mẫu import môn học.');
     } catch {
-      notifyError('Failed to download template.');
+      notifyError('Không thể tải file mẫu.');
     }
   };
 
   const handleDownloadProgramTemplate = async () => {
     try {
       await adminSchoolsApi.downloadTrainingProgramTemplate();
-      notifySuccess('Training program template downloaded.');
+      notifySuccess('Đã tải mẫu import chương trình đào tạo.');
     } catch {
-      notifyError('Failed to download template.');
+      notifyError('Không thể tải file mẫu.');
     }
   };
 
@@ -666,9 +672,9 @@ export default function AdminSchoolSubjectsPage() {
     return (
       <Stack spacing={2}>
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/admin/schools')} sx={{ alignSelf: 'flex-start' }}>
-          Back to schools
+          Quay lại danh sách trường
         </Button>
-        <Alert severity="warning">School not found.</Alert>
+        <Alert severity="warning">Không tìm thấy trường.</Alert>
       </Stack>
     );
   }
@@ -687,11 +693,11 @@ export default function AdminSchoolSubjectsPage() {
       >
         <Stack spacing={1}>
           <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/admin/schools')} sx={{ alignSelf: 'flex-start' }}>
-            Back to schools
+            Quay lại danh sách trường
           </Button>
           <Box>
             <Typography variant="h3" fontWeight={700}>
-              {school.shortName} Workspace
+              Khu vực quản lý {school.shortName}
             </Typography>
             <Typography color="text.secondary">{school.name}</Typography>
           </Box>
@@ -701,7 +707,7 @@ export default function AdminSchoolSubjectsPage() {
           startIcon={<AddIcon />}
           onClick={activeTab === 'subjects' ? openCreateSubject : openCreateTrainingProgram}
         >
-          {activeTab === 'subjects' ? 'Add Subject' : 'Add Training Program'}
+          {activeTab === 'subjects' ? 'Thêm môn học' : 'Thêm chương trình đào tạo'}
         </Button>
       </Stack>
 
@@ -711,13 +717,13 @@ export default function AdminSchoolSubjectsPage() {
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
               <Chip label={school.code} color="primary" variant="outlined" />
               <Chip label={school.district} variant="outlined" />
-              <Chip label={school.status} color="success" variant="outlined" sx={{ textTransform: 'capitalize' }} />
+              <Chip label={getStatusLabel(school.status)} color="success" variant="outlined" sx={{ textTransform: 'none' }} />
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 760 }}>
               {school.description}
             </Typography>
             <Typography variant="body2">
-              <strong>Address:</strong> {school.address}
+              <strong>Địa chỉ:</strong> {school.address}
             </Typography>
           </Stack>
           <Button
@@ -729,24 +735,24 @@ export default function AdminSchoolSubjectsPage() {
             startIcon={<LanguageIcon />}
             sx={{ alignSelf: { xs: 'flex-start', lg: 'center' } }}
           >
-            Website
+            Trang web
           </Button>
         </Stack>
       </Card>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={activeTab} onChange={(_, val) => setActiveTab(val)}>
-          <Tab label="Subjects" value="subjects" />
-          <Tab label="Training Programs" value="training-programs" />
+          <Tab label="Môn học" value="subjects" />
+          <Tab label="Chương trình đào tạo" value="training-programs" />
         </Tabs>
       </Box>
 
       {activeTab === 'subjects' ? (
         <>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-            <MetricCard label="Visible Subjects" value={subjectSummary.total} helper="After current filters" />
-            <MetricCard label="Active" value={subjectSummary.active} helper="Available for student flows" />
-            <MetricCard label="Inactive" value={subjectSummary.inactive} helper="Hidden from active catalog" />
+            <MetricCard label="Môn học hiển thị" value={subjectSummary.total} helper="Sau khi áp dụng bộ lọc hiện tại" />
+            <MetricCard label="Đang hoạt động" value={subjectSummary.active} helper="Sẵn sàng cho luồng sử dụng của sinh viên" />
+            <MetricCard label="Ngừng hoạt động" value={subjectSummary.inactive} helper="Đang ẩn khỏi danh mục đang dùng" />
           </Box>
 
           <Card variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
@@ -761,10 +767,10 @@ export default function AdminSchoolSubjectsPage() {
                   <MenuBookOutlinedIcon color="primary" />
                   <Box>
                     <Typography variant="h5" fontWeight={700}>
-                      Subject Catalog
+                      Danh mục môn học
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Search, filter, create, edit and delete subjects for this school.
+                      Tìm kiếm, lọc, tạo mới, chỉnh sửa và xóa môn học của trường này.
                     </Typography>
                   </Box>
                 </Stack>
@@ -775,20 +781,20 @@ export default function AdminSchoolSubjectsPage() {
                     onClick={() => fileInputSubjectRef.current?.click()}
                     disabled={bulkImportSubjectsMutation.isPending}
                   >
-                    {bulkImportSubjectsMutation.isPending ? 'Importing...' : 'Bulk Import'}
+                    {bulkImportSubjectsMutation.isPending ? 'Đang import...' : 'Import hàng loạt'}
                   </Button>
                   <Button variant="outlined" onClick={handleDownloadSubjectTemplate}>
-                    Download Template
+                    Tải file mẫu
                   </Button>
                   <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateSubject}>
-                    Add Subject
+                    Thêm môn học
                   </Button>
                 </Stack>
               </Stack>
 
               <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5}>
                 <TextField
-                  label="Search subjects"
+                  label="Tìm kiếm môn học"
                   value={subjectSearch}
                   onChange={(event) => {
                     setSubjectSearch(event.target.value);
@@ -806,7 +812,7 @@ export default function AdminSchoolSubjectsPage() {
                 />
                 <TextField
                   select
-                  label="Status"
+                  label="Trạng thái"
                   value={subjectStatus}
                   onChange={(event) => {
                     setSubjectStatus(event.target.value as AdminSubjectStatus | 'all');
@@ -823,7 +829,7 @@ export default function AdminSchoolSubjectsPage() {
                 </TextField>
                 <TextField
                   select
-                  label="Grade scale"
+                  label="Thang điểm"
                   value={gradeScale}
                   onChange={(event) => {
                     setGradeScale(event.target.value as AdminSubjectGradeScale | 'all');
@@ -845,8 +851,10 @@ export default function AdminSchoolSubjectsPage() {
                   <CircularProgress />
                 </Stack>
               )}
-              {subjectsQuery.isError && <Alert severity="error">Failed to load subjects.</Alert>}
-              {!subjectsQuery.isLoading && subjects.length === 0 && <Alert severity="info">No subjects match this filter.</Alert>}
+              {subjectsQuery.isError && <Alert severity="error">Không thể tải danh sách môn học.</Alert>}
+              {!subjectsQuery.isLoading && subjects.length === 0 && (
+                <Alert severity="info">Không có môn học nào phù hợp với bộ lọc hiện tại.</Alert>
+              )}
 
               {!subjectsQuery.isLoading && subjects.length > 0 && (
                 <>
@@ -854,13 +862,13 @@ export default function AdminSchoolSubjectsPage() {
                     <Table size="small">
                       <TableHead>
                         <TableRow>
-                          <TableCell>Subject</TableCell>
-                          <TableCell>Course Code</TableCell>
-                          <TableCell>Credits</TableCell>
-                          <TableCell>Grade Scale</TableCell>
-                          <TableCell>Status</TableCell>
-                          <TableCell>Updated</TableCell>
-                          <TableCell align="right">Actions</TableCell>
+                          <TableCell>Môn học</TableCell>
+                          <TableCell>Mã học phần</TableCell>
+                          <TableCell>Tín chỉ</TableCell>
+                          <TableCell>Thang điểm</TableCell>
+                          <TableCell>Trạng thái</TableCell>
+                          <TableCell>Cập nhật</TableCell>
+                          <TableCell align="right">Thao tác</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -880,19 +888,19 @@ export default function AdminSchoolSubjectsPage() {
                             <TableCell>
                               <Chip
                                 size="small"
-                                label={subject.status}
+                                label={getStatusLabel(subject.status)}
                                 color={statusChipColor(subject.status)}
-                                sx={{ textTransform: 'capitalize' }}
+                                sx={{ textTransform: 'none' }}
                               />
                             </TableCell>
                             <TableCell>{formatDateTime(subject.updatedAt)}</TableCell>
                             <TableCell align="right">
-                              <Tooltip title="Edit subject">
+                              <Tooltip title="Chỉnh sửa môn học">
                                 <IconButton size="small" color="primary" onClick={() => openEditSubject(subject)}>
                                   <EditOutlinedIcon fontSize="small" />
                                 </IconButton>
                               </Tooltip>
-                              <Tooltip title="Delete subject">
+                              <Tooltip title="Xóa môn học">
                                 <IconButton size="small" color="error" onClick={() => setDeleteSubjectTarget(subject)}>
                                   <DeleteOutlineIcon fontSize="small" />
                                 </IconButton>
@@ -914,6 +922,8 @@ export default function AdminSchoolSubjectsPage() {
                       setSubjectPage(0);
                     }}
                     rowsPerPageOptions={[5, 10, 25]}
+                    labelRowsPerPage="Số dòng mỗi trang:"
+                    labelDisplayedRows={({ from, to, count }) => `${from}-${to} trên ${count !== -1 ? count : `hơn ${to}`}`}
                   />
                 </>
               )}
@@ -923,9 +933,9 @@ export default function AdminSchoolSubjectsPage() {
       ) : (
         <>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-            <MetricCard label="Visible Programs" value={trainingProgramSummary.total} helper="After current filters" />
-            <MetricCard label="Active" value={trainingProgramSummary.active} helper="Available for training structure" />
-            <MetricCard label="Inactive" value={trainingProgramSummary.inactive} helper="Hidden from program catalog" />
+            <MetricCard label="Chương trình hiển thị" value={trainingProgramSummary.total} helper="Sau khi áp dụng bộ lọc hiện tại" />
+            <MetricCard label="Đang hoạt động" value={trainingProgramSummary.active} helper="Sẵn sàng cho cấu trúc đào tạo" />
+            <MetricCard label="Ngừng hoạt động" value={trainingProgramSummary.inactive} helper="Đang ẩn khỏi danh mục chương trình" />
           </Box>
 
           <Card variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
@@ -940,10 +950,10 @@ export default function AdminSchoolSubjectsPage() {
                   <SchoolOutlinedIcon color="primary" />
                   <Box>
                     <Typography variant="h5" fontWeight={700}>
-                      Training Program Catalog
+                      Danh mục chương trình đào tạo
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Search, filter, create, edit and delete training programs for this school.
+                      Tìm kiếm, lọc, tạo mới, chỉnh sửa và xóa chương trình đào tạo của trường này.
                     </Typography>
                   </Box>
                 </Stack>
@@ -954,20 +964,20 @@ export default function AdminSchoolSubjectsPage() {
                     onClick={() => fileInputProgramRef.current?.click()}
                     disabled={bulkImportTrainingProgramsMutation.isPending}
                   >
-                    {bulkImportTrainingProgramsMutation.isPending ? 'Importing...' : 'Bulk Import'}
+                    {bulkImportTrainingProgramsMutation.isPending ? 'Đang import...' : 'Import hàng loạt'}
                   </Button>
                   <Button variant="outlined" onClick={handleDownloadProgramTemplate}>
-                    Download Template
+                    Tải file mẫu
                   </Button>
                   <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateTrainingProgram}>
-                    Add Program
+                    Thêm chương trình
                   </Button>
                 </Stack>
               </Stack>
 
               <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5}>
                 <TextField
-                  label="Search training programs"
+                  label="Tìm kiếm chương trình đào tạo"
                   value={trainingProgramSearch}
                   onChange={(event) => {
                     setTrainingProgramSearch(event.target.value);
@@ -985,7 +995,7 @@ export default function AdminSchoolSubjectsPage() {
                 />
                 <TextField
                   select
-                  label="Status"
+                  label="Trạng thái"
                   value={trainingProgramStatus}
                   onChange={(event) => {
                     setTrainingProgramStatus(event.target.value as AdminTrainingProgramStatus | 'all');
@@ -1007,9 +1017,9 @@ export default function AdminSchoolSubjectsPage() {
                   <CircularProgress />
                 </Stack>
               )}
-              {trainingProgramsQuery.isError && <Alert severity="error">Failed to load training programs.</Alert>}
+              {trainingProgramsQuery.isError && <Alert severity="error">Không thể tải danh sách chương trình đào tạo.</Alert>}
               {!trainingProgramsQuery.isLoading && trainingPrograms.length === 0 && (
-                <Alert severity="info">No training programs match this filter.</Alert>
+                <Alert severity="info">Không có chương trình đào tạo nào phù hợp với bộ lọc hiện tại.</Alert>
               )}
 
               {!trainingProgramsQuery.isLoading && trainingPrograms.length > 0 && (
@@ -1018,12 +1028,12 @@ export default function AdminSchoolSubjectsPage() {
                     <Table size="small">
                       <TableHead>
                         <TableRow>
-                          <TableCell>Program Code</TableCell>
-                          <TableCell>Program Name</TableCell>
-                          <TableCell>Description</TableCell>
-                          <TableCell>Status</TableCell>
-                          <TableCell>Updated</TableCell>
-                          <TableCell align="right">Actions</TableCell>
+                          <TableCell>Mã chương trình</TableCell>
+                          <TableCell>Tên chương trình</TableCell>
+                          <TableCell>Mô tả</TableCell>
+                          <TableCell>Trạng thái</TableCell>
+                          <TableCell>Cập nhật</TableCell>
+                          <TableCell align="right">Thao tác</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
@@ -1039,19 +1049,19 @@ export default function AdminSchoolSubjectsPage() {
                             <TableCell>
                               <Chip
                                 size="small"
-                                label={prog.status}
+                                label={getStatusLabel(prog.status)}
                                 color={statusChipColor(prog.status)}
-                                sx={{ textTransform: 'capitalize' }}
+                                sx={{ textTransform: 'none' }}
                               />
                             </TableCell>
                             <TableCell>{formatDateTime(prog.updatedAt)}</TableCell>
                             <TableCell align="right">
-                              <Tooltip title="Edit training program">
+                              <Tooltip title="Chỉnh sửa chương trình đào tạo">
                                 <IconButton size="small" color="primary" onClick={() => openEditTrainingProgram(prog)}>
                                   <EditOutlinedIcon fontSize="small" />
                                 </IconButton>
                               </Tooltip>
-                              <Tooltip title="Delete training program">
+                              <Tooltip title="Xóa chương trình đào tạo">
                                 <IconButton size="small" color="error" onClick={() => setDeleteTrainingProgramTarget(prog)}>
                                   <DeleteOutlineIcon fontSize="small" />
                                 </IconButton>
@@ -1073,6 +1083,8 @@ export default function AdminSchoolSubjectsPage() {
                       setTrainingProgramPage(0);
                     }}
                     rowsPerPageOptions={[5, 10, 25]}
+                    labelRowsPerPage="Số dòng mỗi trang:"
+                    labelDisplayedRows={({ from, to, count }) => `${from}-${to} trên ${count !== -1 ? count : `hơn ${to}`}`}
                   />
                 </>
               )}
@@ -1083,24 +1095,24 @@ export default function AdminSchoolSubjectsPage() {
 
       {/* Subject Bulk Import Preview Dialog */}
       <Dialog open={subjectImportPreviewOpen} onClose={closeSubjectImportPreview} fullWidth maxWidth="lg">
-        <DialogTitle>Review Subjects Import</DialogTitle>
+        <DialogTitle>Rà soát dữ liệu import môn học</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info">
-              Review and edit {subjectImportRows.length} subjects from {subjectImportFileName || 'selected file'} before importing.
+              Rà soát và chỉnh sửa {subjectImportRows.length} môn học từ {subjectImportFileName || 'file đã chọn'} trước khi import.
             </Alert>
             <TableContainer sx={{ maxHeight: 520 }}>
               <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow>
-                    <TableCell>Subject Code</TableCell>
-                    <TableCell>Subject Name</TableCell>
-                    <TableCell>Course Code</TableCell>
-                    <TableCell>Credits</TableCell>
-                    <TableCell>Grade Scale</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell align="right">Actions</TableCell>
+                    <TableCell>Mã môn</TableCell>
+                    <TableCell>Tên môn</TableCell>
+                    <TableCell>Mã học phần</TableCell>
+                    <TableCell>Tín chỉ</TableCell>
+                    <TableCell>Thang điểm</TableCell>
+                    <TableCell>Trạng thái</TableCell>
+                    <TableCell>Mô tả</TableCell>
+                    <TableCell align="right">Thao tác</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1192,8 +1204,8 @@ export default function AdminSchoolSubjectsPage() {
                           fullWidth
                           error={!row.status.trim()}
                         >
-                          <MenuItem value="Active">Active</MenuItem>
-                          <MenuItem value="Inactive">Inactive</MenuItem>
+                          <MenuItem value="Active">Đang hoạt động</MenuItem>
+                          <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
                         </TextField>
                       </TableCell>
                       <TableCell sx={{ minWidth: 220 }}>
@@ -1209,7 +1221,7 @@ export default function AdminSchoolSubjectsPage() {
                         />
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title="Remove row">
+                        <Tooltip title="Xóa dòng">
                           <IconButton
                             size="small"
                             color="error"
@@ -1228,35 +1240,36 @@ export default function AdminSchoolSubjectsPage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={closeSubjectImportPreview} disabled={bulkImportSubjectsMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button
             variant="contained"
             onClick={handleConfirmSubjectImport}
             disabled={bulkImportSubjectsMutation.isPending || subjectImportRows.length === 0}
           >
-            {bulkImportSubjectsMutation.isPending ? 'Importing...' : 'Import Subjects'}
+            {bulkImportSubjectsMutation.isPending ? 'Đang import...' : 'Import môn học'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Training Program Bulk Import Preview Dialog */}
       <Dialog open={programImportPreviewOpen} onClose={closeProgramImportPreview} fullWidth maxWidth="md">
-        <DialogTitle>Review Training Programs Import</DialogTitle>
+        <DialogTitle>Rà soát dữ liệu import chương trình đào tạo</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info">
-              Review and edit {programImportRows.length} training programs from {programImportFileName || 'selected file'} before importing.
+              Rà soát và chỉnh sửa {programImportRows.length} chương trình đào tạo từ {programImportFileName || 'file đã chọn'} trước khi
+              import.
             </Alert>
             <TableContainer sx={{ maxHeight: 520 }}>
               <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow>
-                    <TableCell>Program Code</TableCell>
-                    <TableCell>Program Name</TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell align="right">Actions</TableCell>
+                    <TableCell>Mã chương trình</TableCell>
+                    <TableCell>Tên chương trình</TableCell>
+                    <TableCell>Mô tả</TableCell>
+                    <TableCell>Trạng thái</TableCell>
+                    <TableCell align="right">Thao tác</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1313,12 +1326,12 @@ export default function AdminSchoolSubjectsPage() {
                           fullWidth
                           error={!row.status.trim()}
                         >
-                          <MenuItem value="Active">Active</MenuItem>
-                          <MenuItem value="Inactive">Inactive</MenuItem>
+                          <MenuItem value="Active">Đang hoạt động</MenuItem>
+                          <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
                         </TextField>
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title="Remove row">
+                        <Tooltip title="Xóa dòng">
                           <IconButton
                             size="small"
                             color="error"
@@ -1337,45 +1350,45 @@ export default function AdminSchoolSubjectsPage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={closeProgramImportPreview} disabled={bulkImportTrainingProgramsMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button
             variant="contained"
             onClick={handleConfirmProgramImport}
             disabled={bulkImportTrainingProgramsMutation.isPending || programImportRows.length === 0}
           >
-            {bulkImportTrainingProgramsMutation.isPending ? 'Importing...' : 'Import Programs'}
+            {bulkImportTrainingProgramsMutation.isPending ? 'Đang import...' : 'Import chương trình'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Subject Create/Edit Dialog */}
       <Dialog open={subjectDialogOpen} onClose={closeSubjectDialog} fullWidth maxWidth="sm">
-        <DialogTitle>{subjectForm.id ? 'Edit Subject' : 'Create Subject'}</DialogTitle>
+        <DialogTitle>{subjectForm.id ? 'Chỉnh sửa môn học' : 'Tạo môn học'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField label="School" value={school.name} fullWidth disabled />
+            <TextField label="Trường" value={school.name} fullWidth disabled />
             <TextField
-              label="Subject Code"
+              label="Mã môn"
               value={subjectForm.code}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, code: event.target.value }))}
               fullWidth
               autoFocus
             />
             <TextField
-              label="Subject Name"
+              label="Tên môn"
               value={subjectForm.name}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, name: event.target.value }))}
               fullWidth
             />
             <TextField
-              label="Course Code"
+              label="Mã học phần"
               value={subjectForm.courseCode}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, courseCode: event.target.value }))}
               fullWidth
             />
             <TextField
-              label="Credits"
+              label="Tín chỉ"
               type="number"
               value={subjectForm.credits}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, credits: Number(event.target.value) }))}
@@ -1384,7 +1397,7 @@ export default function AdminSchoolSubjectsPage() {
             />
             <TextField
               select
-              label="Grade Scale"
+              label="Thang điểm"
               value={subjectForm.gradeScale}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, gradeScale: event.target.value as AdminSubjectGradeScale }))}
               fullWidth
@@ -1397,7 +1410,7 @@ export default function AdminSchoolSubjectsPage() {
             </TextField>
             <TextField
               select
-              label="Status"
+              label="Trạng thái"
               value={subjectForm.status}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, status: event.target.value as AdminSubjectStatus }))}
               fullWidth
@@ -1409,7 +1422,7 @@ export default function AdminSchoolSubjectsPage() {
               ))}
             </TextField>
             <TextField
-              label="Description"
+              label="Mô tả"
               value={subjectForm.description}
               onChange={(event) => setSubjectForm((prev) => ({ ...prev, description: event.target.value }))}
               multiline
@@ -1420,10 +1433,10 @@ export default function AdminSchoolSubjectsPage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={closeSubjectDialog} disabled={upsertSubjectMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button variant="contained" onClick={handleSaveSubject} disabled={upsertSubjectMutation.isPending}>
-            {upsertSubjectMutation.isPending ? 'Saving...' : 'Save Subject'}
+            {upsertSubjectMutation.isPending ? 'Đang lưu...' : 'Lưu môn học'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -1435,44 +1448,44 @@ export default function AdminSchoolSubjectsPage() {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Delete Subject</DialogTitle>
+        <DialogTitle>Xóa môn học</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {deleteSubjectTarget ? `Delete "${deleteSubjectTarget.name}" from ${school.shortName}?` : ''}
+            {deleteSubjectTarget ? `Bạn có chắc muốn xóa "${deleteSubjectTarget.name}" khỏi ${school.shortName} không?` : ''}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteSubjectTarget(null)} disabled={deleteSubjectMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button color="error" variant="contained" onClick={handleDeleteSubject} disabled={deleteSubjectMutation.isPending}>
-            {deleteSubjectMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteSubjectMutation.isPending ? 'Đang xóa...' : 'Xóa'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Training Program Create/Edit Dialog */}
       <Dialog open={trainingProgramDialogOpen} onClose={closeTrainingProgramDialog} fullWidth maxWidth="sm">
-        <DialogTitle>{trainingProgramForm.id ? 'Edit Training Program' : 'Create Training Program'}</DialogTitle>
+        <DialogTitle>{trainingProgramForm.id ? 'Chỉnh sửa chương trình đào tạo' : 'Tạo chương trình đào tạo'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <TextField label="School" value={school.name} fullWidth disabled />
+            <TextField label="Trường" value={school.name} fullWidth disabled />
             <TextField
-              label="Program Code"
+              label="Mã chương trình"
               value={trainingProgramForm.code}
               onChange={(event) => setTrainingProgramForm((prev) => ({ ...prev, code: event.target.value }))}
               fullWidth
               autoFocus
             />
             <TextField
-              label="Program Name"
+              label="Tên chương trình"
               value={trainingProgramForm.name}
               onChange={(event) => setTrainingProgramForm((prev) => ({ ...prev, name: event.target.value }))}
               fullWidth
             />
             <TextField
               select
-              label="Status"
+              label="Trạng thái"
               value={trainingProgramForm.status}
               onChange={(event) =>
                 setTrainingProgramForm((prev) => ({ ...prev, status: event.target.value as AdminTrainingProgramStatus }))
@@ -1486,7 +1499,7 @@ export default function AdminSchoolSubjectsPage() {
               ))}
             </TextField>
             <TextField
-              label="Description"
+              label="Mô tả"
               value={trainingProgramForm.description}
               onChange={(event) => setTrainingProgramForm((prev) => ({ ...prev, description: event.target.value }))}
               multiline
@@ -1497,10 +1510,10 @@ export default function AdminSchoolSubjectsPage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={closeTrainingProgramDialog} disabled={upsertTrainingProgramMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button variant="contained" onClick={handleSaveTrainingProgram} disabled={upsertTrainingProgramMutation.isPending}>
-            {upsertTrainingProgramMutation.isPending ? 'Saving...' : 'Save Program'}
+            {upsertTrainingProgramMutation.isPending ? 'Đang lưu...' : 'Lưu chương trình'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -1512,15 +1525,17 @@ export default function AdminSchoolSubjectsPage() {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Delete Training Program</DialogTitle>
+        <DialogTitle>Xóa chương trình đào tạo</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            {deleteTrainingProgramTarget ? `Delete "${deleteTrainingProgramTarget.name}" from ${school.shortName}?` : ''}
+            {deleteTrainingProgramTarget
+              ? `Bạn có chắc muốn xóa "${deleteTrainingProgramTarget.name}" khỏi ${school.shortName} không?`
+              : ''}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteTrainingProgramTarget(null)} disabled={deleteTrainingProgramMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button
             color="error"
@@ -1528,7 +1543,7 @@ export default function AdminSchoolSubjectsPage() {
             onClick={handleDeleteTrainingProgram}
             disabled={deleteTrainingProgramMutation.isPending}
           >
-            {deleteTrainingProgramMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteTrainingProgramMutation.isPending ? 'Đang xóa...' : 'Xóa'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -38,15 +38,15 @@ import { useAdminSchools, useDeleteAdminSchool, useUpsertAdminSchool } from '../
 import type { AdminSchool, AdminSchoolFilters, AdminSchoolStatus, AdminSchoolType, AdminUpsertSchoolInput } from '../model/types';
 
 const SCHOOL_TYPE_OPTIONS: Array<{ value: AdminSchoolType | 'all'; label: string }> = [
-  { value: 'all', label: 'All types' },
-  { value: 'university', label: 'University' },
-  { value: 'college', label: 'College' }
+  { value: 'all', label: 'Tất cả loại trường' },
+  { value: 'university', label: 'Đại học' },
+  { value: 'college', label: 'Cao đẳng' }
 ];
 
 const SCHOOL_STATUS_OPTIONS: Array<{ value: AdminSchoolStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' }
+  { value: 'all', label: 'Tất cả trạng thái' },
+  { value: 'active', label: 'Đang hoạt động' },
+  { value: 'inactive', label: 'Ngừng hoạt động' }
 ];
 
 const formatDateTime = (value: string) => {
@@ -55,6 +55,7 @@ const formatDateTime = (value: string) => {
 };
 
 const statusChipColor = (status: AdminSchoolStatus) => (status === 'active' ? 'success' : 'default');
+const getSchoolStatusLabel = (status: AdminSchoolStatus) => (status === 'active' ? 'Đang hoạt động' : 'Ngừng hoạt động');
 
 const emptySchoolForm: AdminUpsertSchoolInput = {
   code: '',
@@ -161,16 +162,16 @@ export default function AdminSchoolsPage() {
 
   const handleSaveSchool = async () => {
     if (!schoolForm.code.trim() || !schoolForm.name.trim()) {
-      notifyError('School code and name are required.');
+      notifyError('Mã trường và tên trường là bắt buộc.');
       return;
     }
 
     try {
       await upsertSchoolMutation.mutateAsync(schoolForm);
-      notifySuccess(schoolForm.id ? 'School updated.' : 'School created.');
+      notifySuccess(schoolForm.id ? 'Đã cập nhật trường.' : 'Đã tạo trường.');
       closeSchoolDialog();
     } catch {
-      notifyError('Failed to save school.');
+      notifyError('Không thể lưu thông tin trường.');
     }
   };
 
@@ -179,10 +180,10 @@ export default function AdminSchoolsPage() {
 
     try {
       await deleteSchoolMutation.mutateAsync(deleteSchoolTarget.id);
-      notifySuccess('School deleted.');
+      notifySuccess('Đã xóa trường.');
       setDeleteSchoolTarget(null);
     } catch {
-      notifyError('Failed to delete school. Remove related subjects or student records first.');
+      notifyError('Không thể xóa trường. Hãy xóa môn học liên quan hoặc dữ liệu sinh viên chặn thao tác trước.');
     }
   };
 
@@ -196,20 +197,20 @@ export default function AdminSchoolsPage() {
       >
         <Stack spacing={0.5}>
           <Typography variant="h3" fontWeight={700}>
-            School Management
+            Quản lý trường học
           </Typography>
-          <Typography color="text.secondary">Search institutions, then open a school workspace to manage its subjects.</Typography>
+          <Typography color="text.secondary">Tìm kiếm trường và mở trang chi tiết để quản lý danh sách môn học.</Typography>
         </Stack>
         <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateSchool}>
-          Add School
+          Thêm trường
         </Button>
       </Stack>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
-        <SummaryCard label="Schools" value={summary.totalSchools} helper={`${summary.activeSchools} active`} />
-        <SummaryCard label="Subjects" value={summary.totalSubjects} helper="Across visible schools" />
-        <SummaryCard label="City" value="HCMC" helper={`${summary.districts} districts represented`} />
-        <SummaryCard label="Workflow" value="Manage" helper="Open detail page per school" />
+        <SummaryCard label="Trường học" value={summary.totalSchools} helper={`${summary.activeSchools} trường đang hoạt động`} />
+        <SummaryCard label="Môn học" value={summary.totalSubjects} helper="Trong danh sách đang hiển thị" />
+        <SummaryCard label="Thành phố" value="TP.HCM" helper={`${summary.districts} quận/huyện đang có dữ liệu`} />
+        <SummaryCard label="Thao tác" value="Quản lý" helper="Mở trang chi tiết của từng trường" />
       </Box>
 
       <Card variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
@@ -224,21 +225,21 @@ export default function AdminSchoolsPage() {
               <SchoolOutlinedIcon color="primary" />
               <Box>
                 <Typography variant="h5" fontWeight={700}>
-                  Ho Chi Minh City Schools
+                  Danh sách trường tại TP.HCM
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Use filters to find a school. Subject CRUD lives on each school's detail page.
+                  Dùng bộ lọc để tìm trường. Quản lý môn học được thực hiện trong trang chi tiết của từng trường.
                 </Typography>
               </Box>
             </Stack>
             <Button endIcon={<ArrowForwardIcon />} variant="outlined" disabled>
-              Select Manage below
+              Chọn Quản lý ở bên dưới
             </Button>
           </Stack>
 
           <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5}>
             <TextField
-              label="Search schools"
+              label="Tìm kiếm trường"
               value={schoolSearch}
               onChange={(event) => setSchoolSearch(event.target.value)}
               size="small"
@@ -253,7 +254,7 @@ export default function AdminSchoolsPage() {
             />
             <TextField
               select
-              label="Type"
+              label="Loại trường"
               value={schoolType}
               onChange={(event) => setSchoolType(event.target.value as AdminSchoolType | 'all')}
               size="small"
@@ -267,7 +268,7 @@ export default function AdminSchoolsPage() {
             </TextField>
             <TextField
               select
-              label="Status"
+              label="Trạng thái"
               value={schoolStatus}
               onChange={(event) => setSchoolStatus(event.target.value as AdminSchoolStatus | 'all')}
               size="small"
@@ -281,7 +282,7 @@ export default function AdminSchoolsPage() {
             </TextField>
             <TextField
               select
-              label="City"
+              label="Thành phố"
               value={cityFilter}
               onChange={(event) => setCityFilter(event.target.value)}
               size="small"
@@ -289,7 +290,7 @@ export default function AdminSchoolsPage() {
             >
               {cityOptions.map((city) => (
                 <MenuItem key={city} value={city}>
-                  {city === 'all' ? 'All cities' : city}
+                  {city === 'all' ? 'Tất cả thành phố' : city}
                 </MenuItem>
               ))}
             </TextField>
@@ -300,8 +301,10 @@ export default function AdminSchoolsPage() {
               <CircularProgress />
             </Stack>
           )}
-          {isError && <Alert severity="error">Failed to load schools.</Alert>}
-          {!isLoading && !isError && schools.length === 0 && <Alert severity="info">No schools match this filter.</Alert>}
+          {isError && <Alert severity="error">Không thể tải danh sách trường.</Alert>}
+          {!isLoading && !isError && schools.length === 0 && (
+            <Alert severity="info">Không có trường nào phù hợp với bộ lọc hiện tại.</Alert>
+          )}
 
           {!isLoading && schools.length > 0 && (
             <>
@@ -309,12 +312,12 @@ export default function AdminSchoolsPage() {
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell>School</TableCell>
-                      <TableCell>Location</TableCell>
-                      <TableCell>Subjects</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Updated</TableCell>
-                      <TableCell align="right">Actions</TableCell>
+                      <TableCell>Trường</TableCell>
+                      <TableCell>Địa điểm</TableCell>
+                      <TableCell>Môn học</TableCell>
+                      <TableCell>Trạng thái</TableCell>
+                      <TableCell>Cập nhật</TableCell>
+                      <TableCell align="right">Thao tác</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -343,9 +346,9 @@ export default function AdminSchoolsPage() {
                         <TableCell>
                           <Chip
                             size="small"
-                            label={school.status}
+                            label={getSchoolStatusLabel(school.status)}
                             color={statusChipColor(school.status)}
-                            sx={{ textTransform: 'capitalize' }}
+                            sx={{ textTransform: 'none' }}
                           />
                         </TableCell>
                         <TableCell>{formatDateTime(school.updatedAt)}</TableCell>
@@ -358,14 +361,14 @@ export default function AdminSchoolsPage() {
                               onClick={() => navigate(`/admin/schools/${school.id}`)}
                               sx={{ minWidth: 112 }}
                             >
-                              Manage
+                              Quản lý
                             </Button>
-                            <Tooltip title="Edit school">
+                            <Tooltip title="Chỉnh sửa trường">
                               <IconButton size="small" color="primary" onClick={() => openEditSchool(school)}>
                                 <EditOutlinedIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Delete school">
+                            <Tooltip title="Xóa trường">
                               <IconButton size="small" color="error" onClick={() => setDeleteSchoolTarget(school)}>
                                 <DeleteOutlineIcon fontSize="small" />
                               </IconButton>
@@ -388,6 +391,8 @@ export default function AdminSchoolsPage() {
                   setSchoolPage(0);
                 }}
                 rowsPerPageOptions={[5, 10, 25]}
+                labelRowsPerPage="Số dòng mỗi trang:"
+                labelDisplayedRows={({ from, to, count }) => `${from}-${to} trên ${count !== -1 ? count : `hơn ${to}`}`}
               />
             </>
           )}
@@ -395,25 +400,25 @@ export default function AdminSchoolsPage() {
       </Card>
 
       <Dialog open={schoolDialogOpen} onClose={closeSchoolDialog} fullWidth maxWidth="sm">
-        <DialogTitle>{schoolForm.id ? 'Edit School' : 'Create School'}</DialogTitle>
+        <DialogTitle>{schoolForm.id ? 'Chỉnh sửa trường' : 'Tạo trường'}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <TextField
-              label="School Code"
+              label="Mã trường"
               value={schoolForm.code}
               onChange={(event) => setSchoolForm((prev) => ({ ...prev, code: event.target.value }))}
               fullWidth
               autoFocus
             />
             <TextField
-              label="School Name"
+              label="Tên trường"
               value={schoolForm.name}
               onChange={(event) => setSchoolForm((prev) => ({ ...prev, name: event.target.value }))}
               fullWidth
             />
             <TextField
               select
-              label="Type"
+              label="Loại trường"
               value={schoolForm.type}
               onChange={(event) => setSchoolForm((prev) => ({ ...prev, type: event.target.value as AdminSchoolType }))}
               fullWidth
@@ -425,14 +430,14 @@ export default function AdminSchoolsPage() {
               ))}
             </TextField>
             <TextField
-              label="City"
+              label="Thành phố"
               value={schoolForm.city}
               onChange={(event) => setSchoolForm((prev) => ({ ...prev, city: event.target.value }))}
               fullWidth
             />
             <TextField
               select
-              label="Status"
+              label="Trạng thái"
               value={schoolForm.status}
               onChange={(event) => setSchoolForm((prev) => ({ ...prev, status: event.target.value as AdminSchoolStatus }))}
               fullWidth
@@ -447,10 +452,10 @@ export default function AdminSchoolsPage() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={closeSchoolDialog} disabled={upsertSchoolMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button variant="contained" onClick={handleSaveSchool} disabled={upsertSchoolMutation.isPending}>
-            {upsertSchoolMutation.isPending ? 'Saving...' : 'Save School'}
+            {upsertSchoolMutation.isPending ? 'Đang lưu...' : 'Lưu trường'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -461,20 +466,20 @@ export default function AdminSchoolsPage() {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Delete School</DialogTitle>
+        <DialogTitle>Xóa trường</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
             {deleteSchoolTarget
-              ? `Delete "${deleteSchoolTarget.name}"? Related subjects will also be removed if no student records block deletion.`
+              ? `Bạn có chắc muốn xóa "${deleteSchoolTarget.name}" không? Các môn học liên quan cũng sẽ bị xóa nếu không có dữ liệu sinh viên đang chặn thao tác này.`
               : ''}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteSchoolTarget(null)} disabled={deleteSchoolMutation.isPending}>
-            Cancel
+            Hủy
           </Button>
           <Button color="error" variant="contained" onClick={handleDeleteSchool} disabled={deleteSchoolMutation.isPending}>
-            {deleteSchoolMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteSchoolMutation.isPending ? 'Đang xóa...' : 'Xóa'}
           </Button>
         </DialogActions>
       </Dialog>
