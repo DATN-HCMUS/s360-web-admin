@@ -16,7 +16,7 @@ import type {
 
 function mapCompetitionStatus(s: string): CompetitionStatus {
   if (s === 'registration_open') return 'registration';
-  if (s === 'finished') return 'completed';
+  if (s === 'finished' || s === 'published') return 'completed';
   return s as CompetitionStatus;
 }
 
