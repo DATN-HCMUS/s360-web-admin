@@ -13,7 +13,6 @@ import JobStatusBreakdown from '../components/JobStatusBreakdown';
 import RecentJobsPanel from '../components/RecentJobsPanel';
 import MarketInsightPanel from '../components/MarketInsightPanel';
 import TopViewedJobsPanel, { type TopViewedJobItem } from '../components/TopViewedJobsPanel';
-import { TOP_VIEWED_JOBS_MOCK } from '../model/dashboardConstants';
 import { useTranslation } from 'react-i18next';
 
 const HrDashboardPage = () => {
@@ -72,12 +71,13 @@ const HrDashboardPage = () => {
     [topViewedJobsData]
   );
 
-  const useMockTopViews = realTopViewedJobs.length === 0;
-  const topViewedJobs = useMemo<TopViewedJobItem[]>(
-    () => (useMockTopViews ? TOP_VIEWED_JOBS_MOCK.map((item) => ({ ...item, isMock: true })) : realTopViewedJobs),
-    [realTopViewedJobs, useMockTopViews]
-  );
-  const today = new Date().toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const topViewedJobs = realTopViewedJobs;
+  const today = new Date().toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
 
   const totalJobViews = useMemo(
     () => recentJobs.reduce((sum, job) => sum + (job.viewCount && job.viewCount > 0 ? job.viewCount : (job.applyCount ?? 0) * 12), 0),
@@ -203,10 +203,10 @@ const HrDashboardPage = () => {
       <TopViewedJobsPanel
         jobs={topViewedJobs}
         isLoading={isLoadingTopViews}
-        isError={isTopViewsError && !useMockTopViews}
+        isError={isTopViewsError}
         error={topViewsError}
         onRefetch={refetchTopViews}
-        isMockData={useMockTopViews}
+        isMockData={false}
       />
       {/* <AiBackfillWidget /> */}
     </PageShell>

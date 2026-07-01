@@ -74,7 +74,7 @@ export default function CompanyProfileHeader({
   onCoverChange
 }: CompanyProfileHeaderProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden', borderColor: 'divider' }}>
@@ -144,9 +144,9 @@ export default function CompanyProfileHeader({
 
       {/* Profile Info Bar */}
       <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, mt: -6, position: 'relative', zIndex: 1 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-end' }} gap={2.5}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-end' }} gap={4}>
           {/* Avatar */}
-          <Box sx={{ position: 'relative', mt: -3 }}>
+          <Box sx={{ position: 'relative', mt: -3, mr: { sm: 1.5 } }}>
             <Avatar
               src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
               sx={(theme) => ({
@@ -367,19 +367,13 @@ export default function CompanyProfileHeader({
           <StatChip
             icon={<CalendarIcon fontSize="small" />}
             label={t('companyProfile.joinDate')}
-            value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}
+            value={new Date(company.createdAt).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
+              month: 'short',
+              year: 'numeric'
+            })}
             color={theme.palette.success.main}
           />
         </Stack>
-
-        {isEditing && (
-          <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
-            {t(
-              'companyProfile.imageUploadHint',
-              'Để hiển thị tốt nhất, dùng ảnh bìa tối thiểu 1200x400 và logo tối thiểu 256x256. WebP hoặc PNG thường giữ chữ và viền sắc nét hơn.'
-            )}
-          </Alert>
-        )}
       </Box>
     </Paper>
   );

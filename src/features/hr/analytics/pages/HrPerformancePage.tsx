@@ -5,6 +5,7 @@ import { useTheme } from '@mui/material/styles';
 import Grid from '@mui/material/Grid';
 import ReactApexChart from 'react-apexcharts';
 import PageShell from 'shared/ui/components/PageShell';
+import { DataEmptyState } from 'shared/ui/components/DataStates';
 import { hrAnalyticsApi } from '../api/hrAnalyticsApi';
 import { useTranslation } from 'react-i18next';
 
@@ -30,8 +31,8 @@ const HrPerformancePage = () => {
 
   const memberOptions = useMemo(
     () => ({
-      chart: { 
-        type: 'bar' as const, 
+      chart: {
+        type: 'bar' as const,
         toolbar: { show: false },
         background: 'transparent'
       },
@@ -128,19 +129,25 @@ const HrPerformancePage = () => {
             {t('hr.performance.activityByMember', 'Hoạt động theo thành viên HR')}
           </Typography>
         </Stack>
-        <Box sx={{ 
-          height: Math.max(280, (data?.hrActivityByMember?.length ?? 1) * 62),
-          '& .apexcharts-text': {
-            fill: isDark ? '#ffffff !important' : theme.palette.text.secondary
-          }
-        }}>
-          <ReactApexChart
-            type="bar"
-            options={memberOptions}
-            series={memberSeries}
-            height={Math.max(280, (data?.hrActivityByMember?.length ?? 1) * 62)}
-          />
-        </Box>
+        {!data?.hrActivityByMember || data.hrActivityByMember.length === 0 ? (
+          <DataEmptyState title={t('hr.performance.noActivity', 'Chưa có dữ liệu hoạt động HR')} sx={{ py: 6 }} />
+        ) : (
+          <Box
+            sx={{
+              height: Math.max(280, (data?.hrActivityByMember?.length ?? 1) * 62),
+              '& .apexcharts-text': {
+                fill: isDark ? '#ffffff !important' : theme.palette.text.secondary
+              }
+            }}
+          >
+            <ReactApexChart
+              type="bar"
+              options={memberOptions}
+              series={memberSeries}
+              height={Math.max(280, (data?.hrActivityByMember?.length ?? 1) * 62)}
+            />
+          </Box>
+        )}
       </Paper>
     </PageShell>
   );

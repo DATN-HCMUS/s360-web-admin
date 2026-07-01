@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, useTheme, useColorScheme } from '@mui/material';
+import { Box, Typography, useColorScheme } from '@mui/material';
 import ErrorBoundary from 'components/ErrorBoundary';
+import { DataEmptyState } from 'shared/ui/components/DataStates';
 
 export interface SankeyStage {
   stage: string;
@@ -26,7 +27,6 @@ const NODE_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#05
 
 function FunnelSankeyChartCore({ stages }: Props) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { mode, systemMode } = useColorScheme();
   const resolvedMode = mode === 'system' ? systemMode : mode;
   const isDark = resolvedMode === 'dark';
@@ -192,6 +192,10 @@ function FunnelSankeyChartCore({ stages }: Props) {
 }
 
 export default function FunnelSankeyChart(props: Props) {
+  const { t } = useTranslation();
+  if (!props.stages || props.stages.length === 0) {
+    return <DataEmptyState title={t('hr.analytics.funnel.noData', 'Chưa có dữ liệu phễu tuyển dụng')} sx={{ py: 6 }} />;
+  }
   return (
     <ErrorBoundary>
       <FunnelSankeyChartCore {...props} />
