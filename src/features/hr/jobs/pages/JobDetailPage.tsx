@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import {
@@ -12,7 +11,6 @@ import {
   Divider,
   Grid,
   MenuItem,
-  Skeleton,
   Stack,
   Tab,
   Tabs,
@@ -35,7 +33,6 @@ import { DataErrorState } from 'shared/ui/components/DataStates';
 import {
   JobAiSummaryPanel,
   JobCandidatesTab,
-  JobSuggestedSkillsPanel,
   JobDetailHeader,
   JobDetailSidebar,
   JobDetailSkeleton,
@@ -45,7 +42,7 @@ import {
   JobStatCard
 } from '../components';
 import { formatDate } from '../utils/formatters';
-import { LIFECYCLE_STATUS_META, getTransitionLabel } from '../model/jobLifecycle';
+import { LIFECYCLE_STATUS_META } from '../model/jobLifecycle';
 import { useJobDetailPage } from '../hooks/useJobDetailPage';
 import type { HrJobLifecycleStatus } from '../model/types';
 
@@ -111,7 +108,9 @@ const JobDetailPage = () => {
       case 'deleted':
         return t('job.jobTransition.delete', 'Xóa công việc');
       default:
-        return t('job.jobTransition.changeTo', 'Chuyển sang {{status}}', { status: t('job.jobStatus.' + to, LIFECYCLE_STATUS_META[to]?.label ?? to) });
+        return t('job.jobTransition.changeTo', 'Chuyển sang {{status}}', {
+          status: t('job.jobStatus.' + to, LIFECYCLE_STATUS_META[to]?.label ?? to)
+        });
     }
   };
 
@@ -146,7 +145,10 @@ const JobDetailPage = () => {
         isPublishingNow={publishNowMutation.isPending}
         canUpdateLifecycle={canUpdateLifecycle}
         canPublishNow={canPublishNow}
-        lifecycleStatusLabel={t('job.jobStatus.' + currentLifecycleStatus, LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus)}
+        lifecycleStatusLabel={t(
+          'job.jobStatus.' + currentLifecycleStatus,
+          LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus
+        )}
         lifecycleStatusColor={LIFECYCLE_STATUS_META[currentLifecycleStatus]?.color ?? 'default'}
       />
 
@@ -292,7 +294,12 @@ const JobDetailPage = () => {
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info" sx={{ borderRadius: 2 }}>
               {t('hr.jobDetail.currentStatusLabel', 'Trạng thái hiện tại')}:{' '}
-              <strong>{t('job.jobStatus.' + currentLifecycleStatus, LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus)}</strong>
+              <strong>
+                {t(
+                  'job.jobStatus.' + currentLifecycleStatus,
+                  LIFECYCLE_STATUS_META[currentLifecycleStatus]?.label ?? currentLifecycleStatus
+                )}
+              </strong>
             </Alert>
             <TextField
               select
@@ -374,7 +381,6 @@ const JobDetailPage = () => {
           </Button>
         </DialogActions>
       </Dialog>
-
     </Box>
   );
 };

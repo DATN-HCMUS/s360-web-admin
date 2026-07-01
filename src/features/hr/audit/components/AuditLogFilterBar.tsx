@@ -38,29 +38,21 @@ export function AuditLogFilterBar({
     <SectionCard sx={{ mb: 2 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} flexWrap="wrap" alignItems="flex-end">
         <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Loại thao tác</InputLabel>
-          <Select
-            label={t('fields.actionType')}
-            value={filterAction}
-            onChange={(e) => setFilterAction(e.target.value)}
-          >
-            <MenuItem value="">Tất cả</MenuItem>
+          <InputLabel>{t('audit.actionType')}</InputLabel>
+          <Select label={t('audit.actionType')} value={filterAction} onChange={(e) => setFilterAction(e.target.value)}>
+            <MenuItem value="">{t('audit.all')}</MenuItem>
             {ACTION_OPTIONS.map((action) => (
               <MenuItem key={action} value={action}>
-                {ACTION_LABEL_MAP[action] ?? action}
+                {t(`audit.actions.${action}`, ACTION_LABEL_MAP[action] ?? action)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Đối tượng</InputLabel>
-          <Select
-            label={t('fields.object')}
-            value={filterResourceType}
-            onChange={(e) => setFilterResourceType(e.target.value)}
-          >
-            <MenuItem value="">Tất cả</MenuItem>
+          <InputLabel>{t('audit.object')}</InputLabel>
+          <Select label={t('audit.object')} value={filterResourceType} onChange={(e) => setFilterResourceType(e.target.value)}>
+            <MenuItem value="">{t('audit.all')}</MenuItem>
             {RESOURCE_TYPE_OPTIONS.map((rt) => (
               <MenuItem key={rt} value={rt}>
                 {rt}
@@ -71,7 +63,7 @@ export function AuditLogFilterBar({
 
         <TextField
           size="small"
-          label={t('fields.fromDate')}
+          label={t('audit.fromDate')}
           type="date"
           value={filterFrom}
           onChange={(e) => setFilterFrom(e.target.value)}
@@ -81,7 +73,7 @@ export function AuditLogFilterBar({
 
         <TextField
           size="small"
-          label={t('fields.toDate')}
+          label={t('audit.toDate')}
           type="date"
           value={filterTo}
           onChange={(e) => setFilterTo(e.target.value)}
@@ -92,11 +84,11 @@ export function AuditLogFilterBar({
         <Stack direction="row" spacing={1}>
           {hasActiveFilters && (
             <Button size="small" variant="outlined" color="inherit" startIcon={<FilterAlt />} onClick={handleResetFilters}>
-              Xóa bộ lọc
+              {t('audit.resetFilter')}
             </Button>
           )}
           <Button size="small" variant="outlined" startIcon={<Refresh />} onClick={() => refetch()}>
-            Làm mới
+            {t('audit.refresh')}
           </Button>
         </Stack>
       </Stack>

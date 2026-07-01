@@ -36,12 +36,12 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
         <Table size="small">
           <TableHead>
             <TableRow sx={{ bgcolor: 'action.hover' }}>
-              <TableCell sx={{ fontWeight: 600 }}>Thời gian</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Thao tác</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Đối tượng</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Người thực hiện</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Vai trò</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>IP</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colTime')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colAction')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colObject')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colActor')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colRole')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('audit.colIp')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -55,7 +55,7 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
                 <TableCell>
                   <Chip
                     size="small"
-                    label={ACTION_LABEL_MAP[row.action] ?? row.action}
+                    label={t(`audit.actions.${row.action}`, ACTION_LABEL_MAP[row.action] ?? row.action)}
                     color={ACTION_COLOR_MAP[row.action] ?? 'default'}
                     variant="outlined"
                   />
@@ -77,12 +77,12 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
                 <TableCell>
                   <Tooltip title={row.actor_account_id ?? ''}>
                     <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
-                      {row.actor_email ?? row.actor_account_id ?? 'Hệ thống'}
+                      {row.actor_email ?? row.actor_account_id ?? t('audit.systemActor')}
                     </Typography>
                   </Tooltip>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="caption">{row.actor_role ?? '—'}</Typography>
+                  <Typography variant="caption">{row.actor_role ? t(`audit.roles.${row.actor_role}`, row.actor_role) : '—'}</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="caption" color="text.secondary">
@@ -94,7 +94,7 @@ export function AuditLogTable({ rows, total, isLoading, page, rowsPerPage, setPa
             {rows.length === 0 && !isLoading && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <DataEmptyState message={t('admin.auditLogs.noLogs')} sx={{ py: 4 }} />
+                  <DataEmptyState message={t('audit.noLogs')} sx={{ py: 4 }} />
                 </TableCell>
               </TableRow>
             )}

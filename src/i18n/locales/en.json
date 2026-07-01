@@ -675,7 +675,13 @@
         "sectionNote": "Additional notes",
         "fieldNote": "Notes",
         "cancel": "Cancel",
-        "submit": "Create"
+        "submit": "Create",
+        "sectionInterviewSetup": "Interview Setup",
+        "fieldJobPosition": "Job Position",
+        "noJobSelected": "None selected",
+        "fieldCandidate": "Candidate",
+        "loadingCandidates": "Loading candidates list...",
+        "noEligibleCandidates": "No eligible candidates to schedule interview. Current status: {{status}}. Only candidates in passedcv/interview status are allowed."
       },
       "edit": {
         "dialogTitle": "Edit interview",
@@ -1249,7 +1255,55 @@
     "actorAccountId": "Actor Account ID",
     "searchAccountId": "Enter Account ID...",
     "fromDate": "From Date",
-    "toDate": "To Date"
+    "toDate": "To Date",
+    "all": "All",
+    "resetFilter": "Clear Filters",
+    "refresh": "Refresh",
+    "colTime": "Timestamp",
+    "colAction": "Action",
+    "colObject": "Target Object",
+    "colActor": "Actor",
+    "colRole": "Role",
+    "colIp": "IP Address",
+    "systemActor": "System",
+    "noLogs": "No audit logs found matching criteria.",
+    "actions": {
+      "JOB_CREATED": "Create Job Post",
+      "JOB_UPDATED": "Update Job Post",
+      "JOB_PUBLISHED": "Publish Job Post",
+      "JOB_CLOSED": "Close Job Post",
+      "JOB_DELETED": "Delete Job Post",
+      "JOB_MODERATED": "Moderate Job Post",
+      "JOB_STATUS_UPDATED": "Update Job Status",
+      "APPLICATION_STATUS_CHANGED": "Update Candidate Status",
+      "INTERVIEW_SCHEDULED": "Schedule Interview",
+      "INTERVIEW_UPDATED": "Update Interview",
+      "INTERVIEW_CANCELED": "Cancel Interview",
+      "APPEAL_REVIEWED": "Review Appeal",
+      "OFFER_SENT": "Send Offer",
+      "OFFER_REVOKED": "Revoke Offer",
+      "MEMBER_INVITED": "Invite Member",
+      "MEMBER_ROLE_UPDATED": "Update Member Role",
+      "MEMBER_DEACTIVATED": "Deactivate Member",
+      "MEMBER_REACTIVATED": "Reactivate Member",
+      "COMPANY_CREATED": "Create Company",
+      "COMPANY_UPDATED": "Update Company Profile",
+      "COMPANY_APPROVED": "Approve Company",
+      "COMPANY_REJECTED": "Reject Company",
+      "COMPANY_DELETED": "Delete Company",
+      "SKILL_CREATED": "Create Skill",
+      "SKILL_UPDATED": "Update Skill",
+      "SKILL_DELETED": "Delete Skill",
+      "ADMIN_LOGIN": "Admin Login",
+      "ADMIN_LOGOUT": "Admin Logout"
+    },
+    "roles": {
+      "admin": "Admin",
+      "mod": "Moderator",
+      "hr_owner": "HR Owner",
+      "hr_admin": "HR Admin",
+      "hr_member": "HR Member"
+    }
   },
   "masterData": {
     "code": "Code",
@@ -1400,7 +1454,20 @@
     "aiHint": "AI will analyze your requirements to find the best matching candidates",
     "searchPlaceholder": "Describe your ideal candidate requirements...",
     "noMatches": "No matching candidates found",
-    "noMatchesDesc": "Try adjusting search criteria or selecting a different position."
+    "noMatchesDesc": "Try adjusting search criteria or selecting a different position.",
+    "heroSubtitle": "S360 AI Sourcing",
+    "heroTitle": "Smart Candidate Sourcing",
+    "searchTypeJob": "BY JOB POSITION",
+    "searchTypeFree": "FREE QUERY",
+    "selectJobPlaceholder": "Select a job position...",
+    "noActiveJobs": "No active job postings available",
+    "searchBtn": "Search",
+    "searchingBtn": "Searching...",
+    "analyzingData": "Analyzing talent data...",
+    "errorSearch": "Unable to search candidates at this moment.",
+    "retryBtn": "Retry",
+    "bestMatches": "Best Matching Candidates",
+    "candidatesCount": "{{count}} profiles"
   },
   "team": {
     "tab": {
@@ -1575,6 +1642,11 @@
   "notifications": {
     "title": "Notifications",
     "noNotifications": "No notifications",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "loading": "Loading...",
+    "loadingList": "Loading notifications...",
+    "unreadCount": "{{count}} unread",
+    "newBadge": "New",
+    "markingBadge": "..."
   }
 }

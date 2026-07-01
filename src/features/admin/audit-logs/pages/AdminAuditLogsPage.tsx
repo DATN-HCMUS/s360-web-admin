@@ -214,7 +214,7 @@ const AdminAuditLogsPage = () => {
                   <TableCell>
                     <Chip
                       size="small"
-                      label={ACTION_LABEL_MAP[row.action] ?? row.action}
+                      label={t(`audit.actions.${row.action}`, ACTION_LABEL_MAP[row.action] ?? row.action)}
                       color={ACTION_COLOR_MAP[row.action] ?? 'default'}
                       variant="outlined"
                     />
@@ -241,7 +241,7 @@ const AdminAuditLogsPage = () => {
                     </Tooltip>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="caption">{row.actor_role ?? '—'}</Typography>
+                    <Typography variant="caption">{row.actor_role ? t(`audit.roles.${row.actor_role}`, row.actor_role) : '—'}</Typography>
                   </TableCell>
                   <TableCell>
                     {row.company_id ? (

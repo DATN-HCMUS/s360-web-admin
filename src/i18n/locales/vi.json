@@ -675,7 +675,13 @@
         "sectionNote": "Ghi chú thêm",
         "fieldNote": "Ghi chú",
         "cancel": "Hủy",
-        "submit": "Tạo lịch"
+        "submit": "Tạo lịch",
+        "sectionInterviewSetup": "Thiết lập buổi phỏng vấn",
+        "fieldJobPosition": "Vị trí tuyển dụng",
+        "noJobSelected": "Không chọn",
+        "fieldCandidate": "Ứng viên",
+        "loadingCandidates": "Đang tải danh sách ứng viên...",
+        "noEligibleCandidates": "Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {{status}}. Hệ thống chỉ cho chọn passedcv/interview."
       },
       "edit": {
         "dialogTitle": "Chỉnh sửa lịch phỏng vấn",
@@ -1249,7 +1255,55 @@
     "actorAccountId": "Account ID người thực hiện",
     "searchAccountId": "Nhập Account ID...",
     "fromDate": "Từ ngày",
-    "toDate": "Đến ngày"
+    "toDate": "Đến ngày",
+    "all": "Tất cả",
+    "resetFilter": "Xóa bộ lọc",
+    "refresh": "Làm mới",
+    "colTime": "Thời gian",
+    "colAction": "Thao tác",
+    "colObject": "Đối tượng",
+    "colActor": "Người thực hiện",
+    "colRole": "Vai trò",
+    "colIp": "IP",
+    "systemActor": "Hệ thống",
+    "noLogs": "Không tìm thấy nhật ký hoạt động phù hợp.",
+    "actions": {
+      "JOB_CREATED": "Tạo tin tuyển dụng",
+      "JOB_UPDATED": "Cập nhật tin",
+      "JOB_PUBLISHED": "Đăng tin",
+      "JOB_CLOSED": "Đóng tin",
+      "JOB_DELETED": "Xóa tin",
+      "JOB_MODERATED": "Duyệt tin",
+      "JOB_STATUS_UPDATED": "Đổi trạng thái tin",
+      "APPLICATION_STATUS_CHANGED": "Cập nhật ứng viên",
+      "INTERVIEW_SCHEDULED": "Lên lịch phỏng vấn",
+      "INTERVIEW_UPDATED": "Cập nhật lịch PV",
+      "INTERVIEW_CANCELED": "Hủy lịch phỏng vấn",
+      "APPEAL_REVIEWED": "Xét kháng nghị",
+      "OFFER_SENT": "Gửi đề xuất",
+      "OFFER_REVOKED": "Thu hồi đề xuất",
+      "MEMBER_INVITED": "Mời thành viên",
+      "MEMBER_ROLE_UPDATED": "Cập nhật vai trò",
+      "MEMBER_DEACTIVATED": "Vô hiệu hóa thành viên",
+      "MEMBER_REACTIVATED": "Kích hoạt lại thành viên",
+      "COMPANY_CREATED": "Tạo công ty",
+      "COMPANY_UPDATED": "Cập nhật công ty",
+      "COMPANY_APPROVED": "Duyệt công ty",
+      "COMPANY_REJECTED": "Từ chối công ty",
+      "COMPANY_DELETED": "Xóa công ty",
+      "SKILL_CREATED": "Tạo kỹ năng",
+      "SKILL_UPDATED": "Cập nhật kỹ năng",
+      "SKILL_DELETED": "Xóa kỹ năng",
+      "ADMIN_LOGIN": "Đăng nhập admin",
+      "ADMIN_LOGOUT": "Đăng xuất admin"
+    },
+    "roles": {
+      "admin": "Admin",
+      "mod": "Kiểm duyệt viên",
+      "hr_owner": "HR Owner",
+      "hr_admin": "HR Admin",
+      "hr_member": "HR Member"
+    }
   },
   "masterData": {
     "code": "Mã",
@@ -1400,7 +1454,20 @@
     "aiHint": "AI sẽ phân tích yêu cầu của bạn để tìm ứng viên phù hợp nhất",
     "searchPlaceholder": "Nhập yêu cầu ứng viên lý tưởng của bạn...",
     "noMatches": "Không tìm thấy ứng viên phù hợp",
-    "noMatchesDesc": "Thử điều chỉnh tiêu chí tìm kiếm hoặc chọn vị trí khác."
+    "noMatchesDesc": "Thử điều chỉnh tiêu chí tìm kiếm hoặc chọn vị trí khác.",
+    "heroSubtitle": "S360 AI Sourcing",
+    "heroTitle": "Tìm kiếm ứng viên thông minh",
+    "searchTypeJob": "THEO CÔNG VIỆC",
+    "searchTypeFree": "TÌM KIẾM TỰ DO",
+    "selectJobPlaceholder": "Chọn một công việc...",
+    "noActiveJobs": "Không có công việc nào đang hoạt động",
+    "searchBtn": "Tìm kiếm",
+    "searchingBtn": "Đang tìm...",
+    "analyzingData": "Đang phân tích dữ liệu...",
+    "errorSearch": "Không thể tìm kiếm ứng viên lúc này.",
+    "retryBtn": "Thử lại",
+    "bestMatches": "Ứng viên phù hợp nhất",
+    "candidatesCount": "{{count}} hồ sơ"
   },
   "team": {
     "tab": {
@@ -1574,7 +1641,12 @@
   },
   "notifications": {
     "title": "Thông báo",
-    "noNotifications": "Không có thông báo",
-    "markAllRead": "Đánh dấu tất cả đã đọc"
+    "noNotifications": "Chưa có thông báo",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "loading": "Đang tải...",
+    "loadingList": "Đang tải thông báo...",
+    "unreadCount": "{{count}} chưa đọc",
+    "newBadge": "Mới",
+    "markingBadge": "..."
   }
 }

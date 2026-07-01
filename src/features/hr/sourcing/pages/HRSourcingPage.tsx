@@ -57,7 +57,7 @@ export default function HRSourcingPage() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50', pb: 10 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'), pb: 10 }}>
       {/* Hero Section with Search */}
       <Box
         sx={{

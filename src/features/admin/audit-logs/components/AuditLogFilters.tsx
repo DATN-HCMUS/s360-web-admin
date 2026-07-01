@@ -47,10 +47,10 @@ const AuditLogFilters = ({
           <FormControl size="small" sx={{ minWidth: 200 }}>
             <InputLabel>{t('audit.actionType')}</InputLabel>
             <Select label={t('audit.actionType')} value={filterAction} onChange={(e) => onFilterActionChange(e.target.value)}>
-              <MenuItem value="">Tất cả</MenuItem>
+              <MenuItem value="">{t('audit.all')}</MenuItem>
               {ACTION_OPTIONS.map((action) => (
                 <MenuItem key={action} value={action}>
-                  {ACTION_LABEL_MAP[action] ?? action}
+                  {t(`audit.actions.${action}`, ACTION_LABEL_MAP[action] ?? action)}
                 </MenuItem>
               ))}
             </Select>
@@ -59,7 +59,7 @@ const AuditLogFilters = ({
           <FormControl size="small" sx={{ minWidth: 160 }}>
             <InputLabel>{t('audit.object')}</InputLabel>
             <Select label={t('audit.object')} value={filterResourceType} onChange={(e) => onFilterResourceTypeChange(e.target.value)}>
-              <MenuItem value="">Tất cả</MenuItem>
+              <MenuItem value="">{t('audit.all')}</MenuItem>
               {RESOURCE_TYPE_OPTIONS.map((rt) => (
                 <MenuItem key={rt} value={rt}>
                   {rt}
@@ -71,10 +71,10 @@ const AuditLogFilters = ({
           <FormControl size="small" sx={{ minWidth: 160 }}>
             <InputLabel>{t('audit.role')}</InputLabel>
             <Select label={t('audit.role')} value={filterActorRole} onChange={(e) => onFilterActorRoleChange(e.target.value)}>
-              <MenuItem value="">Tất cả</MenuItem>
+              <MenuItem value="">{t('audit.all')}</MenuItem>
               {ACTOR_ROLE_OPTIONS.map((r) => (
                 <MenuItem key={r.value} value={r.value}>
-                  {r.label}
+                  {t(`audit.roles.${r.value}`, r.label)}
                 </MenuItem>
               ))}
             </Select>
@@ -114,11 +114,11 @@ const AuditLogFilters = ({
           <Stack direction="row" spacing={1}>
             {hasActiveFilters && (
               <Button size="small" variant="outlined" color="inherit" startIcon={<FilterAlt />} onClick={onReset}>
-                Xóa bộ lọc
+                {t('audit.resetFilter')}
               </Button>
             )}
             <Button size="small" variant="outlined" startIcon={<Refresh />} onClick={onRefresh}>
-              Làm mới
+              {t('audit.refresh')}
             </Button>
           </Stack>
         </Stack>
