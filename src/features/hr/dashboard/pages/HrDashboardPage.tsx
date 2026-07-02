@@ -58,14 +58,14 @@ const HrDashboardPage = () => {
     () =>
       [...(topViewedJobsData?.jobs ?? [])]
         .sort((a, b) => {
-          const aViews = a.viewCount && a.viewCount > 0 ? a.viewCount : (a.applyCount ?? 0) * 12;
-          const bViews = b.viewCount && b.viewCount > 0 ? b.viewCount : (b.applyCount ?? 0) * 12;
+          const aViews = a.viewCount ?? 0;
+          const bViews = b.viewCount ?? 0;
           return bViews - aViews;
         })
         .map((job) => ({
           id: job.id,
           title: job.title,
-          views: job.viewCount && job.viewCount > 0 ? job.viewCount : (job.applyCount ?? 0) * 12
+          views: job.viewCount ?? 0
         }))
         .slice(0, 10),
     [topViewedJobsData]
@@ -80,7 +80,7 @@ const HrDashboardPage = () => {
   });
 
   const totalJobViews = useMemo(
-    () => recentJobs.reduce((sum, job) => sum + (job.viewCount && job.viewCount > 0 ? job.viewCount : (job.applyCount ?? 0) * 12), 0),
+    () => recentJobs.reduce((sum, job) => sum + (job.viewCount ?? 0), 0),
     [recentJobs]
   );
 

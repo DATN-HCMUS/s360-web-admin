@@ -75,6 +75,7 @@ export default function CompanyProfileHeader({
 }: CompanyProfileHeaderProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
+  const logoSrc = (isEditing ? formData.logoUrl : company.logoUrl) || undefined;
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden', borderColor: 'divider' }}>
@@ -143,25 +144,25 @@ export default function CompanyProfileHeader({
       </Box>
 
       {/* Profile Info Bar */}
-      <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, mt: -6, position: 'relative', zIndex: 1 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-end' }} gap={4}>
+      <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, pt: { xs: 0, sm: 0.5 }, position: 'relative', zIndex: 1 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-start' }} gap={3.5}>
           {/* Avatar */}
-          <Box sx={{ position: 'relative', mt: -3, mr: { sm: 1.5 } }}>
+          <Box sx={{ position: 'relative', mt: { xs: -6, sm: -7 }, mr: { sm: 1 } }}>
             <Avatar
-              src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
+              src={logoSrc}
               sx={(theme) => ({
                 width: { xs: 108, sm: 128 },
                 height: { xs: 108, sm: 128 },
                 border: '4px solid',
                 borderColor: 'background.paper',
-                bgcolor: 'background.paper',
+                bgcolor: alpha(theme.palette.primary.main, 0.08),
                 fontSize: 46,
                 fontWeight: 800,
                 color: 'primary.main',
                 boxShadow: `0 12px 32px -4px ${alpha(theme.palette.common.black, 0.22)}`,
                 '& .MuiAvatar-img': {
-                  objectFit: 'contain',
-                  p: 1
+                  objectFit: 'cover',
+                  objectPosition: 'center'
                 }
               })}
             >
@@ -206,7 +207,7 @@ export default function CompanyProfileHeader({
           </Box>
 
           {/* Company Name + Industry */}
-          <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, mb: { xs: 0, sm: 1 } }}>
+          <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, pt: { sm: 1.5 } }}>
             <Typography variant="h3" fontWeight={800} lineHeight={1.2}>
               {company.name}
             </Typography>
@@ -235,7 +236,7 @@ export default function CompanyProfileHeader({
           </Box>
 
           {/* Action Buttons */}
-          <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 1 } }}>
+          <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 0.5 }, mt: { xs: 1.5, sm: 2.25 } }}>
             {isEditing ? (
               <>
                 <Button variant="outlined" color="inherit" startIcon={<CloseIcon />} onClick={onCancel}>
