@@ -120,7 +120,7 @@ export default function JobsQueuePage() {
         onSuccess: () => {
           notifySuccess(
             t('mod.jobsQueue.notify.decisionSuccess', 'Đã {{action}} tin tuyển dụng.', {
-              action: getJobDecisionLabel(state.decisionStatus)
+              action: getJobDecisionLabel(state.decisionStatus, t)
             })
           );
           dispatch({ type: 'closeDecisionDialog' });
@@ -149,7 +149,7 @@ export default function JobsQueuePage() {
           >
             {(['pending_moderation', 'hidden_by_report', 'active', 'rejected', 'deleted', 'all'] as const).map((s) => (
               <MenuItem key={s} value={s}>
-                {getJobModerationStatusFilterLabel(s)}
+                {getJobModerationStatusFilterLabel(s, t)}
               </MenuItem>
             ))}
           </Select>
@@ -229,7 +229,7 @@ export default function JobsQueuePage() {
                       <TableCell>
                         <Chip
                           size="small"
-                          label={getJobModerationStatusLabel(job.status)}
+                          label={getJobModerationStatusLabel(job.status, t)}
                           color={getJobModerationStatusColor(job.status)}
                           variant="outlined"
                         />
@@ -324,7 +324,7 @@ export default function JobsQueuePage() {
 
       <Dialog open={Boolean(state.selectedJob)} onClose={closeDecisionDialog} fullWidth maxWidth="sm">
         <DialogHeader
-          title={getJobDecisionTitle(state.decisionStatus)}
+          title={getJobDecisionTitle(state.decisionStatus, t)}
           subtitle={state.selectedJob?.title}
           onClose={closeDecisionDialog}
           tone="warning"

@@ -91,7 +91,7 @@ const ModerationJobDetailDialog = ({ jobId, onClose }: ModerationJobDetailDialog
                     value={
                       <Chip
                         size="small"
-                        label={getJobModerationStatusLabel(d.status)}
+                        label={getJobModerationStatusLabel(d.status, t)}
                         color={getJobModerationStatusColor(d.status)}
                         variant="outlined"
                       />

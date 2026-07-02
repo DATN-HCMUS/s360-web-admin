@@ -29,11 +29,11 @@ export const useAdminMarketInsights = () => {
   return useQuery<AdminMarketInsightsResponse>({
     queryKey: ['admin', 'dashboard', 'market-insights'],
     queryFn: async () => {
-      const { data } = await apiClient.get<{ data: AdminMarketInsightsRaw }>('/admin/dashboard/market-insights');
-      const raw = data.data;
+      const { data } = await apiClient.get<{ data: any }>('/admin/dashboard/market-insights');
+      const raw = data.data || {};
       return {
-        industries: raw.industries,
-        hotRolesByIndustry: raw.hot_roles_by_industry ?? {}
+        industries: raw.industries ?? [],
+        hotRolesByIndustry: raw.hotRolesByIndustry ?? raw.hot_roles_by_industry ?? {}
       };
     },
     staleTime: 1000 * 60 * 10,

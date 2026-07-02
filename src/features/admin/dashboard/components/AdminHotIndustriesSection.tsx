@@ -1,38 +1,63 @@
-import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
+import { Box, Chip, LinearProgress, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { ArrowDownward, ArrowUpward, Lightbulb } from '@mui/icons-material';
 import SectionCard from 'shared/ui/components/SectionCard';
+import { useTranslation } from 'react-i18next';
 import type { MarketIndustryItem } from '../hooks/useAdminMarketInsights';
-
-const formatNum = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
 
 interface AdminHotIndustriesSectionProps {
   industries: MarketIndustryItem[];
+  isLoading?: boolean;
 }
 
-export default function AdminHotIndustriesSection({ industries }: AdminHotIndustriesSectionProps) {
+export default function AdminHotIndustriesSection({ industries, isLoading }: AdminHotIndustriesSectionProps) {
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const formatNum = (n: number) => new Intl.NumberFormat(i18n.language === 'en' ? 'en-US' : 'vi-VN').format(n);
+
+  const titleHeader = (
+    <Stack direction="row" spacing={1} alignItems="center">
+      <Lightbulb color="warning" />
+      <Box>
+        <Typography variant="h5" fontWeight={700}>
+          {t('admin.dashboard.hotIndustriesTitle', 'Ngành nghề nóng theo lượt ứng tuyển')}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {t('admin.dashboard.hotIndustriesSub', 'Dữ liệu 30 ngày gần nhất')}
+        </Typography>
+      </Box>
+    </Stack>
+  );
+
+  if (isLoading) {
+    return (
+      <SectionCard title={titleHeader} sx={{ mb: 3 }}>
+        <Stack spacing={2} sx={{ pt: 1 }}>
+          {[1, 2, 3, 4].map((item) => (
+            <Box key={item}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <Skeleton variant="rounded" width={28} height={28} />
+                  <Box>
+                    <Skeleton width={140} height={20} />
+                    <Skeleton width={80} height={14} />
+                  </Box>
+                </Stack>
+                <Skeleton width={50} height={20} />
+              </Stack>
+              <Skeleton variant="rounded" height={8} />
+            </Box>
+          ))}
+        </Stack>
+      </SectionCard>
+    );
+  }
 
   if (industries.length === 0) {
     return (
-      <SectionCard
-        title={
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Lightbulb color="warning" />
-            <Box>
-              <Typography variant="h5" fontWeight={700}>
-                Ngành nghề nóng theo lượt ứng tuyển
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Chưa có dữ liệu
-              </Typography>
-            </Box>
-          </Stack>
-        }
-        sx={{ mb: 3 }}
-      >
-        <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-          Đang tải dữ liệu...
+      <SectionCard title={titleHeader} sx={{ mb: 3 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ py: 5, textAlign: 'center' }}>
+          {t('common.noData', 'Chưa có dữ liệu')}
         </Typography>
       </SectionCard>
     );
@@ -41,22 +66,7 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
   const maxApps = Math.max(...industries.map((i) => i.applications), 1);
 
   return (
-    <SectionCard
-      title={
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Lightbulb color="warning" />
-          <Box>
-            <Typography variant="h5" fontWeight={700}>
-              Ngành nghề nóng theo lượt ứng tuyển
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Dữ liệu 30 ngày gần nhất
-            </Typography>
-          </Box>
-        </Stack>
-      }
-      sx={{ mb: 3 }}
-    >
+    <SectionCard title={titleHeader} sx={{ mb: 3 }}>
       <Stack spacing={2} sx={{ pt: 1 }}>
         {industries.map((ind, idx) => {
           const pct = Math.round((ind.applications / maxApps) * 100);
@@ -94,7 +104,7 @@ export default function AdminHotIndustriesSection({ industries }: AdminHotIndust
                       {ind.name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {formatNum(ind.jobs)} tin tuyển dụng
+                      {t('admin.dashboard.jobsCount', '{{total}} tin tuyển dụng', { total: formatNum(ind.jobs) })}
                     </Typography>
                   </Box>
                 </Stack>

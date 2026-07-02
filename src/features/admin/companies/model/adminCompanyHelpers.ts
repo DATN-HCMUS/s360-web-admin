@@ -6,7 +6,24 @@ export type ContextFilter = 'all' | 'first_submission' | 'profile_update_after_a
 export type ReasonActionType = 'reject' | 'resubmission';
 export type SortOption = 'updated_desc' | 'status_priority' | 'name_asc';
 
-export const formatChangedField = (field: string): string => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const formatChangedField = (field: string, t?: any): string => {
+  if (t) {
+    const keyMap: Record<string, string> = {
+      company_name: 'admin.companies.dialogFieldCompanyName',
+      contact_email: 'admin.companies.dialogFieldContactEmail',
+      website_url: 'admin.companies.dialogFieldWebsite',
+      address: 'admin.companies.dialogFieldAddress',
+      description: 'admin.companies.dialogDescription',
+      job_industry_id: 'admin.companies.dialogFieldIndustry',
+      employee_count: 'admin.companies.dialogFieldEmployeeCount',
+      working_days: 'admin.companies.dialogFieldWorkingDays',
+      primary_domain: 'admin.companies.dialogFieldDomain',
+      tax_code: 'admin.companies.legalTaxCode',
+      business_license_url: 'admin.companies.legalLicense'
+    };
+    if (keyMap[field]) return t(keyMap[field]);
+  }
   const labelMap: Record<string, string> = {
     company_name: 'Tên công ty',
     contact_email: 'Email liên hệ',
@@ -35,14 +52,26 @@ export const getCardAdminNote = (company: AdminCompanyItem): string | null => {
   return null;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getReviewContextMeta = (
-  company: AdminCompanyItem
+  company: AdminCompanyItem,
+  t?: any
 ): { label: string; color: 'default' | 'primary' | 'info' | 'warning' | 'success' } => {
   const contextType = company.reviewContext?.type ?? 'unknown';
-  if (contextType === 'first_submission') return { label: 'Onboarding mới', color: 'primary' };
-  if (contextType === 'admin_requested_resubmission') return { label: 'Admin yêu cầu nộp lại', color: 'warning' };
-  if (contextType === 'profile_update_after_approved') return { label: 'Cập nhật hồ sơ', color: 'success' };
-  return { label: 'Chưa phân loại', color: 'default' };
+  if (contextType === 'first_submission') {
+    return { label: t ? t('admin.companies.context.first_submission', 'Đăng ký mới') : 'Đăng ký mới', color: 'primary' };
+  }
+  if (contextType === 'admin_requested_resubmission') {
+    return { label: t ? t('admin.companies.context.admin_requested_resubmission', 'Yêu cầu bổ sung') : 'Yêu cầu bổ sung', color: 'warning' };
+  }
+  if (contextType === 'profile_update_after_approved') {
+    return { label: t ? t('admin.companies.context.profile_update_after_approved', 'Cập nhật thông tin') : 'Cập nhật thông tin', color: 'success' };
+  }
+  const normStatus = normalizeCompanyVerificationStatus(company.verificationStatus);
+  if (normStatus === 'requires_resubmission' || normStatus === 'rejected') {
+    return { label: t ? t('admin.companies.context.admin_requested_resubmission', 'Yêu cầu bổ sung') : 'Yêu cầu bổ sung', color: 'warning' };
+  }
+  return { label: t ? t('admin.companies.context.first_submission', 'Đăng ký mới') : 'Đăng ký mới', color: 'primary' };
 };
 
 export const shouldShowResubmissionHighlight = (company: AdminCompanyItem): boolean =>
@@ -50,24 +79,30 @@ export const shouldShowResubmissionHighlight = (company: AdminCompanyItem): bool
   (company.reviewContext?.type === 'admin_requested_resubmission' || company.reviewContext?.type === 'profile_update_after_approved') &&
   company.resubmissionChangedFields.length > 0;
 
-export const formatValueForDisplay = (value?: string | null): string => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const formatValueForDisplay = (value?: string | null, t?: any): string => {
   const normalized = String(value ?? '').trim();
-  return normalized.length > 0 ? normalized : 'Không có';
+  const noneStr = t ? t('common.none', 'Không có') : 'Không có';
+  return normalized.length > 0 ? normalized : noneStr;
 };
 
-export const extractLegalDocValue = (docs: Record<string, unknown> | null, key: string): string => {
-  if (!docs) return 'Không có';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const extractLegalDocValue = (docs: Record<string, unknown> | null, key: string, t?: any): string => {
+  const noneStr = t ? t('common.none', 'Không có') : 'Không có';
+  if (!docs) return noneStr;
   const raw = String(docs[key] ?? '').trim();
-  return raw.length > 0 ? raw : 'Không có';
+  return raw.length > 0 ? raw : noneStr;
 };
 
-export const stripHtmlTags = (value?: string | null): string => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const stripHtmlTags = (value?: string | null, t?: any): string => {
   const raw = String(value ?? '');
   const normalized = raw
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return normalized.length > 0 ? normalized : 'Không có';
+  const noneStr = t ? t('common.none', 'Không có') : 'Không có';
+  return normalized.length > 0 ? normalized : noneStr;
 };
 
 export const normalizeHttpUrl = (value?: string | null): string | null => {

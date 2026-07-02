@@ -59,16 +59,16 @@ export default function TaxonomySkillPanel({
     <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden' }}>
       <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
-          Step 3
+          {t('admin.masterData.step3Label', 'Bước 3')}
         </Typography>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-            Skills
+            {t('admin.skills.title', 'Kỹ năng')}
           </Typography>
           {selectedFunctionId && (
             <Stack direction="row" spacing={0.75}>
-              <Chip size="small" label={`${coreCount} core`} color="success" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
-              <Chip size="small" label={`${supportCount} support`} color="info" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
+              <Chip size="small" label={t('admin.masterData.coreChipCount', '{{count}} cốt lõi', { count: coreCount })} color="success" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
+              <Chip size="small" label={t('admin.masterData.supportChipCount', '{{count}} hỗ trợ', { count: supportCount })} color="info" variant="outlined" sx={{ height: 22, fontSize: 11 }} />
             </Stack>
           )}
         </Stack>
@@ -78,7 +78,7 @@ export default function TaxonomySkillPanel({
           </Typography>
         ) : (
           <Typography variant="caption" color="text.disabled">
-            Click a linked function to assign skills
+            {t('admin.masterData.clickLinkedFunction', 'Click vào một vị trí đã liên kết để phân loại kỹ năng')}
           </Typography>
         )}
       </Box>
@@ -87,7 +87,7 @@ export default function TaxonomySkillPanel({
         <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ py: 8, px: 3 }}>
           <LinkIcon sx={{ fontSize: 40, color: 'text.disabled' }} />
           <Typography variant="body2" color="text.secondary" textAlign="center">
-            Select a linked function from Step 2 to assign Core and Support skills.
+            {t('admin.masterData.selectLinkedFunctionDesc', 'Chọn một vị trí đã liên kết ở Bước 2 để gán kỹ năng Cốt lõi hoặc Hỗ trợ.')}
           </Typography>
         </Stack>
       ) : (
@@ -95,7 +95,7 @@ export default function TaxonomySkillPanel({
           <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Stack spacing={1}>
               <TextField
-                placeholder={t('taxonomy.searchSkills')}
+                placeholder={t('taxonomy.searchSkills', 'Tìm kiếm kỹ năng...')}
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
                 size="small"
@@ -124,21 +124,21 @@ export default function TaxonomySkillPanel({
                 onChange={(_, value) => value && onFilterModeChange(value)}
                 sx={{ '& .MuiToggleButton-root': { py: 0.3, px: 1.5, fontSize: 12 } }}
               >
-                <ToggleButton value="all">All</ToggleButton>
-                <ToggleButton value="linked">Core / Support</ToggleButton>
-                <ToggleButton value="unlinked">Unlinked</ToggleButton>
+                <ToggleButton value="all">{t('common.all', 'Tất cả')}</ToggleButton>
+                <ToggleButton value="linked">{t('admin.masterData.coreOrSupport', 'Cốt lõi / Hỗ trợ')}</ToggleButton>
+                <ToggleButton value="unlinked">{t('admin.masterData.unlinked', 'Chưa gán')}</ToggleButton>
               </ToggleButtonGroup>
             </Stack>
           </Box>
 
-          {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings')} sx={{ py: 5 }} />}
-          {isError && <DataErrorState message={t('taxonomy.failedLoadMappings')} sx={{ p: 1.5 }} />}
+          {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings', 'Đang tải dữ liệu liên kết...')} sx={{ py: 5 }} />}
+          {isError && <DataErrorState message={t('taxonomy.failedLoadMappings', 'Không thể tải dữ liệu liên kết')} sx={{ p: 1.5 }} />}
 
           {!isLoading && (
             <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
               {skills.length === 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
-                  No skills match the current filter.
+                  {t('admin.masterData.noSkillMatchFilter', 'Không có kỹ năng nào khớp với bộ lọc hiện tại.')}
                 </Typography>
               )}
 
@@ -197,8 +197,8 @@ export default function TaxonomySkillPanel({
                         }
                       }}
                     >
-                      <ToggleButton value="core">Core</ToggleButton>
-                      <ToggleButton value="support">Support</ToggleButton>
+                      <ToggleButton value="core">{t('admin.masterData.core', 'Cốt lõi')}</ToggleButton>
+                      <ToggleButton value="support">{t('admin.masterData.support', 'Hỗ trợ')}</ToggleButton>
                     </ToggleButtonGroup>
                   </Box>
                 );
@@ -209,7 +209,7 @@ export default function TaxonomySkillPanel({
           {totalSkillsCount > skills.length && (
             <Box sx={{ px: 2, py: 0.75, borderTop: '1px solid', borderColor: 'divider' }}>
               <Typography variant="caption" color="text.disabled">
-                Showing {skills.length} of {totalSkillsCount} — search to narrow results
+                {t('admin.masterData.showingSkillsCount', 'Hiển thị {{shown}} trên {{total}} — tìm kiếm để thu hẹp kết quả', { shown: skills.length, total: totalSkillsCount })}
               </Typography>
             </Box>
           )}
