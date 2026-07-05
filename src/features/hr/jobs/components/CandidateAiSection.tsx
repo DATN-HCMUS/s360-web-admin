@@ -29,13 +29,13 @@ export default function CandidateAiSection({ candidate, onRetryAi, isRetryingAi 
             Phân tích AI
           </Typography>
         </Stack>
-        <AiScoreChip
+        {/* <AiScoreChip
           score={candidate.aiMatchScore}
           aiStatus={candidate.aiStatus}
           assessable={fb?.assessable}
           onRetry={candidate.aiStatus === 'FAILED' && onRetryAi ? () => onRetryAi(candidate.applicationId) : undefined}
           retrying={isRetryingAi}
-        />
+        /> */}
       </Stack>
 
       {notAssessable && (
