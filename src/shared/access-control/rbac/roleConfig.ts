@@ -29,6 +29,12 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
       'dashboard.read'
     ]
   },
+  manager_clubs: {
+    role: 'manager_clubs',
+    displayName: 'Quản lý CLB',
+    routePrefix: '/club-manager',
+    defaultPermissions: ['posts.manage', 'dashboard.read']
+  },
   hr: {
     role: 'hr',
     displayName: 'HR',

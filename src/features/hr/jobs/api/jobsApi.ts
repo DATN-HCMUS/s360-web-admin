@@ -113,6 +113,7 @@ const mapAiExtractedSkill = (raw: AnyRecord): NonNullable<HrJobListItem['aiExtra
   evidence: asString(raw.evidence) || undefined
 });
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
 const mapAiSummaryContent = (raw: AnyRecord | null | undefined): HrJobListItem['aiSummary'] => {
   if (!raw || typeof raw !== 'object') return null;
 

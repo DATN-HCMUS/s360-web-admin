@@ -31,8 +31,18 @@ export const useAdminAuthController = () => {
       queryClient.removeQueries({ queryKey: onboardingKeys.reviewHistory() });
       queryClient.removeQueries({ queryKey: companyKeys.myCompany() });
 
-      const decoded = jwtDecode<{ role: string }>(data.access_token);
-      const role = decoded.role || 'HR';
+      let role = 'hr';
+      try {
+        const decoded = jwtDecode<{ role: string }>(data.access_token);
+        const raw = (decoded.role || 'hr').toLowerCase().replace(/-/g, '_');
+        role = raw === 'managerclubs' ? 'manager_clubs' : raw;
+      } catch {
+        // invalid token shape in dev — role already saved by authApi.login
+      }
+      if (import.meta.env.DEV) {
+        const stored = localStorage.getItem('admin_role');
+        if (stored) role = stored.toLowerCase().replace(/-/g, '_');
+      }
 
       dispatch(
         setAdminCredentials({

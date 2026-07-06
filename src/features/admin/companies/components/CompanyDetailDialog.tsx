@@ -103,7 +103,7 @@ export default function CompanyDetailDialog({
   const descriptionHtml = String(company.description ?? '').trim();
   const descriptionText = stripHtmlTags(company.description, t);
   const hasDescription = descriptionText !== t('common.none', 'Không có');
-  const hasRichDescriptionStructure = /<(p|h[1-6]|ul|ol|li|blockquote|img|br)\b/i.test(descriptionHtml);
+  const hasRichDescriptionStructure = /<(p|h[1-6]|ul|ol|li|blockquote|img|br)/i.test(descriptionHtml);
   const shouldTruncateDescription = hasDescription && (descriptionText.length > 280 || hasRichDescriptionStructure);
   const normalizedLogoUrl = normalizeHttpUrl(company.logoUrl);
   const normalizedCoverUrl = normalizeHttpUrl(company.coverUrl);

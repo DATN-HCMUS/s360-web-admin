@@ -7,6 +7,7 @@ import {
   Dashboard,
   Description,
   Folder,
+  Groups,
   Hub,
   LocalOffer,
   Mail,
@@ -16,10 +17,13 @@ import {
   Settings,
   ShoppingCart,
   Tune,
-  WorkOutline
+  WorkOutline,
+  AccountTree,
+  HowToReg
 } from '@mui/icons-material';
 import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { alpha } from '@mui/material/styles';
+import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
@@ -58,7 +62,17 @@ export default function AdminLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { adminLogout } = useAdminAuth();
-  const { role } = useAppSelector((state) => state.adminAuth);
+  const { role, accessToken } = useAppSelector((state) => state.adminAuth);
+
+  const currentDisplayName = (() => {
+    if (!accessToken) return t('layout.admin.userDisplayName');
+    try {
+      const decoded = jwtDecode<{ full_name?: string; name?: string; email?: string }>(accessToken);
+      return decoded.full_name ?? decoded.name ?? decoded.email ?? t('layout.admin.userDisplayName');
+    } catch {
+      return t('layout.admin.userDisplayName');
+    }
+  })();
 
   const navGroups: NavGroup[] = [
     {
@@ -67,6 +81,15 @@ export default function AdminLayout() {
       items: [
         { label: t('layout.admin.overview'), icon: <Dashboard />, path: '/admin/dashboard' },
         { label: t('layout.admin.analytics'), icon: <Assessment />, path: '/admin/analytics' }
+      ]
+    },
+    {
+      id: 'club-system',
+      title: t('layout.admin.clubSystem'),
+      items: [
+        { label: t('layout.admin.allClubs'), icon: <Groups />, path: '/admin/system/clubs' },
+        { label: t('layout.admin.clubApprovals'), icon: <HowToReg />, path: '/admin/system/club-approvals' },
+        { label: t('layout.admin.organizations'), icon: <AccountTree />, path: '/admin/system/organizations' }
       ]
     },
     {
@@ -108,7 +131,7 @@ export default function AdminLayout() {
       navGroups={navGroups}
       brandLabel={t('layout.admin.brandLabel')}
       brandSubtitle={t('auth.adminPortal')}
-      userDisplayName={t('layout.admin.userDisplayName')}
+      userDisplayName={currentDisplayName}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'A'}
       onLogout={() => {

@@ -1552,7 +1552,7 @@
     "noData": "No view data yet",
     "noDataDesc": "Data will appear when jobs receive visits."
   },
-  "events": {
+  "recruitmentEvents": {
     "subtitle": "Manage recruitment events, job fairs, and workshops."
   },
   "interviews": {
@@ -1767,7 +1767,33 @@
       "tasks": "Tasks",
       "other": "Other",
       "files": "Files",
-      "reports": "Reports"
+      "reports": "Reports",
+      "clubSystem": "Club System",
+      "allClubs": "All Clubs",
+      "clubApprovals": "Club Approvals",
+      "organizations": "Organizations"
+    },
+    "clubManager": {
+      "brandLabel": "Club Management",
+      "brandSubtitle": "Leader / Manager",
+      "groups": {
+        "clubs": "Clubs & Community",
+        "content": "Content"
+      },
+      "nav": {
+        "myClubs": "My Clubs",
+        "myRequests": "My Requests",
+        "posts": "Posts",
+        "competitions": "Competitions"
+      },
+      "userRole": "Club Leader",
+      "userRoleChip": "Club Manager",
+      "searchPlaceholder": "Search in club...",
+      "menu": {
+        "profile": "Profile",
+        "settings": "Settings",
+        "logout": "Logout"
+      }
     },
     "manager": {
       "brandSubtitle": "Team Portal",
@@ -1839,5 +1865,577 @@
     "unreadCount": "{{count}} unread",
     "newBadge": "New",
     "markingBadge": "..."
+  },
+  "clubManager": {
+    "memberRequests": {
+      "title": "Member Requests",
+      "subtitle": "Review and manage club membership applications.",
+      "tabs": {
+        "all": "All",
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "search": "Search by name or email...",
+      "table": {
+        "applicant": "Applicant",
+        "university": "University",
+        "submitted": "Submitted",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "review": "Review",
+        "view": "View",
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "errors": {
+        "loadFailed": "Failed to load member requests.",
+        "approveFailed": "Failed to approve request.",
+        "rejectFailed": "Failed to reject request."
+      },
+      "success": {
+        "approved": "Member request approved.",
+        "rejected": "Member request rejected."
+      },
+      "empty": "No member requests found.",
+      "naFallback": "N/A",
+      "panel": {
+        "title": "Application Detail",
+        "formAnswers": "FORM ANSWERS",
+        "noAnswer": "No answer provided",
+        "reviewNote": "REVIEW NOTE",
+        "submittedChip": "Submitted {{date}}"
+      },
+      "rejectDialog": {
+        "title": "Reject Member Request",
+        "reasonLabel": "Reason (optional)",
+        "reasonHelper": "This note may be shown to the applicant.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Reject",
+        "confirming": "Rejecting..."
+      }
+    },
+    "dashboard": {
+      "title": "Club Dashboard",
+      "subtitle": "Manage your club — members, content, events, and settings.",
+      "switchClub": "Switch Club",
+      "loadError": "Failed to load club dashboard. Please try again.",
+      "noClubs": "You are not managing any clubs yet.",
+      "stats": {
+        "totalMembers": "Total Members",
+        "pendingRequests": "Pending Requests",
+        "totalPosts": "Total Posts",
+        "totalEvents": "Total Events"
+      },
+      "quickActions": {
+        "title": "Quick Actions",
+        "viewRequests": "View Requests",
+        "editForm": "Edit Form",
+        "manageEvents": "Manage Events",
+        "settings": "Settings"
+      },
+      "recentRequests": {
+        "title": "Recent Member Requests",
+        "viewAll": "View All",
+        "empty": "No recent requests",
+        "name": "Name",
+        "university": "University",
+        "submitted": "Submitted",
+        "status": "Status"
+      },
+      "approvalChip": "{{mode}} approval"
+    },
+    "myClubs": {
+      "title": "My Clubs",
+      "subtitle": "Select a club to view and manage.",
+      "members": "Members",
+      "pending": "Pending",
+      "posts": "Posts",
+      "events": "Events"
+    },
+    "management": {
+      "title": "Club Management",
+      "subtitle": "Overview, members, application form and settings.",
+      "backBtn": "Back to My Clubs",
+      "createNew": "Create New Club",
+      "createFirst": "Create First Club",
+      "noClubsTitle": "You are not managing any clubs",
+      "noClubsSubtitle": "Create your first club to start managing your community.",
+      "clubSwitcher": "Select club",
+      "tabs": {
+        "overview": "Overview",
+        "members": "Members",
+        "posts": "Posts",
+        "competitions": "Competitions",
+        "requests": "Applications",
+        "form": "Application Form",
+        "settings": "Settings"
+      },
+      "quickActions": {
+        "reviewApplications": "Review Applications",
+        "reviewApplicationsPendingDesc": "{{count}} pending",
+        "reviewApplicationsNoneDesc": "No new applications",
+        "reviewPosts": "Review Posts",
+        "reviewPostsDesc": "{{count}} posts",
+        "manageCompetitions": "Manage Competitions",
+        "manageCompetitionsDesc": "{{count}} competitions",
+        "editFormQuestions": "Edit Form Questions",
+        "editFormQuestionsDesc": "Edit questions",
+        "membershipSettings": "Membership Settings",
+        "membershipSettingsDesc": "Privacy & rules"
+      },
+      "recentRequests": {
+        "title": "Recent Applications",
+        "viewAll": "View all →"
+      },
+      "members": {
+        "adminLabel": "Club Administrator",
+        "managingLabel": "Managing this club",
+        "managementSection": "Management",
+        "memberCount": "{{count}} members",
+        "emptyTitle": "No members yet",
+        "emptySubtitle": "When applications are approved, members will appear here.",
+        "colMember": "Member",
+        "colEmail": "Email",
+        "colUniversity": "University",
+        "colJoinDate": "Join Date"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "privacy": {
+        "public": "Public",
+        "private": "Private",
+        "invite_only": "Invite Only"
+      }
+    },
+    "settings": {
+      "title": "Club Settings",
+      "subtitle": "Manage privacy, membership rules and member permissions.",
+      "save": "Save Settings",
+      "saving": "Saving...",
+      "saveSuccess": "Club settings saved.",
+      "saveError": "Failed to save settings.",
+      "loadError": "Failed to load club settings.",
+      "privacyTitle": "Privacy",
+      "privacySubtitle": "Control who can see and join the club.",
+      "visibilityLabel": "Visibility mode",
+      "privacyOptions": {
+        "public": "Public",
+        "publicDesc": "Anyone can find and join the club.",
+        "private": "Private",
+        "privateDesc": "Club is visible but requires approval to join.",
+        "invite_only": "Invite Only",
+        "invite_onlyDesc": "Only invited members can join."
+      },
+      "membershipTitle": "Membership Rules",
+      "membershipSubtitle": "Define who can join and how applications are processed.",
+      "whoCanJoinLabel": "Who can join",
+      "whoCanJoin": {
+        "anyone": "Anyone",
+        "anyoneDesc": "No restrictions on who can join.",
+        "students_only": "Students only",
+        "students_onlyDesc": "Requires a verified university email."
+      },
+      "requireApproval": "Require admin approval",
+      "requireApprovalDesc": "Each join request must be manually reviewed by an admin.",
+      "applicationForm": "Enable application form",
+      "applicationFormDesc": "Applicants must answer questions in the form.",
+      "permissionsTitle": "Member Permissions",
+      "permissionsSubtitle": "Control what regular members can do.",
+      "allowPosts": "Allow members to post",
+      "allowPostsDesc": "Member posts go through moderation before publishing.",
+      "allowEvents": "Allow members to create events",
+      "allowEventsDesc": "Member-proposed events require admin approval.",
+      "memberCapTitle": "Member Cap",
+      "memberCapSubtitle": "Set maximum member count. Leave blank = unlimited.",
+      "memberCapLabel": "Maximum members",
+      "memberCapHelper": "Leave blank = unlimited"
+    },
+    "form": {
+      "title": "Application Form",
+      "subtitle": "Design questions applicants must answer.",
+      "previewBtn": "Preview",
+      "saveDraft": "Save Draft",
+      "publish": "Publish",
+      "saving": "Saving...",
+      "addQuestion": "Add Question",
+      "required": "Required",
+      "questionLabel": "Question text",
+      "questionPlaceholder": "e.g. Why do you want to join?",
+      "questionType": "Question type",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "deleteQuestion": "Delete question",
+      "errors": {
+        "loadFailed": "Failed to load form questions.",
+        "allRequired": "All questions must have content.",
+        "minOptions": "Multiple choice questions need at least 2 options.",
+        "saveFailed": "Failed to save form."
+      },
+      "success": {
+        "published": "Form published.",
+        "saved": "Draft saved."
+      },
+      "noQuestions": "No questions yet. Click \"Add Question\" to start.",
+      "types": {
+        "short_text": "Short answer",
+        "short_textDesc": "A single short line answer",
+        "paragraph": "Paragraph",
+        "paragraphDesc": "A longer multi-line answer",
+        "multiple_choice": "Multiple choice",
+        "multiple_choiceDesc": "Select one or more options",
+        "file_attachment": "File attachment",
+        "file_attachmentDesc": "Upload CV, portfolio, photo..."
+      },
+      "multipleChoice": {
+        "answerType": "Answer type",
+        "singleDesc": "User can select only one option (radio)",
+        "multipleDesc": "User can select multiple options (checkbox)",
+        "optionList": "Options list",
+        "addOption": "Add option",
+        "oneAnswer": "Single",
+        "manyAnswers": "Multiple"
+      },
+      "previewDialog": {
+        "title": "Form Preview",
+        "subtitle": "Shown exactly as applicants see it",
+        "clubFallback": "Club",
+        "registrationForm": "Join application form",
+        "noQuestions": "No questions in this form yet.",
+        "submitBtn": "Submit Application",
+        "previewNote": "This is a preview — data will not be saved.",
+        "shortAnswerPlaceholder": "Enter your answer...",
+        "chooseOne": "Select one option",
+        "chooseMany": "You may select multiple options",
+        "noContent": "Question has no content",
+        "uploadHint": "Click to select file",
+        "uploadTypes": "PDF, DOCX, JPG, PNG — max 10 MB",
+        "previewSubmitToast": "(Preview) This is the submit button applicants see."
+      }
+    }
+  },
+  "posts": {
+    "review": {
+      "title": "Post Review",
+      "subtitleClub": "Review posts and create Event posts for this club.",
+      "subtitleAdmin": "Review and moderate club post submissions.",
+      "createEventBtn": "Create Event Post",
+      "search": "Search by title or author...",
+      "table": {
+        "post": "Post",
+        "author": "Author",
+        "type": "Type",
+        "submitted": "Submitted",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "view": "View",
+        "approve": "Approve",
+        "decline": "Decline"
+      },
+      "errors": {
+        "loadFailed": "Failed to load posts.",
+        "approveFailed": "Failed to approve post.",
+        "declineFailed": "Failed to decline post."
+      },
+      "success": {
+        "approved": "\"{{title}}\" approved and published.",
+        "declined": "\"{{title}}\" declined."
+      },
+      "empty": "No posts found.",
+      "tabs": {
+        "pending": "Pending",
+        "published": "Published",
+        "declined": "Declined",
+        "all": "All"
+      }
+    },
+    "detail": {
+      "backBtn": "Back to Posts",
+      "errors": {
+        "loadFailed": "Failed to load post.",
+        "approveFailed": "Failed to approve post.",
+        "declineFailed": "Failed to decline post."
+      },
+      "success": {
+        "approved": "Post approved and published.",
+        "declined": "Post declined."
+      },
+      "panel": {
+        "title": "Review Panel",
+        "author": "AUTHOR",
+        "club": "CLUB",
+        "submitted": "SUBMITTED",
+        "status": "STATUS",
+        "type": "TYPE",
+        "visibility": "VISIBILITY",
+        "allowComments": "COMMENTS",
+        "pinned": "PINNED",
+        "declineReason": "DECLINE REASON",
+        "declineNote": "NOTE"
+      },
+      "actions": {
+        "title": "Review Actions",
+        "approvePublish": "Approve & Publish",
+        "approving": "Publishing...",
+        "decline": "Decline",
+        "declineReason": "Decline reason",
+        "declineReasonHelper": "This reason will be visible to the author.",
+        "confirmDecline": "Confirm Decline",
+        "declining": "Declining...",
+        "cancel": "Cancel"
+      },
+      "eventInfo": "Event Info",
+      "registerBtn": "Register",
+      "attachments": "Attachments",
+      "yes": "Yes",
+      "no": "No",
+      "pinnedBadge": "Pinned",
+      "declinedBanner": {
+        "title": "Post has been declined",
+        "note": "Note"
+      },
+      "type": {
+        "post": "Post",
+        "event": "Event"
+      },
+      "visibility": {
+        "public": "Public",
+        "members_only": "Members only",
+        "admins_only": "Admins only"
+      },
+      "stats": {
+        "likes": "{{count}} likes",
+        "comments": "{{count}} comments",
+        "views": "{{count}} views"
+      }
+    },
+    "declineDialog": {
+      "title": "Decline Post",
+      "reasonLabel": "Decline reason",
+      "reasonHelper": "Required. This reason will be visible to the post author.",
+      "cancel": "Cancel",
+      "confirm": "Confirm Decline",
+      "confirming": "Declining..."
+    },
+    "createEventDialog": {
+      "title": "Create Event Post",
+      "subtitle": "Event is saved as a club post, registration is not managed in the system.",
+      "pinnedDefault": "Pinned by default",
+      "fields": {
+        "title": "Title",
+        "content": "Content / description",
+        "startDateTime": "Start date time",
+        "endDateTime": "End date time",
+        "location": "Location",
+        "locationHelper": "Enter if offline/hybrid event",
+        "onlinePlatform": "Online platform",
+        "onlinePlatformHelper": "e.g. Google Meet, Zoom, MS Teams",
+        "registrationUrl": "Registration URL",
+        "registrationUrlHelper": "Google Form / MS Form / external form link. Register button will open this.",
+        "imageLabel": "Event image",
+        "imageHint": "Used as thumbnail/first image of the event post",
+        "attachments": "Attachments / image URLs",
+        "attachmentsPlaceholder": "One URL per line",
+        "attachmentsHelper": "Optional. For files/images with existing URLs."
+      },
+      "errors": {
+        "titleRequired": "Enter event title.",
+        "contentRequired": "Enter event description/content.",
+        "startRequired": "Select start time.",
+        "endRequired": "Select end time.",
+        "endBeforeStart": "End time must be after start time.",
+        "locationRequired": "Enter location or online platform.",
+        "registrationRequired": "Enter external registration link.",
+        "registrationFormat": "Link must start with http(s)://"
+      },
+      "success": "Event post created and pinned to top of Posts tab.",
+      "createFailed": "Failed to create event post.",
+      "cancel": "Cancel",
+      "submit": "Create Event Post",
+      "submitting": "Creating..."
+    }
+  },
+  "competitions": {
+    "title": "Competitions",
+    "subtitleClub": "Manage competitions for this club.",
+    "subtitleAdmin": "Manage club competitions and team registrations.",
+    "createBtn": "Create Competition",
+    "search": "Search competitions...",
+    "tabs": {
+      "registration": "Registration",
+      "ongoing": "Ongoing",
+      "completed": "Completed",
+      "draft": "Draft",
+      "all": "All"
+    },
+    "table": {
+      "competition": "Competition",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "teams": "Teams",
+      "status": "Status",
+      "actions": "Actions",
+      "total": "total"
+    },
+    "actions": {
+      "edit": "Edit",
+      "manageTeams": "Manage Teams",
+      "delete": "Delete"
+    },
+    "deleteDialog": {
+      "title": "Delete Competition",
+      "message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "confirming": "Deleting..."
+    },
+    "errors": {
+      "loadFailed": "Failed to load competitions.",
+      "deleteFailed": "Failed to delete competition."
+    },
+    "success": {
+      "deleted": "\"{{name}}\" deleted."
+    },
+    "empty": "No competitions found.",
+    "teams": {
+      "backBtn": "Back to Competitions",
+      "title": "Teams — {{name}}",
+      "subtitle": "Review and manage team registrations for this competition.",
+      "search": "Search teams...",
+      "tabs": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "table": {
+        "team": "Team",
+        "members": "Members",
+        "registered": "Registered",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "memberCount": "{{count}} members",
+      "actions": {
+        "approve": "Approve team",
+        "reject": "Reject team",
+        "view": "View"
+      },
+      "errors": {
+        "loadFailed": "Failed to load teams.",
+        "approveFailed": "Failed to approve team.",
+        "rejectFailed": "Failed to reject team."
+      },
+      "success": {
+        "approved": "Team \"{{name}}\" approved.",
+        "rejected": "Team \"{{name}}\" rejected."
+      },
+      "empty": "No teams found.",
+      "panel": {
+        "title": "Team Details",
+        "members": "TEAM MEMBERS ({{count}})",
+        "captain": "Captain",
+        "registered": "Registered {{date}}",
+        "rejectReason": "REJECT REASON",
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "rejectDialog": {
+        "title": "Reject Team",
+        "reasonLabel": "Reason (optional)",
+        "reasonHelper": "This may be shown to the team.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Reject",
+        "confirming": "Rejecting..."
+      }
+    },
+    "form": {
+      "backBtn": "Competitions",
+      "createTitle": "Create New Competition",
+      "editTitle": "Edit Competition",
+      "createSubtitle": "Set up a new competition for your community or managed club.",
+      "editSubtitle": "Update competition details.",
+      "saving": "Saving...",
+      "submitDraft": "Save Draft",
+      "submitScheduled": "Schedule",
+      "submitPublish": "Publish Now",
+      "submitUpdate": "Update",
+      "submitSaveChanges": "Save Changes",
+      "success": {
+        "created": "Competition created successfully.",
+        "updated": "Competition updated successfully."
+      },
+      "errors": {
+        "createFailed": "Failed to create competition.",
+        "updateFailed": "Update failed."
+      }
+    }
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Manage club events, workshops, and activities.",
+    "createBtn": "Create Event",
+    "search": "Search events...",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "past": "Past",
+      "draft": "Draft",
+      "all": "All"
+    },
+    "location": {
+      "online": "Online",
+      "tbd": "TBD"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "deleteDialog": {
+      "title": "Delete Event",
+      "message": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "confirming": "Deleting..."
+    },
+    "errors": {
+      "loadFailed": "Failed to load events.",
+      "deleteFailed": "Failed to delete event."
+    },
+    "success": {
+      "deleted": "\"{{title}}\" deleted."
+    },
+    "empty": "No events found.",
+    "form": {
+      "backBtn": "Events",
+      "createTitle": "Create New Event",
+      "editTitle": "Edit Event",
+      "createSubtitle": "Set up a new event for your club.",
+      "editSubtitle": "Update event details for this club.",
+      "saveDraft": "Save Draft",
+      "submit": "Publish",
+      "saving": "Saving...",
+      "success": {
+        "created": "Event created successfully.",
+        "updated": "Event updated successfully.",
+        "draft": "Event draft saved."
+      },
+      "errors": {
+        "createFailed": "Failed to create event.",
+        "updateFailed": "Update failed."
+      }
+    }
   }
 }

@@ -1552,7 +1552,7 @@
     "noData": "Chưa có dữ liệu lượt xem",
     "noDataDesc": "Dữ liệu sẽ xuất hiện khi công việc có lượt truy cập."
   },
-  "events": {
+  "recruitmentEvents": {
     "subtitle": "Quản lý các sự kiện tuyển dụng, ngày hội việc làm và workshop."
   },
   "interviews": {
@@ -1767,7 +1767,33 @@
       "tasks": "Công việc",
       "other": "Khác",
       "files": "Tệp tin",
-      "reports": "Báo cáo"
+      "reports": "Báo cáo",
+      "clubSystem": "Quản lý hệ thống",
+      "allClubs": "Tất cả CLB",
+      "clubApprovals": "Duyệt tạo CLB",
+      "organizations": "Tổ chức"
+    },
+    "clubManager": {
+      "brandLabel": "Quản lý CLB",
+      "brandSubtitle": "Trưởng nhóm / Quản lý",
+      "groups": {
+        "clubs": "CLB & Cộng đồng",
+        "content": "Nội dung"
+      },
+      "nav": {
+        "myClubs": "CLB của tôi",
+        "myRequests": "Đơn của tôi",
+        "posts": "Bài viết",
+        "competitions": "Cuộc thi"
+      },
+      "userRole": "Trưởng nhóm",
+      "userRoleChip": "Quản lý CLB",
+      "searchPlaceholder": "Tìm trong CLB...",
+      "menu": {
+        "profile": "Hồ sơ",
+        "settings": "Cài đặt",
+        "logout": "Đăng xuất"
+      }
     },
     "manager": {
       "brandSubtitle": "Team Portal",
@@ -1839,5 +1865,577 @@
     "unreadCount": "{{count}} chưa đọc",
     "newBadge": "Mới",
     "markingBadge": "..."
+  },
+  "clubManager": {
+    "memberRequests": {
+      "title": "Yêu cầu gia nhập",
+      "subtitle": "Xem xét và quản lý đơn xin gia nhập CLB.",
+      "tabs": {
+        "all": "Tất cả",
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối"
+      },
+      "search": "Tìm theo tên hoặc email...",
+      "table": {
+        "applicant": "Người đăng ký",
+        "university": "Trường",
+        "submitted": "Ngày nộp",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "actions": {
+        "review": "Xem xét",
+        "view": "Xem",
+        "approve": "Duyệt",
+        "reject": "Từ chối"
+      },
+      "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối"
+      },
+      "errors": {
+        "loadFailed": "Không thể tải danh sách yêu cầu.",
+        "approveFailed": "Duyệt yêu cầu thất bại.",
+        "rejectFailed": "Từ chối yêu cầu thất bại."
+      },
+      "success": {
+        "approved": "Đã duyệt yêu cầu thành viên.",
+        "rejected": "Đã từ chối yêu cầu thành viên."
+      },
+      "empty": "Không tìm thấy yêu cầu nào.",
+      "naFallback": "N/A",
+      "panel": {
+        "title": "Chi tiết đơn",
+        "formAnswers": "CÂU TRẢ LỜI",
+        "noAnswer": "Chưa có câu trả lời",
+        "reviewNote": "GHI CHÚ DUYỆT",
+        "submittedChip": "Nộp lúc {{date}}"
+      },
+      "rejectDialog": {
+        "title": "Từ chối yêu cầu",
+        "reasonLabel": "Lý do (tùy chọn)",
+        "reasonHelper": "Lý do này có thể được hiển thị cho người đăng ký.",
+        "cancel": "Hủy",
+        "confirm": "Xác nhận từ chối",
+        "confirming": "Đang từ chối..."
+      }
+    },
+    "dashboard": {
+      "title": "Tổng quan CLB",
+      "subtitle": "Quản lý CLB — thành viên, nội dung, sự kiện và cài đặt.",
+      "switchClub": "Chuyển CLB",
+      "loadError": "Không thể tải tổng quan CLB. Vui lòng thử lại.",
+      "noClubs": "Bạn chưa quản lý CLB nào.",
+      "stats": {
+        "totalMembers": "Tổng thành viên",
+        "pendingRequests": "Đơn chờ duyệt",
+        "totalPosts": "Tổng bài viết",
+        "totalEvents": "Tổng sự kiện"
+      },
+      "quickActions": {
+        "title": "Thao tác nhanh",
+        "viewRequests": "Xem đơn",
+        "editForm": "Sửa form",
+        "manageEvents": "Quản lý sự kiện",
+        "settings": "Cài đặt"
+      },
+      "recentRequests": {
+        "title": "Đơn xin vào gần đây",
+        "viewAll": "Xem tất cả",
+        "empty": "Không có đơn gần đây",
+        "name": "Tên",
+        "university": "Trường",
+        "submitted": "Ngày nộp",
+        "status": "Trạng thái"
+      },
+      "approvalChip": "{{mode}} approval"
+    },
+    "myClubs": {
+      "title": "CLB của tôi",
+      "subtitle": "Chọn một CLB để xem và quản lý.",
+      "members": "Thành viên",
+      "pending": "Đơn chờ",
+      "posts": "Bài viết",
+      "events": "Sự kiện"
+    },
+    "management": {
+      "title": "Quản lý CLB",
+      "subtitle": "Tổng quan, thành viên, form đơn và cài đặt.",
+      "backBtn": "Quay lại CLB của tôi",
+      "createNew": "Tạo CLB mới",
+      "createFirst": "Tạo CLB đầu tiên",
+      "noClubsTitle": "Bạn chưa quản lý CLB nào",
+      "noClubsSubtitle": "Tạo CLB đầu tiên để bắt đầu quản lý cộng đồng của bạn.",
+      "clubSwitcher": "Chọn câu lạc bộ",
+      "tabs": {
+        "overview": "Tổng quan",
+        "members": "Thành viên",
+        "posts": "Bài viết",
+        "competitions": "Cuộc thi",
+        "requests": "Đơn xin vào",
+        "form": "Form đơn",
+        "settings": "Cài đặt"
+      },
+      "quickActions": {
+        "reviewApplications": "Xét duyệt đơn",
+        "reviewApplicationsPendingDesc": "{{count}} đơn chờ duyệt",
+        "reviewApplicationsNoneDesc": "Không có đơn mới",
+        "reviewPosts": "Xét duyệt bài viết",
+        "reviewPostsDesc": "{{count}} bài viết",
+        "manageCompetitions": "Quản lý cuộc thi",
+        "manageCompetitionsDesc": "{{count}} cuộc thi",
+        "editFormQuestions": "Chỉnh sửa câu hỏi",
+        "editFormQuestionsDesc": "Chỉnh sửa câu hỏi",
+        "membershipSettings": "Cài đặt thành viên",
+        "membershipSettingsDesc": "Quyền riêng tư & quy tắc"
+      },
+      "recentRequests": {
+        "title": "Đơn xin vào gần đây",
+        "viewAll": "Xem tất cả →"
+      },
+      "members": {
+        "adminLabel": "Quản trị viên CLB",
+        "managingLabel": "Đang quản lý câu lạc bộ này",
+        "managementSection": "Ban quản lý",
+        "memberCount": "{{count}} thành viên",
+        "emptyTitle": "Chưa có thành viên",
+        "emptySubtitle": "Khi đơn xin vào được duyệt, thành viên sẽ xuất hiện ở đây.",
+        "colMember": "Thành viên",
+        "colEmail": "Email",
+        "colUniversity": "Trường",
+        "colJoinDate": "Ngày tham gia"
+      },
+      "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối"
+      },
+      "privacy": {
+        "public": "Công khai",
+        "private": "Riêng tư",
+        "invite_only": "Chỉ mời"
+      }
+    },
+    "settings": {
+      "title": "Cài đặt CLB",
+      "subtitle": "Quản lý quyền riêng tư, điều kiện gia nhập và quyền thành viên.",
+      "save": "Lưu cài đặt",
+      "saving": "Đang lưu...",
+      "saveSuccess": "Cài đặt CLB đã được lưu.",
+      "saveError": "Lưu cài đặt thất bại.",
+      "loadError": "Không thể tải cài đặt CLB.",
+      "privacyTitle": "Quyền riêng tư",
+      "privacySubtitle": "Kiểm soát ai có thể thấy và tham gia CLB.",
+      "visibilityLabel": "Chế độ hiển thị",
+      "privacyOptions": {
+        "public": "Công khai",
+        "publicDesc": "Ai cũng có thể tìm thấy và tham gia CLB.",
+        "private": "Riêng tư",
+        "privateDesc": "CLB hiển thị nhưng phải được duyệt mới vào được.",
+        "invite_only": "Chỉ mời",
+        "invite_onlyDesc": "Chỉ thành viên được mời mới có thể tham gia."
+      },
+      "membershipTitle": "Điều kiện gia nhập",
+      "membershipSubtitle": "Quy định đối tượng và quy trình xét duyệt thành viên.",
+      "whoCanJoinLabel": "Ai được tham gia",
+      "whoCanJoin": {
+        "anyone": "Tất cả mọi người",
+        "anyoneDesc": "Không giới hạn đối tượng tham gia.",
+        "students_only": "Chỉ sinh viên",
+        "students_onlyDesc": "Yêu cầu email trường đại học đã xác thực."
+      },
+      "requireApproval": "Yêu cầu admin duyệt",
+      "requireApprovalDesc": "Mỗi đơn xin gia nhập cần admin xét duyệt thủ công.",
+      "applicationForm": "Bật form đơn đăng ký",
+      "applicationFormDesc": "Người xin vào CLB phải trả lời các câu hỏi trong form đơn.",
+      "permissionsTitle": "Quyền thành viên",
+      "permissionsSubtitle": "Kiểm soát những gì thành viên thường có thể làm.",
+      "allowPosts": "Cho phép thành viên đăng bài",
+      "allowPostsDesc": "Bài viết của thành viên sẽ qua vòng kiểm duyệt trước khi đăng.",
+      "allowEvents": "Cho phép thành viên tạo sự kiện",
+      "allowEventsDesc": "Sự kiện do thành viên đề xuất cần admin xét duyệt.",
+      "memberCapTitle": "Giới hạn thành viên",
+      "memberCapSubtitle": "Đặt số lượng thành viên tối đa. Để trống = không giới hạn.",
+      "memberCapLabel": "Số thành viên tối đa",
+      "memberCapHelper": "Để trống = không giới hạn"
+    },
+    "form": {
+      "title": "Form đơn đăng ký",
+      "subtitle": "Thiết kế câu hỏi người xin vào CLB phải trả lời.",
+      "previewBtn": "Xem trước",
+      "saveDraft": "Lưu nháp",
+      "publish": "Xuất bản",
+      "saving": "Đang lưu...",
+      "addQuestion": "Thêm câu hỏi",
+      "required": "Bắt buộc",
+      "questionLabel": "Nội dung câu hỏi",
+      "questionPlaceholder": "Vd: Tại sao bạn muốn tham gia CLB?",
+      "questionType": "Loại câu hỏi",
+      "moveUp": "Di chuyển lên",
+      "moveDown": "Di chuyển xuống",
+      "deleteQuestion": "Xóa câu hỏi",
+      "errors": {
+        "loadFailed": "Không thể tải câu hỏi form đơn.",
+        "allRequired": "Tất cả câu hỏi phải có nội dung.",
+        "minOptions": "Câu hỏi trắc nghiệm cần ít nhất 2 đáp án.",
+        "saveFailed": "Lưu form thất bại."
+      },
+      "success": {
+        "published": "Form đơn đã được xuất bản.",
+        "saved": "Bản nháp đã được lưu."
+      },
+      "noQuestions": "Chưa có câu hỏi nào. Nhấn \"Thêm câu hỏi\" để bắt đầu.",
+      "types": {
+        "short_text": "Trả lời ngắn",
+        "short_textDesc": "Câu trả lời một dòng ngắn gọn",
+        "paragraph": "Đoạn văn",
+        "paragraphDesc": "Câu trả lời dài, nhiều đoạn",
+        "multiple_choice": "Trắc nghiệm",
+        "multiple_choiceDesc": "Chọn một hoặc nhiều đáp án",
+        "file_attachment": "Đính kèm file",
+        "file_attachmentDesc": "Upload CV, portfolio, ảnh..."
+      },
+      "multipleChoice": {
+        "answerType": "Kiểu chọn đáp án",
+        "singleDesc": "Người dùng chỉ được chọn một đáp án (radio)",
+        "multipleDesc": "Người dùng có thể chọn nhiều đáp án (checkbox)",
+        "optionList": "Danh sách đáp án",
+        "addOption": "Thêm đáp án",
+        "oneAnswer": "1 đáp án",
+        "manyAnswers": "Nhiều đáp án"
+      },
+      "previewDialog": {
+        "title": "Xem trước form đăng ký",
+        "subtitle": "Hiển thị đúng như người dùng thấy",
+        "clubFallback": "Câu lạc bộ",
+        "registrationForm": "Form đăng ký xin gia nhập",
+        "noQuestions": "Chưa có câu hỏi nào trong form.",
+        "submitBtn": "Nộp đơn đăng ký",
+        "previewNote": "Đây là bản xem trước — dữ liệu sẽ không được lưu.",
+        "shortAnswerPlaceholder": "Nhập câu trả lời...",
+        "chooseOne": "Chọn một đáp án",
+        "chooseMany": "Có thể chọn nhiều đáp án",
+        "noContent": "Câu hỏi chưa có nội dung",
+        "uploadHint": "Nhấn để chọn file",
+        "uploadTypes": "PDF, DOCX, JPG, PNG — tối đa 10 MB",
+        "previewSubmitToast": "(Preview) Đây là nút nộp đơn của người dùng."
+      }
+    }
+  },
+  "posts": {
+    "review": {
+      "title": "Xem xét bài đăng",
+      "subtitleClub": "Xem xét bài đăng và tạo event post cho CLB này.",
+      "subtitleAdmin": "Xem xét và kiểm duyệt các bài đăng từ CLB.",
+      "createEventBtn": "Tạo Event post",
+      "search": "Tìm kiếm theo tiêu đề hoặc tác giả...",
+      "table": {
+        "post": "Bài đăng",
+        "author": "Tác giả",
+        "type": "Loại",
+        "submitted": "Ngày gửi",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "actions": {
+        "view": "Xem",
+        "approve": "Duyệt",
+        "decline": "Từ chối"
+      },
+      "errors": {
+        "loadFailed": "Không thể tải danh sách bài đăng.",
+        "approveFailed": "Duyệt bài đăng thất bại.",
+        "declineFailed": "Từ chối bài đăng thất bại."
+      },
+      "success": {
+        "approved": "\"{{title}}\" đã được duyệt và xuất bản.",
+        "declined": "\"{{title}}\" đã bị từ chối."
+      },
+      "empty": "Không tìm thấy bài đăng nào.",
+      "tabs": {
+        "pending": "Chờ duyệt",
+        "published": "Đã xuất bản",
+        "declined": "Đã từ chối",
+        "all": "Tất cả"
+      }
+    },
+    "detail": {
+      "backBtn": "Quay lại danh sách",
+      "errors": {
+        "loadFailed": "Không thể tải bài đăng.",
+        "approveFailed": "Duyệt bài đăng thất bại.",
+        "declineFailed": "Từ chối bài đăng thất bại."
+      },
+      "success": {
+        "approved": "Bài đăng đã được duyệt và xuất bản.",
+        "declined": "Bài đăng đã bị từ chối."
+      },
+      "panel": {
+        "title": "Bảng xem xét",
+        "author": "TÁC GIẢ",
+        "club": "CLB",
+        "submitted": "NGÀY GỬI",
+        "status": "TRẠNG THÁI",
+        "type": "LOẠI",
+        "visibility": "PHẠM VI",
+        "allowComments": "BÌNH LUẬN",
+        "pinned": "ĐÃ GHIM",
+        "declineReason": "LÝ DO TỪ CHỐI",
+        "declineNote": "GHI CHÚ"
+      },
+      "actions": {
+        "title": "Hành động xem xét",
+        "approvePublish": "Duyệt & Xuất bản",
+        "approving": "Đang xuất bản...",
+        "decline": "Từ chối",
+        "declineReason": "Lý do từ chối",
+        "declineReasonHelper": "Lý do này sẽ hiển thị với tác giả.",
+        "confirmDecline": "Xác nhận từ chối",
+        "declining": "Đang xử lý...",
+        "cancel": "Huỷ"
+      },
+      "eventInfo": "Thông tin Event",
+      "registerBtn": "Đăng ký",
+      "attachments": "Tệp đính kèm",
+      "yes": "Có",
+      "no": "Không",
+      "pinnedBadge": "Đã ghim",
+      "declinedBanner": {
+        "title": "Bài viết đã bị từ chối",
+        "note": "Ghi chú"
+      },
+      "type": {
+        "post": "Bài viết",
+        "event": "Sự kiện"
+      },
+      "visibility": {
+        "public": "Công khai",
+        "members_only": "Thành viên CLB",
+        "admins_only": "Quản trị viên"
+      },
+      "stats": {
+        "likes": "{{count}} lượt thích",
+        "comments": "{{count}} bình luận",
+        "views": "{{count}} lượt xem"
+      }
+    },
+    "declineDialog": {
+      "title": "Từ chối bài đăng",
+      "reasonLabel": "Lý do từ chối",
+      "reasonHelper": "Bắt buộc. Lý do này sẽ hiển thị với tác giả.",
+      "cancel": "Huỷ",
+      "confirm": "Xác nhận từ chối",
+      "confirming": "Đang xử lý..."
+    },
+    "createEventDialog": {
+      "title": "Tạo Event post",
+      "subtitle": "Event được lưu như một bài post thuộc CLB, không quản lý danh sách đăng ký trong hệ thống.",
+      "pinnedDefault": "Pinned mặc định",
+      "fields": {
+        "title": "Tiêu đề",
+        "content": "Content / description",
+        "startDateTime": "Thời gian bắt đầu",
+        "endDateTime": "Thời gian kết thúc",
+        "location": "Địa điểm",
+        "locationHelper": "Nhập nếu event offline/hybrid",
+        "onlinePlatform": "Nền tảng trực tuyến",
+        "onlinePlatformHelper": "Vd: Google Meet, Zoom, MS Teams",
+        "registrationUrl": "Link đăng ký",
+        "registrationUrlHelper": "Link Google Form / MS Form / form ngoài. Nút đăng ký sẽ mở link này.",
+        "imageLabel": "Ảnh event",
+        "imageHint": "Dùng làm thumbnail/ảnh đầu tiên của event post",
+        "attachments": "Tệp đính kèm / URL ảnh",
+        "attachmentsPlaceholder": "Mỗi dòng một URL",
+        "attachmentsHelper": "Tuỳ chọn. Dùng cho file/ảnh đã có URL."
+      },
+      "errors": {
+        "titleRequired": "Nhập tiêu đề event.",
+        "contentRequired": "Nhập mô tả/nội dung event.",
+        "startRequired": "Chọn thời gian bắt đầu.",
+        "endRequired": "Chọn thời gian kết thúc.",
+        "endBeforeStart": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+        "locationRequired": "Nhập địa điểm hoặc nền tảng online.",
+        "registrationRequired": "Nhập link đăng ký ngoài.",
+        "registrationFormat": "Link phải bắt đầu bằng http(s)://"
+      },
+      "success": "Event post đã được tạo và ghim lên đầu tab Posts.",
+      "createFailed": "Tạo event post thất bại.",
+      "cancel": "Huỷ",
+      "submit": "Tạo Event post",
+      "submitting": "Đang tạo..."
+    }
+  },
+  "competitions": {
+    "title": "Cuộc thi",
+    "subtitleClub": "Quản lý cuộc thi cho CLB này.",
+    "subtitleAdmin": "Quản lý cuộc thi CLB và đăng ký đội.",
+    "createBtn": "Tạo cuộc thi",
+    "search": "Tìm kiếm cuộc thi...",
+    "tabs": {
+      "registration": "Đăng ký",
+      "ongoing": "Đang diễn ra",
+      "completed": "Đã kết thúc",
+      "draft": "Nháp",
+      "all": "Tất cả"
+    },
+    "table": {
+      "competition": "Cuộc thi",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "teams": "Đội",
+      "status": "Trạng thái",
+      "actions": "Thao tác",
+      "total": "tổng"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "manageTeams": "Quản lý đội",
+      "delete": "Xóa"
+    },
+    "deleteDialog": {
+      "title": "Xóa cuộc thi",
+      "message": "Bạn có chắc chắn muốn xóa \"{{name}}\"? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xóa",
+      "confirming": "Đang xóa..."
+    },
+    "errors": {
+      "loadFailed": "Không thể tải danh sách cuộc thi.",
+      "deleteFailed": "Xóa cuộc thi thất bại."
+    },
+    "success": {
+      "deleted": "\"{{name}}\" đã bị xóa."
+    },
+    "empty": "Không tìm thấy cuộc thi nào.",
+    "teams": {
+      "backBtn": "Quay lại danh sách",
+      "title": "Đội — {{name}}",
+      "subtitle": "Xem xét và quản lý đăng ký đội cho cuộc thi này.",
+      "search": "Tìm kiếm đội...",
+      "tabs": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Đã từ chối",
+        "all": "Tất cả"
+      },
+      "table": {
+        "team": "Đội",
+        "members": "Thành viên",
+        "registered": "Ngày đăng ký",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "memberCount": "{{count}} thành viên",
+      "actions": {
+        "approve": "Duyệt đội",
+        "reject": "Từ chối đội",
+        "view": "Xem"
+      },
+      "errors": {
+        "loadFailed": "Không thể tải danh sách đội.",
+        "approveFailed": "Duyệt đội thất bại.",
+        "rejectFailed": "Từ chối đội thất bại."
+      },
+      "success": {
+        "approved": "Đội \"{{name}}\" đã được duyệt.",
+        "rejected": "Đội \"{{name}}\" đã bị từ chối."
+      },
+      "empty": "Không tìm thấy đội nào.",
+      "panel": {
+        "title": "Chi tiết đội",
+        "members": "THÀNH VIÊN ĐỘI ({{count}})",
+        "captain": "Đội trưởng",
+        "registered": "Đăng ký {{date}}",
+        "rejectReason": "LÝ DO TỪ CHỐI",
+        "approve": "Duyệt",
+        "reject": "Từ chối"
+      },
+      "rejectDialog": {
+        "title": "Từ chối đội",
+        "reasonLabel": "Lý do (tùy chọn)",
+        "reasonHelper": "Có thể hiển thị với đội.",
+        "cancel": "Huỷ",
+        "confirm": "Xác nhận từ chối",
+        "confirming": "Đang xử lý..."
+      }
+    },
+    "form": {
+      "backBtn": "Cuộc thi",
+      "createTitle": "Tạo cuộc thi mới",
+      "editTitle": "Chỉnh sửa cuộc thi",
+      "createSubtitle": "Thiết lập cuộc thi mới cho cộng đồng hoặc CLB bạn quản lý.",
+      "editSubtitle": "Cập nhật thông tin cuộc thi.",
+      "saving": "Đang lưu...",
+      "submitDraft": "Lưu nháp",
+      "submitScheduled": "Hẹn giờ đăng",
+      "submitPublish": "Xuất bản ngay",
+      "submitUpdate": "Cập nhật",
+      "submitSaveChanges": "Lưu thay đổi",
+      "success": {
+        "created": "Tạo cuộc thi thành công.",
+        "updated": "Cập nhật cuộc thi thành công."
+      },
+      "errors": {
+        "createFailed": "Tạo cuộc thi thất bại.",
+        "updateFailed": "Cập nhật thất bại."
+      }
+    }
+  },
+  "events": {
+    "title": "Sự kiện",
+    "subtitle": "Quản lý sự kiện, workshop và hoạt động CLB.",
+    "createBtn": "Tạo sự kiện",
+    "search": "Tìm kiếm sự kiện...",
+    "tabs": {
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "past": "Đã kết thúc",
+      "draft": "Nháp",
+      "all": "Tất cả"
+    },
+    "location": {
+      "online": "Trực tuyến",
+      "tbd": "Chưa xác định"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa"
+    },
+    "deleteDialog": {
+      "title": "Xóa sự kiện",
+      "message": "Bạn có chắc chắn muốn xóa \"{{title}}\"? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xóa",
+      "confirming": "Đang xóa..."
+    },
+    "errors": {
+      "loadFailed": "Không thể tải danh sách sự kiện.",
+      "deleteFailed": "Xóa sự kiện thất bại."
+    },
+    "success": {
+      "deleted": "\"{{title}}\" đã bị xóa."
+    },
+    "empty": "Không tìm thấy sự kiện nào.",
+    "form": {
+      "backBtn": "Sự kiện",
+      "createTitle": "Tạo sự kiện mới",
+      "editTitle": "Chỉnh sửa sự kiện",
+      "createSubtitle": "Thiết lập sự kiện mới cho câu lạc bộ của bạn.",
+      "editSubtitle": "Cập nhật thông tin sự kiện của câu lạc bộ.",
+      "saveDraft": "Lưu nháp",
+      "submit": "Xuất bản",
+      "saving": "Đang lưu...",
+      "success": {
+        "created": "Tạo sự kiện thành công.",
+        "updated": "Cập nhật sự kiện thành công.",
+        "draft": "Đã lưu nháp sự kiện."
+      },
+      "errors": {
+        "createFailed": "Tạo sự kiện thất bại.",
+        "updateFailed": "Cập nhật thất bại."
+      }
+    }
   }
 }

@@ -6,11 +6,12 @@ import { managerRoutes } from './role/managerRoutes';
 import { modRoutes } from './role/modRoutes';
 import { sharedPermissionRoute } from './role/sharedRoutes';
 import { sponsorRoutes } from './role/sponsorRoutes';
+import { clubManagerRoutes } from './role/clubManagerRoutes';
 
 const RoleBasedRoutes: RouteObject = {
   path: '/',
   errorElement: <ErrorBoundary />,
-  children: [adminRoutes, hrRoutes, sponsorRoutes, managerRoutes, modRoutes, sharedPermissionRoute]
+  children: [adminRoutes, hrRoutes, sponsorRoutes, managerRoutes, modRoutes, clubManagerRoutes, sharedPermissionRoute]
 };
 
 export default RoleBasedRoutes;

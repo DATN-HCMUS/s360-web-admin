@@ -17,7 +17,8 @@ export default function RoleGuard({ children, allowedRoles, redirectTo }: RoleGu
     return <Navigate to="/auth/login" replace />;
   }
 
-  const currentRole = role.toLowerCase() as UserRole;
+  const normalized = role.toLowerCase().replace(/-/g, '_');
+  const currentRole = (normalized === 'manager_clubs' || normalized === 'managerclubs' ? 'manager_clubs' : normalized) as UserRole;
 
   if (!allowedRoles.includes(currentRole)) {
     const userDashboard = redirectTo || getRoutePrefix(currentRole);
