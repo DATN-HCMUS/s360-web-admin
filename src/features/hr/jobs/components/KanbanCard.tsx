@@ -96,13 +96,13 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
             {displayName}
           </Typography>
           <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" mb={0.3}>
-            <AiScoreChip
+            {/* <AiScoreChip
               score={item.aiMatchScore}
               aiStatus={item.aiStatus}
               assessable={item.aiFeedback?.assessable}
               onRetry={item.aiStatus === 'FAILED' ? onRetryAi : undefined}
               retrying={isRetryingAi}
-            />
+            /> */}
             <Stack direction="row" alignItems="center" spacing={0.3}>
               <CalendarMonth sx={{ fontSize: 11, color: 'text.disabled' }} />
               <Typography variant="caption" color="text.disabled" sx={{ fontSize: '0.66rem' }}>
