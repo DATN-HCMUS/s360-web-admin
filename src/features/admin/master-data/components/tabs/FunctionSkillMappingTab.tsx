@@ -46,21 +46,21 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
     <Stack spacing={2.5}>
       <MappingOverviewCard
         title={t('admin.masterData.functionSkill.title')}
-        description="Phân loại kỹ năng cốt lõi/hỗ trợ cho từng vị trí công việc."
+        description={t('admin.masterData.functionSkill.desc', 'Phân loại kỹ năng cốt lõi/hỗ trợ cho từng vị trí công việc.')}
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
-            Thêm liên kết
+            {t('admin.masterData.addLink', 'Thêm liên kết')}
           </Button>
         }
         summaryItems={[
-          { label: 'Tổng liên kết', value: c.summary.totalMappings, helper: 'Liên kết vị trí với kỹ năng' },
-          { label: 'Kỹ năng cốt lõi', value: c.summary.coreCount, helper: 'Kỹ năng bắt buộc theo vị trí' },
-          { label: 'Kỹ năng hỗ trợ', value: c.summary.supportCount, helper: 'Nhóm kỹ năng bổ trợ' },
-          { label: 'Kỹ năng đã liên kết', value: c.summary.linkedSkills, helper: `Trên tổng ${skillOptions.length} kỹ năng đang hoạt động` }
+          { label: t('admin.masterData.totalLinks', 'Tổng liên kết'), value: c.summary.totalMappings, helper: t('admin.masterData.fsLinksHelper', 'Liên kết vị trí với kỹ năng') },
+          { label: t('admin.masterData.coreSkillsCount', 'Kỹ năng cốt lõi'), value: c.summary.coreCount, helper: t('admin.masterData.coreSkillsHelper', 'Kỹ năng bắt buộc theo vị trí') },
+          { label: t('admin.masterData.supportSkillsCount', 'Kỹ năng hỗ trợ'), value: c.summary.supportCount, helper: t('admin.masterData.supportSkillsHelper', 'Nhóm kỹ năng bổ trợ') },
+          { label: t('admin.masterData.linkedSkills', 'Kỹ năng đã liên kết'), value: c.summary.linkedSkills, helper: t('admin.masterData.linkedSkillsHelper', 'Trên tổng {{count}} kỹ năng đang hoạt động', { count: skillOptions.length }) }
         ]}
         coverageItems={[
-          { label: 'Độ phủ vị trí', value: c.summary.functionCoverage },
-          { label: 'Độ phủ kỹ năng', value: c.summary.skillCoverage }
+          { label: t('admin.masterData.functionCoverage', 'Độ phủ vị trí'), value: c.summary.functionCoverage },
+          { label: t('admin.masterData.skillCoverage', 'Độ phủ kỹ năng'), value: c.summary.skillCoverage }
         ]}
       />
 
@@ -100,7 +100,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
             size="small"
             sx={{ minWidth: 200 }}
           >
-            <MenuItem value="">Tất cả vị trí</MenuItem>
+            <MenuItem value="">{t('admin.masterData.allRoles', 'Tất cả vị trí')}</MenuItem>
             {functionOptions.map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {item.name}
@@ -115,7 +115,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
             size="small"
             sx={{ minWidth: 200 }}
           >
-            <MenuItem value="">Tất cả kỹ năng</MenuItem>
+            <MenuItem value="">{t('admin.masterData.allSkills', 'Tất cả kỹ năng')}</MenuItem>
             {skillOptions.map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {item.name}
@@ -130,19 +130,19 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
             size="small"
             sx={{ minWidth: 140 }}
           >
-            <MenuItem value="">Tất cả loại</MenuItem>
+            <MenuItem value="">{t('admin.masterData.allTypes', 'Tất cả loại')}</MenuItem>
             {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
               <MenuItem key={type} value={type}>
-                {getFunctionSkillTypeLabel(type)}
+                {getFunctionSkillTypeLabel(type, t)}
               </MenuItem>
             ))}
           </TextField>
           {(c.search || c.functionFilter || c.skillFilter || c.typeFilter) && (
             <Button size="small" variant="text" startIcon={<ClearIcon fontSize="small" />} onClick={c.clearFilters}>
-              Xóa lọc
+              {t('common.clearFilters', 'Xóa lọc')}
             </Button>
           )}
-          <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
+          <Chip label={t('admin.masterData.linksCount', '{{count}} liên kết', { count: c.items.length })} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
         {c.isLoading && <DataLoadingState message={t('admin.masterData.functionSkill.loading')} />}
@@ -160,7 +160,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                         direction={c.sortBy === 'jobFunction' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('jobFunction')}
                       >
-                        Vị trí công việc
+                        {t('fields.jobFunction', 'Vị trí công việc')}
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'skill' ? c.sortOrder : false}>
@@ -169,7 +169,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                         direction={c.sortBy === 'skill' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('skill')}
                       >
-                        Kỹ năng
+                        {t('admin.skills.title', 'Kỹ năng')}
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'type' ? c.sortOrder : false}>
@@ -178,7 +178,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                         direction={c.sortBy === 'type' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('type')}
                       >
-                        Loại
+                        {t('fields.type', 'Loại')}
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'createdAt' ? c.sortOrder : false}>
@@ -187,10 +187,10 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                         direction={c.sortBy === 'createdAt' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('createdAt')}
                       >
-                        Ngày tạo
+                        {t('fields.createdAt', 'Ngày tạo')}
                       </TableSortLabel>
                     </TableCell>
-                    <TableCell align="right">Thao tác</TableCell>
+                    <TableCell align="right">{t('admin.masterData.colActions', 'Thao tác')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -222,7 +222,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                           >
                             {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
                               <MenuItem key={type} value={type}>
-                                {getFunctionSkillTypeLabel(type)}
+                                {getFunctionSkillTypeLabel(type, t)}
                               </MenuItem>
                             ))}
                           </TextField>
@@ -234,7 +234,7 @@ export default function FunctionSkillMappingTab({ functionOptions, skillOptions,
                         </TableCell>
                         <TableCell align="right">
                           <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                            <Tooltip title={currentType === item.type ? 'Loại chưa thay đổi' : 'Lưu thay đổi loại'}>
+                            <Tooltip title={currentType === item.type ? t('admin.masterData.typeUnchanged', 'Loại chưa thay đổi') : t('admin.masterData.saveTypeChange', 'Lưu thay đổi loại')}>
                               <span>
                                 <IconButton
                                   size="small"

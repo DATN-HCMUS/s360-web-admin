@@ -20,11 +20,9 @@ export default function FilterBar({ children, sticky = false, topOffset = 12, sx
           flexWrap: 'wrap',
           gap: 1.25,
           alignItems: 'center',
-          borderColor: alpha(theme.palette.divider, 0.95),
-          bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.88 : 0.96),
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: 'var(--shadow-sm)',
-          backdropFilter: 'blur(10px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(10px) saturate(140%)',
           ...(sticky
             ? {
                 position: 'sticky',

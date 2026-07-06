@@ -35,7 +35,7 @@ export default function InterviewCalendarView({
   handleOpenEdit,
   onDatesSet
 }: InterviewCalendarViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <SectionCard contentSx={{ p: { xs: 2, md: 2.5 } }}>
       <Stack
@@ -107,7 +107,7 @@ export default function InterviewCalendarView({
       >
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          locale={viLocale}
+          locale={i18n.language.startsWith('en') ? 'en' : viLocale}
           timeZone="local"
           initialView="dayGridMonth"
           initialDate={monthCursor.toISOString()}

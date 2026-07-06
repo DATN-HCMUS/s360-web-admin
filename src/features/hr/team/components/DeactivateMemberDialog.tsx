@@ -34,11 +34,11 @@ export default function DeactivateMemberDialog({
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Alert severity="warning" sx={{ borderRadius: 2 }}>
-            Nếu thành viên này đang sở hữu lịch phỏng vấn hoặc hồ sơ học bổng đang mở, bạn phải chọn người thay thế trước khi vô hiệu hóa.
+            {t('team.deactivateWarning', 'Nếu thành viên này đang sở hữu lịch phỏng vấn hoặc hồ sơ học bổng đang mở, bạn phải chọn người thay thế trước khi vô hiệu hóa.')}
           </Alert>
 
           <Typography variant="body2" color="text.secondary">
-            Mục tiêu: <strong>{target?.email}</strong>
+            {t('team.deactivateTargetLabel', 'Mục tiêu')}: <strong>{target?.email}</strong>
           </Typography>
 
           <TextField
@@ -49,12 +49,12 @@ export default function DeactivateMemberDialog({
             fullWidth
             helperText={t('team.deactivateHelper')}
           >
-            <MenuItem value="">Không chuyển</MenuItem>
+            <MenuItem value="">{t('team.deactivateNoReassign', 'Không chuyển')}</MenuItem>
             {activeMembers
               .filter((m) => m.status === 'active' && m.id !== target?.id)
               .map((m) => (
                 <MenuItem key={m.id} value={m.id}>
-                  {m.email} ({formatRole(m.role)})
+                  {m.email} ({t('team.role.' + m.role, formatRole(m.role))})
                 </MenuItem>
               ))}
           </TextField>

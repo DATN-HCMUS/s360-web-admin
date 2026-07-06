@@ -14,41 +14,15 @@ import {
   Delete,
   HourglassEmpty,
   Block,
-  DraftsOutlined
+  DraftsOutlined,
+  Payments
 } from '@mui/icons-material';
 
-import type { HrJobListItem, HrJobStatus } from '../model/types';
+import type { HrJobListItem, HrJobLifecycleStatus } from '../model/types';
 import { useTranslation } from 'shared/hooks';
-import { getPublishStatusState } from '../utils/publishDateUtils';
-
-export interface StatusConfig {
-  labelKey: string;
-  semanticColor: 'success' | 'warning' | 'error' | 'text';
-  icon: React.ReactNode;
-}
-
-export const STATUS_MAP: Record<HrJobStatus, StatusConfig> = {
-  active: {
-    labelKey: 'job.statusActive',
-    semanticColor: 'success',
-    icon: <CheckCircle sx={{ fontSize: 16 }} />
-  },
-  pending: {
-    labelKey: 'job.statusPending',
-    semanticColor: 'warning',
-    icon: <HourglassEmpty sx={{ fontSize: 16 }} />
-  },
-  expired: {
-    labelKey: 'job.statusExpired',
-    semanticColor: 'error',
-    icon: <Block sx={{ fontSize: 16 }} />
-  },
-  draft: {
-    labelKey: 'job.statusDraft',
-    semanticColor: 'text',
-    icon: <DraftsOutlined sx={{ fontSize: 16 }} />
-  }
-};
+import { isJobPublished } from '../utils/publishDateUtils';
+import { normalizeLifecycleStatus, LIFECYCLE_STATUS_META } from '../model/jobLifecycle';
+import { formatSalary } from '../utils/formatters';
 
 interface JobCardProps {
   job: HrJobListItem;
@@ -61,15 +35,48 @@ interface JobCardProps {
 const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const publishStatus = getPublishStatusState(job.publishDate);
+
+  const lifecycleStatus = normalizeLifecycleStatus(job.status);
+  const published = isJobPublished(job.publishDate);
+  const isDeadlineExpired = job.deadline ? new Date(job.deadline).getTime() < Date.now() : false;
+
+  let statusLabel = '';
+  let semanticColor: 'success' | 'warning' | 'error' | 'text' = 'text';
+
+  if (lifecycleStatus === 'active') {
+    if (isDeadlineExpired) {
+      statusLabel = t('job.statusExpired', 'Hết hạn');
+      semanticColor = 'error';
+    } else if (published) {
+      statusLabel = t('job.statusPublished', 'Đang tuyển');
+      semanticColor = 'success';
+    } else {
+      statusLabel = t('job.statusScheduledGeneric', 'Đã lên lịch');
+      semanticColor = 'warning';
+    }
+  } else {
+    statusLabel = t('job.jobStatus.' + lifecycleStatus, LIFECYCLE_STATUS_META[lifecycleStatus]?.label ?? lifecycleStatus);
+    const colorMap: Record<HrJobLifecycleStatus, 'success' | 'warning' | 'error' | 'text'> = {
+      draft: 'text',
+      pending_moderation: 'warning',
+      hidden_by_report: 'warning',
+      active: 'success',
+      rejected: 'error',
+      closed: 'text',
+      deleted: 'error'
+    };
+    semanticColor = colorMap[lifecycleStatus] ?? 'text';
+  }
+
   const statusColorMap = {
     success: theme.palette.success.main,
     warning: theme.palette.warning.main,
     error: theme.palette.error.main,
     text: theme.palette.text.secondary
   } as const;
-  const statusColor = statusColorMap[publishStatus.color];
+  const statusColor = statusColorMap[semanticColor];
   const statusBgColor = alpha(statusColor, 0.14);
+
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -81,12 +88,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
     setMenuAnchorEl(null);
   };
 
-  const formatSalary = (min: number | null, max: number | null, type?: string) => {
-    if (type === 'negotiable' || (!min && !max)) return t('jobInfo.negotiable');
-    const symbol = job.salary?.currency?.symbol || '';
-    if (type === 'fixed' && min) return `${symbol}${min.toLocaleString()}`;
-    return `${symbol}${(min ?? 0).toLocaleString()}–${symbol}${(max ?? 0).toLocaleString()}`;
-  };
+
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -155,8 +157,20 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
             </Box>
             <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
               <Chip
-                icon={publishStatus.published ? <CheckCircle sx={{ fontSize: 16 }} /> : <HourglassEmpty sx={{ fontSize: 16 }} />}
-                label={publishStatus.label}
+                icon={
+                  lifecycleStatus === 'active' && isDeadlineExpired ? (
+                    <Block sx={{ fontSize: 16 }} />
+                  ) : lifecycleStatus === 'active' && published ? (
+                    <CheckCircle sx={{ fontSize: 16 }} />
+                  ) : lifecycleStatus === 'pending_moderation' || (lifecycleStatus === 'active' && !published) ? (
+                    <HourglassEmpty sx={{ fontSize: 16 }} />
+                  ) : lifecycleStatus === 'draft' || lifecycleStatus === 'closed' ? (
+                    <DraftsOutlined sx={{ fontSize: 16 }} />
+                  ) : (
+                    <Block sx={{ fontSize: 16 }} />
+                  )
+                }
+                label={statusLabel}
                 size="small"
                 sx={{
                   color: statusColor,
@@ -225,22 +239,27 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
           <Stack direction="row" spacing={2} sx={{ mt: 1.25 }} flexWrap="wrap">
             <Stack direction="row" spacing={0.5} alignItems="center">
               <LocationOn sx={{ fontSize: 15, color: 'text.secondary' }} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 {job.location?.province?.name ?? t('jobInfo.unknownLocation')}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
-              <AttachMoney sx={{ fontSize: 15, color: 'text.secondary' }} />
-              <Typography variant="body2" color="text.secondary">
-                {formatSalary(job.salary?.min ?? null, job.salary?.max ?? null, job.salary?.type)}
+              <Payments sx={{ fontSize: 15, color: 'text.secondary' }} />
+              <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                {formatSalary(job)}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={0.5} alignItems="center">
-              <CalendarToday sx={{ fontSize: 13, color: 'text.secondary' }} />
+              <CalendarToday
+                sx={{
+                  fontSize: 13,
+                  color: daysLeft < 0 ? 'error.main' : daysLeft <= 3 ? 'warning.main' : 'text.secondary'
+                }}
+              />
               <Typography
                 variant="body2"
                 color={daysLeft < 0 ? 'error.main' : daysLeft <= 3 ? 'warning.main' : 'text.secondary'}
-                fontWeight={daysLeft >= 0 && daysLeft <= 3 ? 600 : 400}
+                fontWeight={500}
               >
                 {daysLeft < 0
                   ? t('jobInfo.expiredDaysAgo', { days: Math.abs(daysLeft) })

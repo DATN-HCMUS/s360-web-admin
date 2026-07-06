@@ -36,7 +36,7 @@ export default function AdminCompanyProvisionPage() {
     const isModeratorProvision = provisionForm.role === PLATFORM_ROLES.MOD;
 
     if (!provisionForm.email || !provisionForm.reason) {
-      notifyError('Vui lòng điền đầy đủ các trường bắt buộc.');
+      notifyError(t('admin.provision.validationRequired', 'Vui lòng điền đầy đủ các trường bắt buộc.'));
       return;
     }
 
@@ -44,12 +44,12 @@ export default function AdminCompanyProvisionPage() {
       !isModeratorProvision &&
       (!provisionForm.password || !provisionForm.fullName || !provisionForm.companyName || !provisionForm.jobIndustryId)
     ) {
-      notifyError('Vui lòng điền đầy đủ thông tin tài khoản HR.');
+      notifyError(t('admin.provision.validationHrInfo', 'Vui lòng điền đầy đủ thông tin tài khoản HR.'));
       return;
     }
 
     if (isModeratorProvision && provisionForm.password && provisionForm.password.length < 8) {
-      notifyError('Mật khẩu tạm thời phải có ít nhất 8 ký tự.');
+      notifyError(t('admin.provision.validationPasswordMin', 'Mật khẩu tạm thời phải có ít nhất 8 ký tự.'));
       return;
     }
 
@@ -72,15 +72,15 @@ export default function AdminCompanyProvisionPage() {
           email: provisionResult.email,
           temporaryPassword: provisionResult.temporaryPassword
         });
-        notifySuccess('Tạo tài khoản kiểm duyệt viên thành công. Mật khẩu tạm thời được hiển thị bên dưới.');
+        notifySuccess(t('admin.provision.successMod', 'Tạo tài khoản kiểm duyệt viên thành công. Mật khẩu tạm thời được hiển thị bên dưới.'));
       } else {
         setLastModeratorCredentials(null);
-        notifySuccess('Tạo tài khoản công ty thành công.');
+        notifySuccess(t('admin.provision.successCompany', 'Tạo tài khoản công ty thành công.'));
       }
 
       setProvisionForm(defaultProvisionForm);
     } catch {
-      notifyError(isModeratorProvision ? 'Không thể tạo tài khoản kiểm duyệt viên.' : 'Không thể tạo tài khoản công ty.');
+      notifyError(isModeratorProvision ? t('admin.provision.errorMod', 'Không thể tạo tài khoản kiểm duyệt viên.') : t('admin.provision.errorCompany', 'Không thể tạo tài khoản công ty.'));
     }
   };
 
@@ -91,9 +91,9 @@ export default function AdminCompanyProvisionPage() {
 
     try {
       await navigator.clipboard.writeText(lastModeratorCredentials.temporaryPassword);
-      notifySuccess('Mật khẩu tạm thời đã được sao chép.');
+      notifySuccess(t('admin.provision.copySuccess', 'Mật khẩu tạm thời đã được sao chép.'));
     } catch {
-      notifyError('Không thể sao chép mật khẩu tạm thời.');
+      notifyError(t('admin.provision.copyError', 'Không thể sao chép mật khẩu tạm thời.'));
     }
   };
 
@@ -108,15 +108,15 @@ export default function AdminCompanyProvisionPage() {
                 onClose={() => setLastModeratorCredentials(null)}
                 action={
                   <Button color="inherit" size="small" onClick={handleCopyTemporaryPassword}>
-                    Sao chép
+                    {t('common.copy', 'Sao chép')}
                   </Button>
                 }
               >
                 <Typography variant="body2" fontWeight={700}>
-                  Thông tin kiểm duyệt viên
+                  {t('admin.provision.modInfoHeader', 'Thông tin kiểm duyệt viên')}
                 </Typography>
                 <Typography variant="body2">Email: {lastModeratorCredentials.email}</Typography>
-                <Typography variant="body2">Mật khẩu tạm thời: {lastModeratorCredentials.temporaryPassword}</Typography>
+                <Typography variant="body2">{t('admin.provision.fieldPassword', 'Mật khẩu tạm thời')}: {lastModeratorCredentials.temporaryPassword}</Typography>
               </Alert>
             )}
             <TextField
@@ -126,19 +126,19 @@ export default function AdminCompanyProvisionPage() {
               onChange={(e) => handleProvisionChange('role', e.target.value as 'HR' | 'MOD')}
               sx={{ maxWidth: 260 }}
             >
-              <MenuItem value="HR">HR (Company Owner)</MenuItem>
-              <MenuItem value="MOD">Moderator</MenuItem>
+              <MenuItem value="HR">{t('admin.provision.roleHR', 'HR (Company Owner)')}</MenuItem>
+              <MenuItem value="MOD">{t('admin.provision.roleMOD', 'Moderator')}</MenuItem>
             </TextField>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
               <TextField
-                label={t('fields.email')}
+                label={t('admin.provision.fieldEmail', 'Email')}
                 value={provisionForm.email}
                 onChange={(e) => handleProvisionChange('email', e.target.value)}
                 fullWidth
                 required
               />
               <TextField
-                label={provisionForm.role === PLATFORM_ROLES.MOD ? 'Mật khẩu tạm thời (tùy chọn)' : 'Mật khẩu tạm thời'}
+                label={provisionForm.role === PLATFORM_ROLES.MOD ? t('admin.provision.fieldPasswordOptional', 'Mật khẩu tạm thời (tùy chọn)') : t('admin.provision.fieldPassword', 'Mật khẩu tạm thời')}
                 type="password"
                 value={provisionForm.password}
                 onChange={(e) => handleProvisionChange('password', e.target.value)}
@@ -250,7 +250,7 @@ export default function AdminCompanyProvisionPage() {
             />
             <Box>
               <Button variant="contained" onClick={handleProvision} disabled={provisionMutation.isPending}>
-                {provisionMutation.isPending ? 'Đang tạo...' : 'Tạo tài khoản'}
+                {provisionMutation.isPending ? t('admin.provision.creating', 'Đang tạo...') : t('admin.provision.submit', 'Tạo tài khoản')}
               </Button>
             </Box>
           </Stack>

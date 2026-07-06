@@ -36,6 +36,7 @@ export interface CandidateInfo {
   resumeUrl: string | null;
   profileUpdatedAt: string | null;
   visibility: 'public' | 'private' | 'connections_only';
+  gpa?: number | null;
   // CV structured data (from user_cv table)
   workExperience?: Record<string, unknown>[];
   projects?: Record<string, unknown>[];

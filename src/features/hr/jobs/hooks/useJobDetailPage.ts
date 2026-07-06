@@ -65,7 +65,7 @@ export const useJobDetailPage = (id: string) => {
   };
 
   const handleDelete = () => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tin tuyển dụng này không?')) return;
+    if (!window.confirm('Bạn có chắc chắn muốn xóa công việc này không?')) return;
     deleteJobMutation.mutate(id, { onSuccess: () => navigate('/hr/jobs') });
   };
 
@@ -97,7 +97,7 @@ export const useJobDetailPage = (id: string) => {
           setActiveTab(2);
           if (selectedNextStatus === 'deleted') navigate('/hr/jobs');
         },
-        onError: (error) => notifyError(parseApiError(error, 'Không thể cập nhật trạng thái bài đăng.').message)
+        onError: (error) => notifyError(parseApiError(error, 'Không thể cập nhật trạng thái công việc.').message)
       }
     );
   };
@@ -105,8 +105,8 @@ export const useJobDetailPage = (id: string) => {
   const handlePublishNow = () => {
     if (!id || !canPublishNow) return;
     publishNowMutation.mutate(id, {
-      onSuccess: () => notifySuccess('Đã đăng tin tuyển dụng ngay lập tức.'),
-      onError: (error) => notifyError(parseApiError(error, 'Không thể đăng tin tuyển dụng ngay lúc này.').message)
+      onSuccess: () => notifySuccess('Đã đăng tuyển công việc ngay lập tức.'),
+      onError: (error) => notifyError(parseApiError(error, 'Không thể đăng tuyển công việc ngay lúc này.').message)
     });
   };
 

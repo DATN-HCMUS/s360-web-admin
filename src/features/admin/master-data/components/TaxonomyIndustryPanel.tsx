@@ -32,19 +32,19 @@ export default function TaxonomyIndustryPanel({
     <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden', position: 'sticky', top: 80 }}>
       <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
-          Step 1
+          {t('admin.masterData.step1Label', 'Bước 1')}
         </Typography>
         <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2, mb: 1 }}>
-          Industry
+          {t('fields.industry', 'Ngành nghề')}
         </Typography>
         <Typography variant="caption" color="text.secondary" noWrap>
-          Select an industry first
+          {t('admin.masterData.selectIndustryFirst', 'Chọn một ngành nghề trước')}
         </Typography>
       </Box>
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder={t('taxonomy.search')}
+          placeholder={t('taxonomy.search', 'Tìm kiếm...')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -71,7 +71,7 @@ export default function TaxonomyIndustryPanel({
       <Box sx={{ maxHeight: 480, overflowY: 'auto' }}>
         {industries.length === 0 && (
           <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
-            No industries match.
+            {t('admin.masterData.noIndustryMatch', 'Không tìm thấy ngành nghề phù hợp.')}
           </Typography>
         )}
 

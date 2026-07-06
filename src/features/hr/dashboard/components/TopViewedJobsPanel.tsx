@@ -46,10 +46,7 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
           </Box>
           <Box>
             <Typography variant="h5" fontWeight={700}>
-              Top 10 tin tuyển dụng theo lượt xem
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Theo dõi mức độ quan tâm của ứng viên theo từng tin đăng
+              {t('hr.dashboard.topViewed.title')}
             </Typography>
           </Box>
         </Stack>
@@ -70,7 +67,7 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
             onClick={() => navigate('/hr/jobs')}
             sx={{ textTransform: 'none', fontWeight: 600 }}
           >
-            Xem tất cả
+            {t('hr.dashboard.topViewed.viewAll')}
           </Button>
         </Stack>
       </Stack>
@@ -89,18 +86,18 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
         </Stack>
       ) : isError ? (
         <DataErrorState
-          message={parseApiError(error, 'Không thể tải danh sách top tin tuyển dụng theo lượt xem.').message}
+          message={parseApiError(error, t('hr.dashboard.topViewed.error')).message}
           action={
             <Button color="inherit" size="small" onClick={onRefetch}>
-              Thử lại
+              {t('hr.dashboard.retry')}
             </Button>
           }
           sx={{ p: 0 }}
         />
       ) : jobs.length === 0 ? (
         <DataEmptyState
-          title={t('topJobs.noData')}
-          message={t('topJobs.noDataDesc')}
+          title={t('hr.dashboard.topViewed.noData')}
+          message={t('hr.dashboard.topViewed.noData')}
           icon={<Visibility fontSize="small" />}
           sx={{ py: 5 }}
         />
@@ -127,7 +124,7 @@ const TopViewedJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, isMock
                     </Typography>
                   </Stack>
                   <Typography variant="caption" fontWeight={700} color="info.main">
-                    {`${job.views} lượt xem`}
+                    {t('hr.dashboard.topViewed.viewsCount', { count: job.views })}
                   </Typography>
                 </Stack>
                 <LinearProgress

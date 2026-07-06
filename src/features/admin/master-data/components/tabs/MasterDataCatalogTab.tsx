@@ -51,18 +51,18 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
         <SummaryMetricCard
           label={t('fields.totalRecords')}
           value={c.summary.total}
-          helper={`Toàn bộ ${resourceMeta.plural.toLowerCase()}`}
+          helper={t('admin.masterData.totalHelper', 'Toàn bộ {{resource}}', { resource: resourceMeta.plural.toLowerCase() })}
         />
-        <SummaryMetricCard label={t('job.active')} value={c.summary.active} helper="Đang được sử dụng" />
-        <SummaryMetricCard label={t('fields.inactive')} value={c.summary.inactive} helper="Ẩn khỏi gán dữ liệu" />
-        <SummaryMetricCard label={t('fields.deprecated')} value={c.summary.deprecated} helper="Được lên lịch thay thế" />
+        <SummaryMetricCard label={t('job.active')} value={c.summary.active} helper={t('admin.masterData.activeHelper', 'Đang được sử dụng')} />
+        <SummaryMetricCard label={t('fields.inactive')} value={c.summary.inactive} helper={t('admin.masterData.inactiveHelper', 'Ẩn khỏi gán dữ liệu')} />
+        <SummaryMetricCard label={t('fields.deprecated')} value={c.summary.deprecated} helper={t('admin.masterData.deprecatedHelper', 'Được lên lịch thay thế')} />
       </Box>
 
       {/* Active coverage bar */}
       <Card variant="outlined" sx={{ px: 2.5, py: 2, borderRadius: UI_RADIUS.panel }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            Tỷ lệ hoạt động
+            {t('admin.masterData.activeRate', 'Tỷ lệ hoạt động')}
           </Typography>
           <Typography variant="body2" fontWeight={700}>
             {c.summary.activeRate}%
@@ -119,7 +119,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
             {STATUS_OPTIONS.map((s) => (
               <Chip
                 key={s}
-                label={getMasterDataStatusLabel(s)}
+                label={getMasterDataStatusLabel(s, t)}
                 clickable
                 size="small"
                 variant={c.statusFilter === s ? 'filled' : 'outlined'}
@@ -128,26 +128,26 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
               />
             ))}
           </Stack>
-          <Chip label={`${c.items.length} bản ghi`} color="primary" variant="outlined" size="small" />
+          <Chip label={t('admin.masterData.recordsCount', '{{count}} bản ghi', { count: c.items.length })} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
-        {c.isLoading && <DataLoadingState message={`Đang tải ${resourceMeta.plural.toLowerCase()}...`} />}
-        {c.isError && <DataErrorState message={`Không thể tải ${resourceMeta.plural.toLowerCase()}.`} />}
+        {c.isLoading && <DataLoadingState message={t('admin.masterData.loadingResource', 'Đang tải {{resource}}...', { resource: resourceMeta.plural.toLowerCase() })} />}
+        {c.isError && <DataErrorState message={t('admin.masterData.errorResource', 'Không thể tải {{resource}}.', { resource: resourceMeta.plural.toLowerCase() })} />}
         {!c.isLoading && c.items.length === 0 && (
-          <DataEmptyState message={`Không tìm thấy ${resourceMeta.plural.toLowerCase()} theo bộ lọc hiện tại.`} />
+          <DataEmptyState message={t('admin.masterData.emptyResource', 'Không tìm thấy {{resource}} theo bộ lọc hiện tại.', { resource: resourceMeta.plural.toLowerCase() })} />
         )}
         {!c.isLoading && c.items.length > 0 && (
           <TableContainer>
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Mã</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tên</TableCell>
-                  {resourceMeta.supportsDescription && <TableCell sx={{ fontWeight: 700 }}>Mô tả</TableCell>}
-                  <TableCell sx={{ fontWeight: 700 }}>Trạng thái</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Cập nhật</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>{t('fields.code', 'Mã')}</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>{t('fields.name', 'Tên')}</TableCell>
+                  {resourceMeta.supportsDescription && <TableCell sx={{ fontWeight: 700 }}>{t('fields.description', 'Mô tả')}</TableCell>}
+                  <TableCell sx={{ fontWeight: 700 }}>{t('fields.status', 'Trạng thái')}</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>{t('admin.masterData.colUpdatedAt', 'Cập nhật')}</TableCell>
                   <TableCell align="right" sx={{ fontWeight: 700 }}>
-                    Thao tác
+                    {t('admin.masterData.colActions', 'Thao tác')}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -176,7 +176,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                     <TableCell>
                       <Chip
                         size="small"
-                        label={getMasterDataStatusLabel(item.status as MasterDataStatus)}
+                        label={getMasterDataStatusLabel(item.status as MasterDataStatus, t)}
                         color={getMasterDataStatusColor(item.status as MasterDataStatus)}
                       />
                     </TableCell>
@@ -192,7 +192,7 @@ export default function MasterDataCatalogTab({ resourceMeta, ...c }: CatalogProp
                             <EditOutlinedIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title={item.status === 'inactive' ? 'Đã ngừng hoạt động' : 'Ngừng hoạt động'}>
+                        <Tooltip title={item.status === 'inactive' ? t('admin.masterData.deactivatedTooltip', 'Đã ngừng hoạt động') : t('admin.masterData.deactivateTooltip', 'Ngừng hoạt động')}>
                           <span>
                             <IconButton
                               size="small"

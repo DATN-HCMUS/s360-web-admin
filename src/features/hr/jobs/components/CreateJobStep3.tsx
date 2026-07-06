@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'shared/hooks';
 import { formatPublishDateForDisplay } from '../utils/publishDateUtils';
 import type { CreateJobFormData, SelectOption } from '../model/createJobTypes';
@@ -9,6 +9,7 @@ interface CreateJobStep3Props {
   jobFunctions: SelectOption[];
   provinces: SelectOption[];
   currencies: SelectOption[];
+  skillsOptions: SelectOption[];
   getIndustryLabel: (v: string) => string;
   getFunctionLabel: (v: string) => string;
   getProvinceLabel: (v: string) => string;
@@ -17,6 +18,7 @@ interface CreateJobStep3Props {
 export default function CreateJobStep3({
   formData,
   currencies,
+  skillsOptions,
   getIndustryLabel,
   getFunctionLabel,
   getProvinceLabel
@@ -60,6 +62,19 @@ export default function CreateJobStep3({
               <Typography variant="body2">{getProvinceLabel(formData.provinceId)}</Typography>
             </Box>
           </Stack>
+          {formData.skillIds && formData.skillIds.length > 0 && (
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                Kỹ năng yêu cầu
+              </Typography>
+              <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
+                {formData.skillIds.map((value) => {
+                  const label = skillsOptions.find((opt) => opt.value === value)?.label ?? value;
+                  return <Chip key={value} label={label} size="small" variant="outlined" />;
+                })}
+              </Stack>
+            </Box>
+          )}
           <Stack direction="row" spacing={4}>
             <Box>
               <Typography variant="caption" color="text.secondary">

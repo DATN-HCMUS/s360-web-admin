@@ -20,45 +20,60 @@ import { useTranslation } from 'react-i18next';
 
 type MasterDataTab = MasterDataResource | 'taxonomy-studio' | 'industry-functions' | 'function-skills';
 
-const RESOURCE_OPTIONS: Array<{
-  resource: MasterDataResource;
-  label: string;
-  singular: string;
-  plural: string;
-  supportsDescription: boolean;
-}> = [
-  { resource: 'job-industries', label: 'Ngành nghề', singular: 'ngành nghề', plural: 'ngành nghề', supportsDescription: true },
-  {
-    resource: 'job-functions',
-    label: 'Vị trí công việc',
-    singular: 'vị trí công việc',
-    plural: 'vị trí công việc',
-    supportsDescription: true
-  },
-  {
-    resource: 'job-experience-levels',
-    label: 'Cấp bậc kinh nghiệm',
-    singular: 'cấp bậc kinh nghiệm',
-    plural: 'cấp bậc kinh nghiệm',
-    supportsDescription: false
-  },
-  { resource: 'skills', label: 'Kỹ năng', singular: 'kỹ năng', plural: 'kỹ năng', supportsDescription: true }
-];
-
 const UI_RADIUS = { panel: 4, control: 2 } as const;
 
 export default function AdminJobIndustriesPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<MasterDataTab>('job-industries');
 
-  const isMasterDataTab = useMemo(() => RESOURCE_OPTIONS.some((r) => r.resource === activeTab), [activeTab]);
+  const resourceOptions = useMemo<Array<{
+    resource: MasterDataResource;
+    label: string;
+    singular: string;
+    plural: string;
+    supportsDescription: boolean;
+  }>>(
+    () => [
+      {
+        resource: 'job-industries',
+        label: t('admin.masterData.tabIndustries', 'Ngành nghề'),
+        singular: t('admin.masterData.singularIndustries', 'ngành nghề'),
+        plural: t('admin.masterData.pluralIndustries', 'ngành nghề'),
+        supportsDescription: true
+      },
+      {
+        resource: 'job-functions',
+        label: t('admin.masterData.tabFunctions', 'Vị trí công việc'),
+        singular: t('admin.masterData.singularFunctions', 'vị trí công việc'),
+        plural: t('admin.masterData.pluralFunctions', 'vị trí công việc'),
+        supportsDescription: true
+      },
+      {
+        resource: 'job-experience-levels',
+        label: t('admin.masterData.tabExperienceLevels', 'Cấp bậc kinh nghiệm'),
+        singular: t('admin.masterData.singularExperienceLevels', 'cấp bậc kinh nghiệm'),
+        plural: t('admin.masterData.pluralExperienceLevels', 'cấp bậc kinh nghiệm'),
+        supportsDescription: false
+      },
+      {
+        resource: 'skills',
+        label: t('admin.masterData.tabSkills', 'Kỹ năng'),
+        singular: t('admin.masterData.singularSkills', 'kỹ năng'),
+        plural: t('admin.masterData.pluralSkills', 'kỹ năng'),
+        supportsDescription: true
+      }
+    ],
+    [t]
+  );
+
+  const isMasterDataTab = useMemo(() => resourceOptions.some((r) => r.resource === activeTab), [activeTab, resourceOptions]);
 
   const activeResource = useMemo<MasterDataResource>(
     () => (isMasterDataTab ? (activeTab as MasterDataResource) : 'job-industries'),
     [activeTab, isMasterDataTab]
   );
 
-  const resourceMeta = useMemo(() => RESOURCE_OPTIONS.find((r) => r.resource === activeResource) ?? RESOURCE_OPTIONS[0], [activeResource]);
+  const resourceMeta = useMemo(() => resourceOptions.find((r) => r.resource === activeResource) ?? resourceOptions[0], [activeResource, resourceOptions]);
 
   // Shared option queries
   const { data: industryOptions = [] } = useJobIndustries({ status: 'active' }, 'job-industries');
@@ -102,7 +117,7 @@ export default function AdminJobIndustriesPage() {
       actions={
         isMasterDataTab ? (
           <Button variant="contained" startIcon={<AddIcon />} onClick={catalog.openCreateDialog}>
-            Thêm {resourceMeta.singular}
+            {t('admin.masterData.addResource', 'Thêm {{resource}}', { resource: resourceMeta.singular })}
           </Button>
         ) : null
       }
@@ -115,7 +130,7 @@ export default function AdminJobIndustriesPage() {
       {/* Tab Navigation */}
       <Card variant="outlined" sx={{ borderRadius: UI_RADIUS.panel }}>
         <Tabs value={activeTab} onChange={handleTabChange} variant="scrollable" scrollButtons="auto" sx={{ px: 1 }}>
-          {RESOURCE_OPTIONS.map((option) => (
+          {resourceOptions.map((option) => (
             <Tab key={option.resource} value={option.resource} label={option.label} />
           ))}
           <Tab value="taxonomy-studio" label={t('admin.jobIndustries.taxonomyStudio')} />
@@ -129,13 +144,13 @@ export default function AdminJobIndustriesPage() {
       {activeTab === 'taxonomy-studio' && (
         <Stack spacing={2}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-            <SummaryMetricCard label={t('fields.industry')} value={industryOptions.length} helper="Danh mục đang hoạt động" />
-            <SummaryMetricCard label={t('admin.masterData.summaryRoles')} value={functionOptions.length} helper="Vị trí đang hoạt động" />
-            <SummaryMetricCard label={t('admin.skills.title')} value={skillOptions.length} helper="Kỹ năng đang hoạt động" />
+            <SummaryMetricCard label={t('fields.industry')} value={industryOptions.length} helper={t('admin.masterData.activeCatalog', 'Danh mục đang hoạt động')} />
+            <SummaryMetricCard label={t('admin.masterData.summaryRoles')} value={functionOptions.length} helper={t('admin.masterData.activeRoles', 'Vị trí đang hoạt động')} />
+            <SummaryMetricCard label={t('admin.skills.title')} value={skillOptions.length} helper={t('admin.masterData.activeSkills', 'Kỹ năng đang hoạt động')} />
             <SummaryMetricCard
               label={t('admin.masterData.summaryCoverage')}
               value={`${studioIndustryCoverage}%`}
-              helper="Ngành nghề có từ 1 vị trí trở lên"
+              helper={t('admin.masterData.activeCoverage', 'Ngành nghề có từ 1 vị trí trở lên')}
             />
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
@@ -147,7 +162,7 @@ export default function AdminJobIndustriesPage() {
             <Typography variant="caption" color="text.secondary">
               →
             </Typography>
-            <Chip size="small" label="3 · Gán kỹ năng" variant="outlined" />
+            <Chip size="small" label={t('admin.masterData.step3', '3 · Gán kỹ năng')} variant="outlined" />
           </Stack>
           <Box
             sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '260px 1fr', xl: '260px 1fr 1fr' }, gap: 2, alignItems: 'start' }}

@@ -38,17 +38,17 @@ export default function CreateInterviewSingleSection({
     <>
       <Divider />
       <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
-        Thiết lập buổi phỏng vấn
+        {t('hr.interviews.create.sectionInterviewSetup', 'Thiết lập buổi phỏng vấn')}
       </Typography>
 
       <FormControl fullWidth>
-        <InputLabel>Vị trí tuyển dụng</InputLabel>
+        <InputLabel>{t('hr.interviews.create.fieldJobPosition', 'Vị trí tuyển dụng')}</InputLabel>
         <Select
           value={createForm.selectedJobId}
-          label={t('fields.jobPosition')}
+          label={t('hr.interviews.create.fieldJobPosition', 'Vị trí tuyển dụng')}
           onChange={(e) => dispatchCreateForm({ type: 'patch', payload: { selectedJobId: e.target.value, selectedApplicationId: '' } })}
         >
-          <MenuItem value="">Không chọn</MenuItem>
+          <MenuItem value="">{t('hr.interviews.create.noJobSelected', 'Không chọn')}</MenuItem>
           {jobs.map((job) => (
             <MenuItem key={job.id} value={job.id}>
               {job.title}
@@ -58,25 +58,33 @@ export default function CreateInterviewSingleSection({
       </FormControl>
 
       <FormControl fullWidth disabled={!createForm.selectedJobId || isCandidatesLoading || isCandidatesError}>
-        <InputLabel>Ứng viên</InputLabel>
+        <InputLabel>{t('hr.interviews.create.fieldCandidate', 'Ứng viên')}</InputLabel>
         <Select
           value={createForm.selectedApplicationId}
-          label={t('fields.candidate')}
+          label={t('hr.interviews.create.fieldCandidate', 'Ứng viên')}
           onChange={(e) => dispatchCreateForm({ type: 'set', field: 'selectedApplicationId', value: e.target.value })}
         >
           {interviewableCandidates.map((item) => (
             <MenuItem key={item.applicationId} value={item.applicationId}>
-              {item.candidate.fullName || item.candidate.email || 'Ứng viên'}
+              {item.candidate.fullName || item.candidate.email || t('hr.interviews.card.candidate', 'Ứng viên')}
             </MenuItem>
           ))}
         </Select>
       </FormControl>
 
-      {createForm.selectedJobId && isCandidatesLoading && <Alert severity="info">Đang tải danh sách ứng viên...</Alert>}
-      {createForm.selectedJobId && isCandidatesError && <DataErrorState message={t('interviews.candidateLoadError')} sx={{ p: 0 }} />}
+      {createForm.selectedJobId && isCandidatesLoading && (
+        <Alert severity="info">{t('hr.interviews.create.loadingCandidates', 'Đang tải danh sách ứng viên...')}</Alert>
+      )}
+      {createForm.selectedJobId && isCandidatesError && (
+        <DataErrorState message={t('interviews.candidateLoadError', 'Không thể tải danh sách ứng viên.')} sx={{ p: 0 }} />
+      )}
       {createForm.selectedJobId && !isCandidatesLoading && !isCandidatesError && interviewableCandidates.length === 0 && (
         <Alert severity="info">
-          Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {candidateStatusesLabel}. Hệ thống chỉ cho chọn passedcv/interview.
+          {t(
+            'hr.interviews.create.noEligibleCandidates',
+            'Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {{status}}. Hệ thống chỉ cho chọn passedcv/interview.',
+            { status: candidateStatusesLabel }
+          )}
         </Alert>
       )}
 

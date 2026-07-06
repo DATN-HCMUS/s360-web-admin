@@ -1,4 +1,5 @@
 import { Alert, Box, Card, Chip, CircularProgress, Grid, Stack, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { DataHealthMetric, DataHealthStatus, DataHealthSummary } from '../model/types';
 
@@ -10,9 +11,19 @@ const statusColor = (status: DataHealthStatus) => {
   return 'default';
 };
 
-const formatValue = (value: DataHealthMetric['value']) => {
-  if (value === null || value === undefined || value === '') return 'Unknown';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const formatValue = (value: DataHealthMetric['value'], t: any) => {
+  if (value === null || value === undefined || value === '') return t('common.unknown', 'Không xác định');
   return value;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const getStatusLabel = (status: string, t: any) => {
+  const norm = status.toLowerCase();
+  if (norm === 'healthy') return t('admin.skills.statusHealthy', 'Khỏe mạnh');
+  if (norm === 'degraded') return t('admin.skills.statusDegraded', 'Giảm hiệu năng');
+  if (norm === 'unhealthy') return t('admin.skills.statusUnhealthy', 'Bị lỗi');
+  return status.toUpperCase();
 };
 
 interface DataHealthPanelProps {
@@ -20,6 +31,7 @@ interface DataHealthPanelProps {
 }
 
 export default function DataHealthPanel({ query }: DataHealthPanelProps) {
+  const { t } = useTranslation();
   const { data, isLoading, isError, error } = query;
 
   if (isLoading) {
@@ -27,7 +39,7 @@ export default function DataHealthPanel({ query }: DataHealthPanelProps) {
       <Card variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <CircularProgress size={22} />
-          <Typography color="text.secondary">Loading data health summary...</Typography>
+          <Typography color="text.secondary">{t('admin.skills.healthLoading', 'Đang tải tổng quan tình trạng dữ liệu...')}</Typography>
         </Stack>
       </Card>
     );
@@ -36,7 +48,7 @@ export default function DataHealthPanel({ query }: DataHealthPanelProps) {
   if (isError) {
     return (
       <Alert severity="error" variant="outlined">
-        Unable to load data health summary{error?.message ? `: ${error.message}` : '.'}
+        {t('admin.skills.healthError', 'Không thể tải tổng quan tình trạng dữ liệu')}{error?.message ? `: ${error.message}` : '.'}
       </Alert>
     );
   }
@@ -50,17 +62,17 @@ export default function DataHealthPanel({ query }: DataHealthPanelProps) {
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="space-between">
           <Box>
             <Typography variant="h5" fontWeight={700}>
-              Data Health
+              {t('admin.skills.healthTitle', 'Tình trạng dữ liệu (Data Health)')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              PostgreSQL, Neo4j, and Qdrant readiness for skill operations.
+              {t('admin.skills.healthSubtitle', 'Độ sẵn sàng của PostgreSQL, Neo4j và Qdrant cho các thao tác kỹ năng.')}
             </Typography>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Chip label={status.toUpperCase()} color={statusColor(status)} size="small" />
+            <Chip label={getStatusLabel(status, t)} color={statusColor(status)} size="small" />
             {data?.checkedAt && (
               <Typography variant="caption" color="text.secondary">
-                Checked {new Date(data.checkedAt).toLocaleString()}
+                {t('admin.skills.healthChecked', 'Kiểm tra lúc {{time}}', { time: new Date(data.checkedAt).toLocaleString() })}
               </Typography>
             )}
           </Stack>
@@ -68,7 +80,7 @@ export default function DataHealthPanel({ query }: DataHealthPanelProps) {
 
         {isDegraded && (
           <Alert severity={status.toLowerCase() === 'unhealthy' ? 'error' : 'warning'} variant="outlined">
-            Data is {status}. Treat skill management changes cautiously until reconciliation is complete.
+            {t('admin.skills.healthDegradedWarning', 'Dữ liệu đang ở trạng thái {{status}}. Thận trọng với các thay đổi quản lý kỹ năng cho đến khi đồng bộ hoàn tất.', { status: getStatusLabel(status, t) })}
           </Alert>
         )}
 
@@ -77,14 +89,14 @@ export default function DataHealthPanel({ query }: DataHealthPanelProps) {
             <Grid key={metric.key} size={{ xs: 12, sm: 6, md: 3 }}>
               <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
                 <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
-                  {metric.label}
+                  {t(`admin.skills.metrics.${metric.key}`, metric.label)}
                 </Typography>
                 <Typography variant="h5" fontWeight={700}>
-                  {formatValue(metric.value)}
+                  {formatValue(metric.value, t)}
                 </Typography>
                 {metric.expected !== undefined && metric.expected !== null && (
                   <Typography variant="caption" color="text.secondary">
-                    Expected {metric.expected}
+                    {t('admin.skills.healthExpected', 'Dự kiến: {{expected}}', { expected: metric.expected })}
                   </Typography>
                 )}
               </Box>

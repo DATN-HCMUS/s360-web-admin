@@ -1,7 +1,6 @@
 import { Box, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import { ArrowDownward, ArrowUpward } from '@mui/icons-material';
-
-const formatNum = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
+import { useTranslation } from 'react-i18next';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -15,8 +14,12 @@ interface StatCardProps {
   badgeIsPositive?: boolean;
 }
 
-const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoading, badgeIsPositive = true }: StatCardProps) => (
-  <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoading, badgeIsPositive = true }: StatCardProps) => {
+  const { i18n } = useTranslation();
+  const formatNum = (n: number) => new Intl.NumberFormat(i18n.language === 'en' ? 'en-US' : 'vi-VN').format(n);
+
+  return (
+    <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
     {isLoading ? (
       <Stack spacing={1.5}>
         <Skeleton variant="rounded" width={44} height={44} sx={{ borderRadius: 2 }} />
@@ -58,6 +61,7 @@ const StatCard = ({ icon, label, value, subLabel, color, bgColor, badge, isLoadi
       </Stack>
     )}
   </Paper>
-);
+  );
+};
 
 export default StatCard;

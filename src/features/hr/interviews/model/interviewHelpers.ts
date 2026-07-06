@@ -81,16 +81,16 @@ export function toTimeInputValue(value: string): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-export function formatTimeRange(startAt: string, endAt: string): string {
+export function formatTimeRange(startAt: string, endAt: string, locale = 'vi-VN'): string {
   const start = toDisplayDate(startAt);
   const end = toDisplayDate(endAt);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Chưa xác định giờ';
-  const fmt = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return locale.startsWith('en') ? 'Time TBD' : 'Chưa xác định giờ';
+  const fmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
   return `${fmt.format(start)} - ${fmt.format(end)}`;
 }
 
-export function formatDateLabel(date: Date): string {
-  return new Intl.DateTimeFormat('vi-VN', {
+export function formatDateLabel(date: Date, locale = 'vi-VN'): string {
+  return new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: '2-digit',
     month: '2-digit',

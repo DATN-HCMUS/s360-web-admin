@@ -46,11 +46,11 @@ export const getTransitionLabel = (fromStatus: HrJobLifecycleStatus, toStatus: H
     case 'active':
       return 'Duyệt và kích hoạt';
     case 'rejected':
-      return 'Từ chối bài đăng';
+      return 'Từ chối công việc';
     case 'closed':
-      return 'Đóng tin tuyển dụng';
+      return 'Đóng công việc';
     case 'deleted':
-      return 'Xóa mềm bài đăng';
+      return 'Xóa công việc';
     default:
       return 'Chuyển sang ' + LIFECYCLE_STATUS_META[toStatus].label;
   }

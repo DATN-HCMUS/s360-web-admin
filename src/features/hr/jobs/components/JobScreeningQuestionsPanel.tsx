@@ -135,10 +135,10 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
       onSuccess: (response) => {
         setQuestions((response.questions ?? []).map((question, index) => normalizeQuestion(question, index)));
         setIsDirty(false);
-        setNotice({ severity: 'success', message: 'Đã cập nhật bộ câu hỏi sàng lọc.' });
+        setNotice({ severity: 'success', message: t('jobDetail.questions.saveSuccess', 'Đã cập nhật bộ câu hỏi sàng lọc.') });
       },
       onError: (error) => {
-        const parsed = parseApiError(error, 'Không thể lưu bộ câu hỏi sàng lọc.');
+        const parsed = parseApiError(error, t('jobDetail.questions.saveError', 'Không thể lưu bộ câu hỏi sàng lọc.'));
         setNotice({ severity: 'error', message: parsed.message });
       }
     });
@@ -149,14 +149,14 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
       <Stack alignItems="center" justifyContent="center" sx={{ py: 8 }} spacing={1.5}>
         <CircularProgress size={28} />
         <Typography variant="body2" color="text.secondary">
-          Đang tải bộ câu hỏi...
+          {t('jobDetail.questions.loading', 'Đang tải bộ câu hỏi...')}
         </Typography>
       </Stack>
     );
   }
 
   if (isError) {
-    return <DataErrorState message={t('jobs.screeningLoadError')} sx={{ p: 0 }} />;
+    return <DataErrorState message={t('hr.jobDetail.questionsLoadError', 'Không thể tải bộ câu hỏi sàng lọc.')} sx={{ p: 0 }} />;
   }
 
   return (
@@ -169,10 +169,10 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
       >
         <Box>
           <Typography variant="h6" fontWeight={700}>
-            Câu hỏi sàng lọc
+            {t('hr.jobDetail.tabQuestions', 'Câu hỏi sàng lọc')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Thiết lập tối đa {MAX_QUESTIONS} câu hỏi. Câu bắt buộc phải được ứng viên trả lời trước khi nộp hồ sơ.
+            {t('jobDetail.questions.limitHint', 'Thiết lập tối đa {{count}} câu hỏi. Câu bắt buộc phải được ứng viên trả lời trước khi nộp hồ sơ.', { count: MAX_QUESTIONS })}
           </Typography>
         </Box>
 
@@ -184,7 +184,7 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
             onClick={handleAddQuestion}
             disabled={!canAddQuestion || upsertQuestionsMutation.isPending}
           >
-            Thêm câu hỏi
+            {t('jobDetail.questions.addBtn', 'Thêm câu hỏi')}
           </Button>
           <Button
             variant="contained"
@@ -192,7 +192,9 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
             onClick={handleSave}
             disabled={upsertQuestionsMutation.isPending || !isDirty}
           >
-            {upsertQuestionsMutation.isPending ? 'Đang lưu...' : 'Lưu bộ câu hỏi'}
+            {upsertQuestionsMutation.isPending 
+              ? t('jobDetail.questions.savingBtn', 'Đang lưu...') 
+              : t('jobDetail.questions.saveBtn', 'Lưu bộ câu hỏi')}
           </Button>
         </Stack>
       </Stack>
@@ -202,7 +204,7 @@ const JobScreeningQuestionsPanel = ({ jobId }: JobScreeningQuestionsPanelProps) 
       {questions.length === 0 ? (
         <Paper elevation={0} sx={{ p: 3, borderRadius: 2.5, border: '1px dashed', borderColor: 'divider' }}>
           <Typography variant="body2" color="text.secondary">
-            Chưa có câu hỏi sàng lọc. Bạn có thể thêm câu hỏi để đánh giá ứng viên tốt hơn.
+            {t('jobDetail.questions.emptyHint', 'Chưa có câu hỏi sàng lọc. Bạn có thể thêm câu hỏi để đánh giá ứng viên tốt hơn.')}
           </Typography>
         </Paper>
       ) : (

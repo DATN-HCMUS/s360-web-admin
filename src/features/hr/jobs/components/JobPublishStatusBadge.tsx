@@ -1,5 +1,6 @@
 import { Chip } from '@mui/material';
-import { getPublishStatusColor, getPublishStatusIcon, getPublishStatusText } from '../utils/publishDateUtils';
+import { getPublishStatusColor, getPublishStatusIcon, isJobPublished } from '../utils/publishDateUtils';
+import { useTranslation } from 'react-i18next';
 
 interface JobPublishStatusBadgeProps {
   publishDate?: string | null;
@@ -20,9 +21,29 @@ export const JobPublishStatusBadge = ({
   showIcon = true,
   locale = 'vi-VN'
 }: JobPublishStatusBadgeProps) => {
+  const { t } = useTranslation();
   const color = getPublishStatusColor(publishDate);
   const icon = getPublishStatusIcon(publishDate);
-  const statusText = getPublishStatusText(publishDate, locale);
+
+  let statusText = '';
+  if (!publishDate || isJobPublished(publishDate)) {
+    statusText = t('job.statusPublished', 'Đã đăng');
+  } else {
+    const publishTime = new Date(publishDate);
+    if (Number.isNaN(publishTime.getTime())) {
+      statusText = t('job.statusPublished', 'Đã đăng');
+    } else {
+      const formattedDate = publishTime.toLocaleString(locale === 'vi-VN' ? 'vi-VN' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      statusText = t('job.statusScheduled', 'Lên lịch lúc {{time}}', { time: formattedDate });
+    }
+  }
 
   const label = showIcon ? `${icon} ${statusText}` : statusText;
 

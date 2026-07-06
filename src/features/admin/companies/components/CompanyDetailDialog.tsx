@@ -101,61 +101,65 @@ export default function CompanyDetailDialog({
 
   const highlightEnabled = shouldShowResubmissionHighlight(company);
   const descriptionHtml = String(company.description ?? '').trim();
-  const descriptionText = stripHtmlTags(company.description);
-  const hasDescription = descriptionText !== 'Không có';
+  const descriptionText = stripHtmlTags(company.description, t);
+  const hasDescription = descriptionText !== t('common.none', 'Không có');
   const hasRichDescriptionStructure = /<(p|h[1-6]|ul|ol|li|blockquote|img|br)\b/i.test(descriptionHtml);
   const shouldTruncateDescription = hasDescription && (descriptionText.length > 280 || hasRichDescriptionStructure);
   const normalizedLogoUrl = normalizeHttpUrl(company.logoUrl);
   const normalizedCoverUrl = normalizeHttpUrl(company.coverUrl);
 
+  const normStatus = normalizeCompanyVerificationStatus(company.verificationStatus);
+  const statusMeta = getCompanyVerificationStatusMeta(company.verificationStatus);
+  const translatedStatusLabel = t(`admin.companies.status.${normStatus}`, statusMeta.label);
+
   const profileRows: Array<{ key: string; label: string; value: string }> = [
-    { key: 'company_name', label: 'Tên công ty', value: formatValueForDisplay(company.name) },
-    { key: 'verification_status', label: 'Trạng thái', value: getCompanyVerificationStatusMeta(company.verificationStatus).label },
-    { key: 'job_industry_id', label: 'Ngành nghề', value: formatValueForDisplay(company.jobIndustry?.name) },
-    { key: 'employee_count', label: 'Quy mô công ty', value: formatValueForDisplay(company.employeeCount) },
-    { key: 'working_days', label: 'Ngày làm việc', value: formatValueForDisplay(company.workingDays) },
-    { key: 'primary_domain', label: 'Tên miền chính', value: formatValueForDisplay(company.primaryDomain) },
-    { key: 'contact_email', label: 'Email liên hệ', value: formatValueForDisplay(company.contactEmail) },
-    { key: 'contact_phone', label: 'Số điện thoại liên hệ', value: formatValueForDisplay(company.contactPhone) },
-    { key: 'website_url', label: 'Website', value: formatValueForDisplay(company.websiteUrl) },
-    { key: 'address', label: 'Địa chỉ', value: formatValueForDisplay(company.address) }
+    { key: 'company_name', label: t('admin.companies.dialogFieldCompanyName', 'Tên công ty'), value: formatValueForDisplay(company.name, t) },
+    { key: 'verification_status', label: t('admin.companies.dialogFieldStatus', 'Trạng thái'), value: translatedStatusLabel },
+    { key: 'job_industry_id', label: t('admin.companies.dialogFieldIndustry', 'Ngành nghề'), value: formatValueForDisplay(company.jobIndustry?.name, t) },
+    { key: 'employee_count', label: t('admin.companies.dialogFieldEmployeeCount', 'Quy mô công ty'), value: formatValueForDisplay(company.employeeCount, t) },
+    { key: 'working_days', label: t('admin.companies.dialogFieldWorkingDays', 'Ngày làm việc'), value: formatValueForDisplay(company.workingDays, t) },
+    { key: 'primary_domain', label: t('admin.companies.dialogFieldDomain', 'Tên miền chính'), value: formatValueForDisplay(company.primaryDomain, t) },
+    { key: 'contact_email', label: t('admin.companies.dialogFieldContactEmail', 'Email liên hệ'), value: formatValueForDisplay(company.contactEmail, t) },
+    { key: 'contact_phone', label: t('admin.companies.dialogFieldContactPhone', 'Số điện thoại liên hệ'), value: formatValueForDisplay(company.contactPhone, t) },
+    { key: 'website_url', label: t('admin.companies.dialogFieldWebsite', 'Website'), value: formatValueForDisplay(company.websiteUrl, t) },
+    { key: 'address', label: t('admin.companies.dialogFieldAddress', 'Địa chỉ'), value: formatValueForDisplay(company.address, t) }
   ];
 
-  const contextMeta = getReviewContextMeta(company);
+  const contextMeta = getReviewContextMeta(company, t);
   const timelineRows = [
-    { label: 'Loại duyệt', value: contextMeta.label },
-    { label: 'Trạng thái nền trước khi gửi', value: formatValueForDisplay(company.reviewContext?.baselineStatusBeforeSubmit) },
-    { label: 'Gửi lúc', value: formatDateTimeSafe(company.reviewContext?.submittedAt ?? company.submittedAt, { fallback: 'Không có' }) },
-    { label: 'Lần admin xử lý gần nhất', value: formatDateTimeSafe(getLastAdminActionAt(company), { fallback: 'Không có' }) },
-    { label: 'Xác minh lúc', value: formatDateTimeSafe(company.verifiedAt, { fallback: 'Không có' }) }
+    { label: t('admin.companies.timelineReviewType', 'Loại duyệt'), value: contextMeta.label },
+    { label: t('admin.companies.timelineBaseline', 'Trạng thái nền trước khi gửi'), value: formatValueForDisplay(company.reviewContext?.baselineStatusBeforeSubmit, t) },
+    { label: t('admin.companies.timelineSubmittedAt', 'Gửi lúc'), value: formatDateTimeSafe(company.reviewContext?.submittedAt ?? company.submittedAt, { fallback: t('common.none', 'Không có') }) },
+    { label: t('admin.companies.timelineLastAdminAction', 'Lần admin xử lý gần nhất'), value: formatDateTimeSafe(getLastAdminActionAt(company), { fallback: t('common.none', 'Không có') }) },
+    { label: t('admin.companies.timelineVerifiedAt', 'Xác minh lúc'), value: formatDateTimeSafe(company.verifiedAt, { fallback: t('common.none', 'Không có') }) }
   ];
 
   const noteRows: Array<{ label: string; value: string | null }> = [];
   const norm = normalizeCompanyVerificationStatus(company.verificationStatus);
-  if (norm === 'requires_resubmission' && company.reviewReason) noteRows.push({ label: 'Ghi chú admin', value: company.reviewReason });
+  if (norm === 'requires_resubmission' && company.reviewReason) noteRows.push({ label: t('admin.companies.dialogNoteAdmin', 'Ghi chú admin'), value: company.reviewReason });
   if (norm === 'pending_review' && company.reviewContext?.type === 'admin_requested_resubmission' && company.previousAdminNote)
-    noteRows.push({ label: 'Ghi chú admin (yêu cầu trước)', value: company.previousAdminNote });
+    noteRows.push({ label: t('admin.companies.dialogNoteAdminPrevious', 'Ghi chú admin (yêu cầu trước)'), value: company.previousAdminNote });
   if (norm === 'requires_resubmission' && company.reviewEvidenceNote)
-    noteRows.push({ label: 'Ghi chú minh chứng', value: company.reviewEvidenceNote });
+    noteRows.push({ label: t('admin.companies.dialogNoteEvidence', 'Ghi chú minh chứng'), value: company.reviewEvidenceNote });
   if (norm === 'pending_review' && company.reviewContext?.type === 'admin_requested_resubmission' && company.previousAdminEvidenceNote)
-    noteRows.push({ label: 'Ghi chú minh chứng (yêu cầu trước)', value: company.previousAdminEvidenceNote });
+    noteRows.push({ label: t('admin.companies.dialogNoteEvidencePrevious', 'Ghi chú minh chứng (yêu cầu trước)'), value: company.previousAdminEvidenceNote });
 
   return (
     <Dialog open={Boolean(company)} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogHeader title={t('admin.companyDetail.title')} onClose={onClose} />
+      <DialogHeader title={t('admin.companies.dialogTitle', 'Chi tiết công ty')} onClose={onClose} />
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2.9} sx={{ pt: 1, pb: 0.75 }}>
           {/* Profile Info */}
           <Stack spacing={1.15}>
             <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-              Thông tin hồ sơ
+              {t('admin.companies.dialogProfileInfo', 'Thông tin hồ sơ')}
             </Typography>
 
             {/* Images */}
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ mb: 0.35 }}>
               <Box sx={{ minWidth: { xs: '100%', sm: 160 }, maxWidth: { xs: '100%', sm: 220 } }}>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
-                  Ảnh bìa
+                  {t('admin.companies.dialogCoverPhoto', 'Ảnh bìa')}
                 </Typography>
                 {normalizedCoverUrl ? (
                   <Box
@@ -176,17 +180,17 @@ export default function CompanyDetailDialog({
                     <Box
                       component="img"
                       src={normalizedCoverUrl}
-                      alt="Ảnh bìa công ty"
+                      alt={t('admin.companies.dialogCoverPhoto', 'Ảnh bìa')}
                       sx={{ width: '100%', height: 76, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
                     />
                   </Box>
                 ) : (
-                  <Typography variant="body2">Không có</Typography>
+                  <Typography variant="body2">{t('common.none', 'Không có')}</Typography>
                 )}
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.45 }}>
-                  Logo
+                  {t('admin.companies.dialogLogo', 'Logo')}
                 </Typography>
                 {normalizedLogoUrl ? (
                   <Box
@@ -207,12 +211,12 @@ export default function CompanyDetailDialog({
                     <Box
                       component="img"
                       src={normalizedLogoUrl}
-                      alt="Logo công ty"
+                      alt={t('admin.companies.dialogLogo', 'Logo')}
                       sx={{ width: 72, height: 72, objectFit: 'cover', display: 'block', bgcolor: 'grey.100' }}
                     />
                   </Box>
                 ) : (
-                  <Typography variant="body2">Không có</Typography>
+                  <Typography variant="body2">{t('common.none', 'Không có')}</Typography>
                 )}
               </Box>
             </Stack>
@@ -244,10 +248,10 @@ export default function CompanyDetailDialog({
               }}
             >
               <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ mb: 0.6 }}>
-                Mô tả
+                {t('admin.companies.dialogDescription', 'Mô tả')}
               </Typography>
               {!hasDescription ? (
-                <Typography variant="body2">Không có</Typography>
+                <Typography variant="body2">{t('common.none', 'Không có')}</Typography>
               ) : (
                 <Box
                   sx={{
@@ -290,7 +294,7 @@ export default function CompanyDetailDialog({
               )}
               {shouldTruncateDescription && (
                 <Button size="small" sx={{ mt: 0.5, px: 0, minWidth: 0 }} onClick={onToggleDescription}>
-                  {isDescriptionExpanded ? 'Thu gọn' : 'Xem thêm'}
+                  {isDescriptionExpanded ? t('admin.companies.dialogHideLinks', 'Thu gọn') : t('admin.companies.dialogSeeMore', 'Xem thêm')}
                 </Button>
               )}
             </Box>
@@ -299,13 +303,13 @@ export default function CompanyDetailDialog({
           {/* Legal Docs */}
           <Stack spacing={1.15}>
             <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-              Hồ sơ pháp lý
+              {t('admin.companies.dialogLegalProfile', 'Hồ sơ pháp lý')}
             </Typography>
             {[
-              { key: 'tax_code', label: 'Mã số thuế' },
-              { key: 'business_license_url', label: 'Giấy phép kinh doanh' }
+              { key: 'tax_code', label: t('admin.companies.legalTaxCode', 'Mã số thuế') },
+              { key: 'business_license_url', label: t('admin.companies.legalLicense', 'Giấy phép kinh doanh') }
             ].map((item) => {
-              const value = extractLegalDocValue(company.legalDocs, item.key);
+              const value = extractLegalDocValue(company.legalDocs, item.key, t);
               const isChanged = shouldShowResubmissionHighlight(company) && company.resubmissionChangedFields.includes(item.key);
               return (
                 <FieldRow
@@ -322,7 +326,7 @@ export default function CompanyDetailDialog({
           {/* Social Links */}
           <Stack spacing={1.15}>
             <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-              Liên kết mạng xã hội
+              {t('admin.companies.dialogSocialLinks', 'Liên kết mạng xã hội')}
             </Typography>
             {company.socialLinks && Object.keys(company.socialLinks).length > 0 ? (
               (() => {
@@ -339,8 +343,8 @@ export default function CompanyDetailDialog({
                       return (
                         <FieldRow
                           key={key}
-                          label={formatChangedField(key)}
-                          value={formatValueForDisplay(value)}
+                          label={formatChangedField(key, t)}
+                          value={formatValueForDisplay(value, t)}
                           isChanged={isChanged}
                           href={normalizeHttpUrl(value)}
                         />
@@ -348,21 +352,21 @@ export default function CompanyDetailDialog({
                     })}
                     {shouldCollapse && (
                       <Button size="small" sx={{ alignSelf: 'flex-start', px: 0, minWidth: 0 }} onClick={onToggleSocialLinks}>
-                        {isSocialLinksExpanded ? 'Ẩn bớt liên kết' : `Xem tất cả liên kết (${socialEntries.length})`}
+                        {isSocialLinksExpanded ? t('admin.companies.dialogHideLinks', 'Ẩn bớt liên kết') : t('admin.companies.dialogSeeAll', 'Xem tất cả liên kết')}
                       </Button>
                     )}
                   </>
                 );
               })()
             ) : (
-              <Typography variant="body2">Không có</Typography>
+              <Typography variant="body2">{t('common.none', 'Không có')}</Typography>
             )}
           </Stack>
 
           {/* Timeline */}
           <Stack spacing={1.15}>
             <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-              Mốc thời gian duyệt
+              {t('admin.companies.timelineReviewType', 'Mốc thời gian duyệt')}
             </Typography>
             {timelineRows.map((item) => (
               <Box key={item.label} sx={{ display: 'grid', gridTemplateColumns: '42% 1fr', gap: 1, py: 0.5 }}>
@@ -380,11 +384,11 @@ export default function CompanyDetailDialog({
           {noteRows.length > 0 && (
             <Stack spacing={1.15}>
               <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-                Ghi chú duyệt
+                {t('admin.companies.dialogReviewNotes', 'Ghi chú duyệt')}
               </Typography>
               {noteRows.map((item) => {
-                const value = formatValueForDisplay(item.value);
-                const canCollapse = value !== 'Không có' && value.length > 220;
+                const value = formatValueForDisplay(item.value, t);
+                const canCollapse = value !== t('common.none', 'Không có') && value.length > 220;
                 const isExpanded = expandedReviewNotes[item.label] ?? false;
                 const displayed = canCollapse && !isExpanded ? `${value.slice(0, 220).trim()}...` : value;
                 return (
@@ -397,7 +401,7 @@ export default function CompanyDetailDialog({
                     </Typography>
                     {canCollapse && (
                       <Button size="small" sx={{ mt: 0.45, px: 0, minWidth: 0 }} onClick={() => onToggleReviewNote(item.label)}>
-                        {isExpanded ? 'Thu gọn' : 'Xem thêm'}
+                        {isExpanded ? t('admin.companies.dialogHideLinks', 'Thu gọn') : t('admin.companies.dialogSeeMore', 'Xem thêm')}
                       </Button>
                     )}
                   </Box>
@@ -413,14 +417,14 @@ export default function CompanyDetailDialog({
             !!company.resubmissionChangedFields?.length &&
             highlightEnabled && (
               <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
-                * Các dòng được tô nổi là phần HR đã cập nhật trong lần gửi này.
+                {t('admin.companies.changedFieldsHighlightHint', '* Các dòng được tô nổi là phần HR đã cập nhật trong lần gửi này.')}
               </Typography>
             )}
         </Stack>
       </DialogContent>
       <Divider />
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose}>Đóng</Button>
+        <Button onClick={onClose}>{t('admin.companies.dialogClose', 'Đóng')}</Button>
       </DialogActions>
     </Dialog>
   );

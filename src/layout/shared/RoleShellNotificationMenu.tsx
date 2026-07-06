@@ -1,6 +1,7 @@
 import { Box, Chip, Divider, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { type AccountNotificationItem } from 'shared/api/notificationApi';
+import { useTranslation } from 'react-i18next';
 
 interface RoleShellNotificationMenuProps {
   anchorEl: null | HTMLElement;
@@ -21,6 +22,9 @@ export default function RoleShellNotificationMenu({
   markingSeenId,
   onNotifClick
 }: RoleShellNotificationMenuProps) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'en' ? 'en-US' : 'vi-VN';
+
   return (
     <Menu
       anchorEl={anchorEl}
@@ -32,10 +36,10 @@ export default function RoleShellNotificationMenu({
     >
       <Box sx={{ px: 2, py: 1.5 }}>
         <Typography variant="subtitle1" fontWeight={700}>
-          Thông báo
+          {t('notifications.title')}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {loadingNotifs ? 'Đang tải...' : `${unreadCount} chưa đọc`}
+          {loadingNotifs ? t('notifications.loading') : t('notifications.unreadCount', { count: unreadCount })}
         </Typography>
       </Box>
       <Divider sx={{ my: 0.5 }} />
@@ -43,7 +47,7 @@ export default function RoleShellNotificationMenu({
       {notifications.length === 0 ? (
         <MenuItem disabled dense sx={{ borderRadius: 2 }}>
           <Typography variant="body2" color="text.secondary">
-            {loadingNotifs ? 'Đang tải thông báo...' : 'Chưa có thông báo'}
+            {loadingNotifs ? t('notifications.loadingList') : t('notifications.noNotifications')}
           </Typography>
         </MenuItem>
       ) : (
@@ -54,7 +58,7 @@ export default function RoleShellNotificationMenu({
           const ts = (() => {
             if (!notif.date_send) return '';
             const d = new Date(notif.date_send);
-            return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('vi-VN');
+            return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale);
           })();
 
           return (
@@ -79,7 +83,12 @@ export default function RoleShellNotificationMenu({
                     {notif.title}
                   </Typography>
                   {isUnread ? (
-                    <Chip label={isMarking ? '...' : 'Mới'} size="small" color="error" sx={{ height: 18, fontSize: '0.68rem' }} />
+                    <Chip
+                      label={isMarking ? t('notifications.markingBadge') : t('notifications.newBadge')}
+                      size="small"
+                      color="error"
+                      sx={{ height: 18, fontSize: '0.68rem' }}
+                    />
                   ) : null}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.45 }}>

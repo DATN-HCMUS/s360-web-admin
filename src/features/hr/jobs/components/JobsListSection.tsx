@@ -1,7 +1,6 @@
-import { Button, Stack } from '@mui/material';
+import { Button, Stack, Box } from '@mui/material';
 import type { HrJobListItem } from '../model/types';
 import JobCard, { JobCardSkeleton } from './JobCard';
-import SectionCard from 'shared/ui/components/SectionCard';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
 
@@ -32,13 +31,13 @@ const JobsListSection = ({
   onDuplicate,
   onDelete
 }: JobsListSectionProps) => (
-  <SectionCard tone="muted" contentSx={{ p: { xs: 2, md: 2.5 } }}>
+  <Box sx={{ pt: 1 }}>
     <Stack spacing={2}>
       {isLoading ? (
         Array.from({ length: 3 }).map((_, index) => <JobCardSkeleton key={index} />)
       ) : isError ? (
         <DataErrorState
-          message={parseApiError(error, t('job.loadError', 'Không thể tải danh sách tin tuyển dụng. Vui lòng thử lại.')).message}
+          message={parseApiError(error, t('job.loadError', 'Không thể tải danh sách công việc. Vui lòng thử lại.')).message}
           action={
             <Button size="small" color="inherit" onClick={onRetry}>
               {t('common.retry', 'Thử lại')}
@@ -50,13 +49,13 @@ const JobsListSection = ({
         <DataEmptyState
           title={t('job.noJobsFound')}
           message={searchQuery ? `${t('job.noSearchResults')} "${searchQuery}"` : t('job.noJobsInCategory')}
-          sx={{ py: 4 }}
+          sx={{ py: 6 }}
         />
       ) : (
         jobs.map((job) => <JobCard key={job.id} job={job} onView={onView} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onDelete} />)
       )}
     </Stack>
-  </SectionCard>
+  </Box>
 );
 
 export default JobsListSection;

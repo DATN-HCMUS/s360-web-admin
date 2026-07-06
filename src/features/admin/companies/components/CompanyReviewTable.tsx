@@ -55,13 +55,13 @@ export default function CompanyReviewTable({
           <TableHead>
             <TableRow sx={{ bgcolor: 'action.hover' }}>
               <TableCell sx={{ fontWeight: 700, width: 48 }}>#</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Công ty</TableCell>
-              <TableCell sx={{ fontWeight: 700, width: 140 }}>Trạng thái</TableCell>
-              <TableCell sx={{ fontWeight: 700, width: 160 }}>Ngữ cảnh</TableCell>
-              <TableCell sx={{ fontWeight: 700, width: 180 }}>Trường thay đổi</TableCell>
-              <TableCell sx={{ fontWeight: 700, width: 150 }}>Cập nhật</TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>{t('admin.companies.colCompany', 'Công ty')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, width: 140 }}>{t('admin.companies.colStatus', 'Trạng thái duyệt')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, width: 160 }}>{t('admin.companies.colContext', 'Loại hồ sơ')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, width: 180 }}>{t('admin.companies.colChangedFields', 'Trường thay đổi')}</TableCell>
+              <TableCell sx={{ fontWeight: 700, width: 150 }}>{t('admin.companies.colUpdated', 'Cập nhật')}</TableCell>
               <TableCell sx={{ fontWeight: 700, width: 160 }} align="right">
-                Thao tác
+                {t('admin.companies.colActions', 'Thao tác')}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -76,7 +76,8 @@ export default function CompanyReviewTable({
             {companies.map((company, idx) => {
               const normalizedStatus = normalizeCompanyVerificationStatus(company.verificationStatus);
               const statusMeta = getCompanyVerificationStatusMeta(company.verificationStatus);
-              const contextMeta = getReviewContextMeta(company);
+              const translatedStatusLabel = t(`admin.companies.status.${normalizedStatus}`, statusMeta.label);
+              const contextMeta = getReviewContextMeta(company, t);
               const allowApprove = normalizedStatus !== 'approved';
               const allowResubmission = normalizedStatus === 'pending_review' || normalizedStatus === 'rejected';
               const allowReject = normalizedStatus === 'pending_review';
@@ -121,7 +122,7 @@ export default function CompanyReviewTable({
                   </TableCell>
 
                   <TableCell>
-                    <Chip size="small" label={statusMeta.label} color={statusMeta.chipColor} variant="outlined" />
+                    <Chip size="small" label={translatedStatusLabel} color={statusMeta.chipColor} variant="outlined" />
                   </TableCell>
 
                   <TableCell>
@@ -130,9 +131,9 @@ export default function CompanyReviewTable({
 
                   <TableCell>
                     {hasChangedFields ? (
-                      <Tooltip title={company.resubmissionChangedFields.map(formatChangedField).join(', ')}>
+                      <Tooltip title={company.resubmissionChangedFields.map((f) => formatChangedField(f, t)).join(', ')}>
                         <Typography variant="caption" color="warning.dark" sx={{ cursor: 'default' }}>
-                          {company.resubmissionChangedFields.length} trường đã đổi
+                          {t('admin.companies.changedFieldsCount', '{{count}} trường đã đổi', { count: company.resubmissionChangedFields.length })}
                         </Typography>
                       </Tooltip>
                     ) : (
@@ -144,19 +145,19 @@ export default function CompanyReviewTable({
 
                   <TableCell>
                     <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                      {formatDateTimeSafe(getLastAdminActionAt(company) ?? company.updatedAt ?? null, { fallback: 'Không có' })}
+                      {formatDateTimeSafe(getLastAdminActionAt(company) ?? company.updatedAt ?? null, { fallback: t('common.none', 'Không có') })}
                     </Typography>
                   </TableCell>
 
                   <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                      <Tooltip title={t('admin.companies.viewDetails')}>
+                      <Tooltip title={t('admin.companies.tooltipViewDetails', 'Xem chi tiết')}>
                         <IconButton size="small" onClick={() => onViewDetails(company)}>
                           <InfoOutlinedIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       {allowApprove && (
-                        <Tooltip title={t('admin.companies.approve')}>
+                        <Tooltip title={t('admin.companies.approve', 'Duyệt')}>
                           <IconButton size="small" color="success" onClick={() => void onApprove(company)} disabled={isApprovePending}>
                             <CheckCircleOutlineIcon fontSize="small" />
                           </IconButton>
@@ -166,10 +167,10 @@ export default function CompanyReviewTable({
                         <Tooltip
                           title={
                             company.reviewContext?.type === 'profile_update_after_approved'
-                              ? 'Yêu cầu chỉnh sửa'
+                              ? t('admin.companies.tooltipEditRequest', 'Yêu cầu chỉnh sửa')
                               : normalizedStatus === 'rejected'
-                                ? 'Mở lại'
-                                : 'Yêu cầu nộp lại'
+                                ? t('admin.companies.tooltipReopen', 'Mở lại')
+                                : t('admin.companies.tooltipResubmit', 'Yêu cầu nộp lại')
                           }
                         >
                           <IconButton size="small" color="warning" onClick={() => onOpenReasonDialog(company, 'resubmission')}>
@@ -178,7 +179,13 @@ export default function CompanyReviewTable({
                         </Tooltip>
                       )}
                       {allowReject && (
-                        <Tooltip title={company.reviewContext?.type === 'profile_update_after_approved' ? 'Từ chối cập nhật' : 'Từ chối'}>
+                        <Tooltip
+                          title={
+                            company.reviewContext?.type === 'profile_update_after_approved'
+                              ? t('admin.companies.tooltipRejectUpdate', 'Từ chối cập nhật')
+                              : t('admin.companies.tooltipReject', 'Từ chối')
+                          }
+                        >
                           <IconButton size="small" color="error" onClick={() => onOpenReasonDialog(company, 'reject')}>
                             <CancelOutlinedIcon fontSize="small" />
                           </IconButton>

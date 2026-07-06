@@ -36,7 +36,7 @@ export function DataLoadingState({ message = 'Loading data...', sx, ...rest }: D
 
 interface DataEmptyStateProps extends Omit<StackProps, 'children' | 'title'> {
   title?: ReactNode;
-  message: ReactNode;
+  message?: ReactNode;
   action?: ReactNode;
   icon?: ReactNode;
 }
@@ -75,9 +75,11 @@ export function DataEmptyState({ title = 'No data available', message, action, i
       <Typography variant="subtitle2" fontWeight={700}>
         {title}
       </Typography>
-      <Typography variant="body2" color="text.secondary">
-        {message}
-      </Typography>
+      {message ? (
+        <Typography variant="body2" color="text.secondary">
+          {message}
+        </Typography>
+      ) : null}
       {action ?? null}
     </Stack>
   );

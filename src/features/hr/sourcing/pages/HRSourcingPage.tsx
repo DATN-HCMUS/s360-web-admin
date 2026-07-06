@@ -57,7 +57,7 @@ export default function HRSourcingPage() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50', pb: 10 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'), pb: 10 }}>
       {/* Hero Section with Search */}
       <Box
         sx={{
@@ -80,7 +80,7 @@ export default function HRSourcingPage() {
                     textTransform: 'uppercase'
                   }}
                 >
-                  S360 AI Sourcing
+                  {t('sourcing.heroSubtitle', 'S360 AI Sourcing')}
                 </Typography>
               </Stack>
               <Typography
@@ -96,7 +96,7 @@ export default function HRSourcingPage() {
                   WebkitTextFillColor: 'transparent'
                 }}
               >
-                Tìm kiếm ứng viên thông minh
+                {t('sourcing.heroTitle', 'Tìm kiếm ứng viên thông minh')}
               </Typography>
             </motion.div>
 
@@ -132,17 +132,17 @@ export default function HRSourcingPage() {
                   />
                 </Box>
                 <Typography variant="h4" fontWeight={600} color="text.secondary">
-                  Đang phân tích dữ liệu...
+                  {t('sourcing.analyzingData', 'Đang phân tích dữ liệu...')}
                 </Typography>
               </Stack>
             </motion.div>
           ) : searchMutation.isError ? (
             <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <DataErrorState
-                message={parseApiError(searchMutation.error, 'Không thể tìm kiếm ứng viên lúc này.').message}
+                message={parseApiError(searchMutation.error, t('sourcing.errorSearch', 'Không thể tìm kiếm ứng viên lúc này.')).message}
                 action={
                   <Button size="small" color="inherit" onClick={handleRetrySearch} disabled={!lastSearchParams}>
-                    Thử lại
+                    {t('sourcing.retryBtn', 'Thử lại')}
                   </Button>
                 }
                 sx={{ p: 0 }}
@@ -152,10 +152,10 @@ export default function HRSourcingPage() {
             <motion.div key="results" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
               <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3.5, px: 1 }}>
                 <Typography variant="h3" fontWeight={800}>
-                  Ứng viên phù hợp nhất
+                  {t('sourcing.bestMatches', 'Ứng viên phù hợp nhất')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" fontWeight={700}>
-                  {results.length} hồ sơ
+                  {t('sourcing.candidatesCount', '{{count}} hồ sơ', { count: results.length })}
                 </Typography>
               </Stack>
 

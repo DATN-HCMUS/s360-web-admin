@@ -90,21 +90,21 @@ export default function TeamOverviewTab({
                     >
                       {roleOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
-                          {option.label}
+                          {t('team.role.' + option.value, option.label)}
                         </MenuItem>
                       ))}
                     </TextField>
                   </Stack>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} alignItems={{ sm: 'center' }}>
                     <Button variant="contained" startIcon={<PersonAddAlt1 />} onClick={onCreateInvite} disabled={isCreatingInvite}>
-                      {isCreatingInvite ? 'Đang gửi...' : 'Gửi lời mời'}
+                      {isCreatingInvite ? t('team.sendingInvite', 'Đang gửi...') : t('team.sendInviteBtn', 'Gửi lời mời')}
                     </Button>
                     {lastInvite && (
                       <Chip
                         size="small"
                         color="primary"
                         variant="outlined"
-                        label={`Gần nhất: ${lastInvite.email} • ${formatRole(lastInvite.role)}`}
+                        label={`${t('team.lastInviteLabel', 'Gần nhất')}: ${lastInvite.email} • ${t('team.role.' + lastInvite.role, formatRole(lastInvite.role))}`}
                       />
                     )}
                   </Stack>
@@ -118,20 +118,20 @@ export default function TeamOverviewTab({
                   <Stack direction="row" spacing={1.25} alignItems="center">
                     <ShieldOutlined color="primary" fontSize="small" />
                     <Typography variant="body2" color="text.secondary">
-                      Chỉ cho phép vào hệ thống qua lời mời. Trùng tên miền không tự động tham gia tenant.
+                      {t('team.invitePolicyDesc', 'Chỉ cho phép vào hệ thống qua lời mời. Trùng tên miền không tự động tham gia tenant.')}
                     </Typography>
                   </Stack>
                   <Chip
                     color="primary"
                     variant="outlined"
-                    label={`Tên miền chính: ${domainPolicy?.primaryDomain ?? 'Chưa cấu hình'}`}
+                    label={`${t('team.primaryDomainLabel', 'Tên miền chính')}: ${domainPolicy?.primaryDomain ?? t('team.notConfigured', 'Chưa cấu hình')}`}
                     sx={{ width: 'fit-content' }}
                   />
                   <Typography variant="body2" color="text.secondary">
-                    Số tên miền whitelist: {(domainPolicy?.whitelistDomains ?? []).length}
+                    {t('team.whitelistDomainsCount', 'Số tên miền whitelist')}: {(domainPolicy?.whitelistDomains ?? []).length}
                   </Typography>
                   <Button variant="text" onClick={onGoToDomains} sx={{ width: 'fit-content', px: 0 }}>
-                    Mở Chính sách tên miền
+                    {t('team.openDomainPolicyBtn', 'Mở Chính sách tên miền')}
                   </Button>
                 </Stack>
               </SectionCard>
@@ -140,7 +140,7 @@ export default function TeamOverviewTab({
         ) : (
           <Grid size={{ xs: 12 }}>
             <Alert severity="info" sx={{ borderRadius: 2 }}>
-              Bạn chỉ có quyền xem đội ngũ. Quản lý lời mời và chính sách tên miền chỉ dành cho chủ sở hữu.
+              {t('team.viewOnlyAlert', 'Bạn chỉ có quyền xem đội ngũ. Quản lý lời mời và chính sách tên miền chỉ dành cho chủ sở hữu.')}
             </Alert>
           </Grid>
         )}
@@ -150,18 +150,18 @@ export default function TeamOverviewTab({
         <Alert severity="warning" sx={{ borderRadius: 2 }}>
           <Stack spacing={1.25}>
             <Typography variant="body2" fontWeight={700}>
-              Chế độ kiểm thử: token lời mời thủ công
+              {t('team.testModeTokenTitle', 'Chế độ kiểm thử: token lời mời thủ công')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Dùng token tạm này khi chưa cấu hình gửi email.
+              {t('team.testModeTokenDesc', 'Dùng token tạm này khi chưa cấu hình gửi email.')}
             </Typography>
             <TextField size="small" value={lastInvite.token} slotProps={{ input: { readOnly: true } }} fullWidth />
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
               <Button size="small" variant="outlined" startIcon={<ContentCopy />} onClick={onCopyToken}>
-                Sao chép token
+                {t('team.copyTokenBtn', 'Sao chép token')}
               </Button>
               <Button size="small" variant="outlined" startIcon={<ContentCopy />} onClick={onCopyAcceptLink}>
-                Sao chép link chấp nhận
+                {t('team.copyAcceptLinkBtn', 'Sao chép link chấp nhận')}
               </Button>
             </Stack>
           </Stack>

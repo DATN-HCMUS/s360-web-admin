@@ -1,7 +1,7 @@
 import { Button, Dialog, DialogActions, DialogContent, Divider, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import ConfirmDialog from 'shared/ui/components/ConfirmDialog';
 import DialogHeader from 'shared/ui/components/DialogHeader';
-import { getMasterDataStatusLabel } from 'shared/status/masterDataStatus';
+import { getFunctionSkillTypeLabel, getMasterDataStatusLabel } from 'shared/status/masterDataStatus';
 import { STATUS_OPTIONS } from '../hooks/useMasterDataCatalog';
 import type { useMasterDataCatalog, CatalogResourceMeta } from '../hooks/useMasterDataCatalog';
 import type { useIndustryFunctionMappingTab } from '../hooks/useIndustryFunctionMappingTab';
@@ -40,7 +40,7 @@ export default function MasterDataDialogs({
         fullWidth
         maxWidth="sm"
       >
-        <DialogHeader title={`Thêm ${resourceMeta.singular}`} onClose={() => catalog.setCreateDialogOpen(false)} />
+        <DialogHeader title={t('admin.masterData.addResource', 'Thêm {{resource}}', { resource: resourceMeta.singular })} onClose={() => catalog.setCreateDialogOpen(false)} />
         <DialogContent sx={{ pt: 2.5 }}>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <TextField
@@ -72,10 +72,10 @@ export default function MasterDataDialogs({
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={() => catalog.setCreateDialogOpen(false)} disabled={catalog.createMutation.isPending}>
-            Hủy
+            {t('common.cancel', 'Hủy')}
           </Button>
           <Button variant="contained" onClick={catalog.handleCreate} disabled={catalog.createMutation.isPending}>
-            {catalog.createMutation.isPending ? 'Đang tạo...' : `Tạo ${resourceMeta.singular}`}
+            {catalog.createMutation.isPending ? t('common.creating', 'Đang tạo...') : t('admin.masterData.createBtn', 'Tạo {{resource}}', { resource: resourceMeta.singular })}
           </Button>
         </DialogActions>
       </Dialog>
@@ -88,7 +88,7 @@ export default function MasterDataDialogs({
         maxWidth="sm"
       >
         <DialogHeader
-          title={`Chỉnh sửa ${resourceMeta.singular}`}
+          title={t('admin.masterData.editResource', 'Chỉnh sửa {{resource}}', { resource: resourceMeta.singular })}
           onClose={() => !catalog.updateMutation.isPending && catalog.closeEdit()}
         />
         <DialogContent sx={{ pt: 2.5 }}>
@@ -125,7 +125,7 @@ export default function MasterDataDialogs({
             >
               {STATUS_OPTIONS.map((s) => (
                 <MenuItem key={s} value={s}>
-                  {getMasterDataStatusLabel(s)}
+                  {getMasterDataStatusLabel(s, t)}
                 </MenuItem>
               ))}
             </TextField>
@@ -134,10 +134,10 @@ export default function MasterDataDialogs({
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={catalog.closeEdit} disabled={catalog.updateMutation.isPending}>
-            Hủy
+            {t('common.cancel', 'Hủy')}
           </Button>
           <Button variant="contained" onClick={catalog.saveEdit} disabled={catalog.updateMutation.isPending}>
-            {catalog.updateMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+            {catalog.updateMutation.isPending ? t('common.saving', 'Đang lưu...') : t('common.saveChanges', 'Lưu thay đổi')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -149,7 +149,7 @@ export default function MasterDataDialogs({
         description={
           catalog.deactivateTarget ? (
             <>
-              Ngừng hoạt động <strong>{catalog.deactivateTarget.item.name}</strong>? Trạng thái sẽ chuyển sang NGỪNG HOẠT ĐỘNG.
+              {t('admin.masterData.deactivateDesc', 'Ngừng hoạt động {{name}}? Trạng thái sẽ chuyển sang NGỪNG HOẠT ĐỘNG.', { name: catalog.deactivateTarget.item.name })}
             </>
           ) : undefined
         }
@@ -180,7 +180,7 @@ export default function MasterDataDialogs({
               onChange={(e) => ifMapping.setForm((p) => ({ ...p, industryId: e.target.value }))}
               fullWidth
             >
-              <MenuItem value="">Chọn ngành nghề</MenuItem>
+              <MenuItem value="">{t('admin.masterData.selectIndustry', 'Chọn ngành nghề')}</MenuItem>
               {industryOptions.map((item) => (
                 <MenuItem key={item.id} value={item.id}>
                   <Stack>
@@ -201,7 +201,7 @@ export default function MasterDataDialogs({
               onChange={(e) => ifMapping.setForm((p) => ({ ...p, functionId: e.target.value }))}
               fullWidth
             >
-              <MenuItem value="">Chọn vị trí công việc</MenuItem>
+              <MenuItem value="">{t('admin.masterData.selectRole', 'Chọn vị trí công việc')}</MenuItem>
               {functionOptions.map((item) => (
                 <MenuItem key={item.id} value={item.id}>
                   <Stack>
@@ -220,10 +220,10 @@ export default function MasterDataDialogs({
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={() => ifMapping.setAddDialogOpen(false)} disabled={ifMapping.createMutation.isPending}>
-            Hủy
+            {t('common.cancel', 'Hủy')}
           </Button>
           <Button variant="contained" onClick={ifMapping.handleCreate} disabled={ifMapping.createMutation.isPending}>
-            {ifMapping.createMutation.isPending ? 'Đang tạo...' : 'Thêm liên kết'}
+            {ifMapping.createMutation.isPending ? t('common.creating', 'Đang tạo...') : t('admin.masterData.addLink', 'Thêm liên kết')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -235,8 +235,10 @@ export default function MasterDataDialogs({
         description={
           ifMapping.deleteTarget ? (
             <>
-              Xóa liên kết giữa <strong>{ifMapping.deleteTarget.industry?.name ?? ifMapping.deleteTarget.industryId}</strong> và{' '}
-              <strong>{ifMapping.deleteTarget.jobFunction?.name ?? ifMapping.deleteTarget.functionId}</strong>? Thao tác không thể hoàn tác.
+              {t('admin.masterData.ifDeleteDesc', 'Xóa liên kết giữa {{industry}} và {{role}}? Thao tác không thể hoàn tác.', {
+                industry: ifMapping.deleteTarget.industry?.name ?? ifMapping.deleteTarget.industryId,
+                role: ifMapping.deleteTarget.jobFunction?.name ?? ifMapping.deleteTarget.functionId
+              })}
             </>
           ) : undefined
         }
@@ -267,7 +269,7 @@ export default function MasterDataDialogs({
               onChange={(e) => fsMapping.setForm((p) => ({ ...p, functionId: e.target.value }))}
               fullWidth
             >
-              <MenuItem value="">Chọn vị trí công việc</MenuItem>
+              <MenuItem value="">{t('admin.masterData.selectRole', 'Chọn vị trí công việc')}</MenuItem>
               {functionOptions.map((item) => (
                 <MenuItem key={item.id} value={item.id}>
                   <Stack>
@@ -288,7 +290,7 @@ export default function MasterDataDialogs({
               onChange={(e) => fsMapping.setForm((p) => ({ ...p, skillId: e.target.value }))}
               fullWidth
             >
-              <MenuItem value="">Chọn kỹ năng</MenuItem>
+              <MenuItem value="">{t('admin.masterData.selectSkill', 'Chọn kỹ năng')}</MenuItem>
               {skillOptions.map((item) => (
                 <MenuItem key={item.id} value={item.id}>
                   <Stack>
@@ -312,7 +314,7 @@ export default function MasterDataDialogs({
             >
               {FUNCTION_SKILL_TYPE_OPTIONS.map((type) => (
                 <MenuItem key={type} value={type}>
-                  {type === 'core' ? 'Cốt lõi' : 'Hỗ trợ'}
+                  {getFunctionSkillTypeLabel(type, t)}
                 </MenuItem>
               ))}
             </TextField>
@@ -321,10 +323,10 @@ export default function MasterDataDialogs({
         <Divider />
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={() => fsMapping.setAddDialogOpen(false)} disabled={fsMapping.createMutation.isPending}>
-            Hủy
+            {t('common.cancel', 'Hủy')}
           </Button>
           <Button variant="contained" onClick={fsMapping.handleCreate} disabled={fsMapping.createMutation.isPending}>
-            {fsMapping.createMutation.isPending ? 'Đang tạo' : 'Thêm liên kết'}
+            {fsMapping.createMutation.isPending ? t('common.creating', 'Đang tạo...') : t('admin.masterData.addLink', 'Thêm liên kết')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -336,8 +338,10 @@ export default function MasterDataDialogs({
         description={
           fsMapping.deleteTarget ? (
             <>
-              Xóa liên kết giữa <strong>{fsMapping.deleteTarget.jobFunction?.name ?? fsMapping.deleteTarget.functionId}</strong> và{' '}
-              <strong>{fsMapping.deleteTarget.skill?.name ?? fsMapping.deleteTarget.skillId}</strong>? Thao tác không thể hoàn tác.
+              {t('admin.masterData.fsDeleteDesc', 'Xóa liên kết giữa {{role}} và {{skill}}? Thao tác không thể hoàn tác.', {
+                role: fsMapping.deleteTarget.jobFunction?.name ?? fsMapping.deleteTarget.functionId,
+                skill: fsMapping.deleteTarget.skill?.name ?? fsMapping.deleteTarget.skillId
+              })}
             </>
           ) : undefined
         }

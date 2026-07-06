@@ -43,7 +43,7 @@ export default function AdminCompanyReviewPage() {
   } = useCompanyReview();
 
   return (
-    <PageShell eyebrow={t('admin.companies.eyebrow')} title={t('admin.companies.title')} subtitle={t('admin.companies.subtitle')}>
+    <PageShell eyebrow={t('admin.companies.eyebrow')} title={t('admin.companies.title')}>
       <CompanyFilterBar
         companies={companies}
         statusFilter={statusFilter}
