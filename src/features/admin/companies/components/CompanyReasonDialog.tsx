@@ -24,14 +24,14 @@ export default function CompanyReasonDialog({
   const isProfileUpdate = dialog?.company.reviewContext?.type === 'profile_update_after_approved';
 
   const title = !dialog
-    ? 'Hành động duyệt'
+    ? t('admin.companies.reasonDialogDefaultTitle', 'Hành động duyệt')
     : dialog.action === 'reject'
       ? isProfileUpdate
-        ? 'Từ chối cập nhật hồ sơ'
-        : 'Từ chối công ty'
+        ? t('admin.companies.reasonDialogTitleRejectUpdate', 'Từ chối cập nhật hồ sơ')
+        : t('admin.companies.reasonDialogTitleReject', 'Từ chối công ty')
       : isProfileUpdate
-        ? 'Yêu cầu chỉnh sửa cập nhật hồ sơ'
-        : 'Yêu cầu nộp lại';
+        ? t('admin.companies.reasonDialogTitleEdit', 'Yêu cầu chỉnh sửa')
+        : t('admin.companies.reasonDialogTitleResubmit', 'Yêu cầu nộp lại');
 
   return (
     <Dialog open={Boolean(dialog)} onClose={onClose} fullWidth maxWidth="sm">
@@ -43,7 +43,7 @@ export default function CompanyReasonDialog({
       />
       <DialogContent sx={{ pt: 2.5 }}>
         <TextField
-          label={t('common.reason')}
+          label={t('common.reason', 'Lý do')}
           value={reasonInput}
           onChange={(e) => onReasonChange(e.target.value)}
           multiline
@@ -56,14 +56,14 @@ export default function CompanyReasonDialog({
       </DialogContent>
       <Divider />
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose}>Hủy</Button>
+        <Button onClick={onClose}>{t('admin.companies.reasonCancel', 'Hủy')}</Button>
         <Button
           variant="contained"
           color={dialog?.action === 'reject' ? 'error' : 'primary'}
           onClick={onConfirm}
           disabled={isActionPending}
         >
-          Xác nhận
+          {t('admin.companies.reasonConfirm', 'Xác nhận')}
         </Button>
       </DialogActions>
     </Dialog>

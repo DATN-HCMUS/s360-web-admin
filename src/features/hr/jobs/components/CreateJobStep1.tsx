@@ -1,4 +1,5 @@
-import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Stack, TextField, type SelectChangeEvent } from '@mui/material';
+import { FormControl, FormHelperText, InputLabel, MenuItem, Select, Stack, TextField, Radio, RadioGroup, FormControlLabel, FormLabel, type SelectChangeEvent } from '@mui/material';
+
 import RichTextEditor from 'components/third-party/RichTextEditor';
 import { useTranslation } from 'shared/hooks';
 import type { CreateJobFormData, SelectOption } from '../model/createJobTypes';
@@ -31,6 +32,7 @@ export default function CreateJobStep1({
   onRichTextChange
 }: CreateJobStep1Props) {
   const { t } = useTranslation();
+
 
   return (
     <Stack spacing={2.5} sx={{ mt: 3 }}>
@@ -141,39 +143,6 @@ export default function CreateJobStep1({
         />
       </Stack>
 
-      <Stack direction="row" spacing={2} alignItems="flex-start">
-        <TextField
-          label={t('createJob.salaryMin')}
-          type="number"
-          value={formData.salaryMin}
-          onChange={onTextChange('salaryMin')}
-          error={!!errors.salaryMin}
-          helperText={errors.salaryMin}
-          fullWidth
-          size="small"
-        />
-        <TextField
-          label={t('createJob.salaryMax')}
-          type="number"
-          value={formData.salaryMax}
-          onChange={onTextChange('salaryMax')}
-          error={!!errors.salaryMax}
-          helperText={errors.salaryMax}
-          fullWidth
-          size="small"
-        />
-        <FormControl sx={{ minWidth: 100 }} size="small">
-          <InputLabel>{t('createJob.currency')}</InputLabel>
-          <Select value={formData.currencyId} onChange={onSelectChange('currencyId')} label={t('createJob.currency')}>
-            {currencies.map((opt) => (
-              <MenuItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Stack>
-
       <RichTextEditor
         label={t('createJob.description')}
         placeholder={t('createJob.descriptionPlaceholder')}
@@ -183,6 +152,62 @@ export default function CreateJobStep1({
         helperText={errors.description}
         required
       />
+
+
+      <FormControl component="fieldset">
+        <FormLabel component="legend" sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{t('createJob.salaryType', 'Hình thức trả lương')}</FormLabel>
+        <RadioGroup
+          row
+          value={formData.salaryType || 'negotiable'}
+          onChange={(e) => onSelectChange('salaryType')({ target: { value: e.target.value } } as any)}
+        >
+          <FormControlLabel value="negotiable" control={<Radio size="small" />} label={t('jobInfo.negotiable', 'Thỏa thuận')} />
+          <FormControlLabel value="range" control={<Radio size="small" />} label={t('createJob.salaryRange', 'Mức lương cụ thể')} />
+        </RadioGroup>
+      </FormControl>
+
+      {formData.salaryType === 'range' && (
+        <Stack direction="row" spacing={2} alignItems="flex-start">
+          <TextField
+            label={t('createJob.salaryMin')}
+            value={formData.salaryMin}
+            onChange={onTextChange('salaryMin')}
+            error={!!errors.salaryMin}
+            helperText={errors.salaryMin}
+            fullWidth
+            size="small"
+            slotProps={{
+              htmlInput: {
+                inputMode: 'numeric'
+              }
+            }}
+          />
+          <TextField
+            label={t('createJob.salaryMax')}
+            value={formData.salaryMax}
+            onChange={onTextChange('salaryMax')}
+            error={!!errors.salaryMax}
+            helperText={errors.salaryMax}
+            fullWidth
+            size="small"
+            slotProps={{
+              htmlInput: {
+                inputMode: 'numeric'
+              }
+            }}
+          />
+          <FormControl sx={{ minWidth: 100 }} size="small">
+            <InputLabel>{t('createJob.currency')}</InputLabel>
+            <Select value={formData.currencyId} onChange={onSelectChange('currencyId')} label={t('createJob.currency')}>
+              {currencies.map((opt) => (
+                <MenuItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Stack>
+      )}
     </Stack>
   );
 }

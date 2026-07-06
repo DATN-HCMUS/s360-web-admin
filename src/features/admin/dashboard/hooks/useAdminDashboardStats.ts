@@ -29,18 +29,18 @@ export const useAdminDashboardStats = () => {
   return useQuery<AdminDashboardStats>({
     queryKey: ['admin', 'dashboard', 'stats'],
     queryFn: async () => {
-      const { data } = await apiClient.get<{ data: AdminDashboardStatsRaw }>('/admin/dashboard/stats');
-      const raw = data.data;
+      const { data } = await apiClient.get<{ data: any }>('/admin/dashboard/stats');
+      const raw = data.data || {};
       return {
-        activeJobs: raw.active_jobs,
-        totalJobs: raw.total_jobs,
-        activeJobsGrowthPct: raw.active_jobs_growth_pct ?? 0,
-        verifiedCompanies: raw.verified_companies,
-        companiesGrowthPct: raw.companies_growth_pct ?? 0,
-        totalStudents: raw.total_students,
-        studentsGrowthPct: raw.students_growth_pct ?? 0,
-        monthApplications: raw.month_applications,
-        appGrowthPct: raw.app_growth_pct
+        activeJobs: raw.active_jobs ?? raw.activeJobs ?? 0,
+        totalJobs: raw.total_jobs ?? raw.totalJobs ?? 0,
+        activeJobsGrowthPct: raw.active_jobs_growth_pct ?? raw.activeJobsGrowthPct ?? 0,
+        verifiedCompanies: raw.verified_companies ?? raw.verifiedCompanies ?? 0,
+        companiesGrowthPct: raw.companies_growth_pct ?? raw.companiesGrowthPct ?? 0,
+        totalStudents: raw.total_students ?? raw.totalStudents ?? 0,
+        studentsGrowthPct: raw.students_growth_pct ?? raw.studentsGrowthPct ?? 0,
+        monthApplications: raw.month_applications ?? raw.monthApplications ?? 0,
+        appGrowthPct: raw.app_growth_pct ?? raw.appGrowthPct ?? 0
       };
     },
     staleTime: 1000 * 60 * 5,

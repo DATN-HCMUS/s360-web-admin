@@ -7,8 +7,9 @@ export interface CreateJobFormData {
   jobType: string;
   address: string;
   provinceId: string;
-  salaryMin: number | '';
-  salaryMax: number | '';
+  salaryType: 'negotiable' | 'range';
+  salaryMin: string;
+  salaryMax: string;
   currencyId: string;
   description: string;
   requirements: string;
@@ -18,6 +19,7 @@ export interface CreateJobFormData {
   applicationEmail: string;
   deadline: string;
   publishDate: string;
+  skillIds: string[];
 }
 
 export const INITIAL_FORM_DATA: CreateJobFormData = {
@@ -26,9 +28,10 @@ export const INITIAL_FORM_DATA: CreateJobFormData = {
   jobIndustryId: '',
   jobFunctionId: '',
   jobExperienceLevelId: '',
-  jobType: 'full_time',
+  jobType: '',
   address: '',
   provinceId: '',
+  salaryType: 'negotiable',
   salaryMin: '',
   salaryMax: '',
   currencyId: '',
@@ -39,7 +42,8 @@ export const INITIAL_FORM_DATA: CreateJobFormData = {
   applicationUrl: '',
   applicationEmail: '',
   deadline: '',
-  publishDate: ''
+  publishDate: '',
+  skillIds: []
 };
 
 export type SelectOption = { label: string; value: string };

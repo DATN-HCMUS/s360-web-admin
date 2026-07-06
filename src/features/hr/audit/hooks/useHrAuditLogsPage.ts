@@ -64,6 +64,7 @@ export function useHrAuditLogsPage() {
       (p) => {
         if (v) p.set('action', v);
         else p.delete('action');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -73,6 +74,7 @@ export function useHrAuditLogsPage() {
       (p) => {
         if (v) p.set('resourceType', v);
         else p.delete('resourceType');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -82,6 +84,7 @@ export function useHrAuditLogsPage() {
       (p) => {
         if (v) p.set('from', v);
         else p.delete('from');
+        p.delete('page');
         return p;
       },
       { replace: true }
@@ -91,6 +94,7 @@ export function useHrAuditLogsPage() {
       (p) => {
         if (v) p.set('to', v);
         else p.delete('to');
+        p.delete('page');
         return p;
       },
       { replace: true }

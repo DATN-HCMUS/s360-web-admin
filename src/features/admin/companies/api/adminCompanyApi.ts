@@ -84,6 +84,12 @@ const resolveReviewContext = (raw: RawAdminCompany, metadata?: Record<string, un
   const submissionKind = resolveSubmissionKind(metadata);
   const legacyType = resolveLegacyContextTypeFromMetadata(metadata);
 
+  const rawStatus = String(raw.verificationStatus ?? raw.verification_status ?? '').trim().toUpperCase();
+  const inferredFallbackType: AdminCompanyReviewContext['type'] =
+    rawStatus === 'REQUIRES_RESUBMISSION' || rawStatus === 'REJECTED'
+      ? 'admin_requested_resubmission'
+      : 'first_submission';
+
   return {
     type:
       type !== 'unknown'
@@ -94,7 +100,7 @@ const resolveReviewContext = (raw: RawAdminCompany, metadata?: Record<string, un
             ? 'admin_requested_resubmission'
             : submissionKind === 'first_submission'
               ? 'first_submission'
-              : 'unknown',
+              : inferredFallbackType,
     baselineStatusBeforeSubmit:
       resolveTrackingString(rawContext?.baselineStatusBeforeSubmit ?? rawContext?.baseline_status_before_submit) ?? null,
     hasPreviousApproval: Boolean(rawContext?.hasPreviousApproval ?? rawContext?.has_previous_approval),

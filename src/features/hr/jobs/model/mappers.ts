@@ -89,6 +89,7 @@ export const mapCandidateItem = (raw: AnyRecord): CandidateItem => {
       resumeUrl: (candidateRaw.resume_url ?? candidateRaw.resumeUrl ?? null) as string | null,
       profileUpdatedAt: (candidateRaw.profile_updated_at ?? candidateRaw.profileUpdatedAt ?? null) as string | null,
       visibility: (candidateRaw.visibility ?? 'private') as 'public' | 'private' | 'connections_only',
+      gpa: candidateRaw.gpa != null ? Number(candidateRaw.gpa) : null,
       // CV structured data from candidate object (fallback when cvData not present)
       workExperience: (candidateRaw.work_experience ?? candidateRaw.workExperience) as Record<string, unknown>[] | undefined,
       projects: candidateRaw.projects as Record<string, unknown>[] | undefined,

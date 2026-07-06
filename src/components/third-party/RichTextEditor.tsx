@@ -64,7 +64,10 @@ const RichTextEditorCore = ({ value, onChange, label, placeholder, error, helper
             borderColor: error ? theme.palette.error.main : theme.palette.divider,
             borderTopLeftRadius: 8,
             borderTopRightRadius: 8,
-            bgcolor: theme.palette.mode === 'dark' ? 'grey.900' : 'grey.50'
+            bgcolor: theme.palette.mode === 'dark' ? 'background.default' : 'grey.50',
+            '& .ql-picker-label': {
+              color: theme.palette.text.primary
+            }
           },
           '& .ql-container.ql-snow': {
             borderColor: error ? theme.palette.error.main : theme.palette.divider,
@@ -72,7 +75,8 @@ const RichTextEditorCore = ({ value, onChange, label, placeholder, error, helper
             borderBottomRightRadius: 8,
             minHeight: 120,
             fontSize: '0.875rem',
-            fontFamily: theme.typography.fontFamily
+            fontFamily: theme.typography.fontFamily,
+            bgcolor: theme.palette.background.paper
           },
           '& .ql-editor': {
             minHeight: 120,
@@ -83,17 +87,18 @@ const RichTextEditorCore = ({ value, onChange, label, placeholder, error, helper
             }
           },
           '& .ql-snow .ql-stroke': {
-            stroke: theme.palette.text.secondary
+            stroke: theme.palette.text.primary
           },
           '& .ql-snow .ql-fill': {
-            fill: theme.palette.text.secondary
+            fill: theme.palette.text.primary
           },
           '& .ql-snow .ql-picker': {
-            color: theme.palette.text.secondary
+            color: theme.palette.text.primary
           },
           '& .ql-snow .ql-picker-options': {
             bgcolor: theme.palette.background.paper,
-            border: `1px solid ${theme.palette.divider}`
+            border: `1px solid ${theme.palette.divider}`,
+            color: theme.palette.text.primary
           }
         }}
       >

@@ -1,4 +1,5 @@
 import { Alert, Box, Chip, CircularProgress, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Skill } from '../model/types';
 
@@ -7,6 +8,7 @@ interface SkillTableProps {
 }
 
 export default function SkillTable({ query }: SkillTableProps) {
+  const { t } = useTranslation();
   const { data = [], isLoading, isError, error } = query;
 
   if (isLoading) {
@@ -14,7 +16,7 @@ export default function SkillTable({ query }: SkillTableProps) {
       <Box sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <CircularProgress size={22} />
-          <Typography color="text.secondary">Loading skills...</Typography>
+          <Typography color="text.secondary">{t('admin.skills.tableLoading', 'Đang tải danh sách kỹ năng...')}</Typography>
         </Stack>
       </Box>
     );
@@ -23,7 +25,7 @@ export default function SkillTable({ query }: SkillTableProps) {
   if (isError) {
     return (
       <Alert severity="warning" variant="outlined">
-        Unable to load skills{error?.message ? `: ${error.message}` : '.'}
+        {t('admin.skills.tableError', 'Không thể tải danh sách kỹ năng')}{error?.message ? `: ${error.message}` : '.'}
       </Alert>
     );
   }
@@ -33,17 +35,17 @@ export default function SkillTable({ query }: SkillTableProps) {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Skill</TableCell>
-            <TableCell>Category</TableCell>
-            <TableCell>Status</TableCell>
-            <TableCell>Aliases</TableCell>
+            <TableCell>{t('admin.skills.colSkill', 'Kỹ năng')}</TableCell>
+            <TableCell>{t('admin.skills.colCategory', 'Danh mục')}</TableCell>
+            <TableCell>{t('admin.skills.colStatus', 'Trạng thái')}</TableCell>
+            <TableCell>{t('admin.skills.colAliases', 'Tên gọi khác')}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {data.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4}>
-                <Typography color="text.secondary">No skills returned by the API yet.</Typography>
+                <Typography color="text.secondary">{t('admin.skills.noSkills', 'Chưa có kỹ năng nào từ API.')}</Typography>
               </TableCell>
             </TableRow>
           ) : (
@@ -57,11 +59,11 @@ export default function SkillTable({ query }: SkillTableProps) {
                     {skill.id}
                   </Typography>
                 </TableCell>
-                <TableCell>{skill.category ?? 'Uncategorized'}</TableCell>
+                <TableCell>{skill.category ?? t('admin.skills.uncategorized', 'Chưa phân loại')}</TableCell>
                 <TableCell>
                   <Chip label={skill.status} size="small" />
                 </TableCell>
-                <TableCell>{skill.aliases.slice(0, 3).join(', ') || 'None'}</TableCell>
+                <TableCell>{skill.aliases.slice(0, 3).join(', ') || t('common.none', 'Không có')}</TableCell>
               </TableRow>
             ))
           )}

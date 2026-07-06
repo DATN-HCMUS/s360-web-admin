@@ -2,6 +2,7 @@ import { Box, Button, Card, CardContent, CardMedia, Chip, Divider, Stack, Typogr
 import { alpha, useTheme } from '@mui/material/styles';
 import { AttachMoney, ContentCopy, Delete, Edit, PendingActions, School, Visibility } from '@mui/icons-material';
 import type { HrScholarshipListItem, HrScholarshipStatus } from '../model/types';
+import { useTranslation } from 'react-i18next';
 
 interface ScholarshipCardProps {
   scholarship: HrScholarshipListItem;
@@ -14,6 +15,7 @@ interface ScholarshipCardProps {
 
 const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdit, onDuplicate, onDelete }: ScholarshipCardProps) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   const getStatusColor = (status: HrScholarshipStatus) => {
     const colors: Record<HrScholarshipStatus, 'default' | 'warning' | 'success' | 'error'> = {
@@ -28,11 +30,11 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
 
   const getStatusLabel = (status: HrScholarshipStatus) => {
     const labels: Record<HrScholarshipStatus, string> = {
-      draft: 'Nháp',
-      pending: 'Chờ duyệt',
-      active: 'Đang mở',
-      expired: 'Hết hạn',
-      closed: 'Đã đóng'
+      draft: t('scholarships.status.draft', 'Nháp'),
+      pending: t('scholarships.status.pending', 'Chờ duyệt'),
+      active: t('scholarships.status.active', 'Đang mở'),
+      expired: t('scholarships.status.expired', 'Hết hạn'),
+      closed: t('scholarships.status.closed', 'Đã đóng')
     };
     return labels[status];
   };
@@ -90,7 +92,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
           <Stack direction="row" alignItems="center" spacing={0.5}>
             <PendingActions sx={{ fontSize: '1.2rem', color: 'info.main' }} />
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              Hạn: {new Date(scholarship.deadline).toLocaleDateString('vi-VN')}
+              {t('scholarships.deadlineShort', 'Hạn')}: {new Date(scholarship.deadline).toLocaleDateString()}
             </Typography>
           </Stack>
           {scholarship.minGPA && (
@@ -105,17 +107,17 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
 
         <Stack direction="row" gap={1} sx={{ mb: 2 }} flexWrap="wrap">
           <Chip label={getStatusLabel(scholarship.status)} color={getStatusColor(scholarship.status)} size="small" />
-          <Chip label={`${scholarship.applicationCount} hồ sơ`} variant="outlined" size="small" />
-          <Chip label={`${scholarship.awardedCount}/${scholarship.totalSlots} trao`} variant="outlined" size="small" />
+          <Chip label={t('scholarships.applicationsCountText', '{{count}} hồ sơ', { count: scholarship.applicationCount })} variant="outlined" size="small" />
+          <Chip label={t('scholarships.awardedSlotsText', '{{awarded}}/{{total}} đã trao', { awarded: scholarship.awardedCount, total: scholarship.totalSlots })} variant="outlined" size="small" />
           {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
-            <Chip label={`${scholarship.targetMajors.length} ngành`} variant="outlined" size="small" color="primary" />
+            <Chip label={t('scholarships.majorsCountText', '{{count}} ngành', { count: scholarship.targetMajors.length })} variant="outlined" size="small" color="primary" />
           )}
         </Stack>
 
         {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
           <Stack sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.info.main, 0.05), borderRadius: 1 }}>
             <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
-              Ngành đích
+              {t('scholarships.targetMajorsLabel', 'Ngành đích')}
             </Typography>
             <Stack direction="row" gap={1} flexWrap="wrap">
               {scholarship.targetMajors.map((major) => (
@@ -128,7 +130,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
         {scholarship.requirements && scholarship.requirements.length > 0 && (
           <Stack sx={{ mb: 2, p: 1.5, bgcolor: alpha(theme.palette.warning.main, 0.05), borderRadius: 1 }}>
             <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
-              Yêu cầu
+              {t('scholarships.requirementsLabel', 'Yêu cầu')}
             </Typography>
             <Stack spacing={0.5}>
               {scholarship.requirements.map((req, idx) => (
@@ -149,7 +151,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
             startIcon={<Visibility />}
             sx={{ flex: '1 1 auto', minWidth: 150 }}
           >
-            Xem hồ sơ ({scholarship.applicationCount})
+            {t('scholarships.viewApplicationsCount', 'Xem hồ sơ ({{count}})', { count: scholarship.applicationCount })}
           </Button>
           <Button
             variant="outlined"
@@ -158,7 +160,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
             startIcon={<Visibility />}
             sx={{ flex: '1 1 auto', minWidth: 120 }}
           >
-            Xem chi tiết
+            {t('scholarships.viewDetails', 'Xem chi tiết')}
           </Button>
           <Button
             variant="outlined"
@@ -167,7 +169,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
             startIcon={<Edit />}
             sx={{ flex: '1 1 auto', minWidth: 120 }}
           >
-            Chỉnh sửa
+            {t('scholarships.edit', 'Chỉnh sửa')}
           </Button>
           <Button
             variant="outlined"
@@ -176,7 +178,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
             startIcon={<ContentCopy />}
             sx={{ flex: '1 1 auto', minWidth: 120 }}
           >
-            Sao chép
+            {t('scholarships.duplicate', 'Sao chép')}
           </Button>
           <Button
             variant="outlined"
@@ -186,7 +188,7 @@ const ScholarshipCard = ({ scholarship, onViewApplications, onViewDetails, onEdi
             startIcon={<Delete />}
             sx={{ flex: '1 1 auto', minWidth: 100 }}
           >
-            Xóa
+            {t('scholarships.delete', 'Xóa')}
           </Button>
         </Stack>
       </CardContent>

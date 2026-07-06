@@ -49,12 +49,12 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
 
   const statusLabelByKey = useMemo(
     () => ({
-      active: 'Đang hoạt động',
-      pending: 'Chờ duyệt',
-      expired: 'Hết hạn',
-      draft: 'Nháp'
+      active: t('hr.dashboard.status.active'),
+      pending: t('hr.dashboard.status.pending'),
+      expired: t('hr.dashboard.status.expired'),
+      draft: t('hr.dashboard.status.draft')
     }),
-    []
+    [t]
   );
 
   const donutOptions = useMemo(
@@ -78,7 +78,7 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
               show: true,
               total: {
                 show: true,
-                label: 'Tổng',
+                label: t('hr.dashboard.status.total'),
                 color: theme.palette.text.secondary,
                 fontSize: '13px',
                 fontWeight: 500,
@@ -97,11 +97,8 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
 
   return (
     <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-      <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-        Phân bố trạng thái tin đăng
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Tổng quan tình trạng tất cả tin tuyển dụng
+      <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>
+        {t('hr.dashboard.statusPanel.title')}
       </Typography>
 
       {isLoading ? (
@@ -130,7 +127,7 @@ const JobStatusBreakdown = ({ statusCounts, isLoading, isError, error, onRefetch
           icon={<WorkOutline fontSize="small" />}
           action={
             <Button variant="contained" startIcon={<Add />} size="small" onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>
-              Đăng tin đầu tiên
+              {t('hr.dashboard.statusPanel.createFirst')}
             </Button>
           }
           sx={{ py: 5 }}

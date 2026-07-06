@@ -14,7 +14,7 @@ import { formatDateLabel } from '../model/interviewHelpers';
 import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     viewMode,
     setViewMode,
@@ -128,17 +128,16 @@ const InterviewsPage = () => {
       <SectionCard
         title={
           viewMode === 'calendar'
-            ? t('hr.interviews.sectionTitleDay', 'Lịch ngày {{date}}', { date: formatDateLabel(selectedDate) })
+            ? t('hr.interviews.sectionTitleDay', 'Lịch ngày {{date}}', {
+                date: formatDateLabel(selectedDate, i18n.language === 'en' ? 'en-US' : 'vi-VN')
+              })
             : t('hr.interviews.sectionTitleAll', 'Tất cả lịch trong tháng')
         }
       >
         {isLoading ? (
           <DataLoadingState message={t('hr.interviews.loading', 'Đang tải dữ liệu...')} />
         ) : (viewMode === 'calendar' ? selectedDayItems : allItemsSorted).length === 0 ? (
-          <DataEmptyState
-            title={t('hr.interviews.emptyTitle', 'Chưa có lịch')}
-            message={t('hr.interviews.emptyMessage', 'Chưa có lịch phỏng vấn.')}
-          />
+          <DataEmptyState title={t('hr.interviews.emptyTitle', 'Chưa có lịch')} />
         ) : (
           <Grid container spacing={2}>
             {(viewMode === 'calendar' ? selectedDayItems : allItemsSorted).map((item) => (

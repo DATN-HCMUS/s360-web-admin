@@ -29,26 +29,21 @@ export default function SectionCard({
 }: SectionCardProps) {
   const hasHeader = Boolean(title) || Boolean(description) || Boolean(actions);
 
-  const toneSx: SxProps<Theme> = (theme) => {
-    if (tone === 'accent') {
-      return {
-        bgcolor: 'background.paper',
-        borderColor: alpha(theme.palette.primary.main, 0.3),
-        backgroundImage: `linear-gradient(150deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(theme.palette.background.paper, 0)} 56%)`
-      };
-    }
-
-    if (tone === 'muted') {
-      return {
-        bgcolor: alpha(theme.palette.background.default, theme.palette.mode === 'dark' ? 0.18 : 0.56),
-        borderColor: alpha(theme.palette.divider, 0.9)
-      };
-    }
-
-    return {
-      bgcolor: 'background.paper',
-      borderColor: alpha(theme.palette.divider, 0.92)
-    };
+  const toneSx: SxProps<Theme> = {
+    ...(tone === 'accent'
+      ? {
+          bgcolor: 'background.paper',
+          borderColor: 'primary.light'
+        }
+      : tone === 'muted'
+        ? {
+            bgcolor: 'action.hover',
+            borderColor: 'divider'
+          }
+        : {
+            bgcolor: 'background.paper',
+            borderColor: 'divider'
+          })
   };
 
   return (
@@ -70,12 +65,12 @@ export default function SectionCard({
             direction={{ xs: 'column', md: 'row' }}
             justifyContent="space-between"
             spacing={1.25}
-            sx={(theme) => ({
+            sx={{
               px: 2.5,
               pt: 2.2,
               pb: 1.65,
-              bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.08 : 0.04)
-            })}
+              bgcolor: 'action.hover'
+            }}
           >
             <Box>
               {title ? (

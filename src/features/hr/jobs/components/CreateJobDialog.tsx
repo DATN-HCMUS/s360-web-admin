@@ -58,12 +58,14 @@ const CreateJobDialog = ({
     provinces,
     jobTypes,
     currencies,
+    skillsOptions,
     getIndustryLabel,
     getFunctionLabel,
     getProvinceLabel,
     handleChange,
     handleRichTextChange,
     handleSelectChange,
+    handleMultiSelectChange,
     handleNext,
     handleBack,
     handleSubmit,
@@ -106,8 +108,10 @@ const CreateJobDialog = ({
         <CreateJobStep2
           formData={formData}
           errors={errors}
+          skillsOptions={skillsOptions}
           onTextChange={handleChange}
           onSelectChange={handleSelectChange}
+          onMultiSelectChange={handleMultiSelectChange}
           onRichTextChange={handleRichTextChange}
         />
       )}
@@ -121,6 +125,7 @@ const CreateJobDialog = ({
           getIndustryLabel={getIndustryLabel}
           getFunctionLabel={getFunctionLabel}
           getProvinceLabel={getProvinceLabel}
+          skillsOptions={skillsOptions}
         />
       )}
     </>
@@ -140,7 +145,7 @@ const CreateJobDialog = ({
         </Button>
       ) : (
         <Button variant="contained" onClick={handleSubmit}>
-          {submitLabel || (formData.publishDate ? 'Tạo tin tuyển dụng' : 'Đăng tin tuyển dụng')}
+          {submitLabel || (formData.publishDate ? 'Lên lịch công việc' : 'Đăng công việc')}
         </Button>
       )}
     </>

@@ -38,19 +38,23 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   const theme = useTheme();
   const { data, isLoading, isError } = useJobModerationLogs(jobId);
 
+  const getStatusLabel = (status: HrJobLifecycleStatus): string => {
+    return t('job.jobStatus.' + status, STATUS_LABEL_MAP[status] ?? status);
+  };
+
   if (isLoading) {
     return (
       <Stack alignItems="center" justifyContent="center" sx={{ py: 8 }} spacing={1.5}>
         <CircularProgress size={28} />
         <Typography variant="body2" color="text.secondary">
-          Đang tải lịch sử duyệt...
+          {t('jobDetail.moderation.loading', 'Đang tải lịch sử duyệt...')}
         </Typography>
       </Stack>
     );
   }
 
   if (isError) {
-    return <DataErrorState message={t('jobs.moderationLoadError')} sx={{ p: 0 }} />;
+    return <DataErrorState message={t('hr.jobDetail.moderationLoadError', 'Không thể tải lịch sử kiểm duyệt.')} sx={{ p: 0 }} />;
   }
 
   const logs = data?.logs ?? [];
@@ -61,7 +65,7 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
         <Stack direction="row" spacing={1.5} alignItems="center">
           <HistoryEdu color="action" />
           <Typography variant="body2" color="text.secondary">
-            Chưa có lịch sử kiểm duyệt cho tin tuyển dụng này.
+            {t('jobDetail.moderation.empty', 'Chưa có lịch sử kiểm duyệt cho công việc này.')}
           </Typography>
         </Stack>
       </Paper>
@@ -98,19 +102,19 @@ const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
               </Stack>
 
               <Typography variant="caption" color="text.secondary">
-                {formatDateTimeSafe(log.createdAt, { fallback: 'Không có' })}
+                {formatDateTimeSafe(log.createdAt, { fallback: t('common.none', 'Không có') })}
               </Typography>
             </Stack>
 
             {log.reason && (
               <Typography variant="body2" color="text.secondary">
-                Lý do: {log.reason}
+                {t('jobDetail.moderation.reasonLabel', 'Lý do: ')}{log.reason}
               </Typography>
             )}
 
             {(log.actorEmail ?? log.actorAccountId) && (
               <Typography variant="caption" color="text.disabled">
-                Tài khoản thao tác: {log.actorEmail ?? log.actorAccountId}
+                {t('jobDetail.moderation.actorLabel', 'Tài khoản thao tác: ')}{log.actorEmail ?? log.actorAccountId}
               </Typography>
             )}
           </Stack>

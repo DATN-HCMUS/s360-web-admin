@@ -18,15 +18,15 @@ interface RecentJobsPanelProps {
 }
 
 const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusStyles }: RecentJobsPanelProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
 
   const statusLabelByKey: Record<string, string> = {
-    active: 'Đang hoạt động',
-    pending: 'Chờ duyệt',
-    expired: 'Hết hạn',
-    draft: 'Nháp'
+    active: t('hr.dashboard.status.active'),
+    pending: t('hr.dashboard.status.pending'),
+    expired: t('hr.dashboard.status.expired'),
+    draft: t('hr.dashboard.status.draft')
   };
 
   return (
@@ -34,10 +34,7 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
         <Box>
           <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-            Tin tuyển dụng gần đây
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Các tin đăng mới nhất của bạn
+            {t('hr.dashboard.recentPanel.title')}
           </Typography>
         </Box>
         <Button
@@ -46,7 +43,7 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
           onClick={() => navigate('/hr/jobs')}
           sx={{ textTransform: 'none', fontWeight: 600 }}
         >
-          Xem tất cả
+          {t('hr.dashboard.recentPanel.viewAll')}
         </Button>
       </Stack>
 
@@ -83,7 +80,7 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
           icon={<WorkOutline fontSize="small" />}
           action={
             <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/hr/jobs')} sx={{ mt: 1 }}>
-              Đăng tin đầu tiên
+              {t('hr.dashboard.recentPanel.createFirst')}
             </Button>
           }
           sx={{ py: 5 }}
@@ -164,12 +161,12 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <CalendarToday sx={{ fontSize: 11, color: 'text.disabled' }} />
                     <Typography variant="caption" color="text.secondary">
-                      {formatDeadline(job.deadline)}
+                      {new Date(job.deadline).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </Typography>
                   </Stack>
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <PeopleAlt sx={{ fontSize: 11, color: 'text.disabled' }} />
-                    <Typography variant="caption" color="text.secondary">{`${job.applyCount ?? 0} ứng viên`}</Typography>
+                    <Typography variant="caption" color="text.secondary">{t('hr.dashboard.recentPanel.candidatesCount', { count: job.applyCount ?? 0 })}</Typography>
                   </Stack>
                 </Stack>
               </Box>

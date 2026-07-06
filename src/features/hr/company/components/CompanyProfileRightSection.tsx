@@ -11,8 +11,11 @@ import {
   Select,
   Stack,
   TextField,
-  Typography
+  Typography,
+  IconButton,
+  Tooltip
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import {
   Business as BusinessIcon,
   People as PeopleIcon,
@@ -21,7 +24,9 @@ import {
   Description as DescriptionIcon,
   Link as LinkIcon,
   WorkOutline as WorkIcon,
-  Verified as VerifiedIcon
+  Verified as VerifiedIcon,
+  OpenInNew,
+  DeleteOutline
 } from '@mui/icons-material';
 import { EMPLOYEE_COUNT_OPTIONS } from 'features/hr/company';
 import type { UpdateCompanyProfileDto } from 'features/hr/company';
@@ -48,8 +53,12 @@ function BusinessLicenseUploadField({
 
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
-      alert('Chỉ chấp nhận file PDF, JPG, PNG, hoặc WebP.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      alert(t('companyProfile.invalidFileType', 'Vui lòng chọn file PDF, JPG, PNG hoặc WEBP'));
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert(t('companyProfile.fileTooLarge', 'Kích thước file tối đa 10MB'));
       return;
     }
 
@@ -66,7 +75,7 @@ function BusinessLicenseUploadField({
       onUploaded(uploadedUrl);
     } catch (err) {
       console.error('File upload failed:', err);
-      alert('Tải file thất bại. Vui lòng thử lại.');
+      alert(t('companyProfile.uploadFailed', 'Tải file thất bại. Vui lòng thử lại.'));
       if (fileInputRef.current) fileInputRef.current.value = '';
     } finally {
       setIsUploading(false);
@@ -84,13 +93,56 @@ function BusinessLicenseUploadField({
       </Typography>
       <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFileUpload} />
       {currentUrl ? (
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
-          <Typography variant="body2" sx={{ flex: 1, wordBreak: 'break-all' }} color="success.main" fontWeight={500}>
-            File đã tải lên: {currentUrl.split('/').pop()?.substring(0, 40) || 'file'}
-          </Typography>
-          <Button size="small" color="error" onClick={onRemove}>
-            Xóa
-          </Button>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
+          sx={(theme) => ({
+            p: 1.5,
+            borderRadius: 2.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: alpha(theme.palette.success.main, 0.05)
+          })}
+        >
+          <DescriptionIcon color="success" sx={{ fontSize: 28 }} />
+          <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={700} noWrap sx={{ color: 'text.primary' }}>
+              {currentUrl.split('/').pop() || 'Giấy phép kinh doanh'}
+            </Typography>
+            <Typography variant="caption" color="success.main" fontWeight={600}>
+              {t('companyProfile.uploadedFileSuccess', 'Đã tải lên • Sẵn sàng xem')}
+            </Typography>
+          </Stack>
+          <Tooltip title={t('common.viewFile', 'Xem file đính kèm')}>
+            <IconButton
+              component="a"
+              href={currentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="small"
+              color="primary"
+              sx={(theme) => ({
+                bgcolor: alpha(theme.palette.primary.main, 0.1),
+                '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) }
+              })}
+            >
+              <OpenInNew fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t('common.delete', 'Xóa file')}>
+            <IconButton
+              onClick={onRemove}
+              size="small"
+              color="error"
+              sx={(theme) => ({
+                bgcolor: alpha(theme.palette.error.main, 0.1),
+                '&:hover': { bgcolor: alpha(theme.palette.error.main, 0.2) }
+              })}
+            >
+              <DeleteOutline fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Stack>
       ) : (
         <Button
@@ -100,7 +152,9 @@ function BusinessLicenseUploadField({
           disabled={isUploading}
           sx={{ borderRadius: 3 }}
         >
-          {isUploading ? 'Đang tải lên...' : 'Tải giấy phép kinh doanh (PDF/JPG/PNG)'}
+          {isUploading
+            ? t('companyProfile.uploading', 'Đang tải lên...')
+            : t('companyProfile.uploadBusinessLicense', 'Tải giấy phép kinh doanh (PDF/JPG/PNG)')}
         </Button>
       )}
       {isUploading && <LinearProgress sx={{ borderRadius: 1 }} />}

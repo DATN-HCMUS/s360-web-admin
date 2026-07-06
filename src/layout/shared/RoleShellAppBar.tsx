@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useRef, useEffect } from 'react';
 import {
   AppBar,
   Avatar,
@@ -61,6 +62,21 @@ export default function RoleShellAppBar({
   onOpenMobileMenu
 }: RoleShellAppBarProps) {
   const { t } = useTranslation();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const isMac = typeof window !== 'undefined' && /Mac|iPad|iPhone|iPod/.test(window.navigator.userAgent);
+
   return (
     <AppBar
       position="sticky"
@@ -74,23 +90,16 @@ export default function RoleShellAppBar({
           borderRadius: 3.5,
           border: '1px solid',
           borderColor: 'divider',
-          boxShadow: 'var(--shadow-sm)',
-          justifyContent: 'space-between',
-          minHeight: { xs: 52, sm: 60 },
-          gap: 1,
-          backdropFilter: 'blur(12px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(12px) saturate(140%)'
+          minHeight: '64px !important',
+          px: { xs: 1.5, sm: 2 }
         }}
       >
-        {/* Left: hamburger + search */}
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
           <IconButton
-            size="small"
+            color="primary"
             onClick={onOpenMobileMenu}
             sx={(theme) => ({
               display: { lg: 'none' },
-              bgcolor: alpha(theme.palette.primary.main, 0.1),
-              color: 'primary.main',
               borderRadius: 2,
               '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.18) }
             })}
@@ -100,6 +109,7 @@ export default function RoleShellAppBar({
 
           <Box
             component="label"
+            onClick={() => searchInputRef.current?.focus()}
             sx={{
               display: { xs: 'none', sm: 'flex' },
               alignItems: 'center',
@@ -118,6 +128,7 @@ export default function RoleShellAppBar({
           >
             <Search sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }} />
             <InputBase
+              inputRef={searchInputRef}
               placeholder={t('common.searchApp')}
               inputProps={{ 'aria-label': t('common.searchApp') }}
               sx={{ fontSize: '0.875rem', flex: 1, minWidth: 0 }}
@@ -136,7 +147,7 @@ export default function RoleShellAppBar({
                 fontWeight: 700
               }}
             >
-              ⌘K
+              {isMac ? '⌘K' : 'Ctrl+K'}
             </Box>
           </Box>
         </Stack>

@@ -74,7 +74,8 @@ export default function CompanyProfileHeader({
   onCoverChange
 }: CompanyProfileHeaderProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const logoSrc = (isEditing ? formData.logoUrl : company.logoUrl) || undefined;
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden', borderColor: 'divider' }}>
@@ -143,24 +144,27 @@ export default function CompanyProfileHeader({
       </Box>
 
       {/* Profile Info Bar */}
-      <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, mt: -6, position: 'relative', zIndex: 1 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-end' }} gap={2.5}>
+      <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3, pt: { xs: 0, sm: 0.5 }, position: 'relative', zIndex: 1 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'center', sm: 'flex-start' }} gap={3.5}>
           {/* Avatar */}
-          <Box sx={{ position: 'relative' }}>
+          <Box sx={{ position: 'relative', mt: { xs: -6, sm: -7 }, mr: { sm: 1 } }}>
             <Avatar
-              src={(isEditing ? formData.logoUrl : company.logoUrl) || undefined}
-              sx={{
-                width: { xs: 96, sm: 112 },
-                height: { xs: 96, sm: 112 },
+              src={logoSrc}
+              sx={(theme) => ({
+                width: { xs: 108, sm: 128 },
+                height: { xs: 108, sm: 128 },
                 border: '4px solid',
                 borderColor: 'background.paper',
-                bgcolor: 'action.hover',
-                fontSize: 42,
+                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                fontSize: 46,
                 fontWeight: 800,
-                marginTop: 2,
                 color: 'primary.main',
-                boxShadow: 'none'
-              }}
+                boxShadow: `0 12px 32px -4px ${alpha(theme.palette.common.black, 0.22)}`,
+                '& .MuiAvatar-img': {
+                  objectFit: 'cover',
+                  objectPosition: 'center'
+                }
+              })}
             >
               {company.name?.charAt(0).toUpperCase()}
             </Avatar>
@@ -203,7 +207,7 @@ export default function CompanyProfileHeader({
           </Box>
 
           {/* Company Name + Industry */}
-          <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, mb: { xs: 0, sm: 1 } }}>
+          <Box sx={{ flex: 1, textAlign: { xs: 'center', sm: 'left' }, pt: { sm: 1.5 } }}>
             <Typography variant="h3" fontWeight={800} lineHeight={1.2}>
               {company.name}
             </Typography>
@@ -232,7 +236,7 @@ export default function CompanyProfileHeader({
           </Box>
 
           {/* Action Buttons */}
-          <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 1 } }}>
+          <Stack direction="row" gap={1.5} sx={{ mb: { xs: 0, sm: 0.5 }, mt: { xs: 1.5, sm: 2.25 } }}>
             {isEditing ? (
               <>
                 <Button variant="outlined" color="inherit" startIcon={<CloseIcon />} onClick={onCancel}>
@@ -306,12 +310,24 @@ export default function CompanyProfileHeader({
             <Stack spacing={0.75}>
               <Typography variant="body2" fontWeight={700}>
                 {profileUpdateFeedback.status === 'rejected'
-                  ? 'Bản cập nhật hồ sơ gần nhất đã bị từ chối. Công ty vẫn giữ trạng thái đã duyệt với dữ liệu hiện tại.'
-                  : 'Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.'}
+                  ? t(
+                      'companyProfile.feedback.rejectedMsg',
+                      'Bản cập nhật hồ sơ gần nhất đã bị từ chối. Công ty vẫn giữ trạng thái đã duyệt với dữ liệu hiện tại.'
+                    )
+                  : t(
+                      'companyProfile.feedback.resubmitMsg',
+                      'Bản cập nhật hồ sơ gần nhất cần chỉnh sửa trước khi được duyệt. Hồ sơ đã duyệt hiện tại vẫn đang hoạt động.'
+                    )}
               </Typography>
-              {profileUpdateFeedback.reason && <Typography variant="body2">Ghi chú admin: {profileUpdateFeedback.reason}</Typography>}
+              {profileUpdateFeedback.reason && (
+                <Typography variant="body2">
+                  {t('companyProfile.feedback.adminNote', 'Ghi chú admin')}: {profileUpdateFeedback.reason}
+                </Typography>
+              )}
               {profileUpdateFeedback.evidence && (
-                <Typography variant="body2">Ghi chú bằng chứng: {profileUpdateFeedback.evidence}</Typography>
+                <Typography variant="body2">
+                  {t('companyProfile.feedback.evidenceNote', 'Ghi chú bằng chứng')}: {profileUpdateFeedback.evidence}
+                </Typography>
               )}
             </Stack>
           </Alert>
@@ -352,19 +368,13 @@ export default function CompanyProfileHeader({
           <StatChip
             icon={<CalendarIcon fontSize="small" />}
             label={t('companyProfile.joinDate')}
-            value={new Date(company.createdAt).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}
+            value={new Date(company.createdAt).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
+              month: 'short',
+              year: 'numeric'
+            })}
             color={theme.palette.success.main}
           />
         </Stack>
-
-        {isEditing && (
-          <Alert severity="info" sx={{ mt: 2.5, borderRadius: 3 }}>
-            {t(
-              'companyProfile.imageUploadHint',
-              'Để hiển thị tốt nhất, dùng ảnh bìa tối thiểu 1200x400 và logo tối thiểu 256x256. WebP hoặc PNG thường giữ chữ và viền sắc nét hơn.'
-            )}
-          </Alert>
-        )}
       </Box>
     </Paper>
   );

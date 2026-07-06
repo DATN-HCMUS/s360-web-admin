@@ -43,29 +43,29 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
     <Stack spacing={2.5}>
       <MappingOverviewCard
         title={t('admin.masterData.industryFunction.title')}
-        description="Theo dõi độ phủ phân loại và quản lý liên kết ngành nghề với vị trí công việc."
+        description={t('admin.masterData.industryFunction.desc', 'Theo dõi độ phủ phân loại và quản lý liên kết ngành nghề với vị trí công việc.')}
         action={
           <Button variant="contained" startIcon={<AddIcon />} onClick={c.openAddDialog}>
-            Thêm liên kết
+            {t('admin.masterData.addLink', 'Thêm liên kết')}
           </Button>
         }
         summaryItems={[
-          { label: 'Tổng liên kết', value: c.summary.totalMappings, helper: 'Liên kết ngành nghề với vị trí' },
+          { label: t('admin.masterData.totalLinks', 'Tổng liên kết'), value: c.summary.totalMappings, helper: t('admin.masterData.ifLinksHelper', 'Liên kết ngành nghề với vị trí') },
           {
-            label: 'Ngành nghề đã liên kết',
+            label: t('admin.masterData.linkedIndustries', 'Ngành nghề đã liên kết'),
             value: c.summary.linkedIndustries,
-            helper: `Trên tổng ${industryOptions.length} ngành nghề đang hoạt động`
+            helper: t('admin.masterData.linkedIndustriesHelper', 'Trên tổng {{count}} ngành nghề đang hoạt động', { count: industryOptions.length })
           },
           {
-            label: 'Vị trí đã liên kết',
+            label: t('admin.masterData.linkedFunctions', 'Vị trí đã liên kết'),
             value: c.summary.linkedFunctions,
-            helper: `Trên tổng ${functionOptions.length} vị trí đang hoạt động`
+            helper: t('admin.masterData.linkedFunctionsHelper', 'Trên tổng {{count}} vị trí đang hoạt động', { count: functionOptions.length })
           },
-          { label: 'Độ phủ', value: `${c.summary.industryCoverage}%`, helper: 'Độ phủ theo phía ngành nghề' }
+          { label: t('admin.masterData.coverage', 'Độ phủ'), value: `${c.summary.industryCoverage}%`, helper: t('admin.masterData.industryCoverageHelper', 'Độ phủ theo phía ngành nghề') }
         ]}
         coverageItems={[
-          { label: 'Độ phủ ngành nghề', value: c.summary.industryCoverage },
-          { label: 'Độ phủ vị trí', value: c.summary.functionCoverage }
+          { label: t('admin.masterData.industryCoverage', 'Độ phủ ngành nghề'), value: c.summary.industryCoverage },
+          { label: t('admin.masterData.functionCoverage', 'Độ phủ vị trí'), value: c.summary.functionCoverage }
         ]}
       />
 
@@ -105,7 +105,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
             size="small"
             sx={{ minWidth: 200 }}
           >
-            <MenuItem value="">Tất cả ngành nghề</MenuItem>
+            <MenuItem value="">{t('admin.masterData.allIndustries', 'Tất cả ngành nghề')}</MenuItem>
             {industryOptions.map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {item.name}
@@ -120,7 +120,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
             size="small"
             sx={{ minWidth: 200 }}
           >
-            <MenuItem value="">Tất cả vị trí</MenuItem>
+            <MenuItem value="">{t('admin.masterData.allRoles', 'Tất cả vị trí')}</MenuItem>
             {functionOptions.map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {item.name}
@@ -129,10 +129,10 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
           </TextField>
           {(c.search || c.industryFilter || c.functionFilter) && (
             <Button size="small" variant="text" startIcon={<ClearIcon fontSize="small" />} onClick={c.clearFilters}>
-              Xóa lọc
+              {t('common.clearFilters', 'Xóa lọc')}
             </Button>
           )}
-          <Chip label={`${c.items.length} liên kết`} color="primary" variant="outlined" size="small" />
+          <Chip label={t('admin.masterData.linksCount', '{{count}} liên kết', { count: c.items.length })} color="primary" variant="outlined" size="small" />
         </FilterBar>
 
         {c.isLoading && <DataLoadingState message={t('admin.masterData.industryFunction.loading')} />}
@@ -150,7 +150,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                         direction={c.sortBy === 'industry' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('industry')}
                       >
-                        Ngành nghề
+                        {t('fields.industry', 'Ngành nghề')}
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'jobFunction' ? c.sortOrder : false}>
@@ -159,7 +159,7 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                         direction={c.sortBy === 'jobFunction' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('jobFunction')}
                       >
-                        Vị trí công việc
+                        {t('fields.jobFunction', 'Vị trí công việc')}
                       </TableSortLabel>
                     </TableCell>
                     <TableCell sortDirection={c.sortBy === 'createdAt' ? c.sortOrder : false}>
@@ -168,10 +168,10 @@ export default function IndustryFunctionMappingTab({ industryOptions, functionOp
                         direction={c.sortBy === 'createdAt' ? c.sortOrder : 'asc'}
                         onClick={() => c.handleSort('createdAt')}
                       >
-                        Ngày tạo
+                        {t('fields.createdAt', 'Ngày tạo')}
                       </TableSortLabel>
                     </TableCell>
-                    <TableCell align="right">Thao tác</TableCell>
+                    <TableCell align="right">{t('admin.masterData.colActions', 'Thao tác')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>

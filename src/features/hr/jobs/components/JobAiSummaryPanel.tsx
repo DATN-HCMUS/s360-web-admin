@@ -1,5 +1,6 @@
 import { AutoAwesome, Refresh } from '@mui/icons-material';
 import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { HrJobDetail, HrJobAiSummaryStatus } from '../model/types';
 
 interface JobAiSummaryPanelProps {
@@ -13,7 +14,7 @@ const STATUS_META: Record<HrJobAiSummaryStatus, { label: string; color: 'default
   queued: { label: 'Đang chờ', color: 'info' },
   generating: { label: 'Đang tạo', color: 'warning' },
   success: { label: 'Sẵn sàng', color: 'success' },
-  failed: { label: 'Cần kiểm tra', color: 'error' }
+  failed: { label: 'Lỗi', color: 'error' }
 };
 
 const normalizeStatus = (status?: string): HrJobAiSummaryStatus => {
@@ -24,6 +25,7 @@ const normalizeStatus = (status?: string): HrJobAiSummaryStatus => {
 };
 
 export default function JobAiSummaryPanel({ job, onRegenerate, isRegenerating = false }: JobAiSummaryPanelProps) {
+  const { t } = useTranslation();
   const status = normalizeStatus(job.aiSummaryStatus);
   const meta = STATUS_META[status];
   const highlight = job.aiSummary?.highlight?.trim();
@@ -38,9 +40,9 @@ export default function JobAiSummaryPanel({ job, onRegenerate, isRegenerating = 
               <AutoAwesome fontSize="small" />
             </Box>
             <Typography variant="h5" fontWeight={700}>
-              AI Job Summary
+              {t('hr.jobDetail.aiSummaryTitle', 'Tóm tắt AI cho công việc')}
             </Typography>
-            <Chip size="small" color={meta.color} label={meta.label} />
+            <Chip size="small" color={meta.color} label={t('hr.jobDetail.aiStatus.' + status, meta.label)} />
           </Stack>
 
           <Button
@@ -51,14 +53,14 @@ export default function JobAiSummaryPanel({ job, onRegenerate, isRegenerating = 
             disabled={isRegenerating || status === 'generating'}
             sx={{ textTransform: 'none' }}
           >
-            {isRegenerating ? 'Đang gửi...' : 'Tạo lại'}
+            {isRegenerating ? t('hr.jobDetail.aiRegenerating', 'Đang gửi...') : t('hr.jobDetail.aiRegenerate', 'Tạo lại')}
           </Button>
         </Stack>
 
         {highlight ? (
           <Alert severity="info" icon={<AutoAwesome fontSize="inherit" />} sx={{ borderRadius: 2 }}>
             <Typography variant="body2" fontWeight={600}>
-              AI Highlight: {highlight}
+              {t('hr.jobDetail.aiHighlight', 'Điểm nổi bật AI')}: {highlight}
             </Typography>
           </Alert>
         ) : null}
@@ -73,7 +75,7 @@ export default function JobAiSummaryPanel({ job, onRegenerate, isRegenerating = 
           </Stack>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            Summary sẽ xuất hiện sau khi worker xử lý xong hàng đợi.
+            {t('hr.jobDetail.aiEmpty', 'Chưa có tóm tắt AI cho tin này.')}
           </Typography>
         )}
 
@@ -87,7 +89,7 @@ export default function JobAiSummaryPanel({ job, onRegenerate, isRegenerating = 
 
         {job.aiSummaryGeneratedAt ? (
           <Typography variant="caption" color="text.secondary">
-            Cập nhật: {new Date(job.aiSummaryGeneratedAt).toLocaleString('vi-VN')}
+            {t('hr.jobDetail.aiGeneratedAt', 'Tạo lúc')}: {new Date(job.aiSummaryGeneratedAt).toLocaleString()}
           </Typography>
         ) : null}
 

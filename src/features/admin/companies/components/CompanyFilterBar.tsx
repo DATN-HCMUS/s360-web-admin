@@ -1,6 +1,7 @@
 import { Box, Chip, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import { getCompanyVerificationStatusMeta } from 'shared/status/companyVerificationStatus';
 import type { StatusFilter, ContextFilter, SortOption } from '../model/adminCompanyHelpers';
+import { useTranslation } from 'react-i18next';
 
 interface CompanyFilterBarProps {
   companies: { verificationStatus: string | null; reviewContext?: { type: string } }[];
@@ -25,29 +26,31 @@ export default function CompanyFilterBar({
   onContextChange,
   onSortChange
 }: CompanyFilterBarProps) {
+  const { t } = useTranslation();
+
   return (
     <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 3 }}>
       <Stack spacing={1.5}>
         {/* Status filter */}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ minWidth: 64 }}>
-            Trạng thái
+            {t('admin.companies.filterStatus', 'Trạng thái duyệt')}
           </Typography>
           {(
             [
-              { value: 'all', label: `Tất cả (${companies.length})`, meta: null },
+              { value: 'all', label: `${t('admin.companies.filterAll', 'Tất cả')} (${companies.length})`, meta: null },
               {
                 value: 'pending_review',
-                label: `Chờ duyệt (${statusCounts.pending})`,
+                label: `${t('admin.companies.filterPendingReview', 'Chờ xét duyệt')} (${statusCounts.pending})`,
                 meta: getCompanyVerificationStatusMeta('pending_review')
               },
               {
                 value: 'requires_resubmission',
-                label: `Cần nộp lại (${statusCounts.requiresResubmission})`,
+                label: `${t('admin.companies.filterRequiresResubmission', 'Cần bổ sung hồ sơ')} (${statusCounts.requiresResubmission})`,
                 meta: getCompanyVerificationStatusMeta('requires_resubmission')
               },
-              { value: 'approved', label: `Đã duyệt (${statusCounts.approved})`, meta: getCompanyVerificationStatusMeta('approved') },
-              { value: 'rejected', label: `Đã từ chối (${statusCounts.rejected})`, meta: getCompanyVerificationStatusMeta('rejected') }
+              { value: 'approved', label: `${t('admin.companies.filterApproved', 'Đã chấp thuận')} (${statusCounts.approved})`, meta: getCompanyVerificationStatusMeta('approved') },
+              { value: 'rejected', label: `${t('admin.companies.filterRejected', 'Đã từ chối')} (${statusCounts.rejected})`, meta: getCompanyVerificationStatusMeta('rejected') }
             ] as const
           ).map((item) => (
             <Chip
@@ -66,14 +69,14 @@ export default function CompanyFilterBar({
         {/* Context + sort */}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ minWidth: 64 }}>
-            Ngữ cảnh
+            {t('admin.companies.filterContext', 'Loại hồ sơ')}
           </Typography>
           {(
             [
-              { value: 'all', label: `Tất cả (${companies.length})`, color: 'primary' },
-              { value: 'first_submission', label: `Onboarding mới (${contextCounts.firstSubmission})`, color: 'primary' },
-              { value: 'admin_requested_resubmission', label: `Admin yêu cầu (${contextCounts.adminResubmission})`, color: 'warning' },
-              { value: 'profile_update_after_approved', label: `Cập nhật hồ sơ (${contextCounts.profileUpdate})`, color: 'success' }
+              { value: 'all', label: `${t('admin.companies.filterContextAll', 'Tất cả')} (${companies.length})`, color: 'primary' },
+              { value: 'first_submission', label: `${t('admin.companies.filterOnboarding', 'Đăng ký mới')} (${contextCounts.firstSubmission})`, color: 'primary' },
+              { value: 'admin_requested_resubmission', label: `${t('admin.companies.filterAdminRequested', 'Yêu cầu bổ sung')} (${contextCounts.adminResubmission})`, color: 'warning' },
+              { value: 'profile_update_after_approved', label: `${t('admin.companies.filterProfileUpdate', 'Cập nhật thông tin')} (${contextCounts.profileUpdate})`, color: 'success' }
             ] as const
           ).map((item) => (
             <Chip
@@ -95,9 +98,9 @@ export default function CompanyFilterBar({
             sx={{ minWidth: 190 }}
             displayEmpty
           >
-            <MenuItem value="updated_desc">Cập nhật gần nhất</MenuItem>
-            <MenuItem value="status_priority">Ưu tiên trạng thái</MenuItem>
-            <MenuItem value="name_asc">Tên công ty (A-Z)</MenuItem>
+            <MenuItem value="updated_desc">{t('admin.companies.sortUpdatedDesc', 'Cập nhật gần nhất')}</MenuItem>
+            <MenuItem value="status_priority">{t('admin.companies.sortStatusPriority', 'Ưu tiên cần xử lý')}</MenuItem>
+            <MenuItem value="name_asc">{t('admin.companies.sortNameAsc', 'Tên công ty (A-Z)')}</MenuItem>
           </Select>
         </Stack>
       </Stack>

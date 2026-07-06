@@ -60,21 +60,21 @@ export default function TaxonomyFunctionPanel({
     <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden' }}>
       <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant="overline" sx={{ fontSize: 10, letterSpacing: 1, color: 'text.secondary' }}>
-          Step 2
+          {t('admin.masterData.step2Label', 'Bước 2')}
         </Typography>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-            Functions
+            {t('admin.masterData.tabFunctions', 'Vị trí công việc')}
           </Typography>
           <Stack direction="row" spacing={0.75} alignItems="center">
             <Chip
               size="small"
-              label={`${linkedCount} linked`}
+              label={t('admin.masterData.linkedCount', '{{count}} đã liên kết', { count: linkedCount })}
               color={linkedCount > 0 ? 'success' : 'default'}
               variant="outlined"
               sx={{ height: 22, fontSize: 11 }}
             />
-            <Chip size="small" label={`${freeCount} free`} variant="outlined" sx={{ height: 22, fontSize: 11 }} />
+            <Chip size="small" label={t('admin.masterData.freeCount', '{{count}} chưa liên kết', { count: freeCount })} variant="outlined" sx={{ height: 22, fontSize: 11 }} />
           </Stack>
         </Stack>
         {selectedIndustryName ? (
@@ -83,14 +83,14 @@ export default function TaxonomyFunctionPanel({
           </Typography>
         ) : (
           <Typography variant="caption" color="text.disabled">
-            Pick an industry first
+            {t('admin.masterData.pickIndustryFirst', 'Chọn một ngành nghề trước')}
           </Typography>
         )}
       </Box>
 
       <Box sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <TextField
-          placeholder={t('taxonomy.searchFunctions')}
+          placeholder={t('taxonomy.searchFunctions', 'Tìm kiếm vị trí...')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           size="small"
@@ -114,14 +114,14 @@ export default function TaxonomyFunctionPanel({
         />
       </Box>
 
-      {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings')} sx={{ py: 5 }} />}
-      {isError && <DataErrorState message={t('taxonomy.failedLoadMappings')} sx={{ p: 1.5 }} />}
+      {isLoading && <DataLoadingState message={t('taxonomy.loadingMappings', 'Đang tải dữ liệu liên kết...')} sx={{ py: 5 }} />}
+      {isError && <DataErrorState message={t('taxonomy.failedLoadMappings', 'Không thể tải dữ liệu liên kết')} sx={{ p: 1.5 }} />}
 
       {!isLoading && (
         <Box sx={{ maxHeight: 520, overflowY: 'auto' }}>
           {functions.length === 0 && (
             <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
-              No functions match.
+              {t('admin.masterData.noFunctionMatch', 'Không tìm thấy vị trí phù hợp.')}
             </Typography>
           )}
 
@@ -185,7 +185,7 @@ export default function TaxonomyFunctionPanel({
                   </Stack>
                 )}
 
-                <Tooltip title={isLinked ? 'Unlink from industry' : 'Link to industry'}>
+                <Tooltip title={isLinked ? t('admin.masterData.unlinkIndustry', 'Hủy liên kết với ngành nghề') : t('admin.masterData.linkIndustry', 'Liên kết với ngành nghề')}>
                   <IconButton
                     size="small"
                     color={isLinked ? 'error' : 'success'}

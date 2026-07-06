@@ -18,7 +18,7 @@ const AdminDashboardPage = () => {
   const theme = useTheme();
 
   const { data: dashboardStats, isLoading: isLoadingStats } = useAdminDashboardStats();
-  const { data: marketInsights } = useAdminMarketInsights();
+  const { data: marketInsights, isLoading: isLoadingMarket } = useAdminMarketInsights();
 
   const marketIndustries = useMemo(() => marketInsights?.industries ?? [], [marketInsights?.industries]);
   const hotRolesByIndustry = useMemo(() => marketInsights?.hotRolesByIndustry ?? {}, [marketInsights?.hotRolesByIndustry]);
@@ -61,51 +61,51 @@ const AdminDashboardPage = () => {
   );
 
   return (
-    <PageShell eyebrow={t('admin.auditLogs.eyebrow')} title="Tổng quan nền tảng">
+    <PageShell eyebrow={t('admin.dashboard.eyebrow', 'Admin Dashboard')} title={t('admin.dashboard.title', 'Tổng quan nền tảng')}>
       {/* ── KPI Cards ─────────────────────────────────────────────── */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {[
           {
             icon: <WorkOutline sx={{ fontSize: 22 }} />,
-            label: 'Tin tuyển dụng đang chạy',
+            label: t('admin.dashboard.activeJobsLabel', 'Tin tuyển dụng đang chạy'),
             value: activeJobs,
-            subLabel: `/${totalJobs} tổng số tin đã tạo`,
+            subLabel: t('admin.dashboard.activeJobsSubLabel', '/{{total}} tổng số tin đã tạo', { total: totalJobs }),
             color: theme.palette.primary.main,
             bgColor: alpha(theme.palette.primary.main, 0.14),
-            badge: `${activeJobsGrowthPct >= 0 ? '+' : ''}${activeJobsGrowthPct}% tháng này`,
+            badge: t('admin.dashboard.thisMonthGrowth', '{{prefix}}{{pct}}% tháng này', { prefix: activeJobsGrowthPct >= 0 ? '+' : '', pct: activeJobsGrowthPct }),
             badgeIsPositive: activeJobsGrowthPct >= 0,
             isLoading: isLoadingStats
           },
           {
             icon: <Business sx={{ fontSize: 22 }} />,
-            label: 'Công ty đang tuyển dụng',
+            label: t('admin.dashboard.verifiedCompaniesLabel', 'Công ty đang tuyển dụng'),
             value: verifiedCompanies,
-            subLabel: 'Đã xác minh và đang hoạt động',
+            subLabel: t('admin.dashboard.verifiedCompaniesSubLabel', 'Đã xác minh và đang hoạt động'),
             color: theme.palette.info.main,
             bgColor: alpha(theme.palette.info.main, 0.14),
-            badge: `${companiesGrowthPct >= 0 ? '+' : ''}${companiesGrowthPct}% tháng này`,
+            badge: t('admin.dashboard.thisMonthGrowth', '{{prefix}}{{pct}}% tháng này', { prefix: companiesGrowthPct >= 0 ? '+' : '', pct: companiesGrowthPct }),
             badgeIsPositive: companiesGrowthPct >= 0,
             isLoading: isLoadingStats
           },
           {
             icon: <PeopleAlt sx={{ fontSize: 22 }} />,
-            label: 'Lượt ứng tuyển tháng này',
+            label: t('admin.dashboard.monthAppsLabel', 'Lượt ứng tuyển tháng này'),
             value: monthApplications,
-            subLabel: 'Tổng đơn ứng tuyển qua hệ thống',
+            subLabel: t('admin.dashboard.monthAppsSubLabel', 'Tổng đơn ứng tuyển qua hệ thống'),
             color: theme.palette.success.main,
             bgColor: alpha(theme.palette.success.main, 0.14),
-            badge: `${appGrowthPct >= 0 ? '+' : ''}${appGrowthPct}% so với tháng trước`,
+            badge: t('admin.dashboard.lastMonthGrowth', '{{prefix}}{{pct}}% so với tháng trước', { prefix: appGrowthPct >= 0 ? '+' : '', pct: appGrowthPct }),
             badgeIsPositive: appGrowthPct >= 0,
             isLoading: isLoadingStats
           },
           {
             icon: <Group sx={{ fontSize: 22 }} />,
-            label: 'Sinh viên đã đăng ký',
+            label: t('admin.dashboard.studentsLabel', 'Sinh viên đã đăng ký'),
             value: totalStudents,
-            subLabel: 'Tài khoản sinh viên trên nền tảng',
+            subLabel: t('admin.dashboard.studentsSubLabel', 'Tài khoản sinh viên trên nền tảng'),
             color: theme.palette.warning.main,
             bgColor: alpha(theme.palette.warning.main, 0.14),
-            badge: `${studentsGrowthPct >= 0 ? '+' : ''}${studentsGrowthPct}% tháng này`,
+            badge: t('admin.dashboard.thisMonthGrowth', '{{prefix}}{{pct}}% tháng này', { prefix: studentsGrowthPct >= 0 ? '+' : '', pct: studentsGrowthPct }),
             badgeIsPositive: studentsGrowthPct >= 0,
             isLoading: isLoadingStats
           }
@@ -123,10 +123,10 @@ const AdminDashboardPage = () => {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
               <Box>
                 <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-                  Xu hướng nền tảng (12 tháng qua)
+                  {t('admin.dashboard.trendTitle', 'Xu hướng nền tảng (12 tháng qua)')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Theo dõi tăng trưởng theo tháng
+                  {t('admin.dashboard.trendSub', 'Theo dõi tăng trưởng theo tháng')}
                 </Typography>
               </Box>
             </Stack>
@@ -145,19 +145,19 @@ const AdminDashboardPage = () => {
                 <TrendingUp color="primary" />
                 <Box>
                   <Typography variant="h6" fontWeight={700}>
-                    Top vai trò theo ngành
+                    {t('admin.dashboard.topRolesTitle', 'Top vai trò theo ngành')}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    % đơn ứng tuyển tháng này
+                    {t('admin.dashboard.topRolesSub', '% đơn ứng tuyển tháng này')}
                   </Typography>
                 </Box>
               </Stack>
               <FormControl size="small" sx={{ minWidth: 170 }}>
-                <InputLabel id="industry-select-label">Ngành</InputLabel>
+                <InputLabel id="industry-select-label">{t('admin.dashboard.industry', 'Ngành')}</InputLabel>
                 <Select
                   labelId="industry-select-label"
                   value={actualIndustryId}
-                  label={t('admin.dashboard.industry')}
+                  label={t('admin.dashboard.industry', 'Ngành')}
                   onChange={(event) => setSelectedIndustryId(event.target.value)}
                 >
                   {industryOptions.map((ind) => (
@@ -193,7 +193,7 @@ const AdminDashboardPage = () => {
               ))}
               {rolesByIndustry.length === 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-                  Chưa có dữ liệu
+                  {t('common.noData', 'Chưa có dữ liệu')}
                 </Typography>
               )}
             </Stack>
@@ -202,7 +202,7 @@ const AdminDashboardPage = () => {
       </Grid>
 
       {/* ── Hot Industries ────────────────────────────────────────── */}
-      <AdminHotIndustriesSection industries={marketIndustries} />
+      <AdminHotIndustriesSection industries={marketIndustries} isLoading={isLoadingMarket} />
     </PageShell>
   );
 };

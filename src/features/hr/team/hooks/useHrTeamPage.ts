@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import apiClient from 'shared/api/client';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { COMPANY_MEMBER_ROLES } from 'shared/constants/roles';
@@ -20,6 +21,7 @@ import type { CompanyInvite } from '../model/types';
 import { getErrorMessage, type TeamTab } from '../model/teamHelpers';
 
 export function useHrTeamPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TeamTab>('overview');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<CompanyInviteRole>('member_hr');
@@ -86,21 +88,21 @@ export function useHrTeamPage() {
 
   const summaryCards = useMemo(
     () => [
-      { label: 'Tổng thành viên', value: activeMembers.length },
-      { label: 'Đang hoạt động', value: activeMembers.filter((m) => m.status === 'active').length },
-      { label: 'Đã vô hiệu hóa', value: activeMembers.filter((m) => m.status === 'inactive').length },
-      ...(isOwner ? [{ label: 'Lời mời đang hiệu lực', value: sentInvites.length }] : [])
+      { label: t('team.summary.totalMembers', 'Tổng thành viên'), value: activeMembers.length },
+      { label: t('team.summary.active', 'Đang hoạt động'), value: activeMembers.filter((m) => m.status === 'active').length },
+      { label: t('team.summary.deactivated', 'Đã vô hiệu hóa'), value: activeMembers.filter((m) => m.status === 'inactive').length },
+      ...(isOwner ? [{ label: t('team.summary.activeInvites', 'Lời mời đang hiệu lực'), value: sentInvites.length }] : [])
     ],
-    [activeMembers, isOwner, sentInvites.length]
+    [activeMembers, isOwner, sentInvites.length, t]
   );
 
   const tabItems: Array<{ value: TeamTab; label: string }> = [
-    { value: 'overview', label: 'Tổng quan' },
-    { value: 'members', label: 'Thành viên' },
+    { value: 'overview', label: t('team.tab.overview', 'Tổng quan') },
+    { value: 'members', label: t('team.tab.members', 'Thành viên') },
     ...(isOwner
       ? [
-          { value: 'invites' as TeamTab, label: 'Lời mời' },
-          { value: 'domains' as TeamTab, label: 'Chính sách tên miền' }
+          { value: 'invites' as TeamTab, label: t('team.tab.invites', 'Lời mời') },
+          { value: 'domains' as TeamTab, label: t('team.tab.domains', 'Chính sách tên miền') }
         ]
       : [])
   ];

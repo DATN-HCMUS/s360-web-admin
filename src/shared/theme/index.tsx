@@ -92,6 +92,25 @@ export default function ThemeCustomization({ children }: ThemeCustomizationProps
           styleOverrides: {
             '*, *::before, *::after': {
               boxShadow: 'none !important'
+            },
+            '.apexcharts-tooltip': {
+              backgroundColor: `${themes.palette.background.paper} !important`,
+              color: `${themes.palette.text.primary} !important`,
+              border: `1px solid ${themes.palette.divider} !important`,
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2) !important'
+            },
+            '.apexcharts-tooltip-title': {
+              backgroundColor: `${themes.palette.background.default} !important`,
+              borderBottom: `1px solid ${themes.palette.divider} !important`,
+              color: `${themes.palette.text.primary} !important`,
+              fontWeight: '700 !important'
+            },
+            '.apexcharts-tooltip-text, .apexcharts-tooltip-text-y-value, .apexcharts-tooltip-text-z-value': {
+              color: `${themes.palette.text.primary} !important`
+            },
+            '.apexcharts-xaxis-label': {
+              fill: `${themes.palette.mode === 'dark' ? '#ffffff !important' : themes.palette.text.secondary} !important`,
+              fontWeight: themes.palette.mode === 'dark' ? '700 !important' : '400'
             }
           }
         },

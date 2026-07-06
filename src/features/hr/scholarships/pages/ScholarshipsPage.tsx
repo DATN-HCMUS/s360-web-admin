@@ -179,7 +179,7 @@ const Scholarships = () => {
       subtitle={t('scholarships.subtitle')}
       actions={
         <Button variant="contained" startIcon={<Add />} onClick={handleCreateScholarship} sx={{ whiteSpace: 'nowrap' }}>
-          Tạo học bổng
+          {t('scholarships.createBtn', 'Tạo học bổng')}
         </Button>
       }
     >

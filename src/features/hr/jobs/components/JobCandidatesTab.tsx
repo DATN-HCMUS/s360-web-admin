@@ -116,11 +116,11 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
       <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2.5}>
         <Stack direction="row" alignItems="center" spacing={1.5}>
           <Typography variant="h6" fontWeight={700}>
-            Danh sách ứng viên
+            {t('jobDetail.candidates.title', 'Danh sách ứng viên')}
           </Typography>
           {!isLoading && (
             <Chip
-              label={total + ' người'}
+              label={t('jobDetail.candidates.count', '{{count}} ứng viên', { count: total })}
               size="small"
               sx={{
                 bgcolor: alpha(theme.palette.primary.main, 0.1),
@@ -132,7 +132,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             />
           )}
         </Stack>
-        <Tooltip title="Tùy chỉnh cột hiển thị">
+        <Tooltip title={t('jobDetail.candidates.customizeCols', 'Tùy chỉnh cột hiển thị')}>
           <Button
             size="small"
             variant="outlined"
@@ -140,7 +140,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
             sx={{ borderRadius: 2, minWidth: 36, px: 1.5 }}
           >
-            Cột
+            {t('jobDetail.candidates.colsBtn', 'Cột')}
           </Button>
         </Tooltip>
         <Popover
@@ -151,7 +151,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           PaperProps={{ sx: { p: 1.5, minWidth: 200, borderRadius: 3 } }}
         >
           <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mb: 1, display: 'block' }}>
-            Hiển thị cột (tối thiểu 2)
+            {t('jobDetail.candidates.colsPopoverTitle', 'Hiển thị cột (tối thiểu 2)')}
           </Typography>
           <Stack spacing={0.5}>
             {PIPELINE_STAGES.map((stage) => (
@@ -209,15 +209,17 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           InputLabelProps={{ shrink: true }}
         />
         <FormControl size="small" sx={{ minWidth: 165 }}>
-          <InputLabel>Sắp xếp</InputLabel>
+          <InputLabel>{t('job.sortBy', 'Sắp xếp')}</InputLabel>
           <Select
             value={sortOrder}
             label={t('fields.sortOrder')}
-            onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
+            onChange={(e) => setSortOrder(e.target.value as any)}
             IconComponent={ExpandMore}
           >
-            <MenuItem value="newest">Nộp mới nhất</MenuItem>
-            <MenuItem value="oldest">Nộp sớm nhất</MenuItem>
+            <MenuItem value="newest">{t('jobDetail.candidates.sortNewest', 'Nộp mới nhất')}</MenuItem>
+            <MenuItem value="oldest">{t('jobDetail.candidates.sortOldest', 'Nộp sớm nhất')}</MenuItem>
+            <MenuItem value="gpa_desc">{t('jobDetail.candidates.gpaDesc', 'GPA cao nhất')}</MenuItem>
+            <MenuItem value="gpa_asc">{t('jobDetail.candidates.gpaAsc', 'GPA thấp nhất')}</MenuItem>
           </Select>
         </FormControl>
       </Stack>
@@ -227,7 +229,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
           <CircularProgress />
         </Box>
       ) : isError ? (
-        <DataErrorState message={t('jobs.candidatesLoadError')} sx={{ p: 0 }} />
+        <DataErrorState message={t('hr.jobDetail.candidatesLoadError', 'Không thể tải danh sách ứng viên.')} sx={{ p: 0 }} />
       ) : total === 0 ? (
         <Box
           sx={{
@@ -241,10 +243,12 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
         >
           <PersonOff sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
           <Typography variant="subtitle1" fontWeight={600} color="text.secondary">
-            Chưa có ứng viên nào
+            {t('jobDetail.candidates.emptyTitle', 'Chưa có ứng viên nào')}
           </Typography>
           <Typography variant="body2" color="text.disabled" mt={0.5}>
-            {searchInput ? 'Thử thay đổi từ khoá tìm kiếm' : 'Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile'}
+            {searchInput 
+              ? t('jobDetail.candidates.emptySearchHint', 'Thử thay đổi từ khoá tìm kiếm') 
+              : t('jobDetail.candidates.emptyHint', 'Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile')}
           </Typography>
         </Box>
       ) : (
@@ -296,7 +300,10 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
             onClick={() => setShowTerminal((p) => !p)}
             sx={{ color: 'text.secondary', fontWeight: 600 }}
           >
-            {showTerminal ? 'Ẩn' : 'Hiện'} ứng viên đã kết thúc ({terminalCandidates.length})
+            {t('jobDetail.candidates.toggleTerminal', '{{action}} ứng viên đã kết thúc ({{count}})', {
+              action: showTerminal ? t('common.hide', 'Ẩn') : t('common.show', 'Hiện'),
+              count: terminalCandidates.length
+            })}
           </Button>
           <Collapse in={showTerminal}>
             <Stack spacing={1} mt={1.5}>

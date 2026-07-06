@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Typography, useColorScheme } from '@mui/material';
 import ErrorBoundary from 'components/ErrorBoundary';
+import { DataEmptyState } from 'shared/ui/components/DataStates';
 
 export interface SankeyStage {
   stage: string;
@@ -26,10 +27,11 @@ const NODE_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#05
 
 function FunnelSankeyChartCore({ stages }: Props) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-  const labelColor = isDark ? '#e2e8f0' : '#1e293b';
-  const subColor = isDark ? '#94a3b8' : '#64748b';
+  const { mode, systemMode } = useColorScheme();
+  const resolvedMode = mode === 'system' ? systemMode : mode;
+  const isDark = resolvedMode === 'dark';
+  const labelColor = isDark ? '#ffffff' : '#1e293b';
+  const subColor = isDark ? '#cbd5e1' : '#64748b';
 
   const maxCount = stages[0]?.count ?? 1;
   const n = stages.length;
@@ -143,12 +145,12 @@ function FunnelSankeyChartCore({ stages }: Props) {
               )}
               {/* Stage name below node */}
               <text x={node.cx} y={TOP_PAD + MAX_NODE_H + 18} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={labelColor}>
-                {node.stage}
+                {t(`hr.analytics.funnel.stages.${node.stage}`, node.stage)}
               </text>
               {/* Conversion rate below stage name */}
               <text x={node.cx} y={TOP_PAD + MAX_NODE_H + 34} textAnchor="middle" fontSize={10.5} fill={subColor}>
                 {node.conversionRate != null
-                  ? t('hr.analytics.funnel.conversionFromApplied', '{{rate}}% từ Applied', { rate: node.conversionRate.toFixed(0) })
+                  ? t('hr.analytics.funnel.conversionFromApplied', '{{rate}}% từ Nộp đơn', { rate: node.conversionRate.toFixed(0) })
                   : '—'}
               </text>
             </g>
@@ -160,10 +162,10 @@ function FunnelSankeyChartCore({ stages }: Props) {
           const tgt = nodes[i + 1];
           const dropCount = src.count - tgt.count;
           if (dropCount <= 0) return null;
-          const labelX = src.cx + colW * 0.25;
-          const labelY = TOP_PAD + MAX_NODE_H + 18;
+          const labelX = src.cx + colW * 0.5;
+          const labelY = TOP_PAD + MAX_NODE_H + 3;
           return (
-            <text key={`drop-label-${i}`} x={labelX} y={labelY} textAnchor="middle" fontSize={10} fill={DROP_COLOR} fontWeight={600}>
+            <text key={`drop-label-${i}`} x={labelX} y={labelY} textAnchor="middle" fontSize={11} fill={DROP_COLOR} fontWeight={700}>
               −{dropCount}
             </text>
           );
@@ -174,13 +176,13 @@ function FunnelSankeyChartCore({ stages }: Props) {
       <Box sx={{ display: 'flex', gap: 2.5, mt: 1.5, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <Box sx={{ width: 28, height: 10, borderRadius: 1, bgcolor: THROUGH_COLOR, opacity: 0.7 }} />
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: isDark ? '#ffffff' : 'text.secondary' }}>
             {t('hr.analytics.funnel.legendTransition', 'Chuyển tiếp giai đoạn')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <Box sx={{ width: 28, height: 10, borderRadius: 1, bgcolor: DROP_COLOR, opacity: 0.7 }} />
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: isDark ? '#ffffff' : 'text.secondary' }}>
             {t('hr.analytics.funnel.legendDropoff', 'Rời bỏ')}
           </Typography>
         </Box>
@@ -190,6 +192,10 @@ function FunnelSankeyChartCore({ stages }: Props) {
 }
 
 export default function FunnelSankeyChart(props: Props) {
+  const { t } = useTranslation();
+  if (!props.stages || props.stages.length === 0) {
+    return <DataEmptyState title={t('hr.analytics.funnel.noData', 'Chưa có dữ liệu phễu tuyển dụng')} sx={{ py: 6 }} />;
+  }
   return (
     <ErrorBoundary>
       <FunnelSankeyChartCore {...props} />

@@ -42,7 +42,7 @@ export default function SkillsAdminPage() {
 
       <SectionCard
         title={t('admin.skills.sectionTitle')}
-        description="Nền tảng tra cứu trước khi kích hoạt quy trình chỉnh sửa."
+        description={t('admin.skills.sectionDescription')}
         actions={
           <TextField
             label={t('admin.skills.searchPlaceholder')}

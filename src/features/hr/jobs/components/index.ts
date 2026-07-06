@@ -1,8 +1,7 @@
 export { default as CreateJobDialog, extractCompanyFromEmail, INITIAL_FORM_DATA } from './CreateJobDialog';
 export type { CreateJobFormData } from './CreateJobDialog';
 
-export { default as JobCard, JobCardSkeleton, STATUS_MAP } from './JobCard';
-export type { StatusConfig } from './JobCard';
+export { default as JobCard, JobCardSkeleton } from './JobCard';
 
 export { default as StatusTab } from './StatusTab';
 export type { StatusTabProps } from './StatusTab';
