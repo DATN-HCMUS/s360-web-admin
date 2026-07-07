@@ -1,0 +1,15 @@
+services:
+  s360-web-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: s360-web-admin
+    ports:
+      - '${PORT:-4000}:${PORT:-4000}'
+    environment:
+      - PORT=${PORT:-4000}
+    restart: unless-stopped
+    # Uncomment and adjust if you need to pass env vars for the build stage:
+    # build:
+    #   args:
+    #     VITE_API_BASE_URL: https://your-api.example.com

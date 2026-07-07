@@ -1,0 +1,123 @@
+pipeline {
+    agent any
+
+    environment {
+        // GitHub repository configuration
+        GIT_REPO = 'https://github.com/university-of-science-vnuhcmc/s360-web-admin'
+        GIT_BRANCH = 'staging'
+        
+        // Docker Compose file
+        COMPOSE_FILE = 'docker-compose.production.yml'
+        SERVICE_SELECTOR_NAME = 'app'
+        CONTAINER_APP_NAME = 'student360-web-admin'
+        COMPOSE_PROJECT_NAME = 'student360'
+        ENV_FILE = '.env.docker'
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                script {
+                    echo "Checking out code from ${env.GIT_BRANCH} branch..."
+                    
+                    withCredentials([usernamePassword(credentialsId: 'github-student360-vn', usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]) {
+                        sh '''
+                            git init || true
+                            if git remote get-url origin > /dev/null 2>&1; then
+                                git remote remove origin || true
+                            fi
+                            git remote add origin https://$GIT_USERNAME:$GIT_PASSWORD@github.com/university-of-science-vnuhcmc/s360-web-admin
+                            git fetch origin ${GIT_BRANCH}
+                            git checkout ${GIT_BRANCH}
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Confirm Deployment') {
+            steps {
+                script {
+                    def deployApproval = input(
+                        id: 'deployApproval',
+                        message: 'Approve deployment to production?',
+                        ok: 'Deploy',
+                        submitterParameter: 'APPROVER'
+                    )
+                    
+                    echo "Deployment approved by: ${deployApproval}"
+                    echo "Proceeding with container deployment..."
+                }
+            }
+        }
+
+        stage('Load Environment Variables') {
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'production-env-file', variable: 'ENV_FILE')]) {
+                        sh '''
+                            rm -f .env.docker || true
+                            cp $ENV_FILE .env.docker
+                            chmod 644 .env.docker || true
+                        '''
+                    }
+                    echo "Environment variables loaded"
+                }
+            }
+        }
+
+        stage('Down All Containers') {
+            steps {
+                script {
+                    echo "Stopping and removing all containers (preserving volumes to keep DB data)..."
+                    sh """
+                        docker compose --env-file ${env.ENV_FILE} -f ${env.COMPOSE_FILE} -p ${env.COMPOSE_PROJECT_NAME} down || true
+                    """
+                }
+            }
+        }
+
+        stage('Up All Containers') {
+            steps {
+                script {
+                    echo "Starting all containers with ${env.COMPOSE_FILE}..."
+                    sh """
+                        docker compose --env-file ${env.ENV_FILE} -f ${env.COMPOSE_FILE} -p ${env.COMPOSE_PROJECT_NAME} build ${env.SERVICE_SELECTOR_NAME}
+                        docker compose --env-file ${env.ENV_FILE} -f ${env.COMPOSE_FILE} -p ${env.COMPOSE_PROJECT_NAME} up -d
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "CD Pipeline completed successfully!"
+            script {
+                try {
+                    sh """
+                        docker ps --filter "name=${env.CONTAINER_APP_NAME}" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+                    """
+                } catch (Exception e) {
+                    echo "Could not show container status: ${e.getMessage()}"
+                }
+            }
+        }
+        failure {
+            echo "CD Pipeline failed!"
+            script {
+                try {
+                    sh """
+                        docker logs --tail=50 ${env.CONTAINER_APP_NAME} 2>&1 || echo "Container logs not available"
+                    """
+                } catch (Exception e) {
+                    echo "Could not show container logs: ${e.getMessage()}"
+                }
+            }
+        }
+        always {
+            echo "Cleaning up workspace..."
+            sh 'rm -rf * .* 2>/dev/null || true'
+        }
+    }
+}
