@@ -1,4 +1,6 @@
-﻿import PropTypes from 'prop-types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useTranslation } from 'react-i18next';
+import PropTypes from 'prop-types';
 import React from 'react';
 
 // material-ui
@@ -23,8 +25,10 @@ import GetAppTwoToneIcon from '@mui/icons-material/GetAppOutlined';
 import FileCopyTwoToneIcon from '@mui/icons-material/FileCopyOutlined';
 import PictureAsPdfTwoToneIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import ArchiveTwoToneIcon from '@mui/icons-material/ArchiveOutlined';
+import ErrorBoundary from 'components/ErrorBoundary';
 
-export default function EarningCard({ isLoading }: { isLoading: boolean }) {
+function EarningCardCore({ isLoading }: { isLoading: boolean }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
@@ -84,7 +88,7 @@ export default function EarningCard({ isLoading }: { isLoading: boolean }) {
                   mt: 1
                 }}
               >
-                <CardMedia sx={{ width: 30, height: 30 }} component="img" src={EarningIcon} alt="Notification" />
+                <CardMedia sx={{ width: 30, height: 30 }} component="img" src={EarningIcon} alt={t('notifications.title')} />
               </Avatar>
               <Avatar
                 variant="rounded"
@@ -160,4 +164,11 @@ export default function EarningCard({ isLoading }: { isLoading: boolean }) {
   );
 }
 
+export default function EarningCard(props: { isLoading: boolean }) {
+  return (
+    <ErrorBoundary>
+      <EarningCardCore {...props} />
+    </ErrorBoundary>
+  );
+}
 EarningCard.propTypes = { isLoading: PropTypes.bool };

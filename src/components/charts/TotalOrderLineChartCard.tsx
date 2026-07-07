@@ -1,4 +1,5 @@
-﻿import PropTypes from 'prop-types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 
 // material-ui

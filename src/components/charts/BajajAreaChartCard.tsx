@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -11,11 +11,12 @@ import Chart from 'react-apexcharts';
 
 // project imports
 import bajajChartOptions from './chart-data/bajaj-area-chart';
-import useConfig from 'hooks/useConfig';
+import ErrorBoundary from 'components/ErrorBoundary';
+import { useConfig } from 'shared/hooks';
 
 // ===========================|| DASHBOARD DEFAULT - BAJAJ AREA CHART CARD ||=========================== //
 
-export default function BajajAreaChartCard() {
+function BajajAreaChartCardCore() {
   const theme = useTheme();
   const {
     state: { fontFamily }
@@ -70,5 +71,13 @@ export default function BajajAreaChartCard() {
       </Grid>
       <Chart options={chartOptions} series={series} type="area" height={95} />
     </Card>
+  );
+}
+
+export default function BajajAreaChartCard() {
+  return (
+    <ErrorBoundary>
+      <BajajAreaChartCardCore />
+    </ErrorBoundary>
   );
 }

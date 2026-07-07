@@ -1,20 +1,22 @@
-﻿import { createRoot } from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+
+// Validate env vars at startup — throws if required vars are missing
+import 'config/env';
 
 // project imports
 import App from 'App';
 import * as serviceWorker from 'serviceWorker';
 import reportWebVitals from 'reportWebVitals';
-import { ConfigProvider } from 'config/ConfigContext';
+import { ConfigProvider } from 'shared/config/ConfigContext';
 import ErrorBoundary from 'components/ErrorBoundary';
 
 // Redux store
-import { store } from 'redux/store';
+import { store } from 'app/store/store';
 
 // React Query client
-import { queryClient } from 'services/queryClient';
+import { queryClient } from 'shared/api/queryClient';
 
 // i18n
 import 'i18n';
@@ -50,7 +52,6 @@ root.render(
         <ConfigProvider>
           <App />
         </ConfigProvider>
-        <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </Provider>
   </ErrorBoundary>

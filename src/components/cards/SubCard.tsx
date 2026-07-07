@@ -24,14 +24,12 @@ export default function SubCard({
   actions,
   ...others
 }) {
-  const defaultShadow = '0 2px 14px 0 rgb(32 40 45 / 8%)';
-
   return (
     <Card
       sx={(theme) => ({
         border: '1px solid',
         borderColor: 'divider',
-        ':hover': { boxShadow: defaultShadow },
+        boxShadow: 'none',
         ...(typeof sx === 'function' ? sx(theme) : sx || {})
       })}
       {...others}

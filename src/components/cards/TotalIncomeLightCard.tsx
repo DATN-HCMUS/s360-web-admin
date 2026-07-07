@@ -1,4 +1,4 @@
-﻿import PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
 
 // material-ui
 import { useTheme, styled } from '@mui/material/styles';
@@ -13,7 +13,7 @@ import Box from '@mui/material/Box';
 // project imports
 import MainCard from 'components/cards/MainCard';
 import TotalIncomeCard from 'components/cards/Skeleton/TotalIncomeCard';
-import { withAlpha } from 'utils/colorUtils';
+import { withAlpha } from 'shared/utils/colorUtils';
 
 // styles
 const CardWrapper = styled(MainCard)(({ theme }) => ({

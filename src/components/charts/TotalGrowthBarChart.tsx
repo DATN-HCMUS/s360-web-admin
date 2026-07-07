@@ -1,4 +1,5 @@
-﻿import PropTypes from 'prop-types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 
 // material-ui
@@ -13,10 +14,11 @@ import Box from '@mui/material/Box';
 import Chart from 'react-apexcharts';
 
 // project imports
-import useConfig from 'hooks/useConfig';
+import { useConfig } from 'shared/hooks';
+import ErrorBoundary from 'components/ErrorBoundary';
 import SkeletonTotalGrowthBarChart from 'components/cards/Skeleton/TotalGrowthBarChart';
 import MainCard from 'components/cards/MainCard';
-import { gridSpacing } from 'config/constants';
+import { gridSpacing } from 'shared/constants';
 
 // chart data
 import barChartOptions from './chart-data/total-growth-bar-chart';
@@ -34,7 +36,7 @@ const series = [
   { name: 'Maintenance', data: [0, 0, 75, 0, 0, 115, 0, 0, 0, 0, 150, 0] }
 ];
 
-export default function TotalGrowthBarChart({ isLoading }) {
+function TotalGrowthBarChartCore({ isLoading }) {
   const theme = useTheme();
   const {
     state: { fontFamily }
@@ -107,4 +109,11 @@ export default function TotalGrowthBarChart({ isLoading }) {
   );
 }
 
+export default function TotalGrowthBarChart(props) {
+  return (
+    <ErrorBoundary>
+      <TotalGrowthBarChartCore {...props} />
+    </ErrorBoundary>
+  );
+}
 TotalGrowthBarChart.propTypes = { isLoading: PropTypes.bool };

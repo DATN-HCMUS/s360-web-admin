@@ -1,454 +1,115 @@
+import { useNavigate } from 'react-router-dom';
 import {
-  Box,
-  AppBar,
-  Toolbar,
-  Typography,
-  Avatar,
-  IconButton,
-  Menu,
-  MenuItem,
-  Divider,
-  ListItemIcon,
-  Badge,
-  Stack,
-  Container,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  InputBase,
-  Paper
-} from '@mui/material';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
-import {
-  Logout,
-  Settings,
-  Person,
-  Notifications,
+  Analytics,
+  Business,
   Dashboard,
-  Search,
-  Menu as MenuIcon,
-  Tune,
-  Work,
-  School,
-  PeopleAlt,
   Event,
+  FactCheck,
+  Group,
+  PersonSearch,
+  RateReview,
+  School,
   VideoCall,
-  RateReview
+  Work
 } from '@mui/icons-material';
-import { alpha, Theme } from '@mui/material/styles';
-import { useAppSelector, useAppDispatch } from 'redux/hooks';
-import { logout } from 'redux/slices/authSlice';
-import DarkModeToggle from 'components/DarkModeToggle';
-
-const DRAWER_WIDTH = 280;
+import { Box } from '@mui/material';
+import { useAppSelector } from 'app/store/hooks';
+import { useAdminAuth } from 'features/auth';
+import { useQuery } from '@tanstack/react-query';
+import { jwtDecode } from 'jwt-decode';
+import { useTranslation } from 'react-i18next';
+import apiClient from 'shared/api/client';
+import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
+import { PLATFORM_ROLES } from 'shared/constants/roles';
 
 export default function HRLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { adminLogout } = useAdminAuth();
+  const { role, isAuthenticated, accessToken } = useAppSelector((state) => state.adminAuth);
 
-  // HR Menu - tabs theo yêu cầu
-  const menuGroups = [
+  const { data: memberContext } = useQuery({
+    queryKey: ['hr-member-context'],
+    queryFn: async () => {
+      const response = await apiClient.get('/admin/hr/members/me-role');
+      return response.data?.data as { role: string; status: string };
+    },
+    enabled: isAuthenticated && role === PLATFORM_ROLES.HR,
+    retry: false,
+    staleTime: 1000 * 60
+  });
+
+  const companyRoleLabel = (() => {
+    const r = memberContext?.role;
+    if (!r) return t('layout.hr.unknownRole');
+    if (r === 'owner') return t('layout.hr.ownerRole');
+    if (r === 'admin') return t('layout.hr.adminRole');
+    if (r === 'member') return t('layout.hr.memberRole');
+    return r;
+  })();
+
+  const currentEmail = (() => {
+    if (!accessToken) return t('layout.hr.fallbackAccount');
+    try {
+      const decoded = jwtDecode<{ email?: string }>(accessToken);
+      return decoded.email ?? 'HR account';
+    } catch {
+      return t('layout.hr.fallbackAccount');
+    }
+  })();
+
+  const navGroups: NavGroup[] = [
     {
       id: 'main',
-      title: 'Chính',
+      title: t('hr.sidebar.overview'),
       items: [
-        { title: 'Dashboard', icon: <Dashboard />, path: '/hr/dashboard' },
-        { title: 'Việc làm', icon: <Work />, path: '/hr/jobs' },
-        { title: 'Học bổng', icon: <School />, path: '/hr/scholarships' },
-        { title: 'Ứng viên', icon: <PeopleAlt />, path: '/hr/candidates' }
+        { label: t('hr.sidebar.dashboard'), icon: <Dashboard />, path: '/hr/dashboard', color: '#6366f1' },
+        { label: t('hr.sidebar.funnel'), icon: <Analytics />, path: '/hr/analytics/funnel', color: '#14b8a6' },
+        { label: t('hr.sidebar.hrPerformance'), icon: <Analytics />, path: '/hr/analytics/performance', color: '#0284c7' },
+        { label: t('hr.sidebar.jobs'), icon: <Work />, path: '/hr/jobs', color: '#0ea5e9' },
+        { label: t('hr.sidebar.scholarships'), icon: <School />, path: '/hr/scholarships', color: '#f59e0b' },
+        { label: t('hr.sidebar.sourcing'), icon: <PersonSearch />, path: '/hr/sourcing', color: '#6366f1' }
       ]
     },
     {
       id: 'activities',
-      title: 'Hoạt động',
+      title: t('hr.sidebar.activities'),
       items: [
-        { title: 'Sự kiện', icon: <Event />, path: '/hr/events' },
-        { title: 'Phỏng vấn', icon: <VideoCall />, path: '/hr/interviews' },
-        { title: 'Đánh giá', icon: <RateReview />, path: '/hr/reviews' }
+        { label: t('hr.sidebar.events'), icon: <Event />, path: '/hr/events', color: '#ec4899' },
+        { label: t('hr.sidebar.interviews'), icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
+        { label: t('hr.sidebar.reviews'), icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
+      ]
+    },
+    {
+      id: 'management',
+      title: t('hr.sidebar.management'),
+      items: [
+        { label: t('hr.sidebar.companyProfile'), icon: <Business />, path: '/hr/company', color: '#22c55e' },
+        { label: t('hr.sidebar.team'), icon: <Group />, path: '/hr/team', color: '#06b6d4' },
+        { label: t('layout.hr.auditLogs'), icon: <FactCheck />, path: '/hr/audit-logs', color: '#f97316' }
       ]
     }
   ];
 
-  const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate('/auth/login');
-  };
-
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
-  const drawer = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
-      {/* Brand */}
-      <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 3,
-            bgcolor: 'primary.main',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'common.white',
-            fontWeight: 'bold',
-            fontSize: '1.2rem',
-            boxShadow: '0 4px 12px 0 rgba(102, 126, 234, 0.4)'
-          }}
-        >
-          B
-        </Box>
-        <Box>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-            BERRY
-          </Typography>
-          <Typography variant="caption" color="text.secondary" fontWeight={500}>
-            HR Panel
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Navigation */}
-      <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2 }}>
-        {menuGroups.map((group) => (
-          <Box key={group.id} sx={{ mb: 3 }}>
-            <Typography
-              variant="caption"
-              fontWeight={700}
-              color="text.secondary"
-              sx={{ px: 2, mb: 1.5, display: 'block', letterSpacing: '0.5px' }}
-            >
-              {group.title.toUpperCase()}
-            </Typography>
-            <List disablePadding>
-              {group.items.map((item) => {
-                const isSelected = location.pathname === item.path;
-                return (
-                  <ListItem key={item.title} disablePadding sx={{ mb: 0.5 }}>
-                    <ListItemButton
-                      selected={isSelected}
-                      onClick={() => navigate(item.path)}
-                      sx={{
-                        borderRadius: 3,
-                        py: 1.25,
-                        '&.Mui-selected': {
-                          bgcolor: (theme: Theme) => alpha(theme.palette.primary.main, 0.12),
-                          color: 'primary.main',
-                          '& .MuiListItemIcon-root': {
-                            color: 'primary.main'
-                          },
-                          '&:hover': {
-                            bgcolor: (theme: Theme) => alpha(theme.palette.primary.main, 0.22)
-                          }
-                        },
-                        '&:hover': {
-                          bgcolor: 'action.hover'
-                        }
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{
-                          minWidth: 36,
-                          color: isSelected ? 'primary.main' : 'text.secondary',
-                          '& svg': { fontSize: '1.3rem' }
-                        }}
-                      >
-                        {item.icon}
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={item.title}
-                        primaryTypographyProps={{
-                          variant: 'body2',
-                          fontWeight: isSelected ? 600 : 500
-                        }}
-                      />
-                    </ListItemButton>
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Box>
-        ))}
-      </Box>
-
-      {/* User Card in Sidebar */}
-      <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-        <Paper
-          elevation={0}
-          sx={{
-            p: 2,
-            bgcolor: 'action.hover',
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5
-          }}
-        >
-          <Avatar src={user?.avatar} sx={{ width: 40, height: 40, border: '2px solid', borderColor: 'divider' }} />
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="subtitle2" noWrap fontWeight={700}>
-              {user?.name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {user?.role}
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={handleLogout}>
-            <Logout fontSize="small" />
-          </IconButton>
-        </Paper>
-      </Box>
+  const brandLogo = (
+    <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Box component="img" src="/s360.svg" alt={t('layout.hr.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
     </Box>
   );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
-      {/* Mobile Sidebar */}
-      <Drawer
-        variant="temporary"
-        open={mobileOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{ keepMounted: true }}
-        sx={{
-          display: { xs: 'block', lg: 'none' },
-          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' }
-        }}
-      >
-        {drawer}
-      </Drawer>
-
-      {/* Desktop Sidebar */}
-      <Drawer
-        variant="permanent"
-        sx={{
-          display: { xs: 'none', lg: 'block' },
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            boxSizing: 'border-box',
-            width: DRAWER_WIDTH,
-            border: 'none',
-            bgcolor: 'transparent'
-          }
-        }}
-        open
-      >
-        <Paper
-          elevation={0}
-          sx={{
-            height: 'calc(100vh - 32px)',
-            m: 2,
-            borderRadius: 4,
-            overflow: 'hidden',
-            boxShadow: 'none',
-            border: 'none',
-            bgcolor: 'transparent',
-            backgroundImage: 'none',
-            backdropFilter: 'none',
-            WebkitBackdropFilter: 'none'
-          }}
-        >
-          {drawer}
-        </Paper>
-      </Drawer>
-
-      {/* Main Content */}
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', width: { lg: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
-        {/* Modern Floating Header */}
-        <AppBar
-          position="sticky"
-          elevation={0}
-          color="inherit"
-          sx={{
-            backgroundColor: 'transparent',
-            boxShadow: 'none',
-            border: 'none',
-            pt: 2,
-            pb: 1,
-            px: 2
-          }}
-        >
-          <Toolbar
-            sx={{
-              bgcolor: 'background.paper',
-              borderRadius: 4,
-              boxShadow: '0 1px 6px rgba(0,0,0,0.08)',
-              border: '1px solid',
-              borderColor: 'divider',
-              justifyContent: 'space-between',
-              minHeight: { xs: 56, sm: 64 }
-            }}
-          >
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <IconButton
-                color="inherit"
-                edge="start"
-                onClick={handleDrawerToggle}
-                sx={(theme) => ({ lg: 'none', color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.12), borderRadius: 2 })}
-              >
-                <MenuIcon />
-              </IconButton>
-
-              {/* Search Bar */}
-              <Box
-                sx={{
-                  display: { xs: 'none', sm: 'flex' },
-                  alignItems: 'center',
-                  px: 2,
-                  py: 0.75,
-                  borderRadius: 3,
-                  bgcolor: 'action.hover',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  width: 300
-                }}
-              >
-                <Search sx={{ color: 'text.secondary', fontSize: 20, mr: 1 }} />
-                <InputBase placeholder="Tìm kiếm..." sx={{ fontSize: '0.9rem', width: '100%' }} />
-                <Box
-                  sx={{
-                    border: '1px solid',
-                    borderColor: 'grey.300',
-                    borderRadius: 1,
-                    px: 1,
-                    bgcolor: 'background.paper',
-                    color: 'text.secondary',
-                    fontSize: '0.75rem',
-                    fontWeight: 700
-                  }}
-                >
-                  ⌘K
-                </Box>
-              </Box>
-            </Stack>
-
-            {/* Right Actions */}
-            <Stack direction="row" alignItems="center" spacing={{ xs: 1, sm: 2 }}>
-              <DarkModeToggle />
-              <IconButton
-                sx={(theme) => ({
-                  bgcolor: alpha(theme.palette.secondary.main, 0.12),
-                  color: 'secondary.main',
-                  borderRadius: 2,
-                  '&:hover': { bgcolor: alpha(theme.palette.secondary.main, 0.22) }
-                })}
-              >
-                <Tune fontSize="small" />
-              </IconButton>
-
-              <IconButton
-                sx={(theme) => ({
-                  bgcolor: alpha(theme.palette.primary.main, 0.12),
-                  color: 'primary.main',
-                  borderRadius: 2,
-                  '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.22) }
-                })}
-              >
-                <Badge badgeContent={4} color="error" variant="dot">
-                  <Notifications fontSize="small" />
-                </Badge>
-              </IconButton>
-
-              <Box
-                sx={(theme) => ({
-                  height: 48,
-                  bgcolor: alpha(theme.palette.primary.main, 0.15),
-                  borderRadius: 24,
-                  pl: 0.5,
-                  pr: 2,
-                  py: 0.5,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.28) }
-                })}
-                onClick={handleMenu}
-              >
-                <Avatar src={user?.avatar} sx={{ width: 38, height: 38, border: '2px solid', borderColor: 'divider' }} />
-                <Settings sx={{ color: 'text.secondary', fontSize: 20 }} />
-              </Box>
-            </Stack>
-
-            <Menu
-              anchorEl={anchorEl}
-              open={Boolean(anchorEl)}
-              onClose={handleClose}
-              PaperProps={{
-                sx: {
-                  mt: 1.5,
-                  minWidth: 220,
-                  borderRadius: 3,
-                  boxShadow: 'var(--shadow-md)',
-                  padding: 1
-                }
-              }}
-              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-            >
-              <Box sx={{ px: 2, py: 1.5 }}>
-                <Typography variant="subtitle1" fontWeight={600}>
-                  User Profile
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  HR Settings
-                </Typography>
-              </Box>
-              <Divider sx={{ my: 1 }} />
-              <MenuItem onClick={() => navigate('/hr/profile')} sx={{ borderRadius: 2 }}>
-                <ListItemIcon>
-                  <Person fontSize="small" />
-                </ListItemIcon>
-                Profile
-              </MenuItem>
-              <MenuItem onClick={() => navigate('/hr/settings')} sx={{ borderRadius: 2 }}>
-                <ListItemIcon>
-                  <Settings fontSize="small" />
-                </ListItemIcon>
-                Account Settings
-              </MenuItem>
-              <Divider sx={{ my: 1 }} />
-              <MenuItem onClick={handleLogout} sx={{ borderRadius: 2, color: 'error.main' }}>
-                <ListItemIcon>
-                  <Logout fontSize="small" color="error" />
-                </ListItemIcon>
-                Logout
-              </MenuItem>
-            </Menu>
-          </Toolbar>
-        </AppBar>
-
-        {/* Page Content */}
-        <Container
-          maxWidth="xl"
-          sx={{
-            flex: 1,
-            py: 3,
-            px: { xs: 2, sm: 3 }
-          }}
-        >
-          <Outlet />
-        </Container>
-      </Box>
-    </Box>
+    <RoleShell
+      navGroups={navGroups}
+      brandLabel={t('layout.hr.brandLabel')}
+      brandSubtitle={t('hr.sidebar.brandSubtitle')}
+      brandLogo={brandLogo}
+      userDisplayName={currentEmail}
+      userSubLabel={companyRoleLabel}
+      userAvatarChar={role?.charAt(0).toUpperCase() ?? 'H'}
+      onLogout={() => {
+        adminLogout();
+        navigate('/auth/login');
+      }}
+    />
   );
 }

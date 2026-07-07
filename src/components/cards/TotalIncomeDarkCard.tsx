@@ -1,4 +1,5 @@
-﻿import PropTypes from 'prop-types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import PropTypes from 'prop-types';
 // material-ui
 import { styled, useTheme, alpha } from '@mui/material/styles';
 import Avatar from '@mui/material/Avatar';
