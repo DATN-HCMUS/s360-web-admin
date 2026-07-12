@@ -1,6 +1,7 @@
-import { Add, Dashboard, FactCheck, PeopleAlt, School } from '@mui/icons-material';
+import { Add, Dashboard, PeopleAlt, School } from '@mui/icons-material';
 import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
@@ -18,10 +19,7 @@ const navGroups: NavGroup[] = [
   {
     id: 'management',
     title: 'Quản lý',
-    items: [
-      { label: 'Xét duyệt hồ sơ', icon: <PeopleAlt />, path: '/sponsor/applications', color: '#8b5cf6' },
-      { label: 'Chống gian lận', icon: <FactCheck />, path: '/sponsor/fraud-detection', color: '#ef4444' }
-    ]
+    items: [{ label: 'Xét duyệt hồ sơ', icon: <PeopleAlt />, path: '/sponsor/applications', color: '#8b5cf6' }]
   }
 ];
 
