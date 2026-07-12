@@ -26,7 +26,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import MainCard from 'components/cards/MainCard';
 import { Save, AttachMoney, School, CalendarToday } from '@mui/icons-material';
-import { useCurrentAdminUser } from 'utils/authUser';
 import { notifyError, notifySuccess } from 'utils/notification';
 import {
   useCreateScholarship,
@@ -52,6 +51,7 @@ import {
 } from './scholarshipFormOptions';
 
 import type { Scholarship, ScholarshipRequirement, ScholarshipDocument } from 'types';
+import { useSponsorOrganization } from './useSponsorOrganization';
 
 interface ScholarshipFormData {
   name: string;
@@ -113,10 +113,8 @@ const splitTextList = (value?: string | string[] | null): string[] => {
 export default function CreateScholarship() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const user = useCurrentAdminUser();
   const isEditMode = Boolean(id);
-
-  const providerId = (user as any)?.organizationId || (user as any)?.providerId || (user as any)?.orgId;
+  const { providerId, providerName, isResolvingProviderId } = useSponsorOrganization();
 
   const { data: scholarshipDetail, isLoading: isDetailLoading } = useScholarship(id);
   const { data: scholarshipRequirements } = useScholarshipRequirements(id);
@@ -134,41 +132,41 @@ export default function CreateScholarship() {
   const [isUploading, setIsUploading] = useState(false);
 
   const [formData, setFormData] = useState<ScholarshipFormData>({
-    name: 'Hoc bong Demo Sponsor',
-    description: 'Hoc bong danh cho sinh vien xuat sac trong linh vuc CNTT.',
-    provider: 'Sponsor Demo Organization',
+    name: 'Học bổng Tài năng Công nghệ TPBank 2026',
+    description: 'Học bổng dành cho sinh viên có thành tích học tập tốt, định hướng nghề nghiệp rõ ràng và có dự án thực tế.',
+    provider: 'TPBank Foundation for Future Leaders',
     amount: '24000000',
-    numberOfAwards: '34',
+    numberOfAwards: '10',
     level: ['all'],
     targetMajors: ['all'],
     targetUniversities: ['all'],
     gpaRequirement: '3.0',
     gpaScale: '4',
-    startDate: '2026-04-01',
-    endDate: '2026-05-15',
-    resultAnnouncementDate: '2026-05-25',
+    startDate: '2026-07-05',
+    endDate: '2026-08-11',
+    resultAnnouncementDate: '2026-08-26',
     isRecurring: false,
     recurringType: '',
-    requirements: 'GPA >= 3.0; Co kinh nghiem du an',
-    benefits: 'Ho tro hoc phi, co hoi thuc tap',
-    contactEmail: 'sponsor@example.com',
+    requirements: 'GPA từ 3.0/4.0 trở lên; Có ít nhất 1 dự án thực tế',
+    benefits: 'Hỗ trợ học phí, mentoring 1-1, ưu tiên thực tập',
+    contactEmail: 'tpbank.foundation@s360.vn',
     contactPersonName: '',
     contactPhone: '028-7300-0000',
-    officialWebsite: 'https://sponsor.example.com',
-    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800',
+    officialWebsite: 'https://tpbankfoundation.student360.vn',
+    imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeI_rFtg27FYlZuaBRUPuiWrUOqAYqmkKtMoF_IQsnOQ&s=10',
     categoryId: ''
   });
 
   const [requirements, setRequirements] = useState<RequirementFormItem[]>([
     {
-      title: 'Bang diem',
-      description: 'Bang diem hoc ky gan nhat',
+      title: 'Bảng điểm',
+      description: 'Bảng điểm học kỳ gần nhất',
       isRequired: true,
       sortOrder: 1
     },
     {
-      title: 'Thu gioi thieu',
-      description: 'Thu gioi thieu tu giang vien',
+      title: 'Thư giới thiệu',
+      description: 'Thư giới thiệu từ giảng viên hoặc cố vấn học tập',
       isRequired: false,
       sortOrder: 2
     }
@@ -184,7 +182,7 @@ export default function CreateScholarship() {
       sampleUrl: ''
     },
     {
-      documentName: 'Bang diem',
+      documentName: 'Bảng điểm',
       documentType: 'other',
       strictFileType: false,
       isRequired: true,
@@ -292,6 +290,17 @@ export default function CreateScholarship() {
       setDocuments(mapped);
     }
   }, [scholarshipDocuments]);
+
+  useEffect(() => {
+    if (isEditMode || !providerName) {
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      provider: providerName,
+    }));
+  }, [isEditMode, providerName]);
 
   const handleChange = (field: keyof ScholarshipFormData) => (event: any) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
@@ -461,6 +470,11 @@ export default function CreateScholarship() {
       return;
     }
 
+    if (!providerId) {
+      notifyError('Không xác định được tổ chức tài trợ. Hãy tải lại trang và thử lại.');
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -553,7 +567,13 @@ export default function CreateScholarship() {
             {isEditMode ? 'Chỉnh sửa thông tin học bổng của bạn' : 'Điền thông tin để tạo học bổng của bạn'}
           </Typography>
         </Box>
-        <Button variant="contained" size="large" startIcon={<Save />} onClick={handleSubmit} disabled={isSaving || isDetailLoading}>
+        <Button
+          variant="contained"
+          size="large"
+          startIcon={<Save />}
+          onClick={handleSubmit}
+          disabled={isSaving || isDetailLoading || isResolvingProviderId}
+        >
           {isEditMode ? 'Lưu cập nhật' : 'Lưu & Xuất bản'}
         </Button>
       </Stack>
@@ -562,6 +582,9 @@ export default function CreateScholarship() {
         {/* Main Form */}
         <Grid size={{ xs: 12, lg: 8 }}>
           <Stack spacing={3}>
+            {!providerId && (
+              <Alert severity="warning">Chưa resolve được tổ chức sponsor, nên hiện chưa thể tạo học bổng.</Alert>
+            )}
             {/* Thông tin cơ bản */}
             <MainCard title="Thông tin cơ bản">
               <Stack spacing={3}>

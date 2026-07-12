@@ -8,6 +8,7 @@ export interface CurrentAdminUser {
   name?: string;
   email?: string;
   role?: string;
+  companyId?: string;
   organizationId?: string;
   providerId?: string;
   orgId?: string;
@@ -27,7 +28,8 @@ export const useCurrentAdminUser = (): CurrentAdminUser | null => {
       name: decoded.name ?? decoded.fullName ?? decoded.full_name ?? decoded.email,
       email: decoded.email,
       role: (decoded.role ?? role)?.toString().toLowerCase(),
-      organizationId: decoded.organizationId ?? decoded.organization_id ?? decoded.companyId ?? decoded.company_id,
+      companyId: decoded.companyId ?? decoded.company_id,
+      organizationId: decoded.organizationId ?? decoded.organization_id,
       providerId: decoded.providerId ?? decoded.provider_id ?? decoded.organizationId ?? decoded.organization_id,
       orgId: decoded.orgId ?? decoded.org_id,
       permissions: decoded.permissions ?? []
