@@ -33,6 +33,21 @@ pipeline {
             }
         }
 
+        stage('Load Environment Variables') {
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'production-env-file', variable: 'SECRET_ENV_FILE')]) {
+                        sh '''
+                            cp $SECRET_ENV_FILE .env_fe.docker
+                            # Copy to .env.production so Vite loads it during build
+                            cp .env_fe.docker .env.production
+                        '''
+                    }
+                    echo "Environment variables loaded for CI build"
+                }
+            }
+        }
+
         stage('Build Application') {
             steps {
                 script {

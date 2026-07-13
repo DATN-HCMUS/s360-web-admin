@@ -8,10 +8,10 @@ pipeline {
         
         // Docker Compose file
         COMPOSE_FILE = 'docker-compose.production.yml'
-        SERVICE_SELECTOR_NAME = 'app'
+        SERVICE_SELECTOR_NAME = 's360-web-admin'
         CONTAINER_APP_NAME = 'student360-web-admin'
         COMPOSE_PROJECT_NAME = 'student360'
-        ENV_FILE = '.env.docker'
+        ENV_FILE = '.env_fe.docker'
     }
 
     stages {
@@ -54,11 +54,11 @@ pipeline {
         stage('Load Environment Variables') {
             steps {
                 script {
-                    withCredentials([file(credentialsId: 'production-env-file', variable: 'ENV_FILE')]) {
+                    withCredentials([file(credentialsId: 'production-env-file', variable: 'SECRET_ENV_FILE')]) {
                         sh '''
-                            rm -f .env.docker || true
-                            cp $ENV_FILE .env.docker
-                            chmod 644 .env.docker || true
+                            rm -f .env_fe.docker || true
+                            cp $SECRET_ENV_FILE .env_fe.docker
+                            chmod 644 .env_fe.docker || true
                         '''
                     }
                     echo "Environment variables loaded"
