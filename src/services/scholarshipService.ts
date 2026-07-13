@@ -23,6 +23,10 @@ export interface ScholarshipListResult {
   meta?: ScholarshipMeta;
 }
 
+export interface ScholarshipQueryOptions {
+  enabled?: boolean;
+}
+
 export const scholarshipKeys = {
   all: ['scholarships'] as const,
   lists: () => [...scholarshipKeys.all, 'list'] as const,
@@ -77,13 +81,14 @@ const normalizeListResponse = (response: ScholarshipResponse<Scholarship[]>): Sc
   };
 };
 
-export const useScholarships = (params: ScholarshipListParams) => {
+export const useScholarships = (params: ScholarshipListParams, options?: ScholarshipQueryOptions) => {
   return useQuery({
     queryKey: scholarshipKeys.list(params),
     queryFn: async () => {
       const { data } = await apiClient.get<ScholarshipResponse<Scholarship[]>>('/scholarships', { params });
       return normalizeListResponse(data);
-    }
+    },
+    enabled: options?.enabled ?? true
   });
 };
 
