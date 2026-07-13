@@ -3,9 +3,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: student360-web-admin
     container_name: s360-web-admin
     ports:
-      - '4000:3000'
+      - '4000:4000'
     env_file:
       - .env_fe.docker
     restart: unless-stopped
