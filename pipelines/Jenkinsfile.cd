@@ -59,6 +59,7 @@ pipeline {
                             rm -f .env_fe.docker || true
                             cp $SECRET_ENV_FILE .env_fe.docker
                             chmod 644 .env_fe.docker || true
+                            cp .env_fe.docker .env.production
                         '''
                     }
                     if (!fileExists('.env_fe.docker')) {
