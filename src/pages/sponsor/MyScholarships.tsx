@@ -30,7 +30,6 @@ import { useTheme } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainCard from 'components/cards/MainCard';
-import { useCurrentAdminUser } from 'utils/authUser';
 import { notifyError, notifySuccess } from 'utils/notification';
 import { useDeleteScholarship, useScholarships, useUpdateScholarship } from 'services/scholarshipService';
 import type { Scholarship as ApiScholarship } from 'types';
@@ -47,6 +46,7 @@ import {
   AttachMoney,
   PeopleAlt
 } from '@mui/icons-material';
+import { useSponsorOrganization } from './useSponsorOrganization';
 
 interface Scholarship {
   id: string;
@@ -63,15 +63,12 @@ interface Scholarship {
 export default function MyScholarships() {
   const theme = useTheme();
   const navigate = useNavigate();
-  const user = useCurrentAdminUser();
+  const { providerId, providerName, isLoadingOrganization } = useSponsorOrganization();
   const [tabValue, setTabValue] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedScholarship, setSelectedScholarship] = useState<Scholarship | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-
-  const providerId = (user as any)?.organizationId || (user as any)?.providerId || (user as any)?.orgId;
-  const providerName = user?.name;
 
   const listParams = useMemo(
     () => ({
@@ -82,7 +79,8 @@ export default function MyScholarships() {
     [providerId, providerName]
   );
 
-  const { data: scholarshipList, isLoading } = useScholarships(listParams);
+  const canLoadScholarships = Boolean(providerId || providerName);
+  const { data: scholarshipList, isLoading } = useScholarships(listParams, { enabled: canLoadScholarships });
   const updateScholarship = useUpdateScholarship();
   const deleteScholarship = useDeleteScholarship();
 
@@ -249,7 +247,7 @@ export default function MyScholarships() {
             </Box>
             <Box>
               <Typography variant="h4" fontWeight={700}>
-                {isLoading ? <Skeleton width={40} /> : scholarships.length}
+                {isLoading || isLoadingOrganization ? <Skeleton width={40} /> : scholarships.length}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Tổng học bổng
@@ -275,7 +273,7 @@ export default function MyScholarships() {
             </Box>
             <Box>
               <Typography variant="h4" fontWeight={700}>
-                {isLoading ? <Skeleton width={40} /> : scholarships.filter((s) => s.status === 'active').length}
+                {isLoading || isLoadingOrganization ? <Skeleton width={40} /> : scholarships.filter((s) => s.status === 'active').length}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Đang hoạt động
@@ -301,7 +299,7 @@ export default function MyScholarships() {
             </Box>
             <Box>
               <Typography variant="h4" fontWeight={700}>
-                {isLoading ? <Skeleton width={40} /> : scholarships.reduce((sum, s) => sum + s.applications, 0)}
+                {isLoading || isLoadingOrganization ? <Skeleton width={40} /> : scholarships.reduce((sum, s) => sum + s.applications, 0)}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Tổng hồ sơ
@@ -327,7 +325,7 @@ export default function MyScholarships() {
             </Box>
             <Box>
               <Typography variant="h4" fontWeight={700}>
-                {isLoading ? (
+                {isLoading || isLoadingOrganization ? (
                   <Skeleton width={100} />
                 ) : (
                   formatCurrency(scholarships.reduce((sum, s) => sum + s.amount * s.numberOfAwards, 0)).replace('₫', '')
@@ -384,7 +382,7 @@ export default function MyScholarships() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {isLoading ? (
+              {isLoading || isLoadingOrganization ? (
                 Array.from(new Array(5)).map((_, index) => (
                   <TableRow key={index}>
                     <TableCell>
@@ -410,6 +408,14 @@ export default function MyScholarships() {
                     </TableCell>
                   </TableRow>
                 ))
+              ) : !providerId ? (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 8 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Chưa xác định được tổ chức sponsor.
+                    </Typography>
+                  </TableCell>
+                </TableRow>
               ) : filteredScholarships.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} align="center" sx={{ py: 8 }}>

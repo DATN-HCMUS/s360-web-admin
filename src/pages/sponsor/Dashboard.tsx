@@ -2,12 +2,12 @@
 import { Grid, Card, CardContent, Typography, Box, Button, Chip, LinearProgress, Avatar, Stack, IconButton, Skeleton } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { useCurrentAdminUser } from 'utils/authUser';
+import { useEffect, useMemo } from 'react';
 import { useScholarships, useOrganizationSummary } from 'services/scholarshipService';
 import MainCard from 'components/cards/MainCard';
 import { EmojiEvents, TrendingUp, PeopleAlt, AttachMoney, Add, ArrowForward, Schedule, CheckCircle } from '@mui/icons-material';
 import { getStudentScholarshipStatusConfig, getScholarshipProgramStatusConfig } from 'utils/statusUtils';
+import { useSponsorOrganization } from './useSponsorOrganization';
 
 interface StatCardProps {
   title: string;
@@ -172,10 +172,20 @@ const ScholarshipItem = ({ id, name, status, applications, budget, deadline }: S
 
 export default function SponsorDashboard() {
   const navigate = useNavigate();
-  const user = useCurrentAdminUser();
-  const providerId = (user as any)?.organizationId || (user as any)?.providerId || (user as any)?.orgId;
+  const { providerId, providerName, isLoadingOrganization } = useSponsorOrganization();
 
-  const { data: scholarshipsResult, isLoading: isScholarshipsLoading } = useScholarships({ provider_id: providerId });
+  const scholarshipParams = useMemo(
+    () => ({
+      ...(providerId ? { provider_id: providerId } : providerName ? { provider: providerName } : {}),
+      page: 1,
+      limit: 50
+    }),
+    [providerId, providerName]
+  );
+  const canLoadScholarships = Boolean(providerId || providerName);
+  const { data: scholarshipsResult, isLoading: isScholarshipsLoading } = useScholarships(scholarshipParams, {
+    enabled: canLoadScholarships
+  });
   const scholarships = scholarshipsResult?.items ?? [];
 
   const { data: orgSummary } = useOrganizationSummary(providerId);
@@ -289,7 +299,7 @@ export default function SponsorDashboard() {
           }
         ].map((stat, index) => (
           <Grid key={index} size={{ xs: 12, sm: 6, lg: 3 }}>
-            {isScholarshipsLoading ? (
+            {isScholarshipsLoading || isLoadingOrganization ? (
               <MainCard contentSX={{ p: 3 }}>
                 <Stack spacing={2}>
                   <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -321,7 +331,7 @@ export default function SponsorDashboard() {
             }
           >
             <Box sx={{ mt: 2 }}>
-              {isScholarshipsLoading ? (
+              {isScholarshipsLoading || isLoadingOrganization ? (
                 Array.from(new Array(3)).map((_, index) => (
                   <Card key={index} sx={{ mb: 2, p: 2, border: '1px solid', borderColor: 'divider' }}>
                     <Stack spacing={2}>
@@ -343,6 +353,10 @@ export default function SponsorDashboard() {
                     </Stack>
                   </Card>
                 ))
+              ) : !providerId ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                  <Typography color="text.secondary">Chưa xác định được tổ chức sponsor.</Typography>
+                </Box>
               ) : mappedScholarships.length > 0 ? (
                 mappedScholarships.map((scholarship) => <ScholarshipItem key={scholarship.id} {...scholarship} />)
               ) : (
@@ -365,7 +379,7 @@ export default function SponsorDashboard() {
             }
           >
             <Stack spacing={2} sx={{ mt: 2 }}>
-              {isScholarshipsLoading
+              {isScholarshipsLoading || isLoadingOrganization
                 ? Array.from(new Array(3)).map((_, index) => (
                     <Card key={index} sx={{ p: 2, border: '1px solid', borderColor: 'divider' }}>
                       <Stack direction="row" spacing={1.5} alignItems="start">

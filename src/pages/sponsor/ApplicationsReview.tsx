@@ -31,7 +31,6 @@ import {
 } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useCurrentAdminUser } from 'utils/authUser';
 import { useOrganizationApplications, useScholarships, useUpdateApplicationStatus } from 'services/scholarshipService';
 import apiClient from 'shared/api/client';
 import MainCard from 'components/cards/MainCard';
@@ -41,6 +40,7 @@ import { StudentScholarshipStatus } from 'types';
 import ScholarshipStatusDialog from 'components/scholarship/ScholarshipStatusDialog';
 import ScholarshipActionButtons from 'components/scholarship/ScholarshipActionButtons';
 import ApplicationInfoView from 'components/scholarship/ApplicationInfoView';
+import { useSponsorOrganization } from './useSponsorOrganization';
 
 interface Application {
   id: string;
@@ -155,9 +155,7 @@ export default function ApplicationsReview() {
     setActionDialogOpen(true);
   };
 
-  const user = useCurrentAdminUser();
-  const providerId = (user as any)?.organizationId || (user as any)?.providerId || (user as any)?.orgId;
-  const providerName = user?.name;
+  const { user, providerId, providerName, isLoadingOrganization } = useSponsorOrganization();
 
   const [page] = useState(1);
   const [limit] = useState(20);
@@ -172,7 +170,10 @@ export default function ApplicationsReview() {
   );
 
   const orgAppsQuery = useOrganizationApplications(providerId, page, limit);
-  const { data: scholarshipList, isLoading: isScholarshipsLoading, isError: isScholarshipsError } = useScholarships(listParams);
+  const canLoadScholarships = Boolean(providerId || providerName);
+  const { data: scholarshipList, isLoading: isScholarshipsLoading, isError: isScholarshipsError } = useScholarships(listParams, {
+    enabled: canLoadScholarships
+  });
   const updateStatus = useUpdateApplicationStatus();
   const canReview = Boolean(
     user && (((user as any).role === 'sponsor' && providerId) || (user as any).permissions?.includes('scholarships.review'))
@@ -366,10 +367,10 @@ export default function ApplicationsReview() {
                   value={filterScholarship}
                   onChange={(e) => setFilterScholarship(e.target.value)}
                   label="Chọn học bổng xét duyệt"
-                  disabled={isScholarshipsLoading}
+                  disabled={isScholarshipsLoading || isLoadingOrganization}
                   renderValue={(selected) => {
                     if (!selected) {
-                      return isScholarshipsLoading ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng';
+                      return isScholarshipsLoading || isLoadingOrganization ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng';
                     }
                     return scholarshipOptions.find((item) => item.id === selected)?.name || 'Chọn học bổng';
                   }}
@@ -379,7 +380,7 @@ export default function ApplicationsReview() {
                     </InputAdornment>
                   }
                 >
-                  <MenuItem value="">{isScholarshipsLoading ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng'}</MenuItem>
+                  <MenuItem value="">{isScholarshipsLoading || isLoadingOrganization ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng'}</MenuItem>
                   {scholarshipOptions.map((scholarship) => (
                     <MenuItem key={scholarship.id} value={scholarship.id}>
                       {scholarship.name}
@@ -389,10 +390,15 @@ export default function ApplicationsReview() {
               </FormControl>
             </Grid>
           </Grid>
-          {isScholarshipsLoading && <Skeleton sx={{ mt: 2 }} height={36} />}
+          {(isScholarshipsLoading || isLoadingOrganization) && <Skeleton sx={{ mt: 2 }} height={36} />}
           {isScholarshipsError && (
             <Alert severity="error" sx={{ mt: 2 }}>
               Không tải được danh sách học bổng để xét duyệt.
+            </Alert>
+          )}
+          {!providerId && !isLoadingOrganization && (
+            <Alert severity="warning" sx={{ mt: 2 }}>
+              Chưa xác định được tổ chức sponsor nên không thể lấy danh sách học bổng và hồ sơ.
             </Alert>
           )}
           {!hasSelectedScholarship && (
@@ -400,7 +406,7 @@ export default function ApplicationsReview() {
               Vui lòng chọn học bổng để bắt đầu xét duyệt hồ sơ, tránh nhầm lẫn giữa các chương trình học bổng.
             </Alert>
           )}
-          {!isScholarshipsLoading && scholarshipOptions.length === 0 && (
+          {!isScholarshipsLoading && !isLoadingOrganization && scholarshipOptions.length === 0 && (
             <Alert severity="warning" sx={{ mt: 2 }}>
               Bạn chưa có học bổng nào để xét duyệt.
             </Alert>
