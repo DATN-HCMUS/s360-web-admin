@@ -8,7 +8,7 @@ services:
     ports:
       - '4000:4000'
     env_file:
-      - .env_fe.docker
+      - .env.production
     restart: unless-stopped
     # Uncomment and adjust if you need to pass env vars for the build stage:
     # build:

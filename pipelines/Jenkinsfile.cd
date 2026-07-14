@@ -11,7 +11,7 @@ pipeline {
         SERVICE_SELECTOR_NAME = 's360-web-admin'
         CONTAINER_APP_NAME = 'student360-web-admin'
         COMPOSE_PROJECT_NAME = 'student360-web-admin'
-        ENV_FILE = '.env_fe.docker'
+        ENV_FILE = '.env.production'
     }
 
     stages {
