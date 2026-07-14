@@ -36,12 +36,15 @@ pipeline {
         stage('Load Environment Variables') {
             steps {
                 script {
-                    withCredentials([file(credentialsId: 'production-env-file', variable: 'SECRET_ENV_FILE')]) {
+                    withCredentials([file(credentialsId: '.env_fe.docker', variable: 'SECRET_ENV_FILE')]) {
                         sh '''
                             cp $SECRET_ENV_FILE .env_fe.docker
                             # Copy to .env.production so Vite loads it during build
                             cp .env_fe.docker .env.production
                         '''
+                    }
+                    if (!fileExists('.env_fe.docker')) {
+                        error("File .env_fe.docker does not exist! Pipeline cannot proceed.")
                     }
                     echo "Environment variables loaded for CI build"
                 }

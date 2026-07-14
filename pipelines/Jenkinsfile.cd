@@ -54,12 +54,15 @@ pipeline {
         stage('Load Environment Variables') {
             steps {
                 script {
-                    withCredentials([file(credentialsId: 'production-env-file', variable: 'SECRET_ENV_FILE')]) {
+                    withCredentials([file(credentialsId: '.env_fe.docker', variable: 'SECRET_ENV_FILE')]) {
                         sh '''
                             rm -f .env_fe.docker || true
                             cp $SECRET_ENV_FILE .env_fe.docker
                             chmod 644 .env_fe.docker || true
                         '''
+                    }
+                    if (!fileExists('.env_fe.docker')) {
+                        error("File .env_fe.docker does not exist! Pipeline cannot proceed.")
                     }
                     echo "Environment variables loaded"
                 }
