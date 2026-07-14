@@ -57,13 +57,12 @@ pipeline {
                     withCredentials([file(credentialsId: '.env_fe.docker', variable: 'SECRET_ENV_FILE')]) {
                         sh '''
                             rm -f .env_fe.docker || true
-                            cp $SECRET_ENV_FILE .env_fe.docker
-                            chmod 644 .env_fe.docker || true
-                            cp .env_fe.docker .env.production
+                            cp $SECRET_ENV_FILE .env.production
+                            chmod 644 .env.production || true
                         '''
                     }
-                    if (!fileExists('.env_fe.docker')) {
-                        error("File .env_fe.docker does not exist! Pipeline cannot proceed.")
+                    if (!fileExists('.env.production')) {
+                        error("File .env.production does not exist! Pipeline cannot proceed.")
                     }
                     echo "Environment variables loaded"
                 }
