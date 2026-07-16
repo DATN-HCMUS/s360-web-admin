@@ -39,7 +39,14 @@ export default function AdminCompanyReviewPage() {
     closeReasonDialog,
     closeDetailsDialog,
     handleApprove,
-    handleConfirmReasonAction
+    handleConfirmReasonAction,
+    page,
+    setPage,
+    limit,
+    setLimit,
+    searchQuery,
+    setSearchQuery,
+    totalCount
   } = useCompanyReview();
 
   return (
@@ -54,6 +61,8 @@ export default function AdminCompanyReviewPage() {
         onStatusChange={setStatusFilter}
         onContextChange={setContextFilter}
         onSortChange={setSortBy}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
 
       {isLoading && <DataLoadingState message={t('admin.companies.loading')} />}
@@ -66,6 +75,11 @@ export default function AdminCompanyReviewPage() {
           onViewDetails={(c) => setSelectedCompany(c)}
           onApprove={(c) => void handleApprove(c)}
           onOpenReasonDialog={openReasonDialog}
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
         />
       )}
 

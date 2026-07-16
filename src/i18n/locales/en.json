@@ -33,7 +33,7 @@
     "forgotPassword": "Forgot Password?",
     "loginButton": "Sign In",
     "registerButton": "Create Account",
-    "welcomeBack": "Welcome Back",
+    "welcomeBack": "Welcome",
     "portalSubtitle": "Sign in to the S360 Admin Portal",
     "adminPortal": "Admin Portal",
     "signingIn": "Signing in…",
@@ -134,7 +134,14 @@
     "purchaseNow": "Purchase Now",
     "creating": "Creating...",
     "saveChanges": "Save changes",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} / {{total}}",
+    "of": "of",
+    "moreThan": "more than",
+    "candidate": "Candidate",
+    "empty": "Empty"
   },
   "job": {
     "title": "Jobs",
@@ -207,6 +214,18 @@
       "duplicateError": "Error duplicating job.",
       "deleteSuccess": "Job deleted successfully!",
       "deleteError": "Error deleting job."
+    },
+    "candidateStatus": {
+      "applied": "Applied",
+      "waiting": "Reviewing",
+      "passedcv": "CV Passed",
+      "interview": "Interview",
+      "offer": "Offer",
+      "offer_accepted": "Offer Accepted",
+      "offer_declined": "Offer Declined",
+      "withdrawn": "Withdrawn",
+      "rejected": "Rejected",
+      "closed_by_system": "Closed by system"
     }
   },
   "validation": {
@@ -379,6 +398,13 @@
       "emptySearchHint": "Try changing your search filters",
       "emptyHint": "Candidates will appear here when they apply via the mobile app",
       "toggleTerminal": "{{action}} finished candidates ({{count}})"
+    },
+    "moderation": {
+      "loading": "Loading moderation history...",
+      "loadError": "Failed to load moderation history.",
+      "empty": "No moderation history for this job yet.",
+      "reasonLabel": "Reason: ",
+      "actorLabel": "Actor account: "
     }
   },
   "mod": {
@@ -662,7 +688,7 @@
         "volumeByStage": "Application volume by stage",
         "detailConversion": "Detailed stage conversion rates",
         "sankeyAria": "Recruitment funnel Sankey chart",
-        "conversionFromApplied": "{{rate}}% from Applied",
+        "conversionFromApplied": "{{rate}}% from previous stage",
         "legendTransition": "Stage transition",
         "legendDropoff": "Drop-off",
         "stages": {
@@ -749,7 +775,20 @@
         "noJobSelected": "None selected",
         "fieldCandidate": "Candidate",
         "loadingCandidates": "Loading candidates list...",
-        "noEligibleCandidates": "No eligible candidates to schedule interview. Current status: {{status}}. Only candidates in passedcv/interview status are allowed."
+        "noEligibleCandidates": "No eligible candidates to schedule interview. Current status: {{status}}. Only candidates in passedcv/interview status are allowed.",
+        "fieldInterviewerNameHelper": "Fill if interviewer is external (Guest)",
+        "fieldInterviewerEmailHelper": "Email to send calendar invite to external interviewer",
+        "slotsPreviewTitle": "Preview slots list (Tick to create)",
+        "selectAll": "Select all",
+        "deselectAll": "Deselect all",
+        "errors": {
+          "titleRequired": "Please enter interview title.",
+          "jobRequired": "Please select job position.",
+          "candidateRequired": "Please select candidate to schedule interview.",
+          "locationMin": "Location or meeting link must be at least 3 characters.",
+          "invalidUrl": "Online meeting link must start with http:// or https://",
+          "interviewerRequired": "Please select at least one internal interviewer or enter guest interviewer details."
+        }
       },
       "edit": {
         "dialogTitle": "Edit interview",
@@ -773,7 +812,15 @@
         "sectionNote": "Notes",
         "fieldNote": "Notes (used as cancellation reason if status is Canceled)",
         "cancel": "Cancel",
-        "submit": "Save changes"
+        "submit": "Save changes",
+        "fieldInterviewerNameHelper": "Fill if interviewer is external (Guest)",
+        "fieldInterviewerEmailHelper": "Email to send calendar invite to external interviewer",
+        "errors": {
+          "locationMin": "Location or meeting link must be at least 3 characters.",
+          "invalidUrl": "Online meeting link must start with http:// or https://",
+          "interviewerRequired": "Please select at least one internal interviewer or enter guest interviewer details.",
+          "cancelReasonMin": "When canceling, please enter a cancellation reason of at least 3 characters in notes."
+        }
       },
       "detail": {
         "dialogTitle": "Job Details",
@@ -830,6 +877,38 @@
         "appMethodInternal": "Via system",
         "appMethodExternal": "Via external link",
         "appMethodEmail": "Via email"
+      },
+      "status": {
+        "pending_confirmation": "Pending confirmation",
+        "confirmed": "Confirmed",
+        "reschedule_requested": "Reschedule requested",
+        "completed": "Completed",
+        "canceled": "Canceled"
+      },
+      "errors": {
+        "generic": "An error occurred, please try again.",
+        "newPendingConfirmation": "New interviews must start in pending confirmation status.",
+        "cannotEditTerminal": "Completed or canceled interviews cannot be edited.",
+        "rescheduleLimitExceeded": "Reschedule limit exceeded (maximum 3 times).",
+        "cancelReasonRequired": "Please enter a reason for cancellation.",
+        "ineligibleApplication": "Only shortlisted or interviewing applications can be scheduled.",
+        "jobMismatch": "Job position does not match the application target.",
+        "endAtBeforeStartAt": "End time must be greater than start time.",
+        "durationMin": "Interview duration must be at least 15 minutes.",
+        "durationOrEndRequired": "Either end time or duration is required.",
+        "minimumLeadTime": "Interview start time must be at least 2 hours from now.",
+        "invalidInterviewers": "All interviewers must belong to active members in the same company.",
+        "invalidTransition": "Invalid interview status transition.",
+        "timeConflict": "Time slot conflicts with an existing interview.",
+        "notFound": "Interview not found.",
+        "companyNotLinked": "Company not linked with this account.",
+        "companyNotApproved": "Company is not approved yet.",
+        "applicationNotFound": "Application not found.",
+        "jobNotFound": "Job not found.",
+        "locationRequired": "Location or meeting link is required.",
+        "invalidDateFormat": "Invalid date or time format.",
+        "startTimeBeforeEndTime": "Start time must be before end time.",
+        "interviewerRequired": "Please select at least one internal interviewer or enter guest interviewer details."
       }
     },
     "performance": {
@@ -992,7 +1071,8 @@
       "timelineSubmittedAt": "Submitted at",
       "timelineLastAdminAction": "Last Admin Action at",
       "timelineVerifiedAt": "Verified at",
-      "reasonDialogDefaultTitle": "Review Action"
+      "reasonDialogDefaultTitle": "Review Action",
+      "searchPlaceholder": "Search by company name..."
     },
     "provision": {
       "eyebrow": "System Administration",
@@ -1637,7 +1717,78 @@
     "searchPlaceholder": "Search scholarships...",
     "loadingList": "Loading scholarship list...",
     "noMatchingData": "No matching data",
-    "noMatchingDesc": "No scholarships match your search criteria."
+    "noMatchingDesc": "No scholarships match your search criteria.",
+    "status": {
+      "all": "All statuses",
+      "draft": "Draft",
+      "pending": "Pending approval",
+      "active": "Active",
+      "expired": "Expired",
+      "closed": "Closed",
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "backToScholarships": "Back to scholarships",
+    "backToScholarship": "Back to scholarship",
+    "addMajor": "Add Major",
+    "addRequirement": "Add Requirement",
+    "addBenefit": "Add Benefit",
+    "updateBtn": "Update Scholarship",
+    "formBasicInfo": "Basic Information",
+    "formFinancialInfo": "Financial Information",
+    "formDatesAndStatus": "Dates and Status",
+    "applicationsFor": "Applications for: {{title}}",
+    "totalApplicationsCount": "Total Applications: {{count}}",
+    "tableHeaderCandidate": "Candidate",
+    "tableHeaderSubmittedAt": "Submitted At",
+    "unknownCandidate": "Unknown Candidate",
+    "viewOrChangeStatus": "View / Change Status",
+    "image": {
+      "invalidFormat": "Invalid file format. Only JPG, JPEG, PNG, GIF, and WebP are accepted.",
+      "sizeExceeded": "File size exceeds limit of {{size}}MB. Please select a smaller image.",
+      "invalidFile": "Invalid file",
+      "uploadFailed": "Image upload failed",
+      "fieldTitle": "Scholarship Image",
+      "removeBtn": "Remove Image",
+      "dragAndDrop": "Drag and drop image here",
+      "orClick": "or click to select",
+      "supportedFormats": "Supported: JPG, PNG, GIF, WebP (max 5MB)",
+      "uploading": "Uploading...",
+      "selectBtn": "Select Image"
+    },
+    "validation": {
+      "titleMin": "Title must be at least 5 characters",
+      "titleRequired": "Title is required",
+      "descriptionMin": "Description must be at least 10 characters",
+      "amountPositive": "Amount must be greater than 0",
+      "amountRequired": "Amount is required",
+      "deadlineRequired": "Deadline is required",
+      "deadlineInvalid": "Please enter a valid date",
+      "deadlineFuture": "Deadline must be in the future",
+      "slotsMin": "Total slots must be at least 1",
+      "gpaMin": "Minimum GPA is 0",
+      "gpaMax": "GPA cannot exceed 4"
+    },
+    "filter": {
+      "sortBy": "Sort by",
+      "createdAt": "Created Date",
+      "deadline": "Deadline",
+      "amount": "Value",
+      "order": "Order",
+      "newestFirst": "Newest first",
+      "oldestFirst": "Oldest first",
+      "helperText": "Apply advanced filters to search for the right scholarship"
+    },
+    "currentStatusLabel": "Current Status:",
+    "submittedAtLabel": "Submitted At: ",
+    "decisionDateLabel": "Decision Date: ",
+    "updatedAtLabel": "Updated At: ",
+    "awardedAmountLabel": "Awarded Value: ",
+    "submittedFormLabel": "Submitted Form: ",
+    "openForm": "Open Form",
+    "applicationNotFoundMessage": "Scholarship application not found."
   },
   "sourcing": {
     "viewCV": "View CV",
@@ -1751,7 +1902,7 @@
       "dashboard": "Dashboard",
       "overview": "Overview",
       "analytics": "Analytics",
-      "management": "Management",
+      "management": "Operations & Partners",
       "users": "Users",
       "companyReviews": "Company Reviews",
       "provisionAccounts": "Provision Accounts",

@@ -116,11 +116,11 @@ export default function ScholarshipApplications() {
     <PageShell
       eyebrow={
         <Button startIcon={<ArrowBack />} onClick={() => navigate(`/hr/scholarships/${id}`)} size="small">
-          Quay lại học bổng
+          {t('scholarships.backToScholarship', 'Quay lại học bổng')}
         </Button>
       }
       title={t('scholarships.applicationsTitle')}
-      subtitle={scholarship ? `Ứng tuyển cho: ${scholarship.title}` : 'Đang tải...'}
+      subtitle={scholarship ? t('scholarships.applicationsFor', 'Ứng tuyển cho: {{title}}', { title: scholarship.title }) : t('common.loading', 'Đang tải...')}
     >
       <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
         {isLoading ? (
@@ -128,7 +128,7 @@ export default function ScholarshipApplications() {
         ) : (
           <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary">
-              Tổng số đơn: {totalApplications}
+              {t('scholarships.totalApplicationsCount', 'Tổng số đơn: {{count}}', { count: totalApplications })}
             </Typography>
             {/* Filter */}
             <TextField
@@ -142,11 +142,11 @@ export default function ScholarshipApplications() {
               sx={{ maxWidth: 250 }}
               size="small"
             >
-              <MenuItem value="">Tất cả trạng thái</MenuItem>
-              <MenuItem value="submitted">Đã nộp</MenuItem>
-              <MenuItem value="under_review">Đang xét duyệt</MenuItem>
-              <MenuItem value="approved">Đã duyệt</MenuItem>
-              <MenuItem value="rejected">Từ chối</MenuItem>
+              <MenuItem value="">{t('scholarships.status.all', 'Tất cả trạng thái')}</MenuItem>
+              <MenuItem value="submitted">{t('scholarships.status.submitted', 'Đã nộp')}</MenuItem>
+              <MenuItem value="under_review">{t('scholarships.status.under_review', 'Đang xét duyệt')}</MenuItem>
+              <MenuItem value="approved">{t('scholarships.status.approved', 'Đã duyệt')}</MenuItem>
+              <MenuItem value="rejected">{t('scholarships.status.rejected', 'Từ chối')}</MenuItem>
             </TextField>
 
             {/* Applications Table */}
@@ -156,11 +156,11 @@ export default function ScholarshipApplications() {
                   <Table>
                     <TableHead sx={{ backgroundColor: 'action.hover' }}>
                       <TableRow>
-                        <TableCell>Ứng viên</TableCell>
-                        <TableCell>Email</TableCell>
-                        <TableCell align="center">Trạng thái</TableCell>
-                        <TableCell>Thời điểm nộp</TableCell>
-                        <TableCell align="right">Thao tác</TableCell>
+                        <TableCell>{t('scholarships.tableHeaderCandidate', 'Ứng viên')}</TableCell>
+                        <TableCell>{t('fields.email', 'Email')}</TableCell>
+                        <TableCell align="center">{t('common.status', 'Trạng thái')}</TableCell>
+                        <TableCell>{t('scholarships.tableHeaderSubmittedAt', 'Thời điểm nộp')}</TableCell>
+                        <TableCell align="right">{t('common.actions', 'Thao tác')}</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -173,7 +173,7 @@ export default function ScholarshipApplications() {
                               </Avatar>
                               <Stack spacing={0.25}>
                                 <Typography variant="body2" fontWeight={600}>
-                                  {application.studentFullName || 'Ứng viên chưa rõ'}
+                                  {application.studentFullName || t('scholarships.unknownCandidate', 'Ứng viên chưa rõ')}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                   {application.studentId}
@@ -186,7 +186,7 @@ export default function ScholarshipApplications() {
                           </TableCell>
                           <TableCell align="center">
                             <Chip
-                              label={getApplicationStatusLabel(application.status)}
+                              label={getApplicationStatusLabel(application.status, t)}
                               color={getApplicationStatusColor(application.status)}
                               size="small"
                             />
@@ -196,7 +196,7 @@ export default function ScholarshipApplications() {
                           </TableCell>
                           <TableCell align="right">
                             <Button size="small" variant="outlined" onClick={() => handleOpenApplicationDetail(application.id)}>
-                              Xem / đổi trạng thái
+                              {t('scholarships.viewOrChangeStatus', 'Xem / đổi trạng thái')}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -217,7 +217,7 @@ export default function ScholarshipApplications() {
                 />
               </>
             ) : (
-              <DataEmptyState title={t('scholarships.noApplications')} message="Không tìm thấy đơn ứng tuyển" sx={{ py: 4 }} />
+              <DataEmptyState title={t('scholarships.noApplications')} message={t('scholarships.applicationsNotFound', 'Không tìm thấy đơn ứng tuyển')} sx={{ py: 4 }} />
             )}
           </Stack>
         )}

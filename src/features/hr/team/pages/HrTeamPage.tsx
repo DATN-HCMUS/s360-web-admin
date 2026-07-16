@@ -183,10 +183,6 @@ export default function HrTeamPage() {
         </Stack>
       </SectionCard>
 
-      <Alert severity="info" sx={{ borderRadius: 2 }}>
-        {t('team.inviteDetailsHint', 'Chấp nhận lời mời thực hiện tại /hr/auth/accept-invite bằng invite token. Token được ẩn trên màn hình này để tăng bảo mật và giữ giao diện admin gọn hơn.')}
-      </Alert>
-
       <DeactivateMemberDialog
         target={deactivateTarget}
         activeMembers={activeMembers}

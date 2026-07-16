@@ -27,9 +27,7 @@ export const useAdminAuthController = () => {
     onSuccess: (data) => {
       // Clear user-scoped caches first to avoid showing stale company data
       // when switching between accounts in the same browser session.
-      queryClient.removeQueries({ queryKey: onboardingKeys.status() });
-      queryClient.removeQueries({ queryKey: onboardingKeys.reviewHistory() });
-      queryClient.removeQueries({ queryKey: companyKeys.myCompany() });
+      queryClient.clear();
 
       let role = 'hr';
       try {
@@ -73,9 +71,7 @@ export const useAdminAuthController = () => {
   const logout = () => {
     authApi.logout();
     dispatch(logoutAdmin());
-    queryClient.removeQueries({ queryKey: onboardingKeys.status() });
-    queryClient.removeQueries({ queryKey: onboardingKeys.reviewHistory() });
-    queryClient.removeQueries({ queryKey: companyKeys.myCompany() });
+    queryClient.clear();
     notifySuccess(i18n.t('auth.notify.logoutSuccess'));
     navigate('/auth/login');
   };

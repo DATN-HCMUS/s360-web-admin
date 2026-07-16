@@ -161,8 +161,10 @@ export default function CompanyProfileHeader({
                 color: 'primary.main',
                 boxShadow: `0 12px 32px -4px ${alpha(theme.palette.common.black, 0.22)}`,
                 '& .MuiAvatar-img': {
-                  objectFit: 'cover',
-                  objectPosition: 'center'
+                  objectFit: 'contain',
+                  objectPosition: 'center',
+                  padding: '8px',
+                  backgroundColor: '#fff'
                 }
               })}
             >

@@ -1,4 +1,4 @@
-import { Box, Chip, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
+import { Box, Chip, MenuItem, Paper, Select, Stack, Typography, TextField } from '@mui/material';
 import { getCompanyVerificationStatusMeta } from 'shared/status/companyVerificationStatus';
 import type { StatusFilter, ContextFilter, SortOption } from '../model/adminCompanyHelpers';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,8 @@ interface CompanyFilterBarProps {
   onStatusChange: (v: StatusFilter) => void;
   onContextChange: (v: ContextFilter) => void;
   onSortChange: (v: SortOption) => void;
+  searchQuery: string;
+  onSearchChange: (v: string) => void;
 }
 
 export default function CompanyFilterBar({
@@ -24,13 +26,29 @@ export default function CompanyFilterBar({
   contextCounts,
   onStatusChange,
   onContextChange,
-  onSortChange
+  onSortChange,
+  searchQuery,
+  onSearchChange
 }: CompanyFilterBarProps) {
   const { t } = useTranslation();
+
+  const totalStatusCount = statusCounts.pending + statusCounts.requiresResubmission + statusCounts.approved + statusCounts.rejected;
+  const totalContextCount = contextCounts.firstSubmission + contextCounts.profileUpdate + contextCounts.adminResubmission;
 
   return (
     <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 3 }}>
       <Stack spacing={1.5}>
+        {/* Search & Sort Row */}
+        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
+          <TextField
+            size="small"
+            placeholder={t('admin.companies.searchPlaceholder', 'Tìm kiếm theo tên công ty...')}
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            sx={{ flex: 1, minWidth: 240, maxWidth: 360 }}
+          />
+        </Stack>
+
         {/* Status filter */}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ minWidth: 64 }}>
@@ -38,7 +56,7 @@ export default function CompanyFilterBar({
           </Typography>
           {(
             [
-              { value: 'all', label: `${t('admin.companies.filterAll', 'Tất cả')} (${companies.length})`, meta: null },
+              { value: 'all', label: `${t('admin.companies.filterAll', 'Tất cả')} (${totalStatusCount})`, meta: null },
               {
                 value: 'pending_review',
                 label: `${t('admin.companies.filterPendingReview', 'Chờ xét duyệt')} (${statusCounts.pending})`,
@@ -73,7 +91,7 @@ export default function CompanyFilterBar({
           </Typography>
           {(
             [
-              { value: 'all', label: `${t('admin.companies.filterContextAll', 'Tất cả')} (${companies.length})`, color: 'primary' },
+              { value: 'all', label: `${t('admin.companies.filterContextAll', 'Tất cả')} (${totalContextCount})`, color: 'primary' },
               { value: 'first_submission', label: `${t('admin.companies.filterOnboarding', 'Đăng ký mới')} (${contextCounts.firstSubmission})`, color: 'primary' },
               { value: 'admin_requested_resubmission', label: `${t('admin.companies.filterAdminRequested', 'Yêu cầu bổ sung')} (${contextCounts.adminResubmission})`, color: 'warning' },
               { value: 'profile_update_after_approved', label: `${t('admin.companies.filterProfileUpdate', 'Cập nhật thông tin')} (${contextCounts.profileUpdate})`, color: 'success' }

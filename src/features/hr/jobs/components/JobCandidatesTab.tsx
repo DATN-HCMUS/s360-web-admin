@@ -167,7 +167,7 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
                 }
                 label={
                   <Typography variant="body2" fontSize="0.82rem">
-                    {STATUS_CONFIG[stage]?.label ?? stage}
+                    {t('job.candidateStatus.' + stage, STATUS_CONFIG[stage]?.label ?? stage)}
                   </Typography>
                 }
                 sx={{ m: 0 }}

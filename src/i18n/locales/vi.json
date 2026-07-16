@@ -33,7 +33,7 @@
     "forgotPassword": "Quên Mật Khẩu?",
     "loginButton": "Đăng Nhập",
     "registerButton": "Tạo Tài Khoản",
-    "welcomeBack": "Chào Mừng Trở Lại",
+    "welcomeBack": "Chào mừng",
     "portalSubtitle": "Đăng nhập vào Cổng Quản Trị S360",
     "adminPortal": "Cổng Quản Trị",
     "signingIn": "Đang đăng nhập…",
@@ -41,7 +41,7 @@
     "registerHere": "Đăng ký tại đây",
     "createAccount": "Tạo Tài Khoản",
     "alreadyHaveAccount": "Đã có tài khoản?",
-    "backToLogin": "Quay lại Đăng Nhập",
+    "backToLogin": "Quay lại đăng nhập",
     "registerSubtitle": "Điền thông tin bên dưới để tạo tài khoản quản trị mới",
     "restrictedNotice": "Chỉ dành cho quản trị viên được ủy quyền",
     "devAccounts": "Tài khoản thử (mock only)",
@@ -134,7 +134,14 @@
     "rowsPerPage": "Số dòng mỗi trang:",
     "creating": "Đang tạo...",
     "saveChanges": "Lưu thay đổi",
-    "unknown": "Không xác định"
+    "unknown": "Không xác định",
+    "prev": "Trước",
+    "next": "Sau",
+    "pageOf": "Trang {{page}} / {{total}}",
+    "of": "trong",
+    "moreThan": "hơn",
+    "candidate": "Ứng viên",
+    "empty": "Trống"
   },
   "job": {
     "title": "Việc làm",
@@ -207,6 +214,18 @@
       "duplicateError": "Nhân bản việc làm thất bại.",
       "deleteSuccess": "Xóa việc làm thành công!",
       "deleteError": "Xóa việc làm thất bại."
+    },
+    "candidateStatus": {
+      "applied": "Đã ứng tuyển",
+      "waiting": "Chờ xét duyệt",
+      "passedcv": "Qua CV",
+      "interview": "Phỏng vấn",
+      "offer": "Offer",
+      "offer_accepted": "Đã nhận offer",
+      "offer_declined": "Đã từ chối offer",
+      "withdrawn": "Đã rút hồ sơ",
+      "rejected": "Từ chối",
+      "closed_by_system": "Đóng bởi hệ thống"
     }
   },
   "validation": {
@@ -379,6 +398,13 @@
       "emptySearchHint": "Thử thay đổi từ khoá tìm kiếm",
       "emptyHint": "Ứng viên sẽ xuất hiện tại đây khi họ nộp đơn qua app mobile",
       "toggleTerminal": "{{action}} ứng viên đã kết thúc ({{count}})"
+    },
+    "moderation": {
+      "loading": "Đang tải lịch sử duyệt...",
+      "loadError": "Không thể tải lịch sử kiểm duyệt.",
+      "empty": "Chưa có lịch sử kiểm duyệt cho công việc này.",
+      "reasonLabel": "Lý do: ",
+      "actorLabel": "Tài khoản thao tác: "
     }
   },
   "mod": {
@@ -662,7 +688,7 @@
         "volumeByStage": "Lượng ứng tuyển theo giai đoạn",
         "detailConversion": "Chi tiết tỷ lệ chuyển đổi theo giai đoạn",
         "sankeyAria": "Biểu đồ Sankey phễu tuyển dụng",
-        "conversionFromApplied": "{{rate}}% từ Nộp đơn",
+        "conversionFromApplied": "{{rate}}% từ bước trước",
         "legendTransition": "Chuyển tiếp giai đoạn",
         "legendDropoff": "Rời bỏ",
         "stages": {
@@ -749,7 +775,20 @@
         "noJobSelected": "Không chọn",
         "fieldCandidate": "Ứng viên",
         "loadingCandidates": "Đang tải danh sách ứng viên...",
-        "noEligibleCandidates": "Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {{status}}. Hệ thống chỉ cho chọn passedcv/interview."
+        "noEligibleCandidates": "Không có ứng viên hợp lệ để tạo lịch. Trạng thái hiện có: {{status}}. Hệ thống chỉ cho chọn passedcv/interview.",
+        "fieldInterviewerNameHelper": "Nhập nếu là người phỏng vấn ngoài hệ thống (Guest)",
+        "fieldInterviewerEmailHelper": "Email để gửi thông báo lịch hẹn ngoài hệ thống",
+        "slotsPreviewTitle": "Xem trước danh sách slots (Tick chọn để tạo)",
+        "selectAll": "Chọn tất cả",
+        "deselectAll": "Bỏ chọn tất cả",
+        "errors": {
+          "titleRequired": "Vui lòng nhập tiêu đề lịch phỏng vấn.",
+          "jobRequired": "Vui lòng chọn vị trí tuyển dụng.",
+          "candidateRequired": "Vui lòng chọn ứng viên để tạo lịch phỏng vấn.",
+          "locationMin": "Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.",
+          "invalidUrl": "Đường liên kết cuộc họp trực tuyến phải bắt đầu bằng http:// hoặc https://",
+          "interviewerRequired": "Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest)."
+        }
       },
       "edit": {
         "dialogTitle": "Chỉnh sửa lịch phỏng vấn",
@@ -773,7 +812,15 @@
         "sectionNote": "Ghi chú",
         "fieldNote": "Ghi chú (dùng làm lý do hủy nếu chọn trạng thái Đã hủy)",
         "cancel": "Hủy",
-        "submit": "Lưu thay đổi"
+        "submit": "Lưu thay đổi",
+        "fieldInterviewerNameHelper": "Nhập nếu là người phỏng vấn ngoài hệ thống (Guest)",
+        "fieldInterviewerEmailHelper": "Email để gửi thông báo lịch hẹn ngoài hệ thống",
+        "errors": {
+          "locationMin": "Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.",
+          "invalidUrl": "Đường liên kết cuộc họp trực tuyến phải bắt đầu bằng http:// hoặc https://",
+          "interviewerRequired": "Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).",
+          "cancelReasonMin": "Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú."
+        }
       },
       "detail": {
         "dialogTitle": "Chi tiết công việc",
@@ -830,6 +877,38 @@
         "appMethodInternal": "Nộp qua hệ thống",
         "appMethodExternal": "Nộp qua link ngoài",
         "appMethodEmail": "Nộp qua email"
+      },
+      "status": {
+        "pending_confirmation": "Chờ xác nhận",
+        "confirmed": "Đã xác nhận",
+        "reschedule_requested": "Yêu cầu dời lịch",
+        "completed": "Hoàn thành",
+        "canceled": "Đã hủy"
+      },
+      "errors": {
+        "generic": "Đã có lỗi xảy ra, vui lòng thử lại.",
+        "newPendingConfirmation": "Lịch phỏng vấn mới phải bắt đầu ở trạng thái Chờ xác nhận.",
+        "cannotEditTerminal": "Không thể chỉnh sửa lịch phỏng vấn đã hoàn thành hoặc đã hủy.",
+        "rescheduleLimitExceeded": "Vượt quá giới hạn dời lịch (tối đa 3 lần).",
+        "cancelReasonRequired": "Vui lòng nhập lý do hủy lịch.",
+        "ineligibleApplication": "Chỉ hồ sơ được chọn phỏng vấn mới có thể xếp lịch.",
+        "jobMismatch": "Vị trí công việc không khớp với hồ sơ ứng tuyển.",
+        "endAtBeforeStartAt": "Thời gian kết thúc phải lớn hơn thời gian bắt đầu.",
+        "durationMin": "Thời lượng phỏng vấn tối thiểu là 15 phút.",
+        "durationOrEndRequired": "Yêu cầu thời gian kết thúc hoặc thời lượng phỏng vấn.",
+        "minimumLeadTime": "Thời gian bắt đầu phỏng vấn phải cách hiện tại ít nhất 2 tiếng.",
+        "invalidInterviewers": "Người phỏng vấn không hợp lệ hoặc không thuộc công ty.",
+        "invalidTransition": "Chuyển đổi trạng thái lịch phỏng vấn không hợp lệ.",
+        "timeConflict": "Thời gian phỏng vấn bị trùng với một lịch phỏng vấn khác.",
+        "notFound": "Không tìm thấy lịch phỏng vấn.",
+        "companyNotLinked": "Tài khoản chưa được liên kết với công ty.",
+        "companyNotApproved": "Công ty chưa được phê duyệt kích hoạt.",
+        "applicationNotFound": "Không tìm thấy hồ sơ ứng tuyển.",
+        "jobNotFound": "Không tìm thấy vị trí tuyển dụng.",
+        "locationRequired": "Vui lòng nhập địa điểm hoặc link phỏng vấn.",
+        "invalidDateFormat": "Định dạng ngày hoặc giờ không hợp lệ.",
+        "startTimeBeforeEndTime": "Giờ bắt đầu phải trước giờ kết thúc.",
+        "interviewerRequired": "Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest)."
       }
     },
     "performance": {
@@ -992,7 +1071,8 @@
       "timelineSubmittedAt": "Gửi lúc",
       "timelineLastAdminAction": "Lần admin xử lý gần nhất",
       "timelineVerifiedAt": "Xác minh lúc",
-      "reasonDialogDefaultTitle": "Hành động duyệt"
+      "reasonDialogDefaultTitle": "Hành động duyệt",
+      "searchPlaceholder": "Tìm kiếm theo tên công ty..."
     },
     "provision": {
       "eyebrow": "Quản trị hệ thống",
@@ -1637,7 +1717,78 @@
     "searchPlaceholder": "Tìm kiếm học bổng...",
     "loadingList": "Đang tải danh sách học bổng...",
     "noMatchingData": "Chưa có dữ liệu phù hợp",
-    "noMatchingDesc": "Không có học bổng nào phù hợp với tiêu chí tìm kiếm."
+    "noMatchingDesc": "Không có học bổng nào phù hợp với tiêu chí tìm kiếm.",
+    "status": {
+      "all": "Tất cả trạng thái",
+      "draft": "Nháp",
+      "pending": "Chờ duyệt",
+      "active": "Đang mở",
+      "expired": "Hết hạn",
+      "closed": "Đã đóng",
+      "submitted": "Đã nộp",
+      "under_review": "Đang xét duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Từ chối"
+    },
+    "backToScholarships": "Quay lại học bổng",
+    "backToScholarship": "Quay lại học bổng",
+    "addMajor": "Thêm ngành",
+    "addRequirement": "Thêm yêu cầu",
+    "addBenefit": "Thêm quyền lợi",
+    "updateBtn": "Cập nhật học bổng",
+    "formBasicInfo": "Thông tin cơ bản",
+    "formFinancialInfo": "Thông tin tài chính",
+    "formDatesAndStatus": "Ngày và trạng thái",
+    "applicationsFor": "Ứng tuyển cho: {{title}}",
+    "totalApplicationsCount": "Tổng số đơn: {{count}}",
+    "tableHeaderCandidate": "Ứng viên",
+    "tableHeaderSubmittedAt": "Thời điểm nộp",
+    "unknownCandidate": "Ứng viên chưa rõ",
+    "viewOrChangeStatus": "Xem / đổi trạng thái",
+    "image": {
+      "invalidFormat": "Định dạng tệp không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF và WebP.",
+      "sizeExceeded": "Kích thước tệp vượt quá giới hạn {{size}}MB. Vui lòng chọn ảnh nhỏ hơn.",
+      "invalidFile": "Tệp không hợp lệ",
+      "uploadFailed": "Không thể tải ảnh lên",
+      "fieldTitle": "Ảnh học bổng",
+      "removeBtn": "Gỡ ảnh",
+      "dragAndDrop": "Kéo và thả ảnh vào đây",
+      "orClick": "hoặc bấm để chọn",
+      "supportedFormats": "Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 5MB)",
+      "uploading": "Đang tải lên...",
+      "selectBtn": "Chọn ảnh"
+    },
+    "validation": {
+      "titleMin": "Tiêu đề phải có ít nhất 5 ký tự",
+      "titleRequired": "Tiêu đề là bắt buộc",
+      "descriptionMin": "Mô tả phải có ít nhất 10 ký tự",
+      "amountPositive": "Số tiền phải lớn hơn 0",
+      "amountRequired": "Số tiền là bắt buộc",
+      "deadlineRequired": "Hạn nộp là bắt buộc",
+      "deadlineInvalid": "Vui lòng nhập ngày hợp lệ",
+      "deadlineFuture": "Hạn nộp phải ở tương lai",
+      "slotsMin": "Tổng số suất phải ít nhất là 1",
+      "gpaMin": "GPA tối thiểu là 0",
+      "gpaMax": "GPA không được vượt quá 4"
+    },
+    "filter": {
+      "sortBy": "Sắp xếp theo",
+      "createdAt": "Ngày tạo",
+      "deadline": "Hạn chót",
+      "amount": "Số tiền",
+      "order": "Thứ tự",
+      "newestFirst": "Mới nhất trước",
+      "oldestFirst": "Cũ nhất trước",
+      "helperText": "Áp dụng bộ lọc nâng cao để tìm kiếm học bổng phù hợp"
+    },
+    "currentStatusLabel": "Trạng thái hiện tại:",
+    "submittedAtLabel": "Thời điểm nộp: ",
+    "decisionDateLabel": "Ngày quyết định: ",
+    "updatedAtLabel": "Cập nhật lúc: ",
+    "awardedAmountLabel": "Số tiền trao: ",
+    "submittedFormLabel": "Hồ sơ đã nộp: ",
+    "openForm": "Mở biểu mẫu",
+    "applicationNotFoundMessage": "Không tìm thấy đơn ứng tuyển."
   },
   "sourcing": {
     "viewCV": "Xem CV",
@@ -1751,7 +1902,7 @@
       "dashboard": "Dashboard",
       "overview": "Tổng quan",
       "analytics": "Phân tích",
-      "management": "Quản lý",
+      "management": "Quản lý Nghiệp vụ & Đối tác",
       "users": "Người dùng",
       "companyReviews": "Duyệt công ty",
       "provisionAccounts": "Tạo tài khoản",

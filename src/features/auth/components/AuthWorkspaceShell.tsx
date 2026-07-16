@@ -3,6 +3,7 @@ import { Box, Chip, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ShieldRounded, VerifiedUserRounded } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import LanguageToggle from 'components/LanguageToggle';
 
 interface AuthWorkspaceShellProps {
   badgeLabel: string;
@@ -19,6 +20,7 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
   return (
     <Box
       sx={{
+        position: 'relative',
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', lg: 'minmax(420px, 560px) minmax(420px, 520px)' },
@@ -80,6 +82,10 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
           ))}
         </Stack>
       </Stack>
+
+      <Box sx={{ position: 'absolute', right: { xs: 16, sm: 24 }, top: { xs: 16, sm: 24 }, zIndex: 10 }}>
+        <LanguageToggle />
+      </Box>
 
       <Box sx={{ width: '100%', maxWidth: 520, justifySelf: 'center' }}>{children}</Box>
     </Box>

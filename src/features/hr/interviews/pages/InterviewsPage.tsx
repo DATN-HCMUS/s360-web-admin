@@ -171,16 +171,25 @@ const InterviewsPage = () => {
         isSubmitting={createMutation.isPending || generateSlotsMutation.isPending}
       />
 
-      <EditInterviewDialog
-        open={openEdit}
-        onClose={() => setOpenEdit(false)}
-        editForm={editForm}
-        dispatchEditForm={dispatchEditForm}
-        activeMembers={activeMembers}
-        editInterviewerLabel={editInterviewerLabel}
-        onSubmit={handleSaveEdit}
-        isSubmitting={updateInterviewMutation.isPending}
-      />
+      {(() => {
+        const activeInterview = editForm.editingInterviewId ? interviewById.get(editForm.editingInterviewId) : null;
+        const currentCandidateName = activeInterview?.candidate?.fullName || activeInterview?.candidate?.email || undefined;
+        return (
+          <EditInterviewDialog
+            open={openEdit}
+            onClose={() => setOpenEdit(false)}
+            editForm={editForm}
+            dispatchEditForm={dispatchEditForm}
+            activeMembers={activeMembers}
+            editInterviewerLabel={editInterviewerLabel}
+            onSubmit={handleSaveEdit}
+            isSubmitting={updateInterviewMutation.isPending}
+            jobs={jobs}
+            interviewableCandidates={interviewableCandidates}
+            currentCandidateName={currentCandidateName}
+          />
+        );
+      })()}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

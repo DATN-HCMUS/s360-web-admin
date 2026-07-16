@@ -97,18 +97,20 @@ export default function AdminLayout() {
       id: 'management',
       title: t('layout.admin.management'),
       items: [
-        { label: t('layout.admin.users'), icon: <People />, path: '/admin/users' },
+        // { label: t('layout.admin.users'), icon: <People />, path: '/admin/users' },
         { label: t('layout.admin.companyReviews'), icon: <Business />, path: '/admin/companies/review' },
         { label: t('layout.admin.provisionAccounts'), icon: <Person />, path: '/admin/companies/provision' },
         { label: t('layout.admin.jobModeration'), icon: <WorkOutline />, path: '/admin/moderation/jobs' },
         { label: t('layout.admin.schools', 'Trường học'), icon: <School />, path: '/admin/schools' },
         { label: t('layout.admin.skills'), icon: <Hub />, path: '/admin/skills' },
         { label: t('layout.admin.masterData'), icon: <Tune />, path: '/admin/master-data/job-industries' },
-        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' },
-        { label: t('layout.admin.products'), icon: <LocalOffer />, path: '/admin/products' },
-        { label: t('layout.admin.orders'), icon: <ShoppingCart />, path: '/admin/orders' }
+        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' }
+        // { label: t('layout.admin.products'), icon: <LocalOffer />, path: '/admin/products' },
+        // { label: t('layout.admin.orders'), icon: <ShoppingCart />, path: '/admin/orders' }
       ]
-    },
+    }
+    /*
+    ,
     {
       id: 'apps',
       title: t('layout.admin.apps'),
@@ -126,6 +128,7 @@ export default function AdminLayout() {
         { label: t('layout.admin.reports'), icon: <Description />, path: '/admin/reports' }
       ]
     }
+    */
   ];
 
   return (
