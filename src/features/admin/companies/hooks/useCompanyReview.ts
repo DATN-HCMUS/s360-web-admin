@@ -19,7 +19,6 @@ export interface ReasonDialog {
 }
 
 export function useCompanyReview() {
-  const { data: companies = [], isLoading, isError } = usePendingCompanies();
   const approveMutation = useApproveCompany();
   const rejectMutation = useRejectCompany();
   const resubmitMutation = useRequestResubmission();
@@ -36,59 +35,67 @@ export function useCompanyReview() {
   const [isSocialLinksExpanded, setIsSocialLinksExpanded] = useState(false);
   const [expandedReviewNotes, setExpandedReviewNotes] = useState<Record<string, boolean>>({});
 
-  const filteredCompanies = useMemo(
-    () =>
-      companies.filter((c) => {
-        const statusMatched = statusFilter === 'all' || normalizeCompanyVerificationStatus(c.verificationStatus) === statusFilter;
-        const contextMatched = contextFilter === 'all' || c.reviewContext?.type === contextFilter;
-        return statusMatched && contextMatched;
-      }),
-    [companies, statusFilter, contextFilter]
-  );
+  // Pagination states
+  const [page, setPage] = useState(0); // MUI TablePagination is 0-indexed
+  const [limit, setLimit] = useState(10);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const sortedCompanies = useMemo(() => {
-    const list = [...filteredCompanies];
-    if (sortBy === 'name_asc') return list.sort((a, b) => a.name.localeCompare(b.name));
-    if (sortBy === 'status_priority') {
-      const priority: Record<string, number> = { pending_review: 0, requires_resubmission: 1, rejected: 2, approved: 3 };
-      const contextPriority: Record<string, number> = {
-        first_submission: 0,
-        admin_requested_resubmission: 1,
-        profile_update_after_approved: 2,
-        unknown: 9
-      };
-      return list.sort((a, b) => {
-        const pa = priority[normalizeCompanyVerificationStatus(a.verificationStatus)] ?? 99;
-        const pb = priority[normalizeCompanyVerificationStatus(b.verificationStatus)] ?? 99;
-        if (pa !== pb) return pa - pb;
-        const ca = contextPriority[a.reviewContext?.type ?? 'unknown'] ?? 99;
-        const cb = contextPriority[b.reviewContext?.type ?? 'unknown'] ?? 99;
-        if (ca !== cb) return ca - cb;
-        return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
-      });
-    }
-    return list.sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
-  }, [filteredCompanies, sortBy]);
+  const { data, isLoading, isError } = usePendingCompanies({
+    page: page + 1, // backend is 1-indexed
+    limit,
+    status: statusFilter,
+    context: contextFilter,
+    sortBy,
+    search: searchQuery || undefined
+  });
+
+  const companies = data?.data ?? [];
+  const meta = data?.meta;
+  const sortedCompanies = companies; // already filtered and sorted by server
 
   const statusCounts = useMemo(
     () => ({
-      pending: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'pending_review').length,
-      requiresResubmission: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'requires_resubmission')
-        .length,
-      rejected: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'rejected').length,
-      approved: companies.filter((c) => normalizeCompanyVerificationStatus(c.verificationStatus) === 'approved').length
+      pending: meta?.statusCounts?.pending ?? 0,
+      requiresResubmission: meta?.statusCounts?.requiresResubmission ?? 0,
+      rejected: meta?.statusCounts?.rejected ?? 0,
+      approved: meta?.statusCounts?.approved ?? 0
     }),
-    [companies]
+    [meta?.statusCounts]
   );
 
   const contextCounts = useMemo(
     () => ({
-      firstSubmission: companies.filter((c) => c.reviewContext?.type === 'first_submission').length,
-      profileUpdate: companies.filter((c) => c.reviewContext?.type === 'profile_update_after_approved').length,
-      adminResubmission: companies.filter((c) => c.reviewContext?.type === 'admin_requested_resubmission').length
+      firstSubmission: meta?.contextCounts?.firstSubmission ?? 0,
+      profileUpdate: meta?.contextCounts?.profileUpdate ?? 0,
+      adminResubmission: meta?.contextCounts?.adminResubmission ?? 0
     }),
-    [companies]
+    [meta?.contextCounts]
   );
+
+  const handleStatusChange = (status: StatusFilter) => {
+    setStatusFilter(status);
+    setPage(0);
+  };
+
+  const handleContextChange = (context: ContextFilter) => {
+    setContextFilter(context);
+    setPage(0);
+  };
+
+  const handleSortChange = (sort: SortOption) => {
+    setSortBy(sort);
+    setPage(0);
+  };
+
+  const handleSearchChange = (search: string) => {
+    setSearchQuery(search);
+    setPage(0);
+  };
+
+  const handleLimitChange = (nextLimit: number) => {
+    setLimit(nextLimit);
+    setPage(0);
+  };
 
   const openReasonDialog = (company: AdminCompanyItem, action: ReasonActionType) => {
     setReasonDialog({ company, action });
@@ -171,11 +178,11 @@ export function useCompanyReview() {
     statusCounts,
     contextCounts,
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: handleStatusChange,
     contextFilter,
-    setContextFilter,
+    setContextFilter: handleContextChange,
     sortBy,
-    setSortBy,
+    setSortBy: handleSortChange,
     selectedCompany,
     setSelectedCompany,
     reasonDialog,
@@ -193,6 +200,13 @@ export function useCompanyReview() {
     closeReasonDialog,
     closeDetailsDialog,
     handleApprove,
-    handleConfirmReasonAction
+    handleConfirmReasonAction,
+    page,
+    setPage,
+    limit,
+    setLimit: handleLimitChange,
+    searchQuery,
+    setSearchQuery: handleSearchChange,
+    totalCount: meta?.total ?? 0
   };
 }

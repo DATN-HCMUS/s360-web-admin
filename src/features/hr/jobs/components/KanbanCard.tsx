@@ -32,7 +32,7 @@ const KanbanCard = ({ item, onViewProfile, onUpdateStatus, onRetryAi, isUpdating
 
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.3 : 1 };
 
-  const displayName = candidate.fullName?.trim() || candidate.email || 'Ứng viên';
+  const displayName = candidate.fullName?.trim() || candidate.email || t('common.candidate', 'Ứng viên');
   const initials = displayName
     .split(' ')
     .map((n: string) => n[0])

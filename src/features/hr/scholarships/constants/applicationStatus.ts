@@ -10,12 +10,12 @@ export const getApplicationStatusColor = (status: HrApplicationStatus) => {
   return colors[status] || 'default';
 };
 
-export const getApplicationStatusLabel = (status: HrApplicationStatus) => {
+export const getApplicationStatusLabel = (status: HrApplicationStatus, t: any) => {
   const labels: Record<HrApplicationStatus, string> = {
-    submitted: 'Đã nộp',
-    under_review: 'Đang xét duyệt',
-    approved: 'Đã duyệt',
-    rejected: 'Từ chối'
+    submitted: t('scholarships.status.submitted', 'Đã nộp'),
+    under_review: t('scholarships.status.under_review', 'Đang xét duyệt'),
+    approved: t('scholarships.status.approved', 'Đã duyệt'),
+    rejected: t('scholarships.status.rejected', 'Từ chối')
   };
   return labels[status] || status;
 };

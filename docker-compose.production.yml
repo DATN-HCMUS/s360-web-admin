@@ -3,11 +3,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: student360-web-admin
     container_name: s360-web-admin
     ports:
-      - '${PORT:-4000}:${PORT:-4000}'
-    environment:
-      - PORT=${PORT:-4000}
+      - '4000:4000'
+    env_file:
+      - .env.production
     restart: unless-stopped
     # Uncomment and adjust if you need to pass env vars for the build stage:
     # build:

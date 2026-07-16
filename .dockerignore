@@ -19,6 +19,7 @@ coverage
 # environment
 .env.*
 !.env.example
+!.env.production
 
 # IDE & OS
 .idea

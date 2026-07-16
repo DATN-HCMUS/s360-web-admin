@@ -185,6 +185,7 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
               src={job.company.logoUrl}
               alt={job.company.name}
               variant="rounded"
+              imgProps={{ style: { objectFit: 'contain', padding: '4px', backgroundColor: '#fff' } }}
               sx={{ width: 40, height: 40, borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}
             >
               {job.company.name?.charAt(0)}
@@ -200,27 +201,12 @@ export default function JobDetailSidebar({ job }: JobDetailSidebarProps) {
               )}
             </Box>
           </Stack>
-          {job.company.description && (
-            <Box
-              sx={{
-                mb: 1.5,
-                fontSize: '0.875rem',
-                color: 'text.secondary',
-                display: '-webkit-box',
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                '& *': { margin: 0 }
-              }}
-              dangerouslySetInnerHTML={{ __html: job.company.description }}
-            />
-          )}
           <Stack spacing={1}>
             {job.company.employeeCount && (
               <Stack direction="row" spacing={1} alignItems="center">
                 <PeopleAlt sx={{ fontSize: 16, color: 'text.secondary' }} />
                 <Typography variant="body2" color="text.secondary">
-                  {t('jobDetail.sidebar.employeesCount', '{{count}} nhân viên', { count: Number(job.company.employeeCount) || 0 })}
+                  {t('jobDetail.sidebar.employeesCount', '{{count}} nhân viên', { count: job.company.employeeCount as any })}
                 </Typography>
               </Stack>
             )}

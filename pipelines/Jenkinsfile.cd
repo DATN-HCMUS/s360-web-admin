@@ -8,10 +8,10 @@ pipeline {
         
         // Docker Compose file
         COMPOSE_FILE = 'docker-compose.production.yml'
-        SERVICE_SELECTOR_NAME = 'app'
+        SERVICE_SELECTOR_NAME = 's360-web-admin'
         CONTAINER_APP_NAME = 'student360-web-admin'
-        COMPOSE_PROJECT_NAME = 'student360'
-        ENV_FILE = '.env.docker'
+        COMPOSE_PROJECT_NAME = 'student360-web-admin'
+        ENV_FILE = '.env.production'
     }
 
     stages {
@@ -54,12 +54,15 @@ pipeline {
         stage('Load Environment Variables') {
             steps {
                 script {
-                    withCredentials([file(credentialsId: 'production-env-file', variable: 'ENV_FILE')]) {
+                    withCredentials([file(credentialsId: '.env_fe.docker', variable: 'SECRET_ENV_FILE')]) {
                         sh '''
-                            rm -f .env.docker || true
-                            cp $ENV_FILE .env.docker
-                            chmod 644 .env.docker || true
+                            rm -f .env.production || true
+                            cp $SECRET_ENV_FILE .env.production
+                            chmod 644 .env.production || true
                         '''
+                    }
+                    if (!fileExists('.env.production')) {
+                        error("Required environment files are missing! Pipeline cannot proceed.")
                     }
                     echo "Environment variables loaded"
                 }

@@ -1,12 +1,12 @@
 import type { Dispatch } from 'react';
-import { toIsoDateTime, addMinutesToIso, toUtcDateAndTime } from '../model/interviewHelpers';
+import { toIsoDateTime, addMinutesToIso, toUtcDateAndTime, toDateInputValue, toTimeInputValue, translateBackendError } from '../model/interviewHelpers';
 import type {
   CreateInterviewFormState,
   CreateInterviewFormAction,
   EditInterviewFormState,
   EditInterviewFormAction
 } from '../model/interviewFormModel';
-import type { CreateInterviewPayload, GenerateSlotsPayload, UpdateInterviewPayload } from '../model/types';
+import type { CreateInterviewPayload, GenerateSlotsPayload, UpdateInterviewPayload, InterviewItem } from '../model/types';
 
 interface MutationLike<TPayload> {
   mutateAsync: (payload: TPayload) => Promise<unknown>;
@@ -19,6 +19,7 @@ interface UseInterviewCreateHandlerOptions {
   createMutation: MutationLike<CreateInterviewPayload>;
   generateSlotsMutation: MutationLike<GenerateSlotsPayload>;
   onSuccess: () => void;
+  t: any;
 }
 
 export function buildInterviewCreateHandler({
@@ -26,15 +27,16 @@ export function buildInterviewCreateHandler({
   dispatchCreateForm,
   createMutation,
   generateSlotsMutation,
-  onSuccess
+  onSuccess,
+  t
 }: UseInterviewCreateHandlerOptions) {
   const now = new Date();
 
-  return async () => {
+  return async (options?: { selectedStartTimes?: string[] }) => {
     dispatchCreateForm({ type: 'set', field: 'createError', value: null });
 
     if (!createForm.title.trim()) {
-      dispatchCreateForm({ type: 'set', field: 'createError', value: 'Vui lòng nhập tiêu đề lịch phỏng vấn.' });
+      dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.titleRequired', 'Vui lòng nhập tiêu đề lịch phỏng vấn.') });
       return;
     }
 
@@ -42,16 +44,37 @@ export function buildInterviewCreateHandler({
 
     try {
       if (createForm.createMode === 'single') {
+        if (!createForm.selectedJobId) {
+          dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.jobRequired', 'Vui lòng chọn vị trí tuyển dụng.') });
+          return;
+        }
         if (!createForm.selectedApplicationId) {
-          dispatchCreateForm({ type: 'set', field: 'createError', value: 'Vui lòng chọn ứng viên để tạo lịch phỏng vấn.' });
+          dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.candidateRequired', 'Vui lòng chọn ứng viên để tạo lịch phỏng vấn.') });
           return;
         }
         if (locationDetail.length < 3) {
-          dispatchCreateForm({ type: 'set', field: 'createError', value: 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.' });
+          dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.locationMin', 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.') });
           return;
         }
-        if (createForm.selectedInterviewerIds.length === 0) {
-          dispatchCreateForm({ type: 'set', field: 'createError', value: 'Vui lòng chọn ít nhất một người phỏng vấn.' });
+        if (createForm.mode === 'online') {
+          const isUrl = /^https?:\/\/\S+/i.test(locationDetail);
+          if (!isUrl) {
+            dispatchCreateForm({
+              type: 'set',
+              field: 'createError',
+              value: t('hr.interviews.create.errors.invalidUrl', 'Đường liên kết cuộc họp trực tuyến phải bắt đầu bằng http:// hoặc https://')
+            });
+            return;
+          }
+        }
+        const hasInternal = createForm.selectedInterviewerIds.length > 0;
+        const hasExternal = Boolean(createForm.interviewerName.trim() || createForm.interviewerEmail.trim());
+        if (!hasInternal && !hasExternal) {
+          dispatchCreateForm({
+            type: 'set',
+            field: 'createError',
+            value: t('hr.interviews.create.errors.interviewerRequired', 'Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).')
+          });
           return;
         }
 
@@ -75,9 +98,20 @@ export function buildInterviewCreateHandler({
           note: createForm.note || undefined
         });
       } else {
-        if (locationDetail && locationDetail.length < 3) {
-          dispatchCreateForm({ type: 'set', field: 'createError', value: 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.' });
+        if (locationDetail.length < 3) {
+          dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.locationMin', 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.') });
           return;
+        }
+        if (createForm.mode === 'online') {
+          const isUrl = /^https?:\/\/\S+/i.test(locationDetail);
+          if (!isUrl) {
+            dispatchCreateForm({
+              type: 'set',
+              field: 'createError',
+              value: t('hr.interviews.create.errors.invalidUrl', 'Đường liên kết cuộc họp trực tuyến phải bắt đầu bằng http:// hoặc https://')
+            });
+            return;
+          }
         }
 
         const slotStartUtc = toUtcDateAndTime(createForm.interviewDate, createForm.slotStart);
@@ -92,6 +126,10 @@ export function buildInterviewCreateHandler({
           return;
         }
 
+        const selectedStartTimes = options?.selectedStartTimes
+          ? options.selectedStartTimes.map((t) => toUtcDateAndTime(createForm.interviewDate, t).time)
+          : undefined;
+
         await generateSlotsMutation.mutateAsync({
           date: slotStartUtc.date,
           startTime: slotStartUtc.time,
@@ -102,14 +140,21 @@ export function buildInterviewCreateHandler({
           location: locationDetail || undefined,
           interviewerName: createForm.interviewerName || undefined,
           interviewerEmail: createForm.interviewerEmail || undefined,
-          interviewerIds: createForm.selectedInterviewerIds
+          interviewerIds: createForm.selectedInterviewerIds,
+          selectedStartTimes
         });
       }
 
-      onSuccess();
+       onSuccess();
       dispatchCreateForm({ type: 'reset', now, payload: { selectedInterviewerIds: createForm.selectedInterviewerIds } });
-    } catch {
-      // mutation error handled globally; keep dialog open for retry
+    } catch (err: any) {
+      const errMsg = err.response?.data?.message || err.message || '';
+      const rawMsg = Array.isArray(errMsg) ? errMsg[0] : errMsg;
+      dispatchCreateForm({
+        type: 'set',
+        field: 'createError',
+        value: translateBackendError(rawMsg, t)
+      });
     }
   };
 }
@@ -119,13 +164,17 @@ interface UseInterviewEditHandlerOptions {
   dispatchEditForm: Dispatch<EditInterviewFormAction>;
   updateInterviewMutation: MutationLike<{ id: string; payload: UpdateInterviewPayload }>;
   onSuccess: () => void;
+  getOriginalItem?: (id: string) => InterviewItem | undefined;
+  t: any;
 }
 
 export function buildInterviewEditHandler({
   editForm,
   dispatchEditForm,
   updateInterviewMutation,
-  onSuccess
+  onSuccess,
+  getOriginalItem,
+  t
 }: UseInterviewEditHandlerOptions) {
   const now = new Date();
 
@@ -143,11 +192,28 @@ export function buildInterviewEditHandler({
     const isTerminal = editForm.editStatus === 'completed' || editForm.editStatus === 'canceled';
 
     if (!isTerminal && locationDetail.length < 3) {
-      dispatchEditForm({ type: 'set', field: 'editError', value: 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.' });
+      dispatchEditForm({ type: 'set', field: 'editError', value: t('hr.interviews.edit.errors.locationMin', 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.') });
       return;
     }
-    if (!isTerminal && editForm.editInterviewerIds.length === 0) {
-      dispatchEditForm({ type: 'set', field: 'editError', value: 'Vui lòng chọn ít nhất một người phỏng vấn.' });
+    if (!isTerminal && editForm.editMode === 'online') {
+      const isUrl = /^https?:\/\/\S+/i.test(locationDetail);
+      if (!isUrl) {
+        dispatchEditForm({
+          type: 'set',
+          field: 'editError',
+          value: t('hr.interviews.edit.errors.invalidUrl', 'Đường liên kết cuộc họp trực tuyến phải bắt đầu bằng http:// hoặc https://')
+        });
+        return;
+      }
+    }
+    const hasInternal = editForm.editInterviewerIds.length > 0;
+    const hasExternal = Boolean(editForm.editInterviewerName.trim() || editForm.editInterviewerEmail.trim());
+    if (!isTerminal && !hasInternal && !hasExternal) {
+      dispatchEditForm({
+        type: 'set',
+        field: 'editError',
+        value: t('hr.interviews.edit.errors.interviewerRequired', 'Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).')
+      });
       return;
     }
 
@@ -156,36 +222,113 @@ export function buildInterviewEditHandler({
       dispatchEditForm({
         type: 'set',
         field: 'editError',
-        value: 'Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú.'
+        value: t('hr.interviews.edit.errors.cancelReasonMin', 'Khi hủy lịch, vui lòng nhập lý do hủy tối thiểu 3 ký tự trong phần ghi chú.')
       });
+      return;
+    }
+
+    const original = getOriginalItem ? getOriginalItem(editForm.editingInterviewId) : undefined;
+    const payload: UpdateInterviewPayload = {};
+
+    if (original) {
+      const trimmedTitle = editForm.editTitle.trim();
+      if (trimmedTitle !== original.title) {
+        payload.title = trimmedTitle;
+      }
+
+      if (editForm.editStatus !== original.status) {
+        payload.status = editForm.editStatus;
+      }
+
+      const origDate = toDateInputValue(new Date(original.startAt));
+      const origTime = toTimeInputValue(original.startAt);
+      if (
+        editForm.editInterviewDate !== origDate ||
+        editForm.editInterviewTime !== origTime ||
+        editForm.editDurationMinutes !== original.durationMinutes
+      ) {
+        payload.startAt = startAt;
+        payload.endAt = endAt;
+        payload.durationMinutes = editForm.editDurationMinutes;
+      }
+
+      const origIds = original.interviewerIds || [];
+      const editIds = editForm.editInterviewerIds;
+      const sortedOrig = [...origIds].sort();
+      const sortedEdit = [...editIds].sort();
+      const idsChanged = sortedOrig.length !== sortedEdit.length || sortedOrig.some((v, i) => v !== sortedEdit[i]);
+      if (idsChanged) {
+        payload.interviewerIds = editIds;
+      }
+
+      if ((editForm.editJobId || null) !== (original.jobId || null)) {
+        payload.jobId = editForm.editJobId || undefined;
+      }
+      if ((editForm.editApplicationId || null) !== (original.applicationId || null)) {
+        payload.applicationId = editForm.editApplicationId || undefined;
+      }
+
+      const origLocationDetail = original.locationDetail || '';
+      const origMode = original.locationType ?? original.mode;
+      if (locationDetail !== origLocationDetail || editForm.editMode !== origMode) {
+        payload.locationType = editForm.editMode;
+        payload.locationDetail = locationDetail || undefined;
+        payload.location = editForm.editMode === 'offline' ? locationDetail || undefined : undefined;
+        payload.meetingUrl = editForm.editMode === 'online' ? locationDetail || undefined : undefined;
+      }
+
+      if ((editForm.editInterviewerName || '') !== (original.interviewerName || '')) {
+        payload.interviewerName = editForm.editInterviewerName || undefined;
+      }
+      if ((editForm.editInterviewerEmail || '') !== (original.interviewerEmail || '')) {
+        payload.interviewerEmail = editForm.editInterviewerEmail || undefined;
+      }
+
+      if (editForm.editStatus === 'canceled') {
+        payload.cancelReason = cancelReason || undefined;
+      } else if (editForm.editNote !== (original.note || '')) {
+        payload.note = editForm.editNote || undefined;
+      }
+    } else {
+      payload.title = editForm.editTitle.trim();
+      payload.jobId = editForm.editJobId || undefined;
+      payload.applicationId = editForm.editApplicationId || undefined;
+      payload.startAt = startAt;
+      payload.endAt = endAt;
+      payload.durationMinutes = editForm.editDurationMinutes;
+      payload.locationType = editForm.editMode;
+      payload.locationDetail = locationDetail || undefined;
+      payload.interviewerIds = editForm.editInterviewerIds.length > 0 ? editForm.editInterviewerIds : undefined;
+      payload.status = editForm.editStatus;
+      payload.location = editForm.editMode === 'offline' ? locationDetail || undefined : undefined;
+      payload.meetingUrl = editForm.editMode === 'online' ? locationDetail || undefined : undefined;
+      payload.interviewerName = editForm.editInterviewerName || undefined;
+      payload.interviewerEmail = editForm.editInterviewerEmail || undefined;
+      payload.note = editForm.editNote || undefined;
+      payload.cancelReason = cancelReason || undefined;
+    }
+
+    if (Object.keys(payload).length === 0) {
+      onSuccess();
       return;
     }
 
     try {
       await updateInterviewMutation.mutateAsync({
         id: editForm.editingInterviewId,
-        payload: {
-          title: editForm.editTitle.trim(),
-          startAt,
-          endAt,
-          durationMinutes: editForm.editDurationMinutes,
-          locationType: editForm.editMode,
-          locationDetail: locationDetail || undefined,
-          interviewerIds: editForm.editInterviewerIds.length > 0 ? editForm.editInterviewerIds : undefined,
-          status: editForm.editStatus,
-          location: editForm.editMode === 'offline' ? locationDetail || undefined : undefined,
-          meetingUrl: editForm.editMode === 'online' ? locationDetail || undefined : undefined,
-          interviewerName: editForm.editInterviewerName || undefined,
-          interviewerEmail: editForm.editInterviewerEmail || undefined,
-          note: editForm.editNote || undefined,
-          cancelReason: cancelReason || undefined
-        }
+        payload
       });
 
       onSuccess();
       dispatchEditForm({ type: 'reset', now });
-    } catch {
-      // mutation error handled globally; keep dialog open for retry
+    } catch (err: any) {
+      const errMsg = err.response?.data?.message || err.message || '';
+      const rawMsg = Array.isArray(errMsg) ? errMsg[0] : errMsg;
+      dispatchEditForm({
+        type: 'set',
+        field: 'editError',
+        value: translateBackendError(rawMsg, t)
+      });
     }
   };
 }

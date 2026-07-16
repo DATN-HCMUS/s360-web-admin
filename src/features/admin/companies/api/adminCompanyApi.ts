@@ -169,9 +169,42 @@ const mapAdminCompany = (company: RawAdminCompany): AdminCompanyItem => {
 };
 
 export const adminCompanyApi = {
-  listPending: async (): Promise<AdminCompanyItem[]> => {
-    const { data } = await apiClient.get<ApiResponse<RawAdminCompany[]>>('/admin/companies/pending');
-    return data.data.map(mapAdminCompany);
+  listPending: async (params?: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    context?: string;
+    sortBy?: string;
+    search?: string;
+  }): Promise<{
+    data: AdminCompanyItem[];
+    meta: {
+      total: number;
+      per_page: number;
+      current_page: number;
+      total_pages: number;
+      statusCounts: {
+        pending: number;
+        requiresResubmission: number;
+        rejected: number;
+        approved: number;
+      };
+      contextCounts: {
+        firstSubmission: number;
+        profileUpdate: number;
+        adminResubmission: number;
+      };
+    };
+  }> => {
+    const { data } = await apiClient.get<ApiResponse<{ data: RawAdminCompany[]; meta: any }>>(
+      '/admin/companies/pending',
+      { params }
+    );
+    const rawData = data?.data || { data: [], meta: {} as any };
+    return {
+      data: (rawData.data || []).map(mapAdminCompany),
+      meta: rawData.meta
+    };
   },
 
   approve: async ({ companyId, reason }: AdminCompanyReviewInput): Promise<void> => {

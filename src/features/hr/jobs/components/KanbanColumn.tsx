@@ -5,6 +5,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { CandidateItem, CandidateUpdatableStatus } from '../model/types';
 import { STATUS_CONFIG } from '../model/candidatesConfig';
 import KanbanCard from './KanbanCard';
+import { useTranslation } from 'react-i18next';
 
 interface KanbanColumnProps {
   stage: CandidateUpdatableStatus;
@@ -29,6 +30,7 @@ const KanbanColumn = ({
   retryingId,
   isOver
 }: KanbanColumnProps) => {
+  const { t } = useTranslation();
   const cfg = STATUS_CONFIG[stage];
   const { setNodeRef } = useDroppable({ id: stage });
   const isFiltered = candidates.length !== allCount;
@@ -53,7 +55,7 @@ const KanbanColumn = ({
         <Stack direction="row" alignItems="center" spacing={1}>
           <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: cfg.color, flexShrink: 0 }} />
           <Typography variant="body2" fontWeight={700} sx={{ flex: 1, color: 'text.primary', fontSize: '0.82rem' }}>
-            {cfg.label}
+            {t('job.candidateStatus.' + stage, cfg.label)}
           </Typography>
           <Chip
             label={isFiltered ? `${candidates.length}/${allCount}` : allCount}
@@ -86,7 +88,7 @@ const KanbanColumn = ({
           {candidates.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 3, borderRadius: 1.5, border: `1.5px dashed ${alpha(cfg.color, 0.25)}` }}>
               <Typography variant="caption" color="text.disabled">
-                Trống
+                {t('common.empty', 'Trống')}
               </Typography>
             </Box>
           ) : (

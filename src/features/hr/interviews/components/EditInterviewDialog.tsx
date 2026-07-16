@@ -52,6 +52,7 @@ interface EditInterviewDialogProps {
   isSubmitting: boolean;
   jobs?: Job[];
   interviewableCandidates?: Candidate[];
+  currentCandidateName?: string;
 }
 
 export default function EditInterviewDialog({
@@ -64,9 +65,12 @@ export default function EditInterviewDialog({
   onSubmit,
   isSubmitting,
   jobs = [],
-  interviewableCandidates = []
+  interviewableCandidates = [],
+  currentCandidateName
 }: EditInterviewDialogProps) {
   const { t } = useTranslation();
+  const hasCurrentCandidateInOptions = interviewableCandidates.some((c) => c.applicationId === editForm.editApplicationId);
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogHeader title={t('hr.interviews.edit.dialogTitle', 'Chỉnh sửa lịch phỏng vấn')} onClose={onClose} />
@@ -194,6 +198,11 @@ export default function EditInterviewDialog({
                       onChange={(e) => dispatchEditForm({ type: 'set', field: 'editApplicationId', value: e.target.value })}
                     >
                       <MenuItem value="">Không chọn</MenuItem>
+                      {editForm.editApplicationId && !hasCurrentCandidateInOptions && (
+                        <MenuItem value={editForm.editApplicationId}>
+                          {currentCandidateName || editForm.editApplicationId}
+                        </MenuItem>
+                      )}
                       {interviewableCandidates
                         .filter((c) => !editForm.editJobId || c.jobId === editForm.editJobId || true)
                         .map((c) => (
@@ -226,7 +235,7 @@ export default function EditInterviewDialog({
                     .filter((option) => (allowedStatusTransitions[editForm.editSourceStatus] ?? []).includes(option.value))
                     .map((option) => (
                       <MenuItem key={option.value} value={option.value}>
-                        {option.label}
+                        {t('hr.interviews.status.' + option.value, option.label)}
                       </MenuItem>
                     ))}
                 </Select>
@@ -262,19 +271,21 @@ export default function EditInterviewDialog({
 
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
-                label={t('hr.interviews.edit.fieldInterviewerName', 'Người phỏng vấn')}
+                label={t('hr.interviews.edit.fieldInterviewerName', 'Tên người phỏng vấn (Guest)')}
                 value={editForm.editInterviewerName}
                 onChange={(e) => dispatchEditForm({ type: 'set', field: 'editInterviewerName', value: e.target.value })}
                 fullWidth
+                helperText={t('hr.interviews.edit.fieldInterviewerNameHelper', 'Nhập nếu là người phỏng vấn ngoài hệ thống (Guest)')}
               />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 label={t('hr.interviews.edit.fieldInterviewerEmail', 'Email người phỏng vấn')}
                 value={editForm.editInterviewerEmail}
                 onChange={(e) => dispatchEditForm({ type: 'set', field: 'editInterviewerEmail', value: e.target.value })}
                 fullWidth
+                helperText={t('hr.interviews.edit.fieldInterviewerEmailHelper', 'Email để gửi thông báo lịch hẹn ngoài hệ thống')}
               />
             </Grid>
           </Grid>

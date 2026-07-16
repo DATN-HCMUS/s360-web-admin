@@ -211,7 +211,7 @@ export default function ScholarshipEdit() {
     <PageShell
       eyebrow={
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} size="small">
-          Quay lại học bổng
+          {t('scholarships.backToScholarships', 'Quay lại học bổng')}
         </Button>
       }
       title={t('scholarships.editTitle')}
@@ -219,7 +219,7 @@ export default function ScholarshipEdit() {
     >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(updateMutation.isError || submitError) && (
-          <DataErrorState message={submitError || 'Không thể cập nhật học bổng. Vui lòng thử lại.'} sx={{ p: 0, mb: 2 }} />
+          <DataErrorState message={submitError || t('scholarships.loadError')} sx={{ p: 0, mb: 2 }} />
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -239,7 +239,8 @@ export default function ScholarshipEdit() {
 
             <TagInputSection
               title={t('scholarships.targetIndustries')}
-              inputLabel="Thêm ngành"
+              inputLabel={t('scholarships.addMajor', 'Thêm ngành')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
               onAdd={handleAddMajor}
@@ -249,7 +250,8 @@ export default function ScholarshipEdit() {
 
             <TagInputSection
               title={t('scholarships.requirements')}
-              inputLabel="Thêm yêu cầu"
+              inputLabel={t('scholarships.addRequirement', 'Thêm yêu cầu')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
               onAdd={handleAddRequirement}
@@ -259,7 +261,8 @@ export default function ScholarshipEdit() {
 
             <TagInputSection
               title={t('scholarships.benefits')}
-              inputLabel="Thêm quyền lợi"
+              inputLabel={t('scholarships.addBenefit', 'Thêm quyền lợi')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}
               onAdd={handleAddBenefit}
@@ -270,8 +273,8 @@ export default function ScholarshipEdit() {
             <ScholarshipFormActions
               onCancel={() => navigate('/hr/scholarships')}
               isPending={updateMutation.isPending}
-              submitLabel="Cập nhật học bổng"
-              pendingLabel="Đang cập nhật..."
+              submitLabel={t('scholarships.updateBtn', 'Cập nhật học bổng')}
+              pendingLabel={t('common.saving', 'Đang lưu...')}
             />
           </Stack>
         </form>

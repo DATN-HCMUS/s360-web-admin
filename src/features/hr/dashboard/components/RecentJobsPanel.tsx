@@ -111,6 +111,7 @@ const RecentJobsPanel = ({ jobs, isLoading, isError, error, onRefetch, statusSty
                 <Avatar
                   src={job.company?.logoUrl ?? ''}
                   variant="rounded"
+                  imgProps={{ style: { objectFit: 'contain', padding: '4px', backgroundColor: '#fff' } }}
                   sx={{
                     width: 44,
                     height: 44,

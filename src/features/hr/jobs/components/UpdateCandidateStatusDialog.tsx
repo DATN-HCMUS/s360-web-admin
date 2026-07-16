@@ -97,7 +97,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
       <DialogTitle sx={{ pb: 1.5, pr: 6, fontWeight: 700 }}>
-        Cập nhật trạng thái
+        {t('job.updateStatus', 'Cập nhật trạng thái')}
         <IconButton onClick={onClose} disabled={isPending} sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}>
           <CloseIcon />
         </IconButton>
@@ -148,7 +148,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
                         fontWeight={isSelected ? 600 : 500}
                         sx={{ color: isSelected ? cfg.color : 'text.primary' }}
                       >
-                        {cfg.label}
+                        {t('job.candidateStatus.' + status, cfg.label)}
                       </Typography>
                     </Box>
                   }
@@ -168,7 +168,6 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
 
         {selectedStatus === 'offer' && (
           <Stack spacing={1} mt={2}>
-            <Alert severity="info">Khi chọn Offer, bắt buộc nhập thời hạn phản hồi của ứng viên.</Alert>
             <TextField
               type="datetime-local"
               label={t('fields.offerExpiresAt')}
@@ -184,7 +183,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
 
       <DialogActions sx={{ px: 3, pb: 2.5, pt: 2 }}>
         <Button onClick={onClose} disabled={isPending}>
-          Hủy
+          {t('common.cancel', 'Hủy')}
         </Button>
         <Button
           onClick={handleConfirm}
@@ -192,7 +191,7 @@ export const UpdateCandidateStatusDialog = ({ open, currentStatus, onClose, onCo
           disabled={isPending || selectedStatus === currentStatus || (selectedStatus === 'offer' && !offerExpiresAt)}
           startIcon={isPending ? <CircularProgress size={20} color="inherit" /> : undefined}
         >
-          {isPending ? 'Đang cập nhật...' : 'Cập nhật'}
+          {isPending ? t('job.updatingStatus', 'Đang cập nhật...') : t('job.updateStatus', 'Cập nhật')}
         </Button>
       </DialogActions>
     </Dialog>

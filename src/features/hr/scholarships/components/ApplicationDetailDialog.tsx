@@ -39,38 +39,38 @@ const ApplicationDetailDialog = ({
         {isLoading ? (
           <DataLoadingState message={t('scholarships.loadingApplication')} sx={{ py: 2 }} />
         ) : !applicationDetail ? (
-          <DataEmptyState title={t('scholarships.applicationNotFound')} message="Không tìm thấy đơn ứng tuyển." sx={{ py: 2 }} />
+          <DataEmptyState title={t('scholarships.applicationNotFound')} message={t('scholarships.applicationNotFoundMessage', 'Không tìm thấy đơn ứng tuyển.')} sx={{ py: 2 }} />
         ) : (
           <Stack spacing={2} sx={{ pt: 0.5 }}>
             <Stack spacing={0.5}>
-              <Typography variant="subtitle2">Ứng viên</Typography>
-              <Typography variant="body2">{applicationDetail.studentFullName || 'Ứng viên chưa rõ'}</Typography>
+              <Typography variant="subtitle2">{t('scholarships.tableHeaderCandidate', 'Ứng viên')}</Typography>
+              <Typography variant="body2">{applicationDetail.studentFullName || t('scholarships.unknownCandidate', 'Ứng viên chưa rõ')}</Typography>
               <Typography variant="body2" color="text.secondary">
                 {applicationDetail.studentEmail || '-'}
               </Typography>
             </Stack>
 
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="subtitle2">Trạng thái hiện tại:</Typography>
+              <Typography variant="subtitle2">{t('scholarships.currentStatusLabel', 'Trạng thái hiện tại:')}</Typography>
               <Chip
-                label={getApplicationStatusLabel(applicationDetail.status)}
+                label={getApplicationStatusLabel(applicationDetail.status, t)}
                 color={getApplicationStatusColor(applicationDetail.status)}
                 size="small"
               />
             </Stack>
 
-            <Typography variant="body2">Thời điểm nộp: {formatDateTimeSafe(applicationDetail.submittedAt)}</Typography>
-            <Typography variant="body2">Ngày quyết định: {formatDateTimeSafe(applicationDetail.decisionDate)}</Typography>
-            <Typography variant="body2">Cập nhật lúc: {formatDateTimeSafe(applicationDetail.updatedAt)}</Typography>
+            <Typography variant="body2">{t('scholarships.submittedAtLabel', 'Thời điểm nộp: ')}{formatDateTimeSafe(applicationDetail.submittedAt)}</Typography>
+            <Typography variant="body2">{t('scholarships.decisionDateLabel', 'Ngày quyết định: ')}{formatDateTimeSafe(applicationDetail.decisionDate)}</Typography>
+            <Typography variant="body2">{t('scholarships.updatedAtLabel', 'Cập nhật lúc: ')}{formatDateTimeSafe(applicationDetail.updatedAt)}</Typography>
             <Typography variant="body2">
-              Số tiền trao: {applicationDetail.awardedAmount !== null ? applicationDetail.awardedAmount.toLocaleString() : '-'}
+              {t('scholarships.awardedAmountLabel', 'Số tiền trao: ')}{applicationDetail.awardedAmount !== null ? applicationDetail.awardedAmount.toLocaleString() : '-'}
             </Typography>
-            <Typography variant="body2">Ghi chú: {applicationDetail.note || '-'}</Typography>
+            <Typography variant="body2">{t('common.note', 'Ghi chú')}: {applicationDetail.note || '-'}</Typography>
             <Typography variant="body2">
-              Hồ sơ đã nộp:{' '}
+              {t('scholarships.submittedFormLabel', 'Hồ sơ đã nộp: ')}{' '}
               {applicationDetail.submittedFormUrl ? (
                 <Link href={applicationDetail.submittedFormUrl} target="_blank" rel="noopener noreferrer" underline="hover">
-                  Mở biểu mẫu
+                  {t('scholarships.openForm', 'Mở biểu mẫu')}
                 </Link>
               ) : (
                 '-'
@@ -79,7 +79,7 @@ const ApplicationDetailDialog = ({
 
             <Divider />
 
-            <Typography variant="subtitle2">Cập nhật trạng thái</Typography>
+            <Typography variant="subtitle2">{t('job.updateStatus', 'Cập nhật trạng thái')}</Typography>
 
             <TextField
               select
@@ -91,7 +91,7 @@ const ApplicationDetailDialog = ({
             >
               {applicationActionStatusOptions.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t('scholarships.status.' + option.value, option.label)}
                 </MenuItem>
               ))}
             </TextField>
@@ -110,10 +110,10 @@ const ApplicationDetailDialog = ({
       <Divider />
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} disabled={isSubmitting}>
-          Đóng
+          {t('common.close', 'Đóng')}
         </Button>
         <Button variant="contained" onClick={onSubmit} disabled={isSubmitting || isLoading || !applicationDetail}>
-          {isSubmitting ? 'Đang cập nhật...' : 'Cập nhật trạng thái'}
+          {isSubmitting ? t('job.updatingStatus', 'Đang cập nhật...') : t('job.updateStatus', 'Cập nhật trạng thái')}
         </Button>
       </DialogActions>
     </Dialog>

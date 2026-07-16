@@ -2,6 +2,7 @@ import { Stack, Avatar, Typography, Chip } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import type { CandidateItem, CandidateStatus } from '../model/types';
 import { STATUS_CONFIG, formatCandidateDate } from '../model/candidatesConfig';
+import { useTranslation } from 'react-i18next';
 
 interface TerminalRowProps {
   item: CandidateItem;
@@ -9,9 +10,10 @@ interface TerminalRowProps {
 }
 
 const TerminalRow = ({ item, onViewProfile }: TerminalRowProps) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const cfg = STATUS_CONFIG[item.status as CandidateStatus] ?? STATUS_CONFIG.applied;
-  const displayName = item.candidate.fullName?.trim() || item.candidate.email || 'Ứng viên';
+  const displayName = item.candidate.fullName?.trim() || item.candidate.email || t('common.candidate', 'Ứng viên');
   const initials = displayName
     .split(' ')
     .map((n: string) => n[0])
@@ -51,7 +53,7 @@ const TerminalRow = ({ item, onViewProfile }: TerminalRowProps) => {
         {displayName}
       </Typography>
       <Chip
-        label={cfg.label}
+        label={t('job.candidateStatus.' + item.status, cfg.label)}
         size="small"
         sx={{
           bgcolor: cfg.bg,

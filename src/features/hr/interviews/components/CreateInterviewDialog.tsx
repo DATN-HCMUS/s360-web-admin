@@ -1,4 +1,4 @@
-import type { Dispatch } from 'react';
+import { Dispatch, useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -54,7 +54,7 @@ interface CreateInterviewDialogProps {
   isCandidatesError: boolean;
   candidateStatusesLabel: string;
   selectedInterviewerLabel: string;
-  onSubmit: () => void;
+  onSubmit: (options?: { selectedStartTimes?: string[] }) => void;
   isSubmitting: boolean;
 }
 
@@ -74,6 +74,62 @@ export default function CreateInterviewDialog({
   isSubmitting
 }: CreateInterviewDialogProps) {
   const { t } = useTranslation();
+  
+  const [selectedSlotTimes, setSelectedSlotTimes] = useState<string[]>([]);
+
+  const expectedSlots = useMemo(() => {
+    if (createForm.createMode !== 'slots') return [];
+    if (!createForm.interviewDate || !createForm.slotStart || !createForm.slotEnd || !createForm.durationMinutes) return [];
+
+    const slots: Array<{ startTime: string; endTime: string }> = [];
+    try {
+      const [startHour, startMin] = createForm.slotStart.split(':').map(Number);
+      const [endHour, endMin] = createForm.slotEnd.split(':').map(Number);
+
+      const startDate = new Date(2026, 0, 1, startHour, startMin, 0, 0);
+      const endDate = new Date(2026, 0, 1, endHour, endMin, 0, 0);
+
+      if (startDate >= endDate || createForm.durationMinutes <= 0) return [];
+
+      let pointer = new Date(startDate);
+      while (pointer < endDate) {
+        const slotStart = new Date(pointer);
+        const slotEnd = new Date(pointer.getTime() + createForm.durationMinutes * 60000);
+
+        if (slotEnd > endDate) break;
+
+        const formatTime = (d: Date) =>
+          `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+        slots.push({
+          startTime: formatTime(slotStart),
+          endTime: formatTime(slotEnd)
+        });
+
+        pointer = slotEnd;
+      }
+    } catch {
+      // ignore
+    }
+    return slots;
+  }, [createForm.createMode, createForm.interviewDate, createForm.slotStart, createForm.slotEnd, createForm.durationMinutes]);
+
+  useEffect(() => {
+    if (expectedSlots.length > 0) {
+      setSelectedSlotTimes(expectedSlots.map((s) => s.startTime));
+    } else {
+      setSelectedSlotTimes([]);
+    }
+  }, [expectedSlots]);
+
+  const handleSubmit = () => {
+    if (createForm.createMode === 'slots') {
+      onSubmit({ selectedStartTimes: selectedSlotTimes });
+    } else {
+      onSubmit();
+    }
+  };
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogHeader title={t('hr.interviews.create.dialogTitle', 'Tạo lịch phỏng vấn mới')} onClose={onClose} />
@@ -194,6 +250,80 @@ export default function CreateInterviewDialog({
             </Grid>
           </Grid>
 
+          {createForm.createMode === 'slots' && expectedSlots.length > 0 && (
+            <>
+              <Divider />
+              <Stack spacing={1}>
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
+                    {t('hr.interviews.create.slotsPreviewTitle', 'Xem trước danh sách slots (Tick chọn để tạo)')}
+                  </Typography>
+                  <Stack direction="row" spacing={1}>
+                    <Button
+                      size="small"
+                      onClick={() => setSelectedSlotTimes(expectedSlots.map((s) => s.startTime))}
+                    >
+                      {t('hr.interviews.create.selectAll', 'Chọn tất cả')}
+                    </Button>
+                    <Button size="small" color="warning" onClick={() => setSelectedSlotTimes([])}>
+                      {t('hr.interviews.create.deselectAll', 'Bỏ chọn tất cả')}
+                    </Button>
+                  </Stack>
+                </Stack>
+
+                <Grid container spacing={1}>
+                  {expectedSlots.map((slot) => {
+                    const isChecked = selectedSlotTimes.includes(slot.startTime);
+                    return (
+                      <Grid key={slot.startTime} size={{ xs: 6, sm: 4, md: 3 }}>
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          spacing={1}
+                          sx={{
+                            border: '1px solid',
+                            borderColor: isChecked ? 'primary.main' : 'divider',
+                            borderRadius: 1,
+                            p: 1,
+                            cursor: 'pointer',
+                            bgcolor: isChecked ? 'action.selected' : 'transparent',
+                            transition: 'all 0.2s',
+                            '&:hover': {
+                              bgcolor: 'action.hover'
+                            }
+                          }}
+                          onClick={() => {
+                            if (isChecked) {
+                              setSelectedSlotTimes((prev) => prev.filter((t) => t !== slot.startTime));
+                            } else {
+                              setSelectedSlotTimes((prev) => [...prev, slot.startTime]);
+                            }
+                          }}
+                        >
+                          <Checkbox
+                            size="small"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              if (e.target.checked) {
+                                setSelectedSlotTimes((prev) => [...prev, slot.startTime]);
+                              } else {
+                                setSelectedSlotTimes((prev) => prev.filter((t) => t !== slot.startTime));
+                              }
+                            }}
+                          />
+                          <Typography variant="body2" fontWeight={isChecked ? 'medium' : 'regular'}>
+                            {slot.startTime} - {slot.endTime}
+                          </Typography>
+                        </Stack>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              </Stack>
+            </>
+          )}
+
           <Divider />
 
           <Typography variant="subtitle2" color="text.secondary" sx={{ letterSpacing: 0.3 }}>
@@ -229,10 +359,11 @@ export default function CreateInterviewDialog({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
-                label={t('hr.interviews.create.fieldInterviewerName', 'Người phỏng vấn')}
+                label={t('hr.interviews.create.fieldInterviewerName', 'Tên người phỏng vấn (Guest)')}
                 value={createForm.interviewerName}
                 onChange={(e) => dispatchCreateForm({ type: 'set', field: 'interviewerName', value: e.target.value })}
                 fullWidth
+                helperText={t('hr.interviews.create.fieldInterviewerNameHelper', 'Nhập nếu là người phỏng vấn ngoài hệ thống (Guest)')}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -241,6 +372,7 @@ export default function CreateInterviewDialog({
                 value={createForm.interviewerEmail}
                 onChange={(e) => dispatchCreateForm({ type: 'set', field: 'interviewerEmail', value: e.target.value })}
                 fullWidth
+                helperText={t('hr.interviews.create.fieldInterviewerEmailHelper', 'Email để gửi thông báo lịch hẹn ngoài hệ thống')}
               />
             </Grid>
           </Grid>
@@ -264,8 +396,8 @@ export default function CreateInterviewDialog({
         <Button onClick={onClose}>{t('hr.interviews.create.cancel', 'Hủy')}</Button>
         <Button
           variant="contained"
-          onClick={onSubmit}
-          disabled={isSubmitting || (createForm.createMode === 'single' && activeMembers.length === 0)}
+          onClick={handleSubmit}
+          disabled={isSubmitting || (createForm.createMode === 'slots' && selectedSlotTimes.length === 0)}
         >
           {t('hr.interviews.create.submit', 'Tạo lịch')}
         </Button>

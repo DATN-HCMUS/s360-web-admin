@@ -1,4 +1,4 @@
-import { Controller, type Control, type FieldErrors, type FieldValues, type Path } from 'react-hook-form';
+import { Controller, useWatch, type Control, type FieldErrors, type FieldValues, type Path } from 'react-hook-form';
 import { Grid, InputAdornment, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
@@ -19,25 +19,30 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
   statusOptions
 }: ScholarshipFormCoreSectionsProps<TForm>) => {
   const { t } = useTranslation();
+  const watchCurrency = useWatch({
+    control: control as any,
+    name: 'amountCurrency',
+    defaultValue: 'VND'
+  });
+
   return (
     <>
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Thông tin cơ bản
+          {t('scholarships.formBasicInfo', 'Thông tin cơ bản')}
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name={'title' as Path<TForm>}
               control={control}
-              rules={{ required: 'Tiêu đề là bắt buộc' }}
               render={({ field }) => (
                 <TextField
                   {...field}
                   fullWidth
                   label={t('scholarships.formTitle')}
                   error={Boolean(errors.title)}
-                  helperText={errors.title?.message as string | undefined}
+                  helperText={errors.title?.message ? t(errors.title.message as string) : undefined}
                 />
               )}
             />
@@ -70,7 +75,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   multiline
                   rows={3}
                   error={Boolean(errors.description)}
-                  helperText={errors.description?.message as string | undefined}
+                  helperText={errors.description?.message ? t(errors.description.message as string) : undefined}
                 />
               )}
             />
@@ -80,14 +85,13 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Thông tin tài chính
+          {t('scholarships.formFinancialInfo', 'Thông tin tài chính')}
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name={'amount' as Path<TForm>}
               control={control}
-              rules={{ required: 'Số tiền là bắt buộc' }}
               render={({ field: { onChange, value, ...field } }) => {
                 const displayValue = value ? Number(value).toLocaleString('vi-VN') : '';
 
@@ -108,9 +112,9 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                     value={displayValue}
                     onChange={handleInputChange}
                     error={Boolean(errors.amount)}
-                    helperText={errors.amount?.message as string | undefined}
+                    helperText={errors.amount?.message ? t(errors.amount.message as string) : undefined}
                     InputProps={{
-                      startAdornment: <InputAdornment position="start">$</InputAdornment>
+                      startAdornment: <InputAdornment position="start">{watchCurrency === 'USD' ? '$' : '₫'}</InputAdornment>
                     }}
                   />
                 );
@@ -129,7 +133,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Yêu cầu
+          {t('scholarships.requirements', 'Yêu cầu')}
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -144,7 +148,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   inputProps={{ step: 0.1, min: 0, max: 4 }}
                   label={t('scholarships.formMinGpa')}
                   error={Boolean(errors.minGPA)}
-                  helperText={errors.minGPA?.message as string | undefined}
+                  helperText={errors.minGPA?.message ? t(errors.minGPA.message as string) : undefined}
                 />
               )}
             />
@@ -160,7 +164,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   type="number"
                   label={t('scholarships.formTotalSlots')}
                   error={Boolean(errors.totalSlots)}
-                  helperText={errors.totalSlots?.message as string | undefined}
+                  helperText={errors.totalSlots?.message ? t(errors.totalSlots.message as string) : undefined}
                 />
               )}
             />
@@ -170,7 +174,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
 
       <Stack>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Ngày và trạng thái
+          {t('scholarships.formDatesAndStatus', 'Ngày và trạng thái')}
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -185,7 +189,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   label={t('scholarships.formDeadline')}
                   InputLabelProps={{ shrink: true }}
                   error={Boolean(errors.deadline)}
-                  helperText={errors.deadline?.message as string | undefined}
+                  helperText={errors.deadline?.message ? t(errors.deadline.message as string) : undefined}
                 />
               )}
             />
@@ -201,7 +205,7 @@ const ScholarshipFormCoreSections = <TForm extends FieldValues>({
                   select
                   label={t('scholarships.formStatus')}
                   error={Boolean(errors.status)}
-                  helperText={errors.status?.message as string | undefined}
+                  helperText={errors.status?.message ? t(errors.status.message as string) : undefined}
                 >
                   {statusOptions.map((option) => (
                     <MenuItem key={option.value} value={option.value}>

@@ -95,4 +95,5 @@ export interface GenerateSlotsPayload {
   interviewerName?: string;
   interviewerEmail?: string;
   interviewerIds?: string[];
+  selectedStartTimes?: string[];
 }

@@ -12,7 +12,8 @@ import {
   TableHead,
   TableRow,
   Tooltip,
-  Typography
+  Typography,
+  TablePagination
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
@@ -38,6 +39,11 @@ interface CompanyReviewTableProps {
   onViewDetails: (company: AdminCompanyItem) => void;
   onApprove: (company: AdminCompanyItem) => void;
   onOpenReasonDialog: (company: AdminCompanyItem, action: ReasonActionType) => void;
+  page: number;
+  limit: number;
+  totalCount: number;
+  onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
 }
 
 export default function CompanyReviewTable({
@@ -45,7 +51,12 @@ export default function CompanyReviewTable({
   isApprovePending,
   onViewDetails,
   onApprove,
-  onOpenReasonDialog
+  onOpenReasonDialog,
+  page,
+  limit,
+  totalCount,
+  onPageChange,
+  onLimitChange
 }: CompanyReviewTableProps) {
   const { t } = useTranslation();
   return (
@@ -84,12 +95,13 @@ export default function CompanyReviewTable({
               const hasChangedFields = shouldShowResubmissionHighlight(company);
               const adminNote = getCardAdminNote(company);
               const logoUrl = typeof company.logoUrl === 'string' && company.logoUrl.startsWith('http') ? company.logoUrl : undefined;
+              const rowIndex = page * limit + idx + 1;
 
               return (
                 <TableRow key={company.id} hover sx={{ verticalAlign: 'middle' }}>
                   <TableCell>
                     <Typography variant="caption" color="text.disabled">
-                      {idx + 1}
+                      {rowIndex}
                     </Typography>
                   </TableCell>
 
@@ -199,6 +211,21 @@ export default function CompanyReviewTable({
           </TableBody>
         </Table>
       </TableContainer>
+      <TablePagination
+        component="div"
+        count={totalCount}
+        page={page}
+        onPageChange={(_, newPage) => onPageChange(newPage)}
+        rowsPerPage={limit}
+        onRowsPerPageChange={(e) => {
+          onLimitChange(parseInt(e.target.value, 10));
+        }}
+        rowsPerPageOptions={[10, 25, 50]}
+        labelRowsPerPage={t('common.rowsPerPage', 'Số dòng mỗi trang:')}
+        labelDisplayedRows={({ from, to, count }) =>
+          `${from}–${to} ${t('common.of', 'trong')} ${count !== -1 ? count : `${t('common.moreThan', 'hơn')} ${to}`}`
+        }
+      />
     </Paper>
   );
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Card, TextField, Typography, Stack, InputAdornment, IconButton, Paper } from '@mui/material';
+import { Box, Button, Card, Divider, TextField, Typography, Stack, InputAdornment, IconButton, Paper } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { AdminPanelSettingsRounded, EmailOutlined, LockOutlined, PersonOutlined, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useAdminAuth } from 'features/auth';
@@ -218,6 +219,24 @@ export default function RegisterCard() {
             </Button>
           </Stack>
         </Box>
+
+        <Divider sx={{ my: 3 }} />
+
+        <Stack alignItems="center">
+          <Typography variant="body2" color="text.secondary">
+            {t('auth.alreadyHaveAccount', 'Already have an account?')}{' '}
+            <Link to="/auth/login">
+              <Typography
+                component="span"
+                variant="body2"
+                color="primary.main"
+                sx={{ fontWeight: 700, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+              >
+                {t('auth.backToLogin', 'Back to Sign In')}
+              </Typography>
+            </Link>
+          </Typography>
+        </Stack>
       </Stack>
     </Card>
   );

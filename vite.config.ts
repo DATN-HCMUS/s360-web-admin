@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
           secure: false
         }
       },
-      allowedHosts: ['1c69-42-116-72-68.ngrok-free.app']
+      allowedHosts: ["*"]
     },
     build: {
       chunkSizeWarningLimit: 1600
