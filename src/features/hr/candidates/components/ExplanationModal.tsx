@@ -24,6 +24,7 @@ import {
   type ChatMessage
 } from 'shared/api/aiMatchingService';
 import { DataErrorState } from 'shared/ui/components/DataStates';
+import apiClient from 'shared/api/client';
 import RenderedText from './RenderedText';
 import { extractSuggestedQuestions, FALLBACK_QUESTIONS } from '../utils/explanationParser';
 import { useTranslation } from 'react-i18next';
@@ -68,12 +69,29 @@ const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateNa
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-fire initial explanation
+  // Persist one chat turn (company-scoped thread per job + candidate). Fire-and-forget.
+  const persistMessage = (role: 'user' | 'assistant', content: string) => {
+    if (!jobId || !content.trim()) return;
+    apiClient
+      .post(`/admin/hr/jobs/${jobId}/chat/${userId}/messages`, { role, content })
+      .catch((err) => console.warn('Failed to persist chat message', err));
+  };
+
+  // Auto-fire initial explanation + load persisted chat history for this candidate
   useEffect(() => {
     if (open && userId && (jobId || queryText)) {
       setChatHistory([]);
       setInput('');
       start();
+      if (jobId) {
+        apiClient
+          .get(`/admin/hr/jobs/${jobId}/chat/${userId}/history`)
+          .then((res) => {
+            const msgs = (res.data?.data ?? []) as { role: string; content: string }[];
+            setChatHistory(msgs.map((m) => ({ role: m.role as ChatMessage['role'], content: m.content })));
+          })
+          .catch(() => {});
+      }
     }
     return () => {
       stop();
@@ -87,8 +105,11 @@ const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateNa
   useEffect(() => {
     if (prevChatLoadingRef.current && !chatLoading && chatReply.trim()) {
       setChatHistory((h) => [...h, { role: 'assistant', content: chatReply }]);
+      // Don't persist a reply that errored/truncated mid-stream.
+      if (!chatError) persistMessage('assistant', chatReply);
     }
     prevChatLoadingRef.current = chatLoading;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatLoading, chatReply]);
 
   // Auto-scroll to bottom on new content
@@ -112,6 +133,7 @@ const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateNa
     const next: ChatMessage[] = [...chatHistory, { role: 'user', content: text }];
     setChatHistory(next);
     setInput('');
+    persistMessage('user', text);
     chatSend(next);
   };
 
