@@ -29,11 +29,10 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
         justifyContent: 'center',
         px: { xs: 2, md: 4, lg: 6 },
         py: { xs: 3, md: 4 },
-        bgcolor: 'background.default',
         background: (theme) =>
           `radial-gradient(1200px 620px at 4% -12%, ${alpha(theme.palette.primary.main, 0.2)} 0%, transparent 60%),
            radial-gradient(900px 500px at 102% 18%, ${alpha(theme.palette.secondary.main, 0.16)} 0%, transparent 58%),
-           linear-gradient(180deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${theme.palette.background.default} 100%)`
+           linear-gradient(180deg, var(--palette-background-paper) 0%, var(--palette-background-default) 100%)`
       }}
     >
       <Stack
