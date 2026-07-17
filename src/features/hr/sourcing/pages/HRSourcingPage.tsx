@@ -57,7 +57,7 @@ export default function HRSourcingPage() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'), pb: 10 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: 10 }}>
       {/* Hero Section with Search */}
       <Box
         sx={{
@@ -91,7 +91,7 @@ export default function HRSourcingPage() {
                   fontSize: { xs: '2.5rem', md: '4rem' },
                   letterSpacing: '-0.05em',
                   mb: 2.5,
-                  background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${alpha(theme.palette.text.primary, 0.6)} 100%)`,
+                  background: `linear-gradient(135deg, var(--palette-text-primary) 0%, color-mix(in srgb, var(--palette-text-primary) 60%, transparent) 100%)`,
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent'
                 }}
