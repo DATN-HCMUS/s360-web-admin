@@ -4,6 +4,7 @@ import {
   Dashboard,
   Groups,
   Hub,
+  Chat as ChatIcon,
   ManageSearch,
   Person,
   School,
@@ -62,7 +63,8 @@ export default function AdminLayout() {
         { label: t('layout.admin.schools', 'Trường học'), icon: <School />, path: '/admin/schools' },
         { label: t('layout.admin.skills'), icon: <Hub />, path: '/admin/skills' },
         { label: t('layout.admin.masterData'), icon: <Tune />, path: '/admin/master-data/job-industries' },
-        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' }
+        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' },
+        { label: t('layout.admin.chatReports'), icon: <ChatIcon />, path: '/admin/chat-reports' }
       ]
     }
   ];
