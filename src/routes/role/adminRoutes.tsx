@@ -13,6 +13,7 @@ const AdminSchools = Loadable(lazy(() => import('features/admin/schools/pages/Ad
 const AdminSchoolSubjects = Loadable(lazy(() => import('features/admin/schools/pages/AdminSchoolSubjectsPage')));
 const SkillsAdmin = Loadable(lazy(() => import('features/admin/skills/pages/SkillsAdminPage')));
 const AdminAuditLogs = Loadable(lazy(() => import('features/admin/audit-logs/pages/AdminAuditLogsPage')));
+const AdminChatReports = Loadable(lazy(() => import('features/admin/chat-reports/pages/AdminChatReportsPage')));
 const ModJobsQueue = Loadable(lazy(() => import('features/mod/queue/pages/JobsQueuePage')));
 const ModAppealsQueue = Loadable(lazy(() => import('features/mod/queue/pages/AppealsQueuePage')));
 const AllClubs = Loadable(lazy(() => import('features/admin/system/pages/AllClubsPage')));
@@ -38,6 +39,7 @@ export const adminRoutes: RouteObject = {
     { path: 'schools/:schoolId', element: <AdminSchoolSubjects /> },
     { path: 'skills', element: <SkillsAdmin /> },
     { path: 'audit-logs', element: <AdminAuditLogs /> },
+    { path: 'chat-reports', element: <AdminChatReports /> },
     { path: 'moderation/jobs', element: <ModJobsQueue /> },
     { path: 'moderation/appeals', element: <ModAppealsQueue /> },
     { path: 'system/clubs', element: <AllClubs /> },
