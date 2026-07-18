@@ -1,0 +1,19 @@
+name: Pipeline
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline-webadmin-${{ github.event_name == 'push' && 'prod' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    permissions:
+      contents: write
+    uses: DATN-HCMUS/s360-devops/.github/workflows/webadmin-cicd.yml@master
+    secrets: inherit
