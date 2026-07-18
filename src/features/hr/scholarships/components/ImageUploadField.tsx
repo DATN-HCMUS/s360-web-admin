@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Box, Button, Card, CircularProgress, Stack, Typography } from '@mui/material';
 import { CloudUpload, Close } from '@mui/icons-material';
 import { DataErrorState } from 'shared/ui/components/DataStates';
+import { useTranslation } from 'react-i18next';
 
 interface ImageUploadFieldProps {
   imageUrl?: string;
@@ -15,6 +16,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'ima
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClear }: ImageUploadFieldProps) => {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | undefined>(imageUrl);
   const [uploadError, setUploadError] = useState<string | null>(error || null);
@@ -32,14 +34,14 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     if (!ALLOWED_TYPES.includes(file.type)) {
       return {
         valid: false,
-        error: 'Định dạng tệp không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF và WebP.'
+        error: t('scholarships.image.invalidFormat', 'Định dạng tệp không hợp lệ. Chỉ chấp nhận JPG, JPEG, PNG, GIF và WebP.')
       };
     }
 
     if (file.size > MAX_FILE_SIZE) {
       return {
         valid: false,
-        error: `Kích thước tệp vượt quá giới hạn ${MAX_FILE_SIZE / 1024 / 1024}MB. Vui lòng chọn ảnh nhỏ hơn.`
+        error: t('scholarships.image.sizeExceeded', 'Kích thước tệp vượt quá giới hạn {{size}}MB. Vui lòng chọn ảnh nhỏ hơn.', { size: MAX_FILE_SIZE / 1024 / 1024 })
       };
     }
 
@@ -50,7 +52,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     const validation = validateFile(file);
 
     if (!validation.valid) {
-      setUploadError(validation.error || 'Tệp không hợp lệ');
+      setUploadError(validation.error || t('scholarships.image.invalidFile', 'Tệp không hợp lệ'));
       return;
     }
 
@@ -67,7 +69,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
     try {
       await onUpload(file);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Không thể tải ảnh lên';
+      const errorMessage = err instanceof Error ? err.message : t('scholarships.image.uploadFailed', 'Không thể tải ảnh lên');
       setUploadError(errorMessage);
       setPreview(undefined);
     }
@@ -113,7 +115,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
   return (
     <Stack spacing={2}>
       <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-        Ảnh học bổng
+        {t('scholarships.image.fieldTitle', 'Ảnh học bổng')}
       </Typography>
 
       {imageToDisplay ? (
@@ -172,7 +174,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
                   zIndex: 1
                 }}
               >
-                Gỡ ảnh
+                {t('scholarships.image.removeBtn', 'Gỡ ảnh')}
               </Button>
             )}
           </Box>
@@ -200,13 +202,13 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
           <Stack spacing={1} alignItems="center">
             <CloudUpload sx={{ fontSize: '2.5rem', color: 'primary.main' }} />
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-              Kéo và thả ảnh vào đây
+              {t('scholarships.image.dragAndDrop', 'Kéo và thả ảnh vào đây')}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              hoặc bấm để chọn
+              {t('scholarships.image.orClick', 'hoặc bấm để chọn')}
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-              Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 5MB)
+              {t('scholarships.image.supportedFormats', 'Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 5MB)')}
             </Typography>
           </Stack>
         </Card>
@@ -226,7 +228,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
           message={uploadError}
           action={
             <Button color="inherit" size="small" onClick={() => setUploadError(null)}>
-              Đóng
+              {t('common.close', 'Đóng')}
             </Button>
           }
           sx={{ p: 0 }}
@@ -235,7 +237,7 @@ const ImageUploadField = ({ imageUrl, onUpload, isLoading = false, error, onClea
 
       {!imageToDisplay && (
         <Button variant="outlined" startIcon={<CloudUpload />} onClick={() => fileInputRef.current?.click()} disabled={isLoading} fullWidth>
-          {isLoading ? 'Đang tải lên...' : 'Chọn ảnh'}
+          {isLoading ? t('scholarships.image.uploading', 'Đang tải lên...') : t('scholarships.image.selectBtn', 'Chọn ảnh')}
         </Button>
       )}
     </Stack>

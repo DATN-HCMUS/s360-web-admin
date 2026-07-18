@@ -34,7 +34,7 @@ export default function HRLayout() {
       const response = await apiClient.get('/admin/hr/members/me-role');
       return response.data?.data as { role: string; status: string };
     },
-    enabled: isAuthenticated && role === PLATFORM_ROLES.HR,
+    enabled: isAuthenticated && role?.toUpperCase() === PLATFORM_ROLES.HR,
     retry: false,
     staleTime: 1000 * 60
   });
@@ -43,8 +43,8 @@ export default function HRLayout() {
     const r = memberContext?.role;
     if (!r) return t('layout.hr.unknownRole');
     if (r === 'owner') return t('layout.hr.ownerRole');
-    if (r === 'admin') return t('layout.hr.adminRole');
-    if (r === 'member') return t('layout.hr.memberRole');
+    if (r === 'admin' || r === 'admin_hr') return t('layout.hr.adminRole');
+    if (r === 'member' || r === 'member_hr') return t('layout.hr.memberRole');
     return r;
   })();
 
@@ -75,9 +75,9 @@ export default function HRLayout() {
       id: 'activities',
       title: t('hr.sidebar.activities'),
       items: [
-        { label: t('hr.sidebar.events'), icon: <Event />, path: '/hr/events', color: '#ec4899' },
-        { label: t('hr.sidebar.interviews'), icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' },
-        { label: t('hr.sidebar.reviews'), icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
+        // { label: t('hr.sidebar.events'), icon: <Event />, path: '/hr/events', color: '#ec4899' },
+        { label: t('hr.sidebar.interviews'), icon: <VideoCall />, path: '/hr/interviews', color: '#8b5cf6' }
+        // { label: t('hr.sidebar.reviews'), icon: <RateReview />, path: '/hr/reviews', color: '#f97316' }
       ]
     },
     {

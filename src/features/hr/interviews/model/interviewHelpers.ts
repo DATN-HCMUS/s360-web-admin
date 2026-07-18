@@ -119,3 +119,78 @@ export function isInterviewableCandidateStatus(status: string): boolean {
     .toLowerCase();
   return normalized === 'passedcv' || normalized === 'interview';
 }
+
+export function translateBackendError(errMsg: string, t: any): string {
+  if (!errMsg) return t('hr.interviews.errors.generic', 'Đã có lỗi xảy ra, vui lòng thử lại.');
+
+  const msg = errMsg.trim();
+
+  if (msg.includes('must start in pending_confirmation status')) {
+    return t('hr.interviews.errors.newPendingConfirmation', 'Lịch phỏng vấn mới phải bắt đầu ở trạng thái Chờ xác nhận.');
+  }
+  if (msg.includes('Completed or canceled interviews cannot be edited')) {
+    return t('hr.interviews.errors.cannotEditTerminal', 'Không thể chỉnh sửa lịch phỏng vấn đã hoàn thành hoặc đã hủy.');
+  }
+  if (msg.includes('Reschedule limit exceeded')) {
+    return t('hr.interviews.errors.rescheduleLimitExceeded', 'Vượt quá giới hạn dời lịch (tối đa 3 lần).');
+  }
+  if (msg.includes('cancelReason is required')) {
+    return t('hr.interviews.errors.cancelReasonRequired', 'Vui lòng nhập lý do hủy lịch.');
+  }
+  if (msg.includes('Only shortlisted or interviewing applications')) {
+    return t('hr.interviews.errors.ineligibleApplication', 'Chỉ hồ sơ được chọn phỏng vấn mới có thể xếp lịch.');
+  }
+  if (msg.includes('jobId does not match')) {
+    return t('hr.interviews.errors.jobMismatch', 'Vị trí công việc không khớp với hồ sơ ứng tuyển.');
+  }
+  if (msg.includes('endAt must be greater than startAt')) {
+    return t('hr.interviews.errors.endAtBeforeStartAt', 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu.');
+  }
+  if (msg.includes('Interview duration must be >= 15')) {
+    return t('hr.interviews.errors.durationMin', 'Thời lượng phỏng vấn tối thiểu là 15 phút.');
+  }
+  if (msg.includes('Either endAt or durationMinutes is required')) {
+    return t('hr.interviews.errors.durationOrEndRequired', 'Yêu cầu thời gian kết thúc hoặc thời lượng phỏng vấn.');
+  }
+  if (msg.includes('must be at least') && msg.includes('hours from now')) {
+    return t('hr.interviews.errors.minimumLeadTime', 'Thời gian bắt đầu phỏng vấn phải cách hiện tại ít nhất 2 tiếng.');
+  }
+  if (msg.includes('All interviewerIds must belong to active members')) {
+    return t('hr.interviews.errors.invalidInterviewers', 'Người phỏng vấn không hợp lệ hoặc không thuộc công ty.');
+  }
+  if (msg.includes('Invalid interview status transition')) {
+    return t('hr.interviews.errors.invalidTransition', 'Chuyển đổi trạng thái lịch phỏng vấn không hợp lệ.');
+  }
+  if (msg.includes('Time slot conflicts with an existing interview')) {
+    return t('hr.interviews.errors.timeConflict', 'Thời gian phỏng vấn bị trùng với một lịch phỏng vấn khác.');
+  }
+  if (msg.includes('Interview not found')) {
+    return t('hr.interviews.errors.notFound', 'Không tìm thấy lịch phỏng vấn.');
+  }
+  if (msg.includes('Company not linked')) {
+    return t('hr.interviews.errors.companyNotLinked', 'Tài khoản chưa được liên kết với công ty.');
+  }
+  if (msg.includes('Company is not approved yet')) {
+    return t('hr.interviews.errors.companyNotApproved', 'Công ty chưa được phê duyệt kích hoạt.');
+  }
+  if (msg.includes('Application not found')) {
+    return t('hr.interviews.errors.applicationNotFound', 'Không tìm thấy hồ sơ ứng tuyển.');
+  }
+  if (msg.includes('Job not found')) {
+    return t('hr.interviews.errors.jobNotFound', 'Không tìm thấy vị trí tuyển dụng.');
+  }
+  if (msg.includes('locationDetail is required')) {
+    return t('hr.interviews.errors.locationRequired', 'Vui lòng nhập địa điểm hoặc link phỏng vấn.');
+  }
+  if (msg.includes('Invalid date or time format')) {
+    return t('hr.interviews.errors.invalidDateFormat', 'Định dạng ngày hoặc giờ không hợp lệ.');
+  }
+  if (msg.includes('startTime must be before endTime')) {
+    return t('hr.interviews.errors.startTimeBeforeEndTime', 'Giờ bắt đầu phải trước giờ kết thúc.');
+  }
+  if (msg.includes('chọn ít nhất một người phỏng vấn')) {
+    return t('hr.interviews.errors.interviewerRequired', 'Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).');
+  }
+
+  return msg;
+}

@@ -1,4 +1,5 @@
 import { useMemo, useReducer, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { EventInput } from '@fullcalendar/core';
 import { useQuery } from '@tanstack/react-query';
 import { hrJobsApi } from 'features/hr/jobs';
@@ -27,6 +28,7 @@ export type ViewMode = 'calendar' | 'list';
 export type InterviewStatusFilter = 'all' | InterviewStatus;
 
 export function useInterviewsPage() {
+  const { t } = useTranslation();
   const now = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
   const [monthCursor, setMonthCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
@@ -53,14 +55,16 @@ export function useInterviewsPage() {
 
   const { data: activeMembersResp } = useActiveMembers();
 
+  const activeJobIdForCandidates = openEdit ? editForm.editJobId : createForm.selectedJobId;
+
   const {
     data: candidatesResp,
     isLoading: isCandidatesLoading,
     isError: isCandidatesError
   } = useQuery({
-    queryKey: ['hr-job-candidates-for-interviews', createForm.selectedJobId],
-    queryFn: () => hrJobsApi.getCandidates(createForm.selectedJobId, { page: 1, limit: 100 }),
-    enabled: Boolean(createForm.selectedJobId)
+    queryKey: ['hr-job-candidates-for-interviews', activeJobIdForCandidates],
+    queryFn: () => hrJobsApi.getCandidates(activeJobIdForCandidates, { page: 1, limit: 100 }),
+    enabled: Boolean(activeJobIdForCandidates)
   });
 
   const createMutation = useCreateInterviewMutation();
@@ -161,14 +165,17 @@ export function useInterviewsPage() {
     dispatchCreateForm,
     createMutation,
     generateSlotsMutation,
-    onSuccess: () => setOpenCreate(false)
+    onSuccess: () => setOpenCreate(false),
+    t
   });
 
   const handleSaveEdit = buildInterviewEditHandler({
     editForm,
     dispatchEditForm,
     updateInterviewMutation,
-    onSuccess: () => setOpenEdit(false)
+    onSuccess: () => setOpenEdit(false),
+    getOriginalItem: (id) => interviewById.get(id),
+    t
   });
 
   return {

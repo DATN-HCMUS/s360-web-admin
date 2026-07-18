@@ -1,63 +1,23 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  Assessment,
-  Assignment,
   Business,
-  Chat,
   Dashboard,
-  Description,
-  Folder,
   Groups,
   Hub,
-  LocalOffer,
-  Mail,
   ManageSearch,
-  People,
   Person,
   School,
-  Settings,
-  ShoppingCart,
   Tune,
   WorkOutline,
   AccountTree,
   HowToReg
 } from '@mui/icons-material';
-import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Box } from '@mui/material';
 import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
 import RoleShell, { type NavGroup } from 'layout/shared/RoleShell';
 import { useTranslation } from 'react-i18next';
-
-function PermissionDemoLink() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const isActive = location.pathname === '/admin/permission-demo';
-  return (
-    <ListItemButton
-      selected={isActive}
-      onClick={() => navigate('/admin/permission-demo')}
-      sx={(theme) => ({
-        borderRadius: 2.5,
-        py: 1,
-        px: 1.5,
-        bgcolor: alpha(theme.palette.secondary.main, 0.1),
-        color: 'secondary.main',
-        '&:hover': { bgcolor: alpha(theme.palette.secondary.main, 0.18) }
-      })}
-    >
-      <ListItemIcon sx={{ minWidth: 34, color: 'secondary.main', '& svg': { fontSize: '1.2rem' } }}>
-        <Settings fontSize="small" />
-      </ListItemIcon>
-      <ListItemText
-        primary={t('layout.admin.permissionDemo')}
-        primaryTypographyProps={{ variant: 'body2', fontWeight: 600, color: 'secondary.main' }}
-      />
-    </ListItemButton>
-  );
-}
 
 export default function AdminLayout() {
   const { t } = useTranslation();
@@ -80,8 +40,7 @@ export default function AdminLayout() {
       id: 'dashboard',
       title: t('layout.admin.dashboard'),
       items: [
-        { label: t('layout.admin.overview'), icon: <Dashboard />, path: '/admin/dashboard' },
-        { label: t('layout.admin.analytics'), icon: <Assessment />, path: '/admin/analytics' }
+        { label: t('layout.admin.overview'), icon: <Dashboard />, path: '/admin/dashboard' }
       ]
     },
     {
@@ -97,42 +56,29 @@ export default function AdminLayout() {
       id: 'management',
       title: t('layout.admin.management'),
       items: [
-        { label: t('layout.admin.users'), icon: <People />, path: '/admin/users' },
         { label: t('layout.admin.companyReviews'), icon: <Business />, path: '/admin/companies/review' },
         { label: t('layout.admin.provisionAccounts'), icon: <Person />, path: '/admin/companies/provision' },
         { label: t('layout.admin.jobModeration'), icon: <WorkOutline />, path: '/admin/moderation/jobs' },
         { label: t('layout.admin.schools', 'Trường học'), icon: <School />, path: '/admin/schools' },
         { label: t('layout.admin.skills'), icon: <Hub />, path: '/admin/skills' },
         { label: t('layout.admin.masterData'), icon: <Tune />, path: '/admin/master-data/job-industries' },
-        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' },
-        { label: t('layout.admin.products'), icon: <LocalOffer />, path: '/admin/products' },
-        { label: t('layout.admin.orders'), icon: <ShoppingCart />, path: '/admin/orders' }
-      ]
-    },
-    {
-      id: 'apps',
-      title: t('layout.admin.apps'),
-      items: [
-        { label: t('layout.admin.mail'), icon: <Mail />, path: '/admin/mail', badge: 2 },
-        { label: t('layout.admin.chat'), icon: <Chat />, path: '/admin/chat' },
-        { label: t('layout.admin.tasks'), icon: <Assignment />, path: '/admin/tasks' }
-      ]
-    },
-    {
-      id: 'other',
-      title: t('layout.admin.other'),
-      items: [
-        { label: t('layout.admin.files'), icon: <Folder />, path: '/admin/files' },
-        { label: t('layout.admin.reports'), icon: <Description />, path: '/admin/reports' }
+        { label: t('layout.admin.auditLogs'), icon: <ManageSearch />, path: '/admin/audit-logs' }
       ]
     }
   ];
+
+  const brandLogo = (
+    <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Box component="img" src="/s360.svg" alt={t('layout.admin.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+    </Box>
+  );
 
   return (
     <RoleShell
       navGroups={navGroups}
       brandLabel={t('layout.admin.brandLabel')}
       brandSubtitle={t('auth.adminPortal')}
+      brandLogo={brandLogo}
       userDisplayName={currentDisplayName}
       userSubLabel={role?.toUpperCase()}
       userAvatarChar={role?.charAt(0).toUpperCase() ?? 'A'}
@@ -140,7 +86,6 @@ export default function AdminLayout() {
         adminLogout();
         navigate('/auth/login');
       }}
-      sidebarFooterExtra={<PermissionDemoLink />}
     />
   );
 }

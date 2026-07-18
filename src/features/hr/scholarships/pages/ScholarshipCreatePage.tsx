@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,6 +7,7 @@ import { Button, Stack, Paper } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
 import PageShell from 'shared/ui/components/PageShell';
 import { useCreateScholarship, useUploadScholarshipImage } from 'features/hr/scholarships';
+import { useMyCompanyQuery } from 'features/hr/company';
 import { scholarshipFormSchema } from '../validation/scholarshipSchema';
 import { ScholarshipFormCoreSections, ScholarshipFormActions, TagInputSection, ImageUploadField } from '../components';
 import { getFieldErrorMessage, parseApiError } from 'shared/api/error';
@@ -49,16 +50,24 @@ export default function ScholarshipCreate() {
     }
   });
 
+  const { data: myCompany } = useMyCompanyQuery();
+
+  useEffect(() => {
+    if (myCompany?.name) {
+      setValue('company', myCompany.name);
+    }
+  }, [myCompany, setValue]);
+
   const createMutation = useCreateScholarship();
   const uploadImageMutation = useUploadScholarshipImage();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const formValues = watch();
   const statusOptions = [
-    { value: 'draft', label: 'Nháp' },
-    { value: 'pending', label: 'Chờ duyệt' },
-    { value: 'active', label: 'Đang mở' },
-    { value: 'expired', label: 'Hết hạn' },
-    { value: 'closed', label: 'Đã đóng' }
+    { value: 'draft', label: t('scholarships.status.draft', 'Nháp') },
+    { value: 'pending', label: t('scholarships.status.pending', 'Chờ duyệt') },
+    { value: 'active', label: t('scholarships.status.active', 'Đang mở') },
+    { value: 'expired', label: t('scholarships.status.expired', 'Hết hạn') },
+    { value: 'closed', label: t('scholarships.status.closed', 'Đã đóng') }
   ];
 
   const handleAddBenefit = () => {
@@ -160,7 +169,7 @@ export default function ScholarshipCreate() {
     <PageShell
       eyebrow={
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/hr/scholarships')} size="small">
-          Quay lại học bổng
+          {t('scholarships.backToScholarships', 'Quay lại học bổng')}
         </Button>
       }
       title={t('scholarships.createTitle')}
@@ -168,7 +177,7 @@ export default function ScholarshipCreate() {
     >
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
         {(createMutation.isError || submitError) && (
-          <DataErrorState message={submitError || 'Không thể tạo học bổng. Vui lòng thử lại.'} sx={{ p: 0, mb: 2 }} />
+          <DataErrorState message={submitError || t('scholarships.loadError')} sx={{ p: 0, mb: 2 }} />
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -187,7 +196,8 @@ export default function ScholarshipCreate() {
 
             <TagInputSection
               title={t('scholarships.targetIndustries')}
-              inputLabel="Thêm ngành"
+              inputLabel={t('scholarships.addMajor', 'Thêm ngành')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={majorsInput}
               onInputChange={setMajorsInput}
               onAdd={handleAddMajor}
@@ -197,7 +207,8 @@ export default function ScholarshipCreate() {
 
             <TagInputSection
               title={t('scholarships.requirements')}
-              inputLabel="Thêm yêu cầu"
+              inputLabel={t('scholarships.addRequirement', 'Thêm yêu cầu')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={requirementsInput}
               onInputChange={setRequirementsInput}
               onAdd={handleAddRequirement}
@@ -206,8 +217,9 @@ export default function ScholarshipCreate() {
             />
 
             <TagInputSection
-              title={t('createJob.benefits')}
-              inputLabel="Thêm quyền lợi"
+              title={t('scholarships.benefits', 'Quyền lợi')}
+              inputLabel={t('scholarships.addBenefit', 'Thêm quyền lợi')}
+              addButtonLabel={t('common.add', 'Thêm')}
               inputValue={benefitsInput}
               onInputChange={setBenefitsInput}
               onAdd={handleAddBenefit}
@@ -218,8 +230,8 @@ export default function ScholarshipCreate() {
             <ScholarshipFormActions
               onCancel={() => navigate('/hr/scholarships')}
               isPending={createMutation.isPending}
-              submitLabel="Tạo học bổng"
-              pendingLabel="Đang tạo..."
+              submitLabel={t('scholarships.createBtn', 'Tạo học bổng')}
+              pendingLabel={t('common.creating', 'Đang tạo...')}
             />
           </Stack>
         </form>

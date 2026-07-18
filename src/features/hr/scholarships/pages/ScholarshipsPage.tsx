@@ -257,15 +257,15 @@ const Scholarships = () => {
             }
           })}
         >
-          <MenuItem value="all">Tất cả trạng thái</MenuItem>
-          <MenuItem value="draft">Nháp</MenuItem>
-          <MenuItem value="pending">Chờ duyệt</MenuItem>
-          <MenuItem value="active">Đang mở</MenuItem>
-          <MenuItem value="expired">Hết hạn</MenuItem>
-          <MenuItem value="closed">Đã đóng</MenuItem>
+          <MenuItem value="all">{t('scholarships.status.all', 'Tất cả trạng thái')}</MenuItem>
+          <MenuItem value="draft">{t('scholarships.status.draft', 'Nháp')}</MenuItem>
+          <MenuItem value="pending">{t('scholarships.status.pending', 'Chờ duyệt')}</MenuItem>
+          <MenuItem value="active">{t('scholarships.status.active', 'Đang mở')}</MenuItem>
+          <MenuItem value="expired">{t('scholarships.status.expired', 'Hết hạn')}</MenuItem>
+          <MenuItem value="closed">{t('scholarships.status.closed', 'Đã đóng')}</MenuItem>
         </Select>
         <Button variant="outlined" startIcon={<Tune />} onClick={() => setAdvancedFilterOpen(true)}>
-          Lọc nâng cao
+          {t('scholarships.advancedFilter', 'Lọc nâng cao')}
         </Button>
       </FilterBar>
 
@@ -289,15 +289,15 @@ const Scholarships = () => {
               ))}
               <Stack direction="row" justifyContent="center" gap={1} sx={{ mt: 3 }} flexWrap="wrap">
                 <Button disabled={page === 1} onClick={() => setPage(page - 1)} variant="outlined">
-                  Trước
+                  {t('common.prev', 'Trước')}
                 </Button>
                 <Stack direction="row" alignItems="center" spacing={0.5}>
                   <Typography variant="body2">
-                    Trang {page} / {Math.ceil(totalCount / 10)}
+                    {t('common.pageOf', 'Trang {{page}} / {{total}}', { page, total: Math.ceil(totalCount / 10) })}
                   </Typography>
                 </Stack>
                 <Button disabled={page >= Math.ceil(totalCount / 10)} onClick={() => setPage(page + 1)} variant="outlined">
-                  Sau
+                  {t('common.next', 'Sau')}
                 </Button>
               </Stack>
             </>

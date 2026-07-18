@@ -117,6 +117,7 @@ const JobCard = ({ job, onView, onEdit, onDuplicate, onDelete }: JobCardProps) =
         <Avatar
           src={job.company?.logoUrl ?? ''}
           variant="rounded"
+          imgProps={{ style: { objectFit: 'contain', padding: '4px', backgroundColor: '#fff' } }}
           sx={{
             width: 52,
             height: 52,

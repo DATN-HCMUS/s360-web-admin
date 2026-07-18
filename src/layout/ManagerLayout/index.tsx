@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { BarChart, Dashboard, FolderOpen, Group } from '@mui/icons-material';
+import { Box } from '@mui/material';
 import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
 import { useAdminAuth } from 'features/auth';
@@ -35,11 +36,18 @@ export default function ManagerLayout() {
     }
   ];
 
+  const brandLogo = (
+    <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Box component="img" src="/s360.svg" alt={t('layout.manager.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+    </Box>
+  );
+
   return (
     <RoleShell
       navGroups={navGroups}
       brandLabel={t('layout.manager.brandLabel')}
       brandSubtitle={t('layout.manager.brandSubtitle')}
+      brandLogo={brandLogo}
       accentColor="#667eea"
       userDisplayName={currentDisplayName}
       userSubLabel={role?.toUpperCase()}

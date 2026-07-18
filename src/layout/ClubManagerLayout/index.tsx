@@ -89,21 +89,8 @@ export default function ClubManagerLayout() {
   const drawer = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 3,
-            bgcolor: 'secondary.main',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'common.white',
-            fontWeight: 'bold',
-            fontSize: '1.1rem'
-          }}
-        >
-          CL
+        <Box sx={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Box component="img" src="/s360.svg" alt="Student360" sx={{ width: 36, height: 36, objectFit: 'contain' }} />
         </Box>
         <Box>
           <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>

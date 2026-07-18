@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Article, CheckCircle, Comment, Dashboard, Flag, Gavel, History, Shield, WorkOutline } from '@mui/icons-material';
+import { Article, CheckCircle, Comment, Dashboard, Flag, WorkOutline } from '@mui/icons-material';
 import { Box } from '@mui/material';
 import { jwtDecode } from 'jwt-decode';
 import { useAppSelector } from 'app/store/hooks';
@@ -40,31 +40,11 @@ export default function ModLayout() {
         { label: t('layout.mod.reports'), icon: <Flag />, path: '/mod/reports', badge: 8 }
       ]
     },
-    {
-      id: 'tools',
-      title: t('layout.mod.tools'),
-      items: [
-        { label: t('layout.mod.actionLogs'), icon: <Gavel />, path: '/mod/logs' },
-        { label: t('layout.mod.history'), icon: <History />, path: '/mod/history' }
-      ]
-    }
   ];
 
   const brandLogo = (
-    <Box
-      sx={{
-        width: 38,
-        height: 38,
-        borderRadius: 2.5,
-        bgcolor: 'success.main',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'common.white',
-        flexShrink: 0
-      }}
-    >
-      <Shield sx={{ fontSize: '1.3rem' }} />
+    <Box sx={{ width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <Box component="img" src="/s360.svg" alt={t('layout.mod.brandLabel')} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
     </Box>
   );
 

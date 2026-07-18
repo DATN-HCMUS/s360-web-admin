@@ -3,6 +3,7 @@ import { Box, Chip, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ShieldRounded, VerifiedUserRounded } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import LanguageToggle from 'components/LanguageToggle';
 
 interface AuthWorkspaceShellProps {
   badgeLabel: string;
@@ -19,6 +20,7 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
   return (
     <Box
       sx={{
+        position: 'relative',
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', lg: 'minmax(420px, 560px) minmax(420px, 520px)' },
@@ -27,11 +29,10 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
         justifyContent: 'center',
         px: { xs: 2, md: 4, lg: 6 },
         py: { xs: 3, md: 4 },
-        bgcolor: 'background.default',
         background: (theme) =>
           `radial-gradient(1200px 620px at 4% -12%, ${alpha(theme.palette.primary.main, 0.2)} 0%, transparent 60%),
            radial-gradient(900px 500px at 102% 18%, ${alpha(theme.palette.secondary.main, 0.16)} 0%, transparent 58%),
-           linear-gradient(180deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${theme.palette.background.default} 100%)`
+           linear-gradient(180deg, var(--palette-background-paper) 0%, var(--palette-background-default) 100%)`
       }}
     >
       <Stack
@@ -80,6 +81,10 @@ export default function AuthWorkspaceShell({ badgeLabel, title, subtitle, childr
           ))}
         </Stack>
       </Stack>
+
+      <Box sx={{ position: 'absolute', right: { xs: 16, sm: 24 }, top: { xs: 16, sm: 24 }, zIndex: 10 }}>
+        <LanguageToggle />
+      </Box>
 
       <Box sx={{ width: '100%', maxWidth: 520, justifySelf: 'center' }}>{children}</Box>
     </Box>

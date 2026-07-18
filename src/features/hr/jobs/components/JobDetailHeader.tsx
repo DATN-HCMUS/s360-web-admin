@@ -127,6 +127,7 @@ export default function JobDetailHeader({
             src={job.company?.logoUrl}
             alt={job.company?.name}
             variant="rounded"
+            imgProps={{ style: { objectFit: 'contain', padding: '6px', backgroundColor: '#fff' } }}
             sx={{ width: 64, height: 64, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}
           >
             {job.company?.name?.charAt(0) ?? 'C'}
