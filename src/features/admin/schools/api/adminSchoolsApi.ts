@@ -77,6 +77,15 @@ const toSchoolStatus = (status?: string | null): AdminSchool['status'] =>
 
 const toApiSchoolStatus = (status: AdminSchool['status']) => (status === 'inactive' ? 'Inactive' : 'Active');
 
+const toSchoolType = (type?: string | null): AdminSchool['type'] => {
+  const normalized = type?.trim().toLowerCase();
+  return normalized === 'college' ? 'college' : 'university';
+};
+
+const toApiSchoolType = (type: AdminSchool['type']) => type;
+
+const getSchoolTypeLabel = (type: AdminSchool['type']) => (type === 'college' ? 'Cao đẳng' : 'Đại học');
+
 const toSubjectStatus = (status?: string | null): AdminSubject['status'] =>
   status === 'Inactive' || status === 'inactive' ? 'inactive' : 'active';
 
@@ -93,12 +102,12 @@ const mapSchool = (school: RawUniversity, subjectCount = 0): AdminSchool => ({
   code: school.code ?? '',
   name: school.name,
   shortName: school.code ?? school.name,
-  type: school.type === 'college' ? 'college' : 'university',
+  type: toSchoolType(school.type),
   city: school.city ?? '',
   district: school.city ?? '',
   address: school.city ?? '',
   website: '',
-  description: school.type ?? '',
+  description: getSchoolTypeLabel(toSchoolType(school.type)),
   status: toSchoolStatus(school.status),
   subjectCount,
   updatedAt: school.updated_at ?? school.created_at ?? new Date().toISOString()
@@ -152,7 +161,7 @@ export const adminSchoolsApi = {
     const payload = {
       name: input.name.trim(),
       code: input.code.trim(),
-      type: input.type,
+      type: toApiSchoolType(input.type),
       status: toApiSchoolStatus(input.status),
       city: input.city.trim()
     };

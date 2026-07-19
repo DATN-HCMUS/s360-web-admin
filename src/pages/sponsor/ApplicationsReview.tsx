@@ -30,7 +30,6 @@ import {
   Skeleton
 } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useOrganizationApplications, useScholarships, useUpdateApplicationStatus } from 'services/scholarshipService';
 import apiClient from 'shared/api/client';
 import MainCard from 'components/cards/MainCard';
@@ -51,6 +50,7 @@ interface Application {
   university: string;
   major: string;
   gpa: number;
+  year: string;
   scholarshipName: string;
   scholarshipId: string;
   appliedDate: string;
@@ -59,8 +59,65 @@ interface Application {
   essay?: string;
 }
 
+const pickFirst = (...values: any[]) => values.find((value) => value !== undefined && value !== null && value !== '');
+
+const firstAcademicProfile = (raw: any, userObj: any) => {
+  const profiles =
+    userObj.student_academic_profiles ||
+    userObj.studentAcademicProfiles ||
+    raw.student_academic_profiles ||
+    raw.studentAcademicProfiles ||
+    [];
+
+  return Array.isArray(profiles) ? profiles[0] || {} : profiles;
+};
+
+const mapApplication = (raw: any, fallbackId?: string): Application => {
+  const userObj = raw.user || raw.applicant || raw.student || {};
+  const userProfile = userObj.user_profile || userObj.userProfile || userObj.profile || raw.user_profile || raw.userProfile || {};
+  const account = userObj.account || raw.account || {};
+  const academicProfile = firstAcademicProfile(raw, userObj);
+
+  const studentName =
+    pickFirst(userObj.name, userProfile.full_name, userProfile.fullName, account.fullName, account.name, raw.fullName, raw.name) || 'N/A';
+
+  const studentCode = pickFirst(
+    academicProfile.student_code,
+    academicProfile.studentCode,
+    raw.student_code,
+    raw.studentCode,
+    raw.student_id,
+    raw.studentId
+  );
+
+  const email = pickFirst(userObj.email, userProfile.email, account.email, raw.email) || '';
+  const phone = pickFirst(userProfile.phone_number, userProfile.phoneNumber, userObj.phone, raw.phone) || '';
+  const gpa = Number(pickFirst(academicProfile.gpa, userProfile.gpa, raw.gpa, 0));
+  const year = pickFirst(academicProfile.current_year, academicProfile.currentYear, raw.current_year, raw.currentYear);
+
+  return {
+    id: raw.id || fallbackId || '',
+    studentName,
+    studentId: studentCode || pickFirst(userObj.id, userObj.userId, userObj.user_id, raw.userId, raw.user_id) || '',
+    email,
+    phone,
+    university: pickFirst(academicProfile.university, userProfile.university, raw.university) || '',
+    major: pickFirst(academicProfile.major, userProfile.major, raw.major) || '',
+    gpa: Number.isFinite(gpa) ? gpa : 0,
+    year: year ? String(year) : 'N/A',
+    scholarshipName: raw.scholarship?.name || raw.scholarship_name || raw.title || '',
+    scholarshipId: raw.scholarshipId || raw.scholarship?.id || raw.scholarship_id || raw.scholarshipId,
+    appliedDate: raw.applicationDate || raw.application_date || raw.createdAt || raw.created_at,
+    status: (raw.status || 'pending').toString().toLowerCase(),
+    documents: (raw.documents || []).map((d: any) => ({
+      name: d.document?.document_name || d.document?.documentName || d.name || d.documentName || d.fileName || 'file',
+      url: d.file_url || d.fileUrl || d.url || '#'
+    })),
+    essay: raw.note || raw.essay || raw.statement || ''
+  } as Application;
+};
+
 export default function ApplicationsReview() {
-  const navigate = useNavigate();
   const [tabValue, setTabValue] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterScholarship, setFilterScholarship] = useState('');
@@ -88,50 +145,7 @@ export default function ApplicationsReview() {
     try {
       const { data } = await apiClient.get(`/student-scholarships/${id}`);
       const raw = data.data;
-      const userObj = raw.user || raw.applicant || raw.student || {};
-      const userProfile =
-        userObj.user_profile || userObj.userProfile || userObj.userProfile || userObj.profile || raw.user_profile || raw.userProfile || {};
-      const account = userObj.account || raw.account || {};
-      const studentProfiles =
-        userObj.student_academic_profiles ||
-        userObj.studentAcademicProfiles ||
-        raw.student_academic_profiles ||
-        raw.studentAcademicProfiles ||
-        [];
-
-      const studentName =
-        userObj.name ||
-        userProfile.full_name ||
-        userProfile.fullName ||
-        account.fullName ||
-        account.name ||
-        raw.fullName ||
-        raw.name ||
-        'N/A';
-
-      const email = userObj.email || userProfile.email || account.email || raw.email || '';
-
-      const phone = userProfile.phone_number || userProfile.phoneNumber || userObj.phone || raw.phone || '';
-
-      const mapped: Application = {
-        id: raw.id || id,
-        studentName,
-        studentId: userObj.id || userObj.userId || userObj.user_id || raw.userId || raw.user_id || raw.studentId || '',
-        email,
-        phone,
-        university: (studentProfiles && studentProfiles[0]?.university) || userProfile.university || raw.university || '',
-        major: (studentProfiles && studentProfiles[0]?.major) || userProfile.major || raw.major || '',
-        gpa: studentProfiles && studentProfiles[0]?.gpa ? Number(studentProfiles[0].gpa) : Number(raw.gpa || 0),
-        scholarshipName: raw.scholarship?.name || raw.scholarship_name || raw.title || '',
-        scholarshipId: raw.scholarshipId || raw.scholarship?.id || raw.scholarship_id || raw.scholarshipId,
-        appliedDate: raw.applicationDate || raw.application_date || raw.createdAt || raw.created_at,
-        status: (raw.status || 'pending').toString().toLowerCase(),
-        documents: (raw.documents || []).map((d: any) => ({
-          name: d.document?.document_name || d.document?.documentName || d.name || d.documentName || d.fileName || 'file',
-          url: d.file_url || d.fileUrl || d.url || '#'
-        })),
-        essay: raw.note || raw.essay || raw.statement || ''
-      } as Application;
+      const mapped = mapApplication(raw, id);
 
       setSelectedApplication(mapped);
       setDetailDialogOpen(true);
@@ -144,8 +158,8 @@ export default function ApplicationsReview() {
     }
   };
 
-  const handleRowClick = (id: string) => {
-    navigate(`/sponsor/applications/${id}`);
+  const handleRowClick = (application: Application) => {
+    handleOpenDetailInModal(application);
   };
 
   const handleActionClick = (application: Application, type: StudentScholarshipStatus) => {
@@ -158,7 +172,7 @@ export default function ApplicationsReview() {
   const { user, providerId, providerName, isLoadingOrganization } = useSponsorOrganization();
 
   const [page] = useState(1);
-  const [limit] = useState(20);
+  const [limit] = useState(100);
 
   const listParams = useMemo(
     () => ({
@@ -171,7 +185,11 @@ export default function ApplicationsReview() {
 
   const orgAppsQuery = useOrganizationApplications(providerId, page, limit);
   const canLoadScholarships = Boolean(providerId || providerName);
-  const { data: scholarshipList, isLoading: isScholarshipsLoading, isError: isScholarshipsError } = useScholarships(listParams, {
+  const {
+    data: scholarshipList,
+    isLoading: isScholarshipsLoading,
+    isError: isScholarshipsError
+  } = useScholarships(listParams, {
     enabled: canLoadScholarships
   });
   const updateStatus = useUpdateApplicationStatus();
@@ -205,50 +223,7 @@ export default function ApplicationsReview() {
   const sourceApplications: Application[] =
     appsData && appsData.items
       ? (appsData.items as any).map((it: any) => {
-          // Mirror mapping logic from ScholarshipDetail.tsx to prefer student profile fields
-          const userObj = it.user || it.applicant || it.student || {};
-          const userProfile = userObj.user_profile || userObj.userProfile || it.user_profile || it.userProfile || {};
-          const account = userObj.account || it.account || {};
-          const studentProfiles =
-            userObj.student_academic_profiles ||
-            userObj.studentAcademicProfiles ||
-            it.student_academic_profiles ||
-            it.studentAcademicProfiles ||
-            [];
-
-          const studentName =
-            userObj.name ||
-            userProfile.full_name ||
-            userProfile.fullName ||
-            account.fullName ||
-            account.name ||
-            it.fullName ||
-            it.name ||
-            'N/A';
-
-          const email = userObj.email || userProfile.email || account.email || it.email || '';
-
-          const phone = userProfile.phone_number || userProfile.phoneNumber || userObj.phone || it.phone || '';
-
-          return {
-            id: it.id,
-            studentName,
-            studentId: userObj.id || userObj.userId || userObj.user_id || it.userId || it.user_id || it.studentId || '',
-            email,
-            phone,
-            university: (studentProfiles && studentProfiles[0]?.university) || userProfile.university || it.university || '',
-            major: (studentProfiles && studentProfiles[0]?.major) || userProfile.major || it.major || '',
-            gpa: studentProfiles && studentProfiles[0]?.gpa ? Number(studentProfiles[0].gpa) : Number(it.gpa || 0),
-            scholarshipName: it.scholarship?.name || it.scholarship_name || it.title || '',
-            scholarshipId: it.scholarshipId || it.scholarship?.id || it.scholarship_id || it.scholarshipId,
-            appliedDate: it.applicationDate || it.application_date || it.createdAt || it.created_at,
-            status: (it.status || 'pending').toString().toLowerCase(),
-            documents: (it.documents || []).map((d: any) => ({
-              name: d.document?.document_name || d.document?.documentName || d.name || d.fileName || 'file',
-              url: d.file_url || d.fileUrl || d.url || '#'
-            })),
-            essay: it.note || it.essay || it.statement || ''
-          } as Application;
+          return mapApplication(it);
         })
       : [];
 
@@ -380,7 +355,9 @@ export default function ApplicationsReview() {
                     </InputAdornment>
                   }
                 >
-                  <MenuItem value="">{isScholarshipsLoading || isLoadingOrganization ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng'}</MenuItem>
+                  <MenuItem value="">
+                    {isScholarshipsLoading || isLoadingOrganization ? 'Đang tải danh sách học bổng...' : 'Chọn học bổng'}
+                  </MenuItem>
                   {scholarshipOptions.map((scholarship) => (
                     <MenuItem key={scholarship.id} value={scholarship.id}>
                       {scholarship.name}
@@ -475,7 +452,7 @@ export default function ApplicationsReview() {
                 </TableRow>
               ) : (
                 filteredApplications.map((app) => (
-                  <TableRow key={app.id} hover onClick={() => handleRowClick(app.id)} sx={{ cursor: 'pointer' }}>
+                  <TableRow key={app.id} hover onClick={() => handleRowClick(app)} sx={{ cursor: 'pointer' }}>
                     <TableCell>
                       <Stack direction="row" spacing={1.5} alignItems="center">
                         <Avatar sx={{ bgcolor: 'primary.lighter', color: 'primary.dark' }}>{app.studentName.charAt(0)}</Avatar>
@@ -579,7 +556,7 @@ export default function ApplicationsReview() {
               <ApplicationInfoView
                 application={{
                   ...selectedApplication,
-                  year: 'N/A',
+                  year: selectedApplication.year,
                   summary: selectedApplication.essay || '',
                   note: '', // ApplicationsReview mapped object doesn't have note clearly separated
                   documents: selectedApplication.documents.map((d, i) => ({ id: String(i), name: d.name, url: d.url }))
@@ -590,8 +567,8 @@ export default function ApplicationsReview() {
         </DialogContent>
         <DialogActions sx={{ p: 2, bgcolor: 'background.paper', borderTop: '1px solid', borderColor: 'divider' }}>
           {selectedApplication && (
-            <Stack direction="row" spacing={2} width="100%" justifyContent="space-between" alignItems="center">
-              <Box>
+            <Stack direction="row" spacing={2} width="100%" justifyContent="flex-end" alignItems="center">
+              <Box sx={{ display: 'none' }}>
                 <Typography variant="caption" color="text.secondary" display="block">
                   Trạng thái hiện tại
                 </Typography>

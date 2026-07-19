@@ -321,62 +321,69 @@ export default function AdminSchoolsPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {pagedSchools.map((school) => (
-                      <TableRow key={school.id} hover>
-                        <TableCell sx={{ minWidth: 320 }}>
-                          <Typography variant="body2" fontWeight={700}>
-                            {school.name}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {school.code} - {school.shortName}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                            {school.description}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant="body2" fontWeight={600}>
-                            {school.district}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {school.address}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>{school.subjectCount}</TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            label={getSchoolStatusLabel(school.status)}
-                            color={statusChipColor(school.status)}
-                            sx={{ textTransform: 'none' }}
-                          />
-                        </TableCell>
-                        <TableCell>{formatDateTime(school.updatedAt)}</TableCell>
-                        <TableCell align="right">
-                          <Stack direction="row" justifyContent="flex-end" spacing={0.75}>
-                            <Button
+                    {pagedSchools.map((school) => {
+                      const schoolCodeLabel =
+                        school.shortName && school.shortName !== school.code ? `${school.code} - ${school.shortName}` : school.code;
+
+                      return (
+                        <TableRow key={school.id} hover>
+                          <TableCell sx={{ minWidth: 320 }}>
+                            <Typography variant="body2" fontWeight={700}>
+                              {school.name}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {schoolCodeLabel}
+                            </Typography>
+                            {school.description && (
+                              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                {school.description}
+                              </Typography>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2" fontWeight={600}>
+                              {school.district}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {school.address}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>{school.subjectCount}</TableCell>
+                          <TableCell>
+                            <Chip
                               size="small"
-                              variant="contained"
-                              endIcon={<OpenInNewIcon />}
-                              onClick={() => navigate(`/admin/schools/${school.id}`)}
-                              sx={{ minWidth: 112 }}
-                            >
-                              Quản lý
-                            </Button>
-                            <Tooltip title="Chỉnh sửa trường">
-                              <IconButton size="small" color="primary" onClick={() => openEditSchool(school)}>
-                                <EditOutlinedIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title="Xóa trường">
-                              <IconButton size="small" color="error" onClick={() => setDeleteSchoolTarget(school)}>
-                                <DeleteOutlineIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                              label={getSchoolStatusLabel(school.status)}
+                              color={statusChipColor(school.status)}
+                              sx={{ textTransform: 'none' }}
+                            />
+                          </TableCell>
+                          <TableCell>{formatDateTime(school.updatedAt)}</TableCell>
+                          <TableCell align="right">
+                            <Stack direction="row" justifyContent="flex-end" spacing={0.75}>
+                              <Button
+                                size="small"
+                                variant="contained"
+                                endIcon={<OpenInNewIcon />}
+                                onClick={() => navigate(`/admin/schools/${school.id}`)}
+                                sx={{ minWidth: 112 }}
+                              >
+                                Quản lý
+                              </Button>
+                              <Tooltip title="Chỉnh sửa trường">
+                                <IconButton size="small" color="primary" onClick={() => openEditSchool(school)}>
+                                  <EditOutlinedIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                              <Tooltip title="Xóa trường">
+                                <IconButton size="small" color="error" onClick={() => setDeleteSchoolTarget(school)}>
+                                  <DeleteOutlineIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </TableContainer>
