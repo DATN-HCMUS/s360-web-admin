@@ -1,0 +1,11 @@
+name: Trigger stats
+on:
+  push:
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify org contribution stats
+        env:
+          GH_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: gh api repos/DATN-HCMUS/.github/dispatches -f event_type=stats || true
