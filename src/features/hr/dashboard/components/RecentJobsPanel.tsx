@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { DataEmptyState, DataErrorState } from 'shared/ui/components/DataStates';
 import { parseApiError } from 'shared/api/error';
 import type { HrJobListItem as JobListItem } from 'features/hr/jobs';
-import { STATUS_CONFIG, deriveJobStatus, formatDeadline } from '../model/dashboardConstants';
+import { STATUS_CONFIG, deriveJobStatus } from '../model/dashboardConstants';
 import { useTranslation } from 'react-i18next';
 
 interface RecentJobsPanelProps {

@@ -1,7 +1,6 @@
 import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import { CheckCircleOutline, HighlightOff, HelpOutline, Psychology as PsychologyIcon } from '@mui/icons-material';
-import { AiScoreChip } from './AiScoreChip';
 import type { CandidateItem } from '../model/types';
 
 interface CandidateAiSectionProps {
