@@ -13,18 +13,6 @@ export interface AdminDashboardStats {
   appGrowthPct: number;
 }
 
-interface AdminDashboardStatsRaw {
-  active_jobs: number;
-  total_jobs: number;
-  active_jobs_growth_pct?: number;
-  verified_companies: number;
-  companies_growth_pct?: number;
-  total_students: number;
-  students_growth_pct?: number;
-  month_applications: number;
-  app_growth_pct: number;
-}
-
 export const useAdminDashboardStats = () => {
   return useQuery<AdminDashboardStats>({
     queryKey: ['admin', 'dashboard', 'stats'],

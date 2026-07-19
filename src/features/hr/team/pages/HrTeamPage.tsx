@@ -1,4 +1,4 @@
-import { Alert, Button, Divider, Menu, MenuItem, Stack, Tab, Tabs } from '@mui/material';
+import { Button, Divider, Menu, MenuItem, Stack, Tab, Tabs } from '@mui/material';
 import PageShell from 'shared/ui/components/PageShell';
 import SectionCard from 'shared/ui/components/SectionCard';
 import { DataErrorState } from 'shared/ui/components/DataStates';
