@@ -201,9 +201,27 @@ export const adminCompanyApi = {
       { params }
     );
     const rawData = data?.data || { data: [], meta: {} as any };
+    const rawMeta = rawData.meta ?? {};
+    const rawStatus = rawMeta.statusCounts ?? rawMeta.status_counts ?? {};
+    const rawContext = rawMeta.contextCounts ?? rawMeta.context_counts ?? {};
     return {
       data: (rawData.data || []).map(mapAdminCompany),
-      meta: rawData.meta
+      meta: {
+        ...rawMeta,
+        total: rawMeta.total ?? rawMeta.totalCount ?? 0,
+        statusCounts: {
+          // Support both snake_case (backend) and camelCase
+          pending: rawStatus.pending ?? rawStatus.pending_review ?? 0,
+          requiresResubmission: rawStatus.requiresResubmission ?? rawStatus.requires_resubmission ?? 0,
+          rejected: rawStatus.rejected ?? 0,
+          approved: rawStatus.approved ?? 0
+        },
+        contextCounts: {
+          firstSubmission: rawContext.firstSubmission ?? rawContext.first_submission ?? 0,
+          profileUpdate: rawContext.profileUpdate ?? rawContext.profile_update ?? rawContext.profile_update_after_approved ?? 0,
+          adminResubmission: rawContext.adminResubmission ?? rawContext.admin_resubmission ?? rawContext.admin_requested_resubmission ?? 0
+        }
+      }
     };
   },
 
