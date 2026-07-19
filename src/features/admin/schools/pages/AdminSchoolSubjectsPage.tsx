@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Alert,
@@ -102,10 +102,12 @@ const emptyTrainingProgramForm: AdminUpsertTrainingProgramInput = {
 
 type SubjectImportPreviewRow = AdminBulkImportSubjectInput & {
   id: string;
+  duplicateReasons?: string[];
 };
 
 type TrainingProgramImportPreviewRow = AdminBulkImportTrainingProgramInput & {
   id: string;
+  duplicateReasons?: string[];
 };
 
 const formatDateTime = (value: string) => {
@@ -123,6 +125,21 @@ const getStatusLabel = (status: string) => {
   if (status.toLowerCase() === 'inactive') return 'Ngừng hoạt động';
   return status;
 };
+
+const normalizeDuplicateKey = (value: string | null | undefined) => value?.trim().toLowerCase() ?? '';
+
+const countByKey = <T,>(rows: T[], getKey: (row: T) => string) => {
+  const counts = new Map<string, number>();
+  rows.forEach((row) => {
+    const key = normalizeDuplicateKey(getKey(row));
+    if (!key) return;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  });
+  return counts;
+};
+
+const hasDuplicateReason = (reasons: string[] | undefined, searchTerm: string) =>
+  Boolean(reasons?.some((reason) => reason.toLowerCase().includes(searchTerm.toLowerCase())));
 
 type MetricCardProps = {
   label: string;
@@ -161,6 +178,7 @@ export default function AdminSchoolSubjectsPage() {
   const [subjectImportPreviewOpen, setSubjectImportPreviewOpen] = useState(false);
   const [subjectImportRows, setSubjectImportRows] = useState<SubjectImportPreviewRow[]>([]);
   const [subjectImportFileName, setSubjectImportFileName] = useState('');
+  const [subjectImportExistingRows, setSubjectImportExistingRows] = useState<AdminSubject[]>([]);
 
   // Training Programs States
   const [trainingProgramSearch, setTrainingProgramSearch] = useState('');
@@ -173,6 +191,7 @@ export default function AdminSchoolSubjectsPage() {
   const [programImportPreviewOpen, setProgramImportPreviewOpen] = useState(false);
   const [programImportRows, setProgramImportRows] = useState<TrainingProgramImportPreviewRow[]>([]);
   const [programImportFileName, setProgramImportFileName] = useState('');
+  const [programImportExistingRows, setProgramImportExistingRows] = useState<AdminTrainingProgram[]>([]);
 
   const fileInputSubjectRef = useRef<HTMLInputElement>(null);
   const fileInputProgramRef = useRef<HTMLInputElement>(null);
@@ -217,6 +236,63 @@ export default function AdminSchoolSubjectsPage() {
     }),
     [subjects]
   );
+
+  const subjectImportDuplicateCount = useMemo(
+    () => subjectImportRows.filter((row) => row.duplicateReasons?.length).length,
+    [subjectImportRows]
+  );
+
+  const programImportDuplicateCount = useMemo(
+    () => programImportRows.filter((row) => row.duplicateReasons?.length).length,
+    [programImportRows]
+  );
+
+  const applySubjectDuplicateWarnings = (rows: SubjectImportPreviewRow[], existingRows = subjectImportExistingRows) => {
+    const fileSubjectCodeCounts = countByKey(rows, (row) => row.subject_code);
+    const fileCourseCodeCounts = countByKey(rows, (row) => row.course_code);
+    const existingSubjectCodes = new Set(existingRows.map((subject) => normalizeDuplicateKey(subject.code)).filter(Boolean));
+    const existingCourseCodes = new Set(existingRows.map((subject) => normalizeDuplicateKey(subject.courseCode)).filter(Boolean));
+
+    return rows.map((row) => {
+      const reasons: string[] = [];
+      const subjectCode = normalizeDuplicateKey(row.subject_code);
+      const courseCode = normalizeDuplicateKey(row.course_code);
+
+      if (subjectCode && (fileSubjectCodeCounts.get(subjectCode) ?? 0) > 1) {
+        reasons.push('Trùng mã môn trong file');
+      }
+      if (courseCode && (fileCourseCodeCounts.get(courseCode) ?? 0) > 1) {
+        reasons.push('Trùng mã học phần trong file');
+      }
+      if (subjectCode && existingSubjectCodes.has(subjectCode)) {
+        reasons.push('Mã môn đã tồn tại trong trường');
+      }
+      if (courseCode && existingCourseCodes.has(courseCode)) {
+        reasons.push('Mã học phần đã tồn tại trong trường');
+      }
+
+      return { ...row, duplicateReasons: reasons };
+    });
+  };
+
+  const applyProgramDuplicateWarnings = (rows: TrainingProgramImportPreviewRow[], existingRows = programImportExistingRows) => {
+    const fileProgramCodeCounts = countByKey(rows, (row) => row.program_code);
+    const existingProgramCodes = new Set(existingRows.map((program) => normalizeDuplicateKey(program.code)).filter(Boolean));
+
+    return rows.map((row) => {
+      const reasons: string[] = [];
+      const programCode = normalizeDuplicateKey(row.program_code);
+
+      if (programCode && (fileProgramCodeCounts.get(programCode) ?? 0) > 1) {
+        reasons.push('Trùng mã chương trình trong file');
+      }
+      if (programCode && existingProgramCodes.has(programCode)) {
+        reasons.push('Mã chương trình đã tồn tại trong trường');
+      }
+
+      return { ...row, duplicateReasons: reasons };
+    });
+  };
 
   const trainingProgramSummary = useMemo(
     () => ({
@@ -425,6 +501,7 @@ export default function AdminSchoolSubjectsPage() {
     setSubjectImportPreviewOpen(false);
     setSubjectImportRows([]);
     setSubjectImportFileName('');
+    setSubjectImportExistingRows([]);
   };
 
   const closeProgramImportPreview = () => {
@@ -432,10 +509,13 @@ export default function AdminSchoolSubjectsPage() {
     setProgramImportPreviewOpen(false);
     setProgramImportRows([]);
     setProgramImportFileName('');
+    setProgramImportExistingRows([]);
   };
 
   const validateSubjectImportRows = () => {
     if (subjectImportRows.length === 0) return 'Không có môn học nào để import.';
+    const duplicateRow = subjectImportRows.find((row) => row.duplicateReasons?.length);
+    if (duplicateRow) return 'File import có môn học bị trùng. Vui lòng xử lý các dòng được cảnh báo trước khi import.';
     const invalidRow = subjectImportRows.find(
       (row) =>
         !row.subject_code.trim() ||
@@ -452,6 +532,8 @@ export default function AdminSchoolSubjectsPage() {
 
   const validateProgramImportRows = () => {
     if (programImportRows.length === 0) return 'Không có chương trình đào tạo nào để import.';
+    const duplicateRow = programImportRows.find((row) => row.duplicateReasons?.length);
+    if (duplicateRow) return 'File import có chương trình đào tạo bị trùng. Vui lòng xử lý các dòng được cảnh báo trước khi import.';
     const invalidRow = programImportRows.find((row) => !row.program_code.trim() || !row.program_name.trim() || !row.status.trim());
     return invalidRow ? 'Vui lòng nhập đủ mã chương trình, tên chương trình và trạng thái cho tất cả các dòng.' : null;
   };
@@ -494,7 +576,7 @@ export default function AdminSchoolSubjectsPage() {
           const subject_code = row[codeIndex] || '';
           const subject_name = row[nameIndex] || '';
 
-          const course_code = courseCodeIndex !== -1 ? row[courseCodeIndex] : subject_code;
+          const course_code = (courseCodeIndex !== -1 ? row[courseCodeIndex] : '') || subject_code;
           const credits = creditsIndex !== -1 ? parseInt(row[creditsIndex], 10) || 3 : 3;
           const grade_scale = normalizeImportGradeScale(gradeScaleIndex !== -1 ? row[gradeScaleIndex] : undefined);
           const status = normalizeImportStatus(statusIndex !== -1 ? row[statusIndex] : undefined);
@@ -517,7 +599,11 @@ export default function AdminSchoolSubjectsPage() {
           return;
         }
 
-        setSubjectImportRows(subjects);
+        const existingSubjects = (await adminSchoolsApi.listSubjects(school.id)).slice(0, 100);
+        const subjectsWithWarnings = applySubjectDuplicateWarnings(subjects, existingSubjects);
+
+        setSubjectImportExistingRows(existingSubjects);
+        setSubjectImportRows(subjectsWithWarnings);
         setSubjectImportFileName(file.name);
         setSubjectImportPreviewOpen(true);
         if (fileInputSubjectRef.current) fileInputSubjectRef.current.value = '';
@@ -580,7 +666,11 @@ export default function AdminSchoolSubjectsPage() {
           return;
         }
 
-        setProgramImportRows(programs);
+        const existingPrograms = (await adminSchoolsApi.listTrainingPrograms(school.id)).slice(0, 100);
+        const programsWithWarnings = applyProgramDuplicateWarnings(programs, existingPrograms);
+
+        setProgramImportExistingRows(existingPrograms);
+        setProgramImportRows(programsWithWarnings);
         setProgramImportFileName(file.name);
         setProgramImportPreviewOpen(true);
         if (fileInputProgramRef.current) fileInputProgramRef.current.value = '';
@@ -1094,13 +1184,24 @@ export default function AdminSchoolSubjectsPage() {
       )}
 
       {/* Subject Bulk Import Preview Dialog */}
-      <Dialog open={subjectImportPreviewOpen} onClose={closeSubjectImportPreview} fullWidth maxWidth="lg">
+      <Dialog
+        open={subjectImportPreviewOpen}
+        onClose={closeSubjectImportPreview}
+        fullWidth
+        maxWidth="xl"
+        PaperProps={{ sx: { width: 'min(1440px, 96vw)' } }}
+      >
         <DialogTitle>Rà soát dữ liệu import môn học</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Alert severity="info">
               Rà soát và chỉnh sửa {subjectImportRows.length} môn học từ {subjectImportFileName || 'file đã chọn'} trước khi import.
             </Alert>
+            {subjectImportDuplicateCount > 0 && (
+              <Alert severity="warning">
+                Có {subjectImportDuplicateCount} dòng bị trùng mã môn hoặc mã học phần. Vui lòng chỉnh sửa trước khi import.
+              </Alert>
+            )}
             <TableContainer sx={{ maxHeight: 520 }}>
               <Table size="small" stickyHeader>
                 <TableHead>
@@ -1117,127 +1218,142 @@ export default function AdminSchoolSubjectsPage() {
                 </TableHead>
                 <TableBody>
                   {subjectImportRows.map((row) => (
-                    <TableRow key={row.id} hover>
-                      <TableCell sx={{ minWidth: 150 }}>
-                        <TextField
-                          value={row.subject_code}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, subject_code: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.subject_code.trim()}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 220 }}>
-                        <TextField
-                          value={row.subject_name}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, subject_name: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.subject_name.trim()}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 150 }}>
-                        <TextField
-                          value={row.course_code}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, course_code: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.course_code.trim()}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 96, width: 96 }}>
-                        <TextField
-                          type="number"
-                          value={row.credits}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, credits: Number(event.target.value) } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          inputProps={{ min: 1, max: 20 }}
-                          sx={{
-                            '& input': {
-                              textAlign: 'center'
+                    <Fragment key={row.id}>
+                      <TableRow hover sx={row.duplicateReasons?.length ? { bgcolor: 'warning.lighter' } : undefined}>
+                        <TableCell sx={{ minWidth: 150 }}>
+                          <TextField
+                            value={row.subject_code}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                applySubjectDuplicateWarnings(
+                                  prev.map((item) => (item.id === row.id ? { ...item, subject_code: event.target.value } : item))
+                                )
+                              )
                             }
-                          }}
-                          error={!Number.isFinite(row.credits) || row.credits < 1 || row.credits > 20}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 140 }}>
-                        <TextField
-                          select
-                          value={row.grade_scale}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, grade_scale: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.grade_scale.trim()}
-                        >
-                          {GRADE_SCALE_OPTIONS.filter((option) => option.value !== 'all').map((option) => (
-                            <MenuItem key={option.value} value={option.value === '4.0' ? '4' : option.value}>
-                              {option.label}
-                            </MenuItem>
-                          ))}
-                        </TextField>
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 130 }}>
-                        <TextField
-                          select
-                          value={row.status}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, status: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.status.trim()}
-                        >
-                          <MenuItem value="Active">Đang hoạt động</MenuItem>
-                          <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
-                        </TextField>
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 220 }}>
-                        <TextField
-                          value={row.description}
-                          onChange={(event) =>
-                            setSubjectImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, description: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Tooltip title="Xóa dòng">
-                          <IconButton
                             size="small"
-                            color="error"
-                            onClick={() => setSubjectImportRows((prev) => prev.filter((item) => item.id !== row.id))}
+                            fullWidth
+                            error={!row.subject_code.trim() || hasDuplicateReason(row.duplicateReasons, 'mã môn')}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 220 }}>
+                          <TextField
+                            value={row.subject_name}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, subject_name: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.subject_name.trim()}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 150 }}>
+                          <TextField
+                            value={row.course_code}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                applySubjectDuplicateWarnings(
+                                  prev.map((item) => (item.id === row.id ? { ...item, course_code: event.target.value } : item))
+                                )
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.course_code.trim() || hasDuplicateReason(row.duplicateReasons, 'mã học phần')}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 96, width: 96 }}>
+                          <TextField
+                            type="number"
+                            value={row.credits}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, credits: Number(event.target.value) } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            inputProps={{ min: 1, max: 20 }}
+                            sx={{
+                              '& input': {
+                                textAlign: 'center'
+                              }
+                            }}
+                            error={!Number.isFinite(row.credits) || row.credits < 1 || row.credits > 20}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 140 }}>
+                          <TextField
+                            select
+                            value={row.grade_scale}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, grade_scale: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.grade_scale.trim()}
                           >
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
+                            {GRADE_SCALE_OPTIONS.filter((option) => option.value !== 'all').map((option) => (
+                              <MenuItem key={option.value} value={option.value === '4.0' ? '4' : option.value}>
+                                {option.label}
+                              </MenuItem>
+                            ))}
+                          </TextField>
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 130 }}>
+                          <TextField
+                            select
+                            value={row.status}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, status: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.status.trim()}
+                          >
+                            <MenuItem value="Active">Đang hoạt động</MenuItem>
+                            <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
+                          </TextField>
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 220 }}>
+                          <TextField
+                            value={row.description}
+                            onChange={(event) =>
+                              setSubjectImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, description: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          <Tooltip title="Xóa dòng">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => setSubjectImportRows((prev) => prev.filter((item) => item.id !== row.id))}
+                            >
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                      {row.duplicateReasons?.length ? (
+                        <TableRow>
+                          <TableCell colSpan={8} sx={{ py: 0.75, bgcolor: 'warning.lighter', borderTop: 0 }}>
+                            <Typography variant="caption" color="warning.dark">
+                              {row.duplicateReasons.join(' • ')}
+                            </Typography>
+                          </TableCell>
+                        </TableRow>
+                      ) : null}
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -1251,7 +1367,7 @@ export default function AdminSchoolSubjectsPage() {
           <Button
             variant="contained"
             onClick={handleConfirmSubjectImport}
-            disabled={bulkImportSubjectsMutation.isPending || subjectImportRows.length === 0}
+            disabled={bulkImportSubjectsMutation.isPending || subjectImportRows.length === 0 || subjectImportDuplicateCount > 0}
           >
             {bulkImportSubjectsMutation.isPending ? 'Đang import...' : 'Import môn học'}
           </Button>
@@ -1259,7 +1375,13 @@ export default function AdminSchoolSubjectsPage() {
       </Dialog>
 
       {/* Training Program Bulk Import Preview Dialog */}
-      <Dialog open={programImportPreviewOpen} onClose={closeProgramImportPreview} fullWidth maxWidth="md">
+      <Dialog
+        open={programImportPreviewOpen}
+        onClose={closeProgramImportPreview}
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{ sx: { width: 'min(1180px, 94vw)' } }}
+      >
         <DialogTitle>Rà soát dữ liệu import chương trình đào tạo</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
@@ -1267,6 +1389,11 @@ export default function AdminSchoolSubjectsPage() {
               Rà soát và chỉnh sửa {programImportRows.length} chương trình đào tạo từ {programImportFileName || 'file đã chọn'} trước khi
               import.
             </Alert>
+            {programImportDuplicateCount > 0 && (
+              <Alert severity="warning">
+                Có {programImportDuplicateCount} dòng bị trùng mã chương trình. Vui lòng chỉnh sửa trước khi import.
+              </Alert>
+            )}
             <TableContainer sx={{ maxHeight: 520 }}>
               <Table size="small" stickyHeader>
                 <TableHead>
@@ -1280,74 +1407,87 @@ export default function AdminSchoolSubjectsPage() {
                 </TableHead>
                 <TableBody>
                   {programImportRows.map((row) => (
-                    <TableRow key={row.id} hover>
-                      <TableCell sx={{ minWidth: 160 }}>
-                        <TextField
-                          value={row.program_code}
-                          onChange={(event) =>
-                            setProgramImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, program_code: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.program_code.trim()}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 240 }}>
-                        <TextField
-                          value={row.program_name}
-                          onChange={(event) =>
-                            setProgramImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, program_name: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.program_name.trim()}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 260 }}>
-                        <TextField
-                          value={row.description}
-                          onChange={(event) =>
-                            setProgramImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, description: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                        />
-                      </TableCell>
-                      <TableCell sx={{ minWidth: 130 }}>
-                        <TextField
-                          select
-                          value={row.status}
-                          onChange={(event) =>
-                            setProgramImportRows((prev) =>
-                              prev.map((item) => (item.id === row.id ? { ...item, status: event.target.value } : item))
-                            )
-                          }
-                          size="small"
-                          fullWidth
-                          error={!row.status.trim()}
-                        >
-                          <MenuItem value="Active">Đang hoạt động</MenuItem>
-                          <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
-                        </TextField>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Tooltip title="Xóa dòng">
-                          <IconButton
+                    <Fragment key={row.id}>
+                      <TableRow hover sx={row.duplicateReasons?.length ? { bgcolor: 'warning.lighter' } : undefined}>
+                        <TableCell sx={{ minWidth: 160 }}>
+                          <TextField
+                            value={row.program_code}
+                            onChange={(event) =>
+                              setProgramImportRows((prev) =>
+                                applyProgramDuplicateWarnings(
+                                  prev.map((item) => (item.id === row.id ? { ...item, program_code: event.target.value } : item))
+                                )
+                              )
+                            }
                             size="small"
-                            color="error"
-                            onClick={() => setProgramImportRows((prev) => prev.filter((item) => item.id !== row.id))}
+                            fullWidth
+                            error={!row.program_code.trim() || Boolean(row.duplicateReasons?.length)}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 240 }}>
+                          <TextField
+                            value={row.program_name}
+                            onChange={(event) =>
+                              setProgramImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, program_name: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.program_name.trim()}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 260 }}>
+                          <TextField
+                            value={row.description}
+                            onChange={(event) =>
+                              setProgramImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, description: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                          />
+                        </TableCell>
+                        <TableCell sx={{ minWidth: 130 }}>
+                          <TextField
+                            select
+                            value={row.status}
+                            onChange={(event) =>
+                              setProgramImportRows((prev) =>
+                                prev.map((item) => (item.id === row.id ? { ...item, status: event.target.value } : item))
+                              )
+                            }
+                            size="small"
+                            fullWidth
+                            error={!row.status.trim()}
                           >
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
+                            <MenuItem value="Active">Đang hoạt động</MenuItem>
+                            <MenuItem value="Inactive">Ngừng hoạt động</MenuItem>
+                          </TextField>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Tooltip title="Xóa dòng">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => setProgramImportRows((prev) => prev.filter((item) => item.id !== row.id))}
+                            >
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                      {row.duplicateReasons?.length ? (
+                        <TableRow>
+                          <TableCell colSpan={5} sx={{ py: 0.75, bgcolor: 'warning.lighter', borderTop: 0 }}>
+                            <Typography variant="caption" color="warning.dark">
+                              {row.duplicateReasons.join(' • ')}
+                            </Typography>
+                          </TableCell>
+                        </TableRow>
+                      ) : null}
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
@@ -1361,7 +1501,7 @@ export default function AdminSchoolSubjectsPage() {
           <Button
             variant="contained"
             onClick={handleConfirmProgramImport}
-            disabled={bulkImportTrainingProgramsMutation.isPending || programImportRows.length === 0}
+            disabled={bulkImportTrainingProgramsMutation.isPending || programImportRows.length === 0 || programImportDuplicateCount > 0}
           >
             {bulkImportTrainingProgramsMutation.isPending ? 'Đang import...' : 'Import chương trình'}
           </Button>
