@@ -3,6 +3,13 @@ import { useTheme, alpha } from '@mui/material/styles';
 import { CheckCircleOutline, HighlightOff, HelpOutline, Psychology as PsychologyIcon } from '@mui/icons-material';
 import type { CandidateItem } from '../model/types';
 
+const RECOMMENDATION_LABELS: Record<string, string> = {
+  strong_match: 'Rất phù hợp với vị trí',
+  partial_match: 'Phù hợp một phần, cần xem xét thêm',
+  weak_match: 'Ít phù hợp với yêu cầu',
+  no_match: 'Chưa phù hợp với vị trí'
+};
+
 interface CandidateAiSectionProps {
   candidate: CandidateItem;
   onRetryAi?: (applicationId: string) => void;
@@ -144,7 +151,7 @@ export default function CandidateAiSection({ candidate, onRetryAi, isRetryingAi 
                 Nhận xét
               </Typography>
               <Typography variant="body2" fontSize="0.8rem">
-                {fb.recommendation}
+                {RECOMMENDATION_LABELS[fb.recommendation] ?? fb.recommendation}
               </Typography>
             </Box>
           )}
