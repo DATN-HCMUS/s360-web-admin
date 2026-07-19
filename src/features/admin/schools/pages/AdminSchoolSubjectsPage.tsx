@@ -1157,7 +1157,7 @@ export default function AdminSchoolSubjectsPage() {
                           error={!row.course_code.trim()}
                         />
                       </TableCell>
-                      <TableCell sx={{ width: 110 }}>
+                      <TableCell sx={{ minWidth: 96, width: 96 }}>
                         <TextField
                           type="number"
                           value={row.credits}
@@ -1167,7 +1167,13 @@ export default function AdminSchoolSubjectsPage() {
                             )
                           }
                           size="small"
+                          fullWidth
                           inputProps={{ min: 1, max: 20 }}
+                          sx={{
+                            '& input': {
+                              textAlign: 'center'
+                            }
+                          }}
                           error={!Number.isFinite(row.credits) || row.credits < 1 || row.credits > 20}
                         />
                       </TableCell>
