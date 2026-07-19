@@ -1,6 +1,7 @@
-import { Box, Link, Stack, Typography } from '@mui/material';
+import { Box, Link, Stack } from '@mui/material';
 import { Email as EmailIcon, Phone as PhoneIcon, LinkedIn as LinkedInIcon, Language as LanguageIcon } from '@mui/icons-material';
 import type { CandidateItem } from '../model/types';
+import { RevealablePhone } from './RevealablePhone';
 
 interface CandidateContactLinksProps {
   candidate: CandidateItem;
@@ -29,7 +30,7 @@ export function CandidateContactLinks({ candidate }: CandidateContactLinksProps)
       {profile.phone && (
         <Stack direction="row" spacing={1} alignItems="center">
           <PhoneIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <Typography variant="body2">{profile.phone}</Typography>
+          <RevealablePhone phone={profile.phone} />
         </Stack>
       )}
       {showExtended && profile.linkedinUrl && (
