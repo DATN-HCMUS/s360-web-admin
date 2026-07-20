@@ -94,6 +94,16 @@ export default function InterviewCard({ item, onEdit, onDelete, onComplete }: In
             </Stack>
           )}
 
+          {item.status === 'reschedule_requested' && (
+            <Alert severity="warning" sx={{ mt: 1, borderRadius: 2 }}>
+              <strong>Ứng viên yêu cầu đổi lịch.</strong>
+              <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                <li>Nếu có thể bố trí lại: nhấn <strong>Chỉnh sửa</strong> → cập nhật thời gian mới → lịch sẽ tự chuyển về "Chờ xác nhận".</li>
+                <li>Nếu không thể bố trí: nhấn <strong>Chỉnh sửa</strong> → đổi trạng thái sang <strong>Đã hủy</strong> → ứng viên sẽ được thông báo.</li>
+              </ul>
+            </Alert>
+          )}
+
           {item.note && (
             <Alert severity="info" icon={false} sx={{ mt: 1 }}>
               {item.note}

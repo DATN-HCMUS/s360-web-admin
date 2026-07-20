@@ -111,14 +111,20 @@ export const useJobCandidatesBoard = (jobId: string) => {
     setStatusDialogOpen(true);
   };
 
+  const [interviewPromptCandidate, setInterviewPromptCandidate] = useState<CandidateItem | null>(null);
+
   const handleConfirmStatusUpdate = ({ status, offerExpiresAt }: { status: CandidateUpdatableStatus; offerExpiresAt?: string }) => {
     if (selectedCandidateForStatus) {
+      const candidateItem = selectedCandidateForStatus;
       updateMutation.mutate(
-        { applicationId: selectedCandidateForStatus.applicationId, status, offerExpiresAt },
+        { applicationId: candidateItem.applicationId, status, offerExpiresAt },
         {
           onSuccess: () => {
             setStatusDialogOpen(false);
             setSelectedCandidateForStatus(null);
+            if (status === 'interview') {
+              setInterviewPromptCandidate(candidateItem);
+            }
           }
         }
       );
@@ -161,7 +167,16 @@ export const useJobCandidatesBoard = (jobId: string) => {
       setStatusDialogOpen(true);
       return;
     }
-    updateMutation.mutate({ applicationId: draggedId, status: targetStage });
+    updateMutation.mutate(
+      { applicationId: draggedId, status: targetStage },
+      {
+        onSuccess: () => {
+          if (targetStage === 'interview' && item) {
+            setInterviewPromptCandidate(item);
+          }
+        }
+      }
+    );
   };
 
   return {
@@ -181,6 +196,8 @@ export const useJobCandidatesBoard = (jobId: string) => {
     selectedCandidateForProfile,
     statusDialogOpen,
     selectedCandidateForStatus,
+    interviewPromptCandidate,
+    setInterviewPromptCandidate,
     sensors,
     isLoading,
     isError,
