@@ -70,10 +70,14 @@ export default function EditInterviewDialog({
 }: EditInterviewDialogProps) {
   const { t } = useTranslation();
   const hasCurrentCandidateInOptions = interviewableCandidates.some((c) => c.applicationId === editForm.editApplicationId);
+  const isReadOnly = editForm.editStatus === 'completed' || editForm.editStatus === 'canceled';
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogHeader title={t('hr.interviews.edit.dialogTitle', 'Chỉnh sửa lịch phỏng vấn')} onClose={onClose} />
+      <DialogHeader
+        title={isReadOnly ? t('hr.interviews.edit.dialogTitleView', 'Chi tiết lịch phỏng vấn') : t('hr.interviews.edit.dialogTitle', 'Chỉnh sửa lịch phỏng vấn')}
+        onClose={onClose}
+      />
       <DialogContent sx={{ pt: 2.5 }}>
         <Stack spacing={2} mt={1}>
           {editForm.editError && <DataErrorState message={editForm.editError} sx={{ p: 0 }} />}
@@ -306,10 +310,18 @@ export default function EditInterviewDialog({
       </DialogContent>
       <Divider />
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose}>{t('hr.interviews.edit.cancel', 'Hủy')}</Button>
-        <Button variant="contained" onClick={onSubmit} disabled={isSubmitting}>
-          {t('hr.interviews.edit.submit', 'Lưu thay đổi')}
-        </Button>
+        {isReadOnly ? (
+          <Button variant="contained" onClick={onClose}>
+            {t('common.close', 'Đóng')}
+          </Button>
+        ) : (
+          <>
+            <Button onClick={onClose}>{t('hr.interviews.edit.cancel', 'Hủy')}</Button>
+            <Button variant="contained" onClick={onSubmit} disabled={isSubmitting}>
+              {t('hr.interviews.edit.submit', 'Lưu thay đổi')}
+            </Button>
+          </>
+        )}
       </DialogActions>
     </Dialog>
   );
