@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { Button, Card, CardContent, Grid, Stack, Tab, Tabs, Typography } from '@mui/material';
 import type { DatesSetArg } from '@fullcalendar/core';
 import { DataEmptyState, DataErrorState, DataLoadingState } from 'shared/ui/components/DataStates';
@@ -11,10 +13,13 @@ import EditInterviewDialog from '../components/EditInterviewDialog';
 import InterviewCalendarView from '../components/InterviewCalendarView';
 import { useInterviewsPage } from '../hooks/useInterviewsPage';
 import { formatDateLabel } from '../model/interviewHelpers';
+import type { InterviewItem } from '../model/types';
 import { Add } from '@mui/icons-material';
 
 const InterviewsPage = () => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [completedPromptItem, setCompletedPromptItem] = useState<InterviewItem | null>(null);
   const {
     viewMode,
     setViewMode,
@@ -146,7 +151,12 @@ const InterviewsPage = () => {
                   item={item}
                   onEdit={handleOpenEdit}
                   onDelete={setDeleteTarget}
-                  onComplete={(id) => updateStatusMutation.mutate({ id, status: 'completed' })}
+                  onComplete={() => {
+                    updateStatusMutation.mutate(
+                      { id: item.id, status: 'completed' },
+                      { onSuccess: () => setCompletedPromptItem(item) }
+                    );
+                  }}
                 />
               </Grid>
             ))}
@@ -207,6 +217,26 @@ const InterviewsPage = () => {
           }
         }}
         onClose={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(completedPromptItem)}
+        title={t('hr.interviews.completePromptTitle', 'Phỏng vấn đã hoàn thành!')}
+        description={t(
+          'hr.interviews.completePromptDescription',
+          'Lịch phỏng vấn đã được cập nhật sang Hoàn thành. Bạn có muốn chuyển sang Quản lý ứng viên để gửi Offer hoặc Cập nhật kết quả không?'
+        )}
+        confirmLabel={t('hr.interviews.completePromptConfirm', 'Chuyển đến Ứng viên')}
+        cancelLabel={t('hr.interviews.completePromptCancel', 'Ở lại trang Lịch')}
+        onConfirm={() => {
+          if (completedPromptItem?.job?.id) {
+            navigate(`/hr/jobs/${completedPromptItem.job.id}`);
+          } else {
+            navigate('/hr/jobs');
+          }
+          setCompletedPromptItem(null);
+        }}
+        onClose={() => setCompletedPromptItem(null)}
       />
     </PageShell>
   );

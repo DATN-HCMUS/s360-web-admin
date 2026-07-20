@@ -81,6 +81,20 @@ export function buildInterviewCreateHandler({
         const startAt = toIsoDateTime(createForm.interviewDate, createForm.interviewTime);
         const endAt = addMinutesToIso(startAt, createForm.durationMinutes);
 
+        const startDate = new Date(startAt);
+        const minLeadTime = new Date(Date.now() + 2 * 60 * 60 * 1000 - 30 * 1000); // 2 hours allowance
+        if (startDate.getTime() < minLeadTime.getTime()) {
+          dispatchCreateForm({
+            type: 'set',
+            field: 'createError',
+            value: t(
+              'hr.interviews.create.errors.startAtMinLeadTime',
+              'Thời gian phỏng vấn phải sau thời điểm hiện tại ít nhất 2 giờ.',
+            ),
+          });
+          return;
+        }
+
         await createMutation.mutateAsync({
           jobId: createForm.selectedJobId || undefined,
           applicationId: createForm.selectedApplicationId,

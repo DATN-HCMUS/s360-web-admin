@@ -1,4 +1,5 @@
-import { useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { EventInput } from '@fullcalendar/core';
 import { useQuery } from '@tanstack/react-query';
@@ -29,6 +30,7 @@ export type InterviewStatusFilter = 'all' | InterviewStatus;
 
 export function useInterviewsPage() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const now = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
   const [monthCursor, setMonthCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
@@ -37,6 +39,23 @@ export function useInterviewsPage() {
 
   const [openCreate, setOpenCreate] = useState(false);
   const [createForm, dispatchCreateForm] = useReducer(createInterviewFormReducer, now, createCreateInterviewFormState);
+
+  useEffect(() => {
+    const jobId = searchParams.get('jobId');
+    const applicationId = searchParams.get('applicationId');
+    const autoCreate = searchParams.get('create') === 'true';
+
+    if (autoCreate && jobId) {
+      dispatchCreateForm({
+        type: 'patch',
+        payload: {
+          selectedJobId: jobId,
+          ...(applicationId ? { selectedApplicationId: applicationId } : {})
+        }
+      });
+      setOpenCreate(true);
+    }
+  }, [searchParams]);
 
   const [openEdit, setOpenEdit] = useState(false);
   const [editForm, dispatchEditForm] = useReducer(editInterviewFormReducer, now, createEditInterviewFormState);
