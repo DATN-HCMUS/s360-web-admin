@@ -7,26 +7,26 @@ export type CreateMode = 'single' | 'slots';
 // ─── Status UI maps ──────────────────────────────────────────────────────────
 export const statusColorMap: Record<string, 'default' | 'warning' | 'info' | 'success' | 'error'> = {
   pending_confirmation: 'warning',
-  confirmed: 'info',
-  reschedule_requested: 'default',
-  completed: 'success',
+  confirmed: 'success',
+  reschedule_requested: 'info',
+  completed: 'secondary',
   canceled: 'error'
 };
 
 export const statusLabelMap: Record<string, string> = {
   pending_confirmation: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
-  reschedule_requested: 'Yêu cầu dời lịch',
+  reschedule_requested: 'Yêu cầu đổi lịch',
   completed: 'Hoàn thành',
   canceled: 'Đã hủy'
 };
 
-export const eventColorMap: Record<InterviewStatus, { backgroundColor: string; borderColor: string }> = {
-  pending_confirmation: { backgroundColor: '#f59e0b', borderColor: '#d97706' },
-  confirmed: { backgroundColor: '#3b82f6', borderColor: '#1d4ed8' },
-  reschedule_requested: { backgroundColor: '#8b5cf6', borderColor: '#6d28d9' },
-  completed: { backgroundColor: '#10b981', borderColor: '#059669' },
-  canceled: { backgroundColor: '#ef4444', borderColor: '#dc2626' }
+export const eventColorMap: Record<InterviewStatus, { backgroundColor: string; borderColor: string; textColor?: string }> = {
+  pending_confirmation: { backgroundColor: '#FEF3C7', borderColor: '#D97706', textColor: '#D97706' },
+  confirmed: { backgroundColor: '#DCFCE7', borderColor: '#15803D', textColor: '#15803D' },
+  reschedule_requested: { backgroundColor: '#E0F2FE', borderColor: '#0284C7', textColor: '#0284C7' },
+  completed: { backgroundColor: '#F3E8FF', borderColor: '#7E22CE', textColor: '#7E22CE' },
+  canceled: { backgroundColor: '#FEE2E2', borderColor: '#DC2626', textColor: '#DC2626' }
 };
 
 export const interviewStatusOptions: Array<{ value: InterviewStatus; label: string }> = [
