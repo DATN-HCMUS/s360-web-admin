@@ -164,6 +164,55 @@ const ModerationJobDetailDialog = ({ jobId, onClose }: ModerationJobDetailDialog
                     <DetailRow label={t('hr.interviews.detail.fieldAppEmail', 'Email nhận CV')} value={d.applicationEmail} />
                   </Box>
                 )}
+                {d.reports && d.reports.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2" fontWeight={700} color="error.main" sx={{ mb: 1 }}>
+                      Danh sách báo cáo vi phạm ({d.reports.length})
+                    </Typography>
+                    <Divider sx={{ mb: 1.5 }} />
+                    <Stack spacing={1.25}>
+                      {d.reports.map((report) => {
+                        const reportTypeLabel: Record<string, string> = {
+                          scam: 'Lừa đảo / Scam',
+                          fake_info: 'Thông tin giả mạo',
+                          abuse: 'Độc hại / Ngôn từ không phù hợp',
+                          other: 'Khác',
+                        };
+                        return (
+                          <Box
+                            key={report.id}
+                            sx={{
+                              p: 1.5,
+                              borderRadius: 2,
+                              bgcolor: 'action.hover',
+                              border: '1px solid',
+                              borderColor: 'divider',
+                            }}
+                          >
+                            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.5 }}>
+                              <Typography variant="subtitle2" fontWeight={700}>
+                                {report.reporterName}
+                              </Typography>
+                              <Chip
+                                label={reportTypeLabel[report.reportType] || report.reportType}
+                                size="small"
+                                color="warning"
+                                variant="outlined"
+                                sx={{ height: 20, fontSize: '0.72rem' }}
+                              />
+                            </Stack>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                              "{report.reportDetails}"
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {formatDateTimeSafe(report.createdAt, { fallback: '' })}
+                            </Typography>
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  </Box>
+                )}
                 {d.description && (
                   <HtmlSection title={t('hr.interviews.detail.sectionDescription', 'Mô tả công việc')} html={d.description} />
                 )}

@@ -63,7 +63,20 @@ const mapJobDetail = (raw: AnyRecord): ModerationJobDetail => ({
   jobFunction: asString(raw.jobFunction ?? raw.job_function) || null,
   experienceLevel: asString(raw.experienceLevel ?? raw.experience_level) || null,
   province: asString(raw.province) || null,
-  skills: Array.isArray(raw.skills) ? raw.skills.filter((s: unknown) => typeof s === 'string') : []
+  skills: Array.isArray(raw.skills) ? raw.skills.filter((s: unknown) => typeof s === 'string') : [],
+  reports: Array.isArray(raw.reports)
+    ? raw.reports.map((r: any) => ({
+        id: asString(r.id),
+        reportType: asString(r.reportType ?? r.report_type),
+        reportDetails: asString(r.reportDetails ?? r.report_details),
+        reportEvidenceUrls: Array.isArray(r.reportEvidenceUrls ?? r.report_evidence_urls)
+          ? (r.reportEvidenceUrls ?? r.report_evidence_urls)
+          : [],
+        status: asString(r.status),
+        createdAt: asString(r.createdAt ?? r.created_at),
+        reporterName: asString(r.reporterName ?? r.reporter_name) || 'Sinh viên',
+      }))
+    : []
 });
 
 const mapJob = (raw: AnyRecord): ModerationJob => ({
