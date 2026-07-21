@@ -221,13 +221,14 @@ const InterviewsPage = () => {
 
       <ConfirmDialog
         open={Boolean(completedPromptItem)}
+        variant="info"
         title={t('hr.interviews.completePromptTitle', 'Phỏng vấn đã hoàn thành!')}
         description={t(
           'hr.interviews.completePromptDescription',
-          'Lịch phỏng vấn đã được cập nhật sang Hoàn thành. Bạn có muốn chuyển sang Quản lý ứng viên để gửi Offer hoặc Cập nhật kết quả không?'
+          'Lịch phỏng vấn đã được ghi nhận hoàn thành thành công. Bạn muốn chuyển sang Quản lý ứng viên để gửi Offer / Đánh giá hay ở lại trang Lịch để xếp vòng phỏng vấn tiếp theo?'
         )}
-        confirmLabel={t('hr.interviews.completePromptConfirm', 'Chuyển đến Ứng viên')}
-        cancelLabel={t('hr.interviews.completePromptCancel', 'Ở lại trang Lịch')}
+        confirmLabel={t('hr.interviews.completePromptConfirm', 'Chuyển đến Gửi Offer')}
+        cancelLabel={t('hr.interviews.completePromptCancel', 'Ở lại trang Lịch (Xếp vòng tiếp)')}
         onConfirm={() => {
           if (completedPromptItem?.job?.id) {
             navigate(`/hr/jobs/${completedPromptItem.job.id}`);

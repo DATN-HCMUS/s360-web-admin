@@ -52,6 +52,35 @@ export function buildInterviewCreateHandler({
           dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.candidateRequired', 'Vui lòng chọn ứng viên để tạo lịch phỏng vấn.') });
           return;
         }
+
+        const startAt = toIsoDateTime(createForm.interviewDate, createForm.interviewTime);
+        const endAt = addMinutesToIso(startAt, createForm.durationMinutes);
+
+        const startDate = new Date(startAt);
+        const minLeadTime = new Date(Date.now() + 2 * 60 * 60 * 1000 - 30 * 1000); // 2 hours minimum
+        if (startDate.getTime() < minLeadTime.getTime()) {
+          dispatchCreateForm({
+            type: 'set',
+            field: 'createError',
+            value: t(
+              'hr.interviews.create.errors.startAtMinLeadTime',
+              'Thời gian phỏng vấn phải sau thời điểm hiện tại ít nhất 2 giờ.',
+            ),
+          });
+          return;
+        }
+
+        const hasInternal = createForm.selectedInterviewerIds.length > 0;
+        const hasExternal = Boolean(createForm.interviewerName.trim() || createForm.interviewerEmail.trim());
+        if (!hasInternal && !hasExternal) {
+          dispatchCreateForm({
+            type: 'set',
+            field: 'createError',
+            value: t('hr.interviews.create.errors.interviewerRequired', 'Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).')
+          });
+          return;
+        }
+
         if (locationDetail.length < 3) {
           dispatchCreateForm({ type: 'set', field: 'createError', value: t('hr.interviews.create.errors.locationMin', 'Địa điểm hoặc link phỏng vấn phải có ít nhất 3 ký tự.') });
           return;
@@ -66,33 +95,6 @@ export function buildInterviewCreateHandler({
             });
             return;
           }
-        }
-        const hasInternal = createForm.selectedInterviewerIds.length > 0;
-        const hasExternal = Boolean(createForm.interviewerName.trim() || createForm.interviewerEmail.trim());
-        if (!hasInternal && !hasExternal) {
-          dispatchCreateForm({
-            type: 'set',
-            field: 'createError',
-            value: t('hr.interviews.create.errors.interviewerRequired', 'Vui lòng chọn ít nhất một người phỏng vấn trong hệ thống hoặc nhập thông tin người phỏng vấn ngoài hệ thống (Guest).')
-          });
-          return;
-        }
-
-        const startAt = toIsoDateTime(createForm.interviewDate, createForm.interviewTime);
-        const endAt = addMinutesToIso(startAt, createForm.durationMinutes);
-
-        const startDate = new Date(startAt);
-        const minLeadTime = new Date(Date.now() + 2 * 60 * 60 * 1000 - 30 * 1000); // 2 hours allowance
-        if (startDate.getTime() < minLeadTime.getTime()) {
-          dispatchCreateForm({
-            type: 'set',
-            field: 'createError',
-            value: t(
-              'hr.interviews.create.errors.startAtMinLeadTime',
-              'Thời gian phỏng vấn phải sau thời điểm hiện tại ít nhất 2 giờ.',
-            ),
-          });
-          return;
         }
 
         await createMutation.mutateAsync({
