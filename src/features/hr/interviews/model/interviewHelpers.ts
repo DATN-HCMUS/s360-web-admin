@@ -9,7 +9,7 @@ export const statusColorMap: Record<string, 'default' | 'warning' | 'info' | 'su
   pending_confirmation: 'warning',
   confirmed: 'success',
   reschedule_requested: 'info',
-  completed: 'secondary',
+  completed: 'default',
   canceled: 'error'
 };
 
