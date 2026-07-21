@@ -15,9 +15,6 @@ RUN yarn install
 # Copy rest of the source code
 COPY . .
 
-# Ensure Vite public/ directory exists with required static assets
-RUN mkdir -p public && cp s360.svg public/ && cp favicon.svg public/
-
 # Build the static files (tsc + vite build)
 RUN yarn build
 
