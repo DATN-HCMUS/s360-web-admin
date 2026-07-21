@@ -13,6 +13,23 @@ interface RoleShellNotificationMenuProps {
   onNotifClick: (notification: AccountNotificationItem) => void;
 }
 
+const NOTIF_STATUS_MAP: Record<string, string> = {
+  pending_confirmation: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  reschedule_requested: 'Yêu cầu đổi lịch',
+  completed: 'Hoàn thành',
+  canceled: 'Đã hủy',
+  applied: 'Đã ứng tuyển',
+  waiting: 'Chờ xét duyệt',
+  passedcv: 'Qua CV',
+  interview: 'Phỏng vấn',
+  offer: 'Offer',
+  offer_accepted: 'Đã nhận Offer',
+  offer_declined: 'Từ chối Offer',
+  withdrawn: 'Đã rút đơn',
+  rejected: 'Từ chối',
+};
+
 export default function RoleShellNotificationMenu({
   anchorEl,
   onClose,
@@ -54,7 +71,8 @@ export default function RoleShellNotificationMenu({
         notifications.map((notif) => {
           const isUnread = notif.seen_at == null;
           const isMarking = markingSeenId === notif.id;
-          const statusLabel = notif.data?.status ? String(notif.data.status).replaceAll('_', ' ') : '';
+          const statusRaw = notif.data?.status ? String(notif.data.status) : '';
+          const statusLabel = NOTIF_STATUS_MAP[statusRaw] || (statusRaw ? statusRaw.replaceAll('_', ' ') : '');
           const ts = (() => {
             if (!notif.date_send) return '';
             const d = new Date(notif.date_send);

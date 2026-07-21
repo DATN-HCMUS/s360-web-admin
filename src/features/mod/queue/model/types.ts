@@ -62,6 +62,16 @@ export interface ModerationJobsResponse {
   jobs: ModerationJob[];
 }
 
+export interface JobReportItem {
+  id: string;
+  reportType: string;
+  reportDetails: string;
+  reportEvidenceUrls?: string[];
+  status: string;
+  createdAt: string;
+  reporterName: string;
+}
+
 export interface ModerationJobDetail extends ModerationJob {
   description: string | null;
   requirements: string | null;
@@ -79,6 +89,7 @@ export interface ModerationJobDetail extends ModerationJob {
   experienceLevel: string | null;
   province: string | null;
   skills: string[];
+  reports?: JobReportItem[];
 }
 
 export interface ModerateJobInput {
