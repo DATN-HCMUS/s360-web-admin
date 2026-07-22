@@ -141,6 +141,16 @@ const normalizeStringArray = (value: unknown): string[] => {
     .filter(Boolean);
 };
 
+const normalizeStringListValue = (value: unknown): string[] => {
+  if (Array.isArray(value)) return normalizeStringArray(value);
+  if (typeof value !== 'string') return [];
+
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
 const extractFromArrayById = (value: unknown, id: string): Record<string, unknown> | null => {
   if (!Array.isArray(value)) return null;
   const records = value.map((item) => toRecord(item)).filter((item) => Object.keys(item).length > 0);
@@ -237,6 +247,8 @@ export const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
   const minGpaValue = findDeepValue(item, ['minGPA', 'min_g_p_a', 'min_gpa']);
   const imageUrlValue = findDeepValue(item, ['imageUrl', 'image_url']);
   const targetMajorsValue = findDeepValue(item, ['targetMajors', 'target_majors', 'majors']);
+  const targetUniversitiesValue = findDeepValue(item, ['targetUniversities', 'target_universities', 'universities']);
+  const levelValue = findDeepValue(item, ['level', 'levels', 'educationLevel', 'education_level']);
   const requirementsValue = findDeepValue(item, ['requirements', 'criteria']);
   const benefitsValue = findDeepValue(item, ['benefits', 'perks']);
   const createdAtValue = findDeepValue(item, ['createdAt', 'created_at']);
@@ -256,7 +268,9 @@ export const mapScholarshipDetail = (itemLike: unknown): HrScholarship => {
     totalSlots: toNumberValue(totalSlotsValue, 1),
     minGPA: toNumberValue(minGpaValue, 0),
     imageUrl: toStringValue(imageUrlValue) || undefined,
-    targetMajors: normalizeStringArray(targetMajorsValue),
+    targetMajors: normalizeStringListValue(targetMajorsValue),
+    targetUniversities: normalizeStringListValue(targetUniversitiesValue),
+    level: normalizeStringListValue(levelValue),
     requirements: normalizeStringArray(requirementsValue),
     benefits: normalizeStringArray(benefitsValue),
     createdAt: toStringValue(createdAtValue) || new Date().toISOString(),

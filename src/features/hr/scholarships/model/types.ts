@@ -17,6 +17,8 @@ export interface HrScholarship {
   requirements?: string[];
   benefits?: string[];
   targetMajors?: string[];
+  targetUniversities?: string[];
+  level?: string[];
   minGPA?: number;
   imageUrl?: string;
   createdAt: string;
