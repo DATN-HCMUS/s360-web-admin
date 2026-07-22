@@ -78,6 +78,17 @@ const formatScholarshipLevels = (rawLevel?: string | null) => {
   return parts.map((part) => levelMapping[part.toLowerCase()] || part).join(', ');
 };
 
+const normalizeScholarshipTargetList = (values?: string[] | null) => {
+  if (!values?.length) return [];
+
+  const normalized = values.map((value) => value.trim()).filter(Boolean);
+
+  if (!normalized.length) return [];
+  if (normalized.some((value) => value.toLowerCase() === 'all')) return [];
+
+  return normalized;
+};
+
 const SPONSOR_HIDDEN_APPLICATION_STATUSES: StudentScholarshipStatus[] = [
   StudentScholarshipStatus.DRAFT,
   StudentScholarshipStatus.CANCELLED
@@ -179,8 +190,8 @@ const ScholarshipDetail = () => {
       minGpaScale: Number(item.minimumGpaScale ?? 4) === 10 ? 10 : 4,
       description: item.description,
       requirements,
-      majors: item.targetMajors || [],
-      universities: item.targetUniversities || [],
+      majors: normalizeScholarshipTargetList(item.targetMajors),
+      universities: normalizeScholarshipTargetList(item.targetUniversities),
       benefits: item.benefits,
       officialWebsite: item.officialWebsite,
       image: item.image,

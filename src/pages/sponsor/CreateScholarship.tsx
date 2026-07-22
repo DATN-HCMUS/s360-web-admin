@@ -22,7 +22,7 @@ import {
   IconButton
 } from '@mui/material';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import MainCard from 'components/cards/MainCard';
 import { Save, AttachMoney, School, CalendarToday } from '@mui/icons-material';
@@ -114,6 +114,7 @@ export default function CreateScholarship() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = Boolean(id);
+  const hydratedScholarshipIdRef = useRef<string | null>(null);
   const { providerId, providerName, isResolvingProviderId } = useSponsorOrganization();
 
   const { data: scholarshipDetail, isLoading: isDetailLoading } = useScholarship(id);
@@ -192,7 +193,15 @@ export default function CreateScholarship() {
   ]);
 
   useEffect(() => {
+    hydratedScholarshipIdRef.current = null;
+  }, [id]);
+
+  useEffect(() => {
     if (!scholarshipDetail) {
+      return;
+    }
+
+    if (scholarshipDetail.id && hydratedScholarshipIdRef.current === scholarshipDetail.id) {
       return;
     }
 
@@ -229,11 +238,20 @@ export default function CreateScholarship() {
       return levels.length ? levels : ['all'];
     };
 
-    const normalizeTargetList = (values?: string[]) => {
-      if (!values || values.length === 0) {
+    const normalizeTargetList = (values?: string[] | string | null) => {
+      const normalized = (Array.isArray(values) ? values : typeof values === 'string' ? values.split(',') : [])
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      if (!normalized.length) {
         return ['all'];
       }
-      return values;
+
+      if (normalized.some((item) => item.toLowerCase() === 'all')) {
+        return ['all'];
+      }
+
+      return normalized;
     };
 
     setFormData({
@@ -261,6 +279,7 @@ export default function CreateScholarship() {
       imageUrl: scholarshipDetail.image || '',
       categoryId: scholarshipDetail.categoryId || ''
     });
+    hydratedScholarshipIdRef.current = scholarshipDetail.id || null;
   }, [scholarshipDetail]);
 
   useEffect(() => {
@@ -298,7 +317,7 @@ export default function CreateScholarship() {
 
     setFormData((prev) => ({
       ...prev,
-      provider: providerName,
+      provider: providerName
     }));
   }, [isEditMode, providerName]);
 
@@ -355,16 +374,18 @@ export default function CreateScholarship() {
   };
 
   const payload = useMemo((): Record<string, unknown> => {
-    const targetMajors = formData.targetMajors.includes('all')
-      ? undefined
-      : formData.targetMajors.length
-        ? formData.targetMajors
-        : undefined;
-    const targetUniversities = formData.targetUniversities.includes('all')
-      ? undefined
-      : formData.targetUniversities.length
-        ? formData.targetUniversities
-        : undefined;
+    const sanitizeTargetList = (values: string[]) => {
+      const normalized = values.map((item) => item.trim()).filter(Boolean);
+
+      if (!normalized.length || normalized.some((item) => item.toLowerCase() === 'all')) {
+        return isEditMode ? [] : undefined;
+      }
+
+      return normalized;
+    };
+
+    const targetMajors = sanitizeTargetList(formData.targetMajors);
+    const targetUniversities = sanitizeTargetList(formData.targetUniversities);
 
     const normalizedContactPhone =
       formData.contactPersonName.trim() && formData.contactPhone.trim()
@@ -401,7 +422,7 @@ export default function CreateScholarship() {
       categoryId: formData.categoryId || undefined,
       isActive: true
     };
-  }, [formData, providerId]);
+  }, [formData, isEditMode, providerId]);
 
   const saveRequirements = async (scholarshipId: string) => {
     const tasks: Promise<unknown>[] = [];
@@ -479,6 +500,7 @@ export default function CreateScholarship() {
 
     try {
       if (isEditMode && id) {
+        console.log('Updating scholarship with payload:', payload);
         await updateScholarship.mutateAsync({ id, payload });
         await saveRequirements(id);
         await saveDocuments(id);
@@ -582,9 +604,7 @@ export default function CreateScholarship() {
         {/* Main Form */}
         <Grid size={{ xs: 12, lg: 8 }}>
           <Stack spacing={3}>
-            {!providerId && (
-              <Alert severity="warning">Chưa resolve được tổ chức sponsor, nên hiện chưa thể tạo học bổng.</Alert>
-            )}
+            {!providerId && <Alert severity="warning">Chưa resolve được tổ chức sponsor, nên hiện chưa thể tạo học bổng.</Alert>}
             {/* Thông tin cơ bản */}
             <MainCard title="Thông tin cơ bản">
               <Stack spacing={3}>
