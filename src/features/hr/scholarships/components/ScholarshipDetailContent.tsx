@@ -1,11 +1,19 @@
-import { Box, Chip, Divider, Grid, Stack, Typography, Card, CardMedia } from '@mui/material';
+import { Box, Card, CardMedia, Chip, Divider, Grid, Stack, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import type { HrScholarship, HrScholarshipStatus } from '../model/types';
 import DetailItem from './DetailItem';
-import { useTranslation } from 'react-i18next';
 
 interface ScholarshipDetailContentProps {
   scholarship: HrScholarship;
 }
+
+const LEVEL_LABELS: Record<string, string> = {
+  all: 'Tất cả',
+  college: 'Cao đẳng',
+  undergraduate: 'Đại học',
+  graduate: 'Sau đại học',
+  phd: 'Tiến sĩ'
+};
 
 const getStatusColor = (_status: HrScholarshipStatus) => {
   const colors: Record<HrScholarshipStatus, 'default' | 'warning' | 'success' | 'error' | 'info'> = {
@@ -31,8 +39,19 @@ const getStatusLabel = (status: HrScholarshipStatus) => {
   return labels[status];
 };
 
+const mapDisplayValue = (value: string) => {
+  const normalized = value.trim();
+  if (!normalized) return normalized;
+
+  return LEVEL_LABELS[normalized] || (normalized.toLowerCase() === 'all' ? 'Tất cả' : normalized);
+};
+
+const renderTargetChips = (values: string[] | undefined) =>
+  values?.map((value, idx) => <Chip key={`${value}-${idx}`} label={mapDisplayValue(value)} />) ?? null;
+
 const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps) => {
   const { t } = useTranslation();
+
   return (
     <Stack spacing={3}>
       {scholarship.imageUrl && (
@@ -118,15 +137,36 @@ const ScholarshipDetailContent = ({ scholarship }: ScholarshipDetailContentProps
             <DetailItem label={t('scholarships.minGpa')} value={scholarship.minGPA} />
           </Grid>
         </Grid>
+
+        {scholarship.level && scholarship.level.length > 0 && (
+          <Stack sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Cấp bậc áp dụng
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
+              {renderTargetChips(scholarship.level)}
+            </Stack>
+          </Stack>
+        )}
+
         {scholarship.targetMajors && scholarship.targetMajors.length > 0 && (
           <Stack sx={{ mt: 2 }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
               Ngành mục tiêu
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
-              {scholarship.targetMajors.map((major, idx) => (
-                <Chip key={idx} label={major} />
-              ))}
+              {renderTargetChips(scholarship.targetMajors)}
+            </Stack>
+          </Stack>
+        )}
+
+        {scholarship.targetUniversities && scholarship.targetUniversities.length > 0 && (
+          <Stack sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Trường áp dụng
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
+              {renderTargetChips(scholarship.targetUniversities)}
             </Stack>
           </Stack>
         )}
