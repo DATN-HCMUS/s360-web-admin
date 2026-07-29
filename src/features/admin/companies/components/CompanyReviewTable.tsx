@@ -15,6 +15,7 @@ import {
   Typography,
   TablePagination
 } from '@mui/material';
+import { alpha, useTheme } from '@mui/material/styles';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import ReplayIcon from '@mui/icons-material/Replay';
@@ -59,6 +60,7 @@ export default function CompanyReviewTable({
   onLimitChange
 }: CompanyReviewTableProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
       <TableContainer>
@@ -110,7 +112,22 @@ export default function CompanyReviewTable({
                       <Avatar
                         src={logoUrl}
                         alt={company.name}
-                        sx={{ width: 32, height: 32, fontSize: '0.75rem', bgcolor: 'primary.light' }}
+                        variant="rounded"
+                        imgProps={{
+                          style: { objectFit: 'contain', padding: '3px', backgroundColor: '#fff' }
+                        }}
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 1.5,
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: 'primary.main',
+                          fontWeight: 700,
+                          fontSize: '0.85rem',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          flexShrink: 0
+                        }}
                       >
                         {company.name.charAt(0).toUpperCase()}
                       </Avatar>

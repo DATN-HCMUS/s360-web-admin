@@ -11,8 +11,6 @@ import { getRoleDashboardRoute } from 'shared/access-control/rbac/routeAccess';
 import { notifyError, notifySuccess } from 'utils/notification';
 import type { LoginInput, RegisterInput } from '../index';
 import { authApi } from '../api/authApi';
-import { onboardingKeys } from 'features/hr/onboarding';
-import { companyKeys } from 'features/hr/company';
 
 const extractErrorMessage = (error: unknown, fallback: string): string => parseApiError(error, fallback).message;
 

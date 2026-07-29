@@ -31,8 +31,6 @@ const STATUS_COLOR_MAP: Record<HrJobLifecycleStatus, 'default' | 'success' | 'wa
   deleted: 'default'
 };
 
-const getStatusLabel = (status: HrJobLifecycleStatus): string => STATUS_LABEL_MAP[status] ?? status;
-
 const JobModerationLogsPanel = ({ jobId }: JobModerationLogsPanelProps) => {
   const { t } = useTranslation();
   const theme = useTheme();

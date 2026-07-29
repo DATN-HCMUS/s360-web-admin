@@ -3,7 +3,6 @@ import { Box, Typography, Paper, Chip, IconButton, Stack, Avatar, Menu, MenuItem
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   LocationOn,
-  AttachMoney,
   CalendarToday,
   Visibility,
   PeopleAlt,

@@ -6,7 +6,6 @@ import { CalendarMonth, Edit as EditIcon, DragIndicator } from '@mui/icons-mater
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { CandidateItem } from '../model/types';
-import { AiScoreChip } from './AiScoreChip';
 import { formatCandidateDate } from '../model/candidatesConfig';
 import { useTranslation } from 'react-i18next';
 

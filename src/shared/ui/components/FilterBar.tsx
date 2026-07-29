@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Paper, { type PaperProps } from '@mui/material/Paper';
-import { alpha } from '@mui/material/styles';
 
 interface FilterBarProps extends PaperProps {
   children: ReactNode;

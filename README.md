@@ -2,6 +2,15 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Deployments
+
+Hosted on Cloudflare Pages (project `s360-web-admin`):
+
+| Environment | URL | Branch |
+| --- | --- | --- |
+| Production | https://s360-web-admin.pages.dev | `master` (push) |
+| Staging | https://stg.s360-web-admin.pages.dev | manual dispatch |
+
 ## Available Scripts
 
 In the project directory, you can run:

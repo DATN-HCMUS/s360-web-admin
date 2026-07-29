@@ -41,8 +41,9 @@ export const RevealContactButton = ({ userId }: RevealContactButtonProps) => {
       <Stack
         direction="row"
         alignItems="center"
+        justifyContent="center"
         spacing={0.5}
-        sx={{ bgcolor: alpha(theme.palette.success.main, 0.07), borderRadius: 1.5, px: 1, py: 0.5 }}
+        sx={{ bgcolor: alpha(theme.palette.success.main, 0.07), borderRadius: 1.5, px: 1, py: 0.5, height: 30 }}
       >
         <PhoneIcon sx={{ fontSize: 14, color: theme.palette.success.main }} />
         <Typography variant="body2" fontWeight={600} color="#16a34a" fontSize="0.8rem">
@@ -65,10 +66,11 @@ export const RevealContactButton = ({ userId }: RevealContactButtonProps) => {
     <Button
       size="small"
       variant="outlined"
+      fullWidth
       startIcon={isPending ? <CircularProgress size={12} /> : <PhoneIcon sx={{ fontSize: 14 }} />}
       onClick={handleReveal}
       disabled={isPending}
-      sx={{ fontSize: '0.75rem', height: 28, px: 1.25, borderRadius: 1.5 }}
+      sx={{ fontSize: '0.75rem', height: 30, px: 1.25, borderRadius: 1.5, textTransform: 'none' }}
     >
       {isPending ? 'Đang lấy...' : 'Liên hệ'}
     </Button>

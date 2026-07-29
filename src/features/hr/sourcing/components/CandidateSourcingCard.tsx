@@ -1,4 +1,4 @@
-import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme, LinearProgress, IconButton, Tooltip } from '@mui/material';
+import { Paper, Stack, Box, Typography, Avatar, Chip, useTheme, LinearProgress, Button } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
   AutoAwesome as AiIcon,
@@ -199,40 +199,37 @@ export const CandidateSourcingCard = ({ candidate, jobId, onExplain }: Candidate
           </Stack>
         </Box>
 
-        {/* Right: Action */}
-        <Stack justifyContent="center" alignItems="center" spacing={1} sx={{ minWidth: { sm: 120 } }}>
-          {candidate.resumeUrl && (
-            <Tooltip title={t('sourcing.viewCV')} arrow>
-              <IconButton
-                size="small"
-                component="a"
-                href={candidate.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{
-                  bgcolor: alpha(theme.palette.info.main, 0.06),
-                  '&:hover': { bgcolor: alpha(theme.palette.info.main, 0.12) }
-                }}
-              >
-                <CvIcon fontSize="small" color="info" />
-              </IconButton>
-            </Tooltip>
-          )}
+        {/* Right: Actions — primary fit-reason, then contact, then CV */}
+        <Stack justifyContent="center" spacing={0.75} sx={{ minWidth: { sm: 168 } }}>
           {onExplain && (
-            <Tooltip title={t('sourcing.viewMatchReason')} arrow>
-              <IconButton
-                size="small"
-                onClick={() => onExplain(candidate.userId, candidate.fullName)}
-                sx={{
-                  bgcolor: alpha(theme.palette.primary.main, 0.06),
-                  '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.12) }
-                }}
-              >
-                <ExplainIcon fontSize="small" color="primary" />
-              </IconButton>
-            </Tooltip>
+            <Button
+              variant="contained"
+              size="small"
+              fullWidth
+              disableElevation
+              startIcon={<ExplainIcon sx={{ fontSize: 16 }} />}
+              onClick={() => onExplain(candidate.userId, candidate.fullName)}
+              sx={{ fontSize: '0.78rem', height: 34, borderRadius: 1.5, textTransform: 'none', fontWeight: 700 }}
+            >
+              {t('sourcing.viewMatchReason', 'Xem lý do phù hợp')}
+            </Button>
           )}
           <RevealContactButton userId={candidate.userId} />
+          {candidate.resumeUrl && (
+            <Button
+              variant="text"
+              size="small"
+              fullWidth
+              component="a"
+              href={candidate.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              startIcon={<CvIcon sx={{ fontSize: 15 }} />}
+              sx={{ fontSize: '0.72rem', height: 26, textTransform: 'none', color: 'text.secondary' }}
+            >
+              {t('sourcing.viewCV', 'Xem CV')}
+            </Button>
+          )}
         </Stack>
       </Stack>
     </Paper>

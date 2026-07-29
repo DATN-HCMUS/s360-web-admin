@@ -3,11 +3,9 @@ import {
   Analytics,
   Business,
   Dashboard,
-  Event,
   FactCheck,
   Group,
   PersonSearch,
-  RateReview,
   School,
   VideoCall,
   Work

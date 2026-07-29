@@ -1,10 +1,15 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Button,
   Chip,
   CircularProgress,
   Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   FormControlLabel,
   InputAdornment,
@@ -19,7 +24,7 @@ import {
   Typography
 } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
-import { ExpandLess, ExpandMore, PersonOff, Search, Settings } from '@mui/icons-material';
+import { CalendarToday, ExpandLess, ExpandMore, PersonOff, Search, Settings } from '@mui/icons-material';
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useJobCandidatesBoard } from '../hooks/useJobCandidatesBoard';
 import { PIPELINE_STAGES, STATUS_CONFIG } from '../model/candidatesConfig';
@@ -55,6 +60,7 @@ interface JobCandidatesTabProps {
 const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const navigate = useNavigate();
   const {
     searchInput,
     setSearchInput,
@@ -72,6 +78,8 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
     selectedCandidateForProfile,
     statusDialogOpen,
     selectedCandidateForStatus,
+    interviewPromptCandidate,
+    setInterviewPromptCandidate,
     sensors,
     isLoading,
     isError,
@@ -329,6 +337,45 @@ const JobCandidatesTab = ({ jobId }: JobCandidatesTabProps) => {
         onConfirm={handleConfirmStatusUpdate}
         isPending={updateMutation.isPending}
       />
+
+      <Dialog
+        open={Boolean(interviewPromptCandidate)}
+        onClose={() => setInterviewPromptCandidate(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>
+          {t('jobDetail.candidates.createInterviewPromptTitle', 'Tạo lịch phỏng vấn ngay?')}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            {t(
+              'jobDetail.candidates.createInterviewPromptMessage',
+              `Ứng viên ${interviewPromptCandidate?.candidate?.fullName || ''} đã được chuyển sang trạng thái Phỏng vấn. Bạn có muốn tạo lịch phỏng vấn cho ứng viên này ngay không?`
+            )}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, pt: 1 }}>
+          <Button onClick={() => setInterviewPromptCandidate(null)} color="inherit">
+            {t('common.later', 'Để sau')}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<CalendarToday />}
+            onClick={() => {
+              const appId = interviewPromptCandidate?.applicationId;
+              setInterviewPromptCandidate(null);
+              if (appId) {
+                navigate(`/hr/interviews?jobId=${jobId}&applicationId=${appId}&create=true`);
+              }
+            }}
+          >
+            {t('jobDetail.candidates.createInterviewBtn', 'Đặt lịch ngay')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

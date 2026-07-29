@@ -113,7 +113,7 @@ export default function CreateJobStep2({ formData, errors, skillsOptions, onText
         renderTags={(tagValue, getTagProps) =>
           tagValue.map((option, index) => {
             const { key, ...tagProps } = getTagProps({ index });
-            return <Chip key={option.value} label={option.label} size="small" {...tagProps} />;
+            return <Chip key={key} label={option.label} size="small" {...tagProps} />;
           })
         }
       />

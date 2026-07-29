@@ -67,10 +67,14 @@ export function useRoleShellNotifications({
     const rawUrl = notification.data?.screenURL ?? notification.data?.screen_u_r_l;
     let targetUrl = typeof rawUrl === 'string' && rawUrl ? rawUrl : undefined;
 
-    if (!targetUrl && notification.data) {
+    if (notification.data) {
       const notifType = notification.data.notifType ?? notification.data.notif_type;
       const jobId = notification.data.jobId ?? notification.data.job_id;
-      if ((notifType === 'JOB_MODERATION' || notifType === 'APPEAL_RESULT') && jobId) {
+      if (notifType === 'INTERVIEW') {
+        targetUrl = '/hr/interviews';
+      } else if ((notifType === 'APPLICATION_STATUS' || notifType === 'OFFER_RESPONDED') && jobId) {
+        targetUrl = `/hr/jobs/${jobId}`;
+      } else if ((notifType === 'JOB_MODERATION' || notifType === 'APPEAL_RESULT') && jobId) {
         targetUrl = `/hr/jobs/${jobId}`;
       }
     }

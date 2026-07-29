@@ -186,7 +186,7 @@ const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateNa
             {metadata && metadata.matched_skills.length > 0 && (
               <Box>
                 <Typography variant="caption" color="text.secondary" gutterBottom display="block">
-                  KỸ NĂNG PHÙ HỢP
+                  KHỚP TRỰC TIẾP VỚI JD
                 </Typography>
                 <Stack direction="row" spacing={0.5} flexWrap="wrap">
                   {metadata.matched_skills.map((skill) => (
@@ -198,7 +198,7 @@ const ExplanationModal = ({ open, onClose, jobId, queryText, userId, candidateNa
             {metadata && metadata.inferred_skills.length > 0 && (
               <Box>
                 <Typography variant="caption" color="text.secondary" gutterBottom display="block">
-                  KỸ NĂNG SUY LUẬN
+                  NĂNG LỰC SUY RA TỪ HỒ SƠ
                 </Typography>
                 <Stack direction="row" spacing={0.5} flexWrap="wrap">
                   {metadata.inferred_skills.map((skill) => (

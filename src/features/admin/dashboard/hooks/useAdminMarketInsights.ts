@@ -20,11 +20,6 @@ export interface AdminMarketInsightsResponse {
   hotRolesByIndustry: Record<string, HotRoleItem[]>;
 }
 
-interface AdminMarketInsightsRaw {
-  industries: MarketIndustryItem[];
-  hot_roles_by_industry: Record<string, HotRoleItem[]>;
-}
-
 export const useAdminMarketInsights = () => {
   return useQuery<AdminMarketInsightsResponse>({
     queryKey: ['admin', 'dashboard', 'market-insights'],

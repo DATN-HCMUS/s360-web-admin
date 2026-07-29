@@ -4,12 +4,13 @@ import react from '@vitejs/plugin-react';
 import jsconfigPaths from 'vite-jsconfig-paths';
 
 export default defineConfig(({ mode }) => {
-  // depending on your application, base can also be "/"
-  const env = loadEnv(mode, process.cwd(), '');
+  const envDir = 'environments';
+  const env = loadEnv(mode, envDir, '');
   const API_URL = `${env.VITE_APP_BASE_NAME}`;
   const PORT = 4000;
 
   return {
+    envDir,
     server: {
       // this ensures that the browser opens upon server start
       open: true,
